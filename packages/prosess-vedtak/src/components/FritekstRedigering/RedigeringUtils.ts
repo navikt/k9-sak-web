@@ -38,8 +38,10 @@ export const utledStiler = (html: string) => {
   return cssGenerate(styleAst);
 };
 
+const parseLetterDocument = (html: string) => new DOMParser().parseFromString(html, 'text/html');
+
 export const seksjonSomKanRedigeres = (html: string) => {
-  const heleBrevet = new DOMParser().parseFromString(html, 'application/xhtml+xml');
+  const heleBrevet = parseLetterDocument(html);
   return Array.from(heleBrevet.querySelectorAll('body > *, section > *'));
 };
 
@@ -50,7 +52,7 @@ const htmlForRedigerbartFelt = (elementer: Element[]) => {
     if (el.hasAttribute('data-editable')) {
       funnetRedigerbartInnhold = true;
     } else if (!funnetRedigerbartInnhold && !el.hasAttribute('data-hidden')) {
-      prefiks.push(el.outerHTML);
+      prefiks.push(new XMLSerializer().serializeToString(el));
     }
   });
   return prefiks;
@@ -62,14 +64,15 @@ export const utledSuffiksInnhold = (seksjoner: Element[]) =>
   htmlForRedigerbartFelt(seksjoner.reverse()).reverse().join('');
 
 export const utledRedigerbartInnhold = (html: string) => {
-  // Bruker application/xhtml+xml som datatype, da backend bruker en xhtml parser som
-  // ikke støtter feks. <br> som ikke er self-closing (<br/>)
-  const heleBrevet = new DOMParser().parseFromString(html, 'application/xhtml+xml');
-  return heleBrevet?.querySelector('[data-editable]')?.innerHTML;
+  const heleBrevet = parseLetterDocument(html);
+  const editable = heleBrevet.querySelector('[data-editable]');
+  if (!editable) return undefined;
+  const serializer = new XMLSerializer();
+  return Array.from(editable.childNodes, node => serializer.serializeToString(node)).join('');
 };
 
 export const utledSkalInkludereKalender = (html: string) => {
-  const heleBrevet = new DOMParser().parseFromString(html, 'application/xhtml+xml');
+  const heleBrevet = parseLetterDocument(html);
   return !!heleBrevet.querySelector('[data-attachement]');
 };
 
