@@ -73,7 +73,6 @@ const KartleggePropertyTilUtvidetRettMikrofrontendKomponent = (
           aksjonspunktLost,
           lesemodus,
           vilkar: vilkaret,
-          status,
           aksjonspunkt,
           skalVilkarsUtfallVises,
           submitCallback,
