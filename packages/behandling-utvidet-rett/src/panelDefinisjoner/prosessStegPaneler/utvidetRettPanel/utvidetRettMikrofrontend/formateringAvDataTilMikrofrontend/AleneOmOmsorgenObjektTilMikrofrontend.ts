@@ -1,4 +1,4 @@
-import { Aksjonspunkt, Behandling, Vilkar } from '@k9-sak-web/types';
+import type { Aksjonspunkt, Behandling, Vilkar, Vilkarperiode } from '@k9-sak-web/types';
 import { FormState } from '@fpsak-frontend/form/index';
 import vilkarUtfallType from '@fpsak-frontend/kodeverk/src/vilkarUtfallType';
 import { KomponenterEnum } from '@k9-sak-web/prosess-omsorgsdager';
@@ -18,29 +18,42 @@ interface OwnProps {
   aksjonspunktLost: boolean;
   lesemodus: boolean;
   vilkar: Vilkar;
-  status: string;
-  aksjonspunkt: Aksjonspunkt;
+  aksjonspunkt?: Aksjonspunkt;
   skalVilkarsUtfallVises: boolean;
   submitCallback;
   soknad: UtvidetRettSoknad;
 }
 
-const formatereLesemodusObjekt = (vilkar: Vilkar, aksjonspunkt: Aksjonspunkt, status: string) => {
-  if (vilkar.perioder[0].vilkarStatus.kode !== vilkarUtfallType.IKKE_VURDERT) {
+const finnRelevantVilkarperiode = (vilkar: Vilkar): Vilkarperiode | undefined => {
+  const perioderForBehandlingen = vilkar?.perioder.some(p => p.vurderesIBehandlingen !== undefined)
+    ? vilkar.perioder.filter(p => p.vurderesIBehandlingen)
+    : vilkar?.perioder;
+  const uvurdertPeriode = perioderForBehandlingen?.find(p => p.vilkarStatus.kode === vilkarUtfallType.IKKE_VURDERT);
+  const sistePeriode = perioderForBehandlingen?.at(-1);
+
+  return uvurdertPeriode ?? sistePeriode;
+};
+
+const formatereLesemodusObjekt = (
+  periode: Vilkarperiode,
+  aksjonspunkt: Aksjonspunkt,
+): AleneOmOmsorgenAksjonspunktObjekt => {
+  if (periode.vilkarStatus.kode !== vilkarUtfallType.IKKE_VURDERT) {
     return {
-      begrunnelse: aksjonspunkt.begrunnelse,
-      vilkarOppfylt: status === vilkarUtfallType.OPPFYLT,
-      avslagsårsakKode: vilkar.perioder[0].avslagKode,
-      fraDato: vilkar.perioder[0].periode.fom,
-      tilDato: vilkar.perioder[0].periode.tom,
-    } as AleneOmOmsorgenAksjonspunktObjekt;
+      begrunnelse: aksjonspunkt.begrunnelse ?? '',
+      vilkarOppfylt: periode.vilkarStatus.kode === vilkarUtfallType.OPPFYLT,
+      avslagsårsakKode: periode.avslagKode ?? '',
+      fraDato: periode.periode.fom,
+      tilDato: periode.periode.tom,
+    };
   }
   return {
     begrunnelse: '',
+    avslagsårsakKode: '',
     vilkarOppfylt: false,
     fraDato: '',
     tilDato: '',
-  } as AleneOmOmsorgenAksjonspunktObjekt;
+  };
 };
 
 const formatereLosAksjonspunktObjekt = (
@@ -73,7 +86,6 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
   aksjonspunktLost,
   lesemodus,
   vilkar,
-  status,
   aksjonspunkt,
   skalVilkarsUtfallVises,
   submitCallback,
@@ -86,30 +98,35 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
   const angittBarn = soknad.angittePersoner.filter(person => person.rolle === 'BARN');
   const barnetsFodselsdato = new Date(angittBarn[0].fødselsdato);
   const åretBarnetFyller18 = `${barnetsFodselsdato.getFullYear() + 18}-12-31`;
+  const periode = finnRelevantVilkarperiode(vilkar);
 
   const vilkaretVurderesManuelltMedAksjonspunkt =
     aksjonspunkt && vilkar && aksjonspunkt.definisjon.kode === aksjonspunktCodes.UTVIDET_RETT;
   // Vilkåret kan kun bli automatisk innvilget. Dersom det blir automatiskt avslått resulterer det i manuell vurdering via aksjonspunkt.
-  const vilkaretErAutomatiskInnvilget =
-    !aksjonspunkt && vilkar && vilkar.perioder[0]?.vilkarStatus.kode === vilkarUtfallType.OPPFYLT;
+  const vilkaretErAutomatiskInnvilget = !aksjonspunkt && periode?.vilkarStatus.kode === vilkarUtfallType.OPPFYLT;
 
   if (vilkaretVurderesManuelltMedAksjonspunkt) {
+    if (!periode) {
+      throw new Error('Forventet en periode for vilkåret om alene om omsorgen');
+    }
+
     return {
       visKomponent: KomponenterEnum.ALENE_OM_OMSORGEN,
       props: {
         behandlingsID: behandling.id.toString(),
         lesemodus,
         aksjonspunktLost,
-        fraDatoFraVilkar: vilkar?.perioder[0]?.periode?.fom,
+        fraDatoFraVilkar: periode.periode.fom,
         vedtakFattetVilkarOppfylt: skalVilkarsUtfallVises,
         erBehandlingstypeRevurdering: erBehandlingRevurdering,
         informasjonOmVilkar: generereInfoForVurdertVilkar(
           skalVilkarsUtfallVises,
           vilkar,
-          aksjonspunkt.begrunnelse,
+          aksjonspunkt.begrunnelse ?? '',
           'Utvidet Rett',
+          periode,
         ),
-        informasjonTilLesemodus: formatereLesemodusObjekt(vilkar, aksjonspunkt, status),
+        informasjonTilLesemodus: formatereLesemodusObjekt(periode, aksjonspunkt),
         losAksjonspunkt: ({ begrunnelse, vilkarOppfylt, avslagsårsakKode, fraDato, tilDato }) => {
           submitCallback([
             formatereLosAksjonspunktObjekt(
@@ -133,10 +150,10 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
       props: {
         behandlingsID: behandling.id.toString(),
         aksjonspunktLost: false,
-        fraDatoFraVilkar: vilkar?.perioder[0]?.periode?.fom,
+        fraDatoFraVilkar: periode.periode.fom,
         vedtakFattetVilkarOppfylt: true,
         erBehandlingstypeRevurdering: erBehandlingRevurdering,
-        informasjonOmVilkar: generereInfoForVurdertVilkar(true, vilkar, '', 'Utvidet Rett'),
+        informasjonOmVilkar: generereInfoForVurdertVilkar(true, vilkar, '', 'Utvidet Rett', periode),
         formState: FormState,
       } as AleneOmOmsorgenProps,
     };

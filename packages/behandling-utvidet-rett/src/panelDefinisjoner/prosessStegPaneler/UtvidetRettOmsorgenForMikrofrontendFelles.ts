@@ -8,6 +8,7 @@ export const generereInfoForVurdertVilkar = (
   vilkar: Vilkar,
   begrunnelseFraAksjonspunkt: string,
   navnPåAksjonspunkt: string,
+  periode = vilkar.perioder[0],
 ) => {
   const vurdertVilkar = {
     begrunnelse: '',
@@ -17,8 +18,7 @@ export const generereInfoForVurdertVilkar = (
     periode: '',
   } as InformasjonOmVurdertVilkar;
 
-  if (skalVilkarsUtfallVises && vilkar.perioder[0]) {
-    const periode = vilkar.perioder[0];
+  if (skalVilkarsUtfallVises && periode) {
     vurdertVilkar.begrunnelse = begrunnelseFraAksjonspunkt;
     vurdertVilkar.navnPåAksjonspunkt = navnPåAksjonspunkt;
     vurdertVilkar.vilkarOppfylt = periode.vilkarStatus.kode === vilkarUtfallType.OPPFYLT;
