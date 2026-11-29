@@ -163,11 +163,17 @@ export const BistandÅrsakValg: Story = {
       await expect(
         within(årsak)
           .getAllByRole('option')
-          .map(option => option.getAttribute('value')),
+          .map(option => ({ value: option.getAttribute('value'), label: option.textContent })),
       ).toEqual([
-        BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
-        BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_UTDANNING,
-        BistandsvilkårIkkeOppfyltÅrsak.ANNET,
+        {
+          value: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
+          label: 'Har kommet i jobb, og har ikke lenger behov for bistand',
+        },
+        {
+          value: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_UTDANNING,
+          label: 'Har startet i utdanning, og har ikke lenger behov for bistand',
+        },
+        { value: BistandsvilkårIkkeOppfyltÅrsak.ANNET, label: 'Annen årsak' },
       ]);
       await userEvent.click(within(findVarselRadiogroup(canvas)).getByRole('radio', { name: 'Ja' }));
       await userEvent.selectOptions(årsak, BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_UTDANNING);
