@@ -329,6 +329,14 @@ export const AndreLivsoppholdytelserVilkårsvurderingByttTilNeiFjernerFritekst: 
     await step('Bytt til nei og skjul fritekstfeltet', async () => {
       await userEvent.click(canvas.getByRole('radio', { name: 'Nei' }));
       await expect(canvas.queryByRole('textbox', { name: 'Fritekst opphørsbrev' })).not.toBeInTheDocument();
+      const brukerInformertGroup = canvas.getByRole('radiogroup', {
+        name: 'Er brukeren kjent med at saken vurderes på nytt?',
+      });
+      await expect(brukerInformertGroup).toBeInTheDocument();
+      await expect(
+        within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
+      ).not.toBeChecked();
+      await userEvent.click(within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }));
     });
 
     await step('Bekreft vurderingen uten fritekst i payloaden', async () => {
@@ -405,7 +413,7 @@ export const AndreLivsoppholdytelserVilkårsvurderingRedigerVurdering: Story = {
                   fritekstVurderingBrev: 'Du mottar dagpenger.',
                   erManuellVurdering: true,
                   erVilkårOppfylt: false,
-                  ...{ skalSendeVarsel: false },
+                  skalSendeVarsel: false,
                   vurdertAv: 'Z123456',
                   vurdertTidspunkt: '2026-02-12T10:00:00',
                 },

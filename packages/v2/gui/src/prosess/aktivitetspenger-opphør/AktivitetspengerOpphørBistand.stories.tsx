@@ -137,7 +137,7 @@ export const Bistand: Story = {
                   avklaring: expect.objectContaining({
                     ikkeOppfyltÅrsak: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
                     kilde: 'BRUKER',
-                    skalIkkeSendeVarsel: false,
+                    skalSendeVarsel: true,
                     fritekstTilVarsel: undefined,
                   }),
                 },
@@ -315,6 +315,7 @@ export const BistandVilkårsvurderingOpphørMedFritekst: Story = {
                 erVilkårOppfylt: false,
                 periode: { fom: '2026-01-29', tom: '2027-01-28' },
                 fritekstVurderingBrev: 'Du har kommet i arbeid og har ikke lenger behov for bistand.',
+                skalSendeVarsel: false,
               },
             ],
           },
@@ -335,6 +336,14 @@ export const BistandVilkårsvurderingIkkeOpphør: Story = {
       );
       await userEvent.click(canvas.getByRole('radio', { name: 'Nei' }));
       await expect(canvas.queryByLabelText('Legg til fritekstbeskrivelse i avslagsbrev')).not.toBeInTheDocument();
+      const brukerInformertGroup = canvas.getByRole('radiogroup', {
+        name: 'Er brukeren kjent med at saken vurderes på nytt?',
+      });
+      await expect(brukerInformertGroup).toBeInTheDocument();
+      await expect(
+        within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
+      ).not.toBeChecked();
+      await userEvent.click(within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }));
       await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
     });
 

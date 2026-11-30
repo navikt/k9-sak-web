@@ -71,6 +71,15 @@ export const ÅrsakOgVarselOpphoreUtenVarsel: Story = {
     });
 
     await step('Callback er kalt etter innsending', async () => {
+      await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(fakeBehandling.uuid, fakeBehandling.versjon, [
+        expect.objectContaining({
+          avklaringer: [
+            expect.objectContaining({
+              vurdering: expect.objectContaining({ skalSendeVarsel: false }),
+            }),
+          ],
+        }),
+      ]);
       await expect(args.onAksjonspunktBekreftet).toHaveBeenCalled();
     });
   },
@@ -128,6 +137,15 @@ export const ÅrsakOgVarselOpphøreMedForhåndsvarsel: Story = {
     });
 
     await step('Callback er kalt etter bekreftelse', async () => {
+      await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(fakeBehandling.uuid, fakeBehandling.versjon, [
+        expect.objectContaining({
+          avklaringer: [
+            expect.objectContaining({
+              vurdering: expect.objectContaining({ skalSendeVarsel: true }),
+            }),
+          ],
+        }),
+      ]);
       await expect(args.onAksjonspunktBekreftet).toHaveBeenCalled();
     });
   },
@@ -212,6 +230,14 @@ export const VilkårsvurderingFyllUtOgSend: Story = {
 
     await step('Velg at bruker ikke bor i Trondheim', async () => {
       await userEvent.click(canvas.getByRole('radio', { name: /nei, bruker bor fortsatt/i }));
+      const brukerInformertGroup = canvas.getByRole('radiogroup', {
+        name: 'Er brukeren kjent med at saken vurderes på nytt?',
+      });
+      await expect(brukerInformertGroup).toBeInTheDocument();
+      await expect(
+        within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
+      ).not.toBeChecked();
+      await userEvent.click(within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }));
     });
 
     await step('Bekreft og fortsett', async () => {
@@ -233,6 +259,17 @@ export const VilkårsvurderingFyllUtOgSend: Story = {
           ],
         }),
       ]);
+      await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        expect.arrayContaining([
+          expect.objectContaining({
+            vurdertePerioder: expect.arrayContaining([
+              expect.objectContaining({ erBrukerInformert: expect.anything() }),
+            ]),
+          }),
+        ]),
+      );
     });
   },
 };
