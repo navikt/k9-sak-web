@@ -13,7 +13,7 @@
     "classnames": "2.5.1",
     "moment": "2.31.0",
     "react": "19.3.1",
-    "react-intl": "12.1.7",
+    "react-intl": "12.2.2",
     "react-redux": "9.3.1",
     "redux": "5.0.1",
     "redux-form": "8.3.10",
@@ -21,6 +21,6 @@
   },
   "devDependencies": {
     "@fpsak-frontend/utils-test": "1.0.0",
-    "@types/react": "19.2.18"
+    "@types/react": "19.3.0"
   }
 }
