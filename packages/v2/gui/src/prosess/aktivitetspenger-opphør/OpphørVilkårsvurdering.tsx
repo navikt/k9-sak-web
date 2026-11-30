@@ -155,7 +155,7 @@ const buildPayload = ({
           !erVilkårOppfylt && (kreverFritekstIBrev || selectedFormPeriod.harFritekstbrev)
             ? selectedFormPeriod.fritekstVurderingBrev
             : undefined,
-        skalIkkeSendeVarsel: selectedFormPeriod.skalSendeVarsel === 'nei',
+        skalSendeVarsel: selectedFormPeriod.skalSendeVarsel === 'ja',
       },
     ],
   };
