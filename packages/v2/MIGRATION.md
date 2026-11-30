@@ -35,6 +35,7 @@ Paneler som er fullstendig migrert – bruker v2 direkte uten feature toggle.
 - [x] `fakta/utenlandsopphold`
 - [x] `fakta/om-pleietrengende`
 - [x] `prosess/uttak-antall-dager-sluttfase`
+- [x] `prosess/avregning`
 
 ---
 
@@ -48,7 +49,6 @@ Paneler der v1 og v2 eksisterer parallelt, styrt av feature toggle.
 - [ ] `fakta-feilutbetaling` → `BRUK_V2_FEILUTBETALING`
 - [ ] `prosess-tilkjent-ytelse` → `BRUK_V2_TILKJENT_YTELSE`
       I v1 bruker vi egen tidslinje, mens v2 bruker aksel sin. Dette måtte revertes da saksbehandlerne var misfornøyde med Aksel sin. Må avklares hva veien videre blir. Se tråd: https://nav-it.slack.com/archives/C02M0NEFHNZ/p1763718652362509
-- [ ] `prosess-avregning` → `BRUK_V2_AVREGNING`
 - [ ] `fakta-barn-og-overfoeringsdager` (Deling av dager) → `BRUK_V2_DELING_AV_DAGER`
 - [ ] `prosess-unntak` → `BRUK_V2_PROSESS_UNNTAK`
       V2 er ferdig implementert og i bruk i Q. Prod bruker fortsatt v1.
@@ -104,7 +104,6 @@ Sortert etter estimert migreringskompleksitet (enklest først).
 | Panel                             | ~Linjer | Konsumenter           | Merknad                                         |
 | --------------------------------- | ------- | --------------------- | ----------------------------------------------- |
 | `fakta-soknadsperioder`           | 727     | 5                     | Periodeoversikt koblet til vilkår, 1 API        |
-| `prosess-avregning` (Simulering)  | 1007    | 6                     | Simuleringsvisning + tilbakekrevingsvalg-skjema |
 | `fakta-opplysninger-fra-soknaden` | 1268    | 1 (frisinn)           | Frisinn-spesifikk, overstyringsskjema, 1 API    |
 | `prosess-vedtak-tilbakekreving`   | 1498    | 2 (tilbakekreving ×2) | Vedtak med fritekstforhåndsvisning, 1 API       |
 

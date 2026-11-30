@@ -1413,28 +1413,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@fpsak-frontend/prosess-avregning@npm:1.0.0, @fpsak-frontend/prosess-avregning@workspace:packages/prosess-avregning":
-  version: 0.0.0-use.local
-  resolution: "@fpsak-frontend/prosess-avregning@workspace:packages/prosess-avregning"
-  dependencies:
-    "@fpsak-frontend/assets": "npm:1.0.0"
-    "@fpsak-frontend/form": "npm:1.0.0"
-    "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/shared-components": "npm:1.0.0"
-    "@fpsak-frontend/utils": "npm:1.0.0"
-    "@fpsak-frontend/utils-test": "npm:1.0.0"
-    "@types/react": "npm:19.3.0"
-    classnames: "npm:2.5.1"
-    moment: "npm:2.31.0"
-    react: "npm:19.3.1"
-    react-intl: "npm:12.2.2"
-    react-redux: "npm:9.3.1"
-    redux: "npm:5.0.1"
-    redux-form: "npm:8.3.10"
-    reselect: "npm:5.3.0"
-  languageName: unknown
-  linkType: soft
-
 "@fpsak-frontend/prosess-tilbakekreving@npm:1.0.0, @fpsak-frontend/prosess-tilbakekreving@workspace:packages/prosess-tilbakekreving":
   version: 0.0.0-use.local
   resolution: "@fpsak-frontend/prosess-tilbakekreving@workspace:packages/prosess-tilbakekreving"
@@ -2418,7 +2396,6 @@ __metadata:
     "@fpsak-frontend/assets": "npm:1.0.0"
     "@fpsak-frontend/form": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/prosess-avregning": "npm:1.0.0"
     "@fpsak-frontend/prosess-tilkjent-ytelse": "npm:1.0.0"
     "@fpsak-frontend/shared-components": "npm:1.0.0"
     "@fpsak-frontend/utils": "npm:1.0.0"
@@ -2452,7 +2429,6 @@ __metadata:
     "@fpsak-frontend/fakta-inntekt-og-ytelser": "npm:1.0.0"
     "@fpsak-frontend/fakta-opplysninger-fra-soknaden": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/prosess-avregning": "npm:1.0.0"
     "@fpsak-frontend/prosess-tilkjent-ytelse": "npm:1.0.0"
     "@fpsak-frontend/prosess-vedtak": "npm:1.0.0"
     "@fpsak-frontend/utils": "npm:1.0.0"
@@ -2525,7 +2501,6 @@ __metadata:
     "@fpsak-frontend/fakta-opptjening-oms": "npm:1.0.0"
     "@fpsak-frontend/fakta-verge": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/prosess-avregning": "npm:1.0.0"
     "@fpsak-frontend/prosess-tilkjent-ytelse": "npm:1.0.0"
     "@fpsak-frontend/prosess-vedtak": "npm:1.0.0"
     "@fpsak-frontend/shared-components": "npm:1.0.0"
@@ -2571,7 +2546,6 @@ __metadata:
     "@fpsak-frontend/fakta-opptjening-oms": "npm:1.0.0"
     "@fpsak-frontend/fakta-overstyr-beregning": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/prosess-avregning": "npm:1.0.0"
     "@fpsak-frontend/prosess-tilkjent-ytelse": "npm:1.0.0"
     "@fpsak-frontend/prosess-vedtak": "npm:1.0.0"
     "@fpsak-frontend/shared-components": "npm:1.0.0"
@@ -2616,7 +2590,6 @@ __metadata:
     "@fpsak-frontend/fakta-opptjening-oms": "npm:1.0.0"
     "@fpsak-frontend/fakta-overstyr-beregning": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/prosess-avregning": "npm:1.0.0"
     "@fpsak-frontend/prosess-tilkjent-ytelse": "npm:1.0.0"
     "@fpsak-frontend/prosess-vedtak": "npm:1.0.0"
     "@fpsak-frontend/shared-components": "npm:1.0.0"
@@ -2660,7 +2633,6 @@ __metadata:
     "@fpsak-frontend/fakta-opptjening-oms": "npm:1.0.0"
     "@fpsak-frontend/fakta-overstyr-beregning": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/prosess-avregning": "npm:1.0.0"
     "@fpsak-frontend/prosess-tilkjent-ytelse": "npm:1.0.0"
     "@fpsak-frontend/prosess-vedtak": "npm:1.0.0"
     "@fpsak-frontend/shared-components": "npm:1.0.0"
@@ -2790,7 +2762,6 @@ __metadata:
     "@fpsak-frontend/fakta-opptjening-oms": "npm:1.0.0"
     "@fpsak-frontend/fakta-verge": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/prosess-avregning": "npm:1.0.0"
     "@fpsak-frontend/prosess-tilkjent-ytelse": "npm:1.0.0"
     "@fpsak-frontend/prosess-vedtak": "npm:1.0.0"
     "@fpsak-frontend/utils": "npm:1.0.0"
