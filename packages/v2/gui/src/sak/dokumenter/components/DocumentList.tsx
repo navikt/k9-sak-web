@@ -76,13 +76,13 @@ const modiaDevHosts = new Set(['k9.intern.dev.nav.no', 'ung.intern.dev.nav.no', 
 
 const modiaProdHosts = new Set(['k9.intern.nav.no', 'ung.intern.nav.no', 'aktivitetspenger.intern.nav.no']);
 
-const getModiaPath = (fødselsnummer?: string) => {
+const getModiaPath = () => {
   const { host } = window.location;
   if (modiaDevHosts.has(host)) {
-    return `https://app-q1.adeo.no/modiapersonoversikt/person/${fødselsnummer}/meldinger/`;
+    return `https://modiapersonoversikt.intern.dev.nav.no/new`;
   }
   if (modiaProdHosts.has(host)) {
-    return `https://app.adeo.no/modiapersonoversikt/person/${fødselsnummer}/meldinger/`;
+    return `https://modiapersonoversikt.intern.nav.no/`;
   }
   return '#';
 };
@@ -116,7 +116,7 @@ const ModiaLenke = ({ fødselsnummer }: { fødselsnummer?: string }) => {
           </Dialog.CloseTrigger>
           <Button
             as="a"
-            href={getModiaPath(fødselsnummer)}
+            href={getModiaPath()}
             target="_blank"
             rel="noopener noreferrer"
             icon={<ExternalLinkIcon title="åpnes i ny fane" />}
@@ -157,11 +157,11 @@ interface DokumentTypeOption {
 const DocumentList = ({
   documents,
   behandlingId,
-  fagsakPerson,
   saksnummer,
   behandlingUuid,
   sakstype,
   visDokumentgrupper = true,
+  fagsakPerson,
 }: OwnProps) => {
   const kv = useContext(K9KodeverkoppslagContext);
   const api = useContext(DokumenterApiContext);
