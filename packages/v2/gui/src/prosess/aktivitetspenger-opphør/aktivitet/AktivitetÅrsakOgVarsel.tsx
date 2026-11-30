@@ -223,6 +223,7 @@ export const AktivitetÅrsakOgVarsel = ({
         lovreferanse="§ 8"
         defaultIsLocked={isSolved}
         readOnly={readOnly}
+        skjulIkkeVurdertILesemodus
         isPermanentlyReadOnly={isPermanentlyReadOnly || erValgtPeriodeInnvilgetUtenAvklaring}
         beforeDetailContent={
           erValgtPeriodeInnvilgetUtenAvklaring ? (

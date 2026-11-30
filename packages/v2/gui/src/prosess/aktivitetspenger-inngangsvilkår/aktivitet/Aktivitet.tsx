@@ -244,6 +244,7 @@ export const Aktivitet = ({
         lovreferanse="§ 8"
         defaultIsLocked={isVurderAktivitetsvilkårApSolved || lokalkontorKanSendeTilBeslutter}
         readOnly={readOnly}
+        skjulIkkeVurdertILesemodus
         isPermanentlyReadOnly={isPermanentlyReadOnly || selectedPeriode?.vurderesIBehandlingen === false}
         afterEditButton={
           <SendTilBeslutter
@@ -263,8 +264,10 @@ export const Aktivitet = ({
         }
       >
         {(isFormLocked, setIsFormLocked, isDefaultLocked) =>
-          isFormLocked && vurdering?.erSøkerIAktivitet === '' ? null : isFormLocked && vurdering ? (
-            <AktivitetLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
+          isFormLocked ? (
+            vurdering?.erSøkerIAktivitet ? (
+              <AktivitetLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
+            ) : null
           ) : (
             <AktivitetSkjema
               formHook={formHook}

@@ -217,6 +217,7 @@ export const BostedÅrsakOgVarsel = ({
         lovreferanse="§ 2"
         defaultIsLocked={vurderFaktaAP?.status === AksjonspunktStatus.UTFØRT}
         readOnly={readOnly || valgtPeriodeErReadOnly}
+        skjulIkkeVurdertILesemodus
         isPermanentlyReadOnly={isPermanentlyReadOnly}
         lockedContent={
           vurderFaktaAP?.status === AksjonspunktStatus.UTFØRT ? (

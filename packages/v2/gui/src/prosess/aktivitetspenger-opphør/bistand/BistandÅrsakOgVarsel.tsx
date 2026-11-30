@@ -241,6 +241,7 @@ export const BistandÅrsakOgVarsel = ({
         lovreferanse="§ 6"
         defaultIsLocked={isSolved}
         readOnly={readOnly}
+        skjulIkkeVurdertILesemodus
         isPermanentlyReadOnly={isPermanentlyReadOnly || erValgtPeriodeInnvilgetUtenAvklaring}
         beforeDetailContent={
           erValgtPeriodeInnvilgetUtenAvklaring ? (

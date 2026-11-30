@@ -214,6 +214,7 @@ export const AndreLivsoppholdytelserÅrsakOgVarsel = ({
         lovreferanse="§ 4"
         defaultIsLocked={isSolved}
         readOnly={readOnly}
+        skjulIkkeVurdertILesemodus
         isPermanentlyReadOnly={isPermanentlyReadOnly || erValgtPeriodeInnvilgetUtenAvklaring}
         beforeDetailContent={
           erValgtPeriodeInnvilgetUtenAvklaring ? (

@@ -62,6 +62,18 @@ export const ReadOnly: Story = {
   },
 };
 
+export const IkkeVurdertILesemodus: Story = {
+  args: {
+    selectedItemId: '2',
+    readOnly: true,
+    skjulIkkeVurdertILesemodus: true,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
+    await expect(canvas.queryByText('Innhold her')).not.toBeInTheDocument();
+  },
+};
+
 export const KlikkerPeriodeKallerOnItemSelect: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByText('01.02.2024 - 28.02.2024'));

@@ -243,6 +243,7 @@ export const BehovForBistand = ({
         lovreferanse="§ 6"
         defaultIsLocked={isVurderBistandsvilkårApSolved || lokalkontorKanSendeTilBeslutter}
         readOnly={readOnly}
+        skjulIkkeVurdertILesemodus
         isPermanentlyReadOnly={isPermanentlyReadOnly || selectedPeriode?.vurderesIBehandlingen === false}
         afterEditButton={
           <SendTilBeslutter
@@ -262,8 +263,10 @@ export const BehovForBistand = ({
         }
       >
         {(isFormLocked, setIsFormLocked, isDefaultLocked) =>
-          isFormLocked && vurdering?.behovForBistand === '' ? null : isFormLocked && vurdering ? (
-            <BehovForBistandLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
+          isFormLocked ? (
+            vurdering?.behovForBistand ? (
+              <BehovForBistandLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
+            ) : null
           ) : (
             <BehovForBistandSkjema
               formHook={formHook}

@@ -54,6 +54,7 @@ interface VilkårSplittPanelProps {
   isAktivitetspenger?: boolean;
   defaultIsLocked?: boolean;
   readOnly?: boolean;
+  skjulIkkeVurdertILesemodus?: boolean;
   children:
     | ReactNode
     | ((
@@ -102,6 +103,7 @@ export const VilkårSplittPanel = ({
   detailHeading,
   defaultIsLocked = false,
   readOnly = false,
+  skjulIkkeVurdertILesemodus = false,
   children,
   afterEditButton,
   lockedContent,
@@ -215,7 +217,11 @@ export const VilkårSplittPanel = ({
                 background={effectiveLocked && !hideLockedBackground ? 'info-softA' : undefined}
               >
                 <VStack gap={canEdit ? 'space-12' : 'space-0'}>
-                  {children(effectiveLocked, setIsFormLocked, defaultIsLocked)}
+                  {skjulIkkeVurdertILesemodus && readOnly && selectedItem?.status === 'warning' ? (
+                    <BodyShort size="small">Perioden er ikke vurdert.</BodyShort>
+                  ) : (
+                    children(effectiveLocked, setIsFormLocked, defaultIsLocked)
+                  )}
                   {isFormLocked && lockedContent}
                   {isFormLocked && canEdit && (
                     <Bleed marginInline="space-8">

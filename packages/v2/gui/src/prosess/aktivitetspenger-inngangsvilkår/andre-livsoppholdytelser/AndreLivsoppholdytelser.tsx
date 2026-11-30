@@ -259,6 +259,7 @@ export const AndreLivsoppholdytelser = ({
         lovreferanse="§ 4"
         defaultIsLocked={isAndreLivsoppholdytelserApSolved}
         readOnly={readOnly}
+        skjulIkkeVurdertILesemodus
         isPermanentlyReadOnly={isPermanentlyReadOnly || selectedPeriode?.vurderesIBehandlingen === false}
         afterEditButton={
           <SendTilBeslutter
@@ -278,8 +279,10 @@ export const AndreLivsoppholdytelser = ({
         }
       >
         {(isFormLocked, setIsFormLocked, isDefaultLocked) =>
-          isFormLocked && vurdering?.andreLivsoppholdytelser === '' ? null : isFormLocked && vurdering ? (
-            <AndreLivsoppholdytelserLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
+          isFormLocked ? (
+            vurdering?.andreLivsoppholdytelser ? (
+              <AndreLivsoppholdytelserLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
+            ) : null
           ) : (
             <AndreLivsoppholdytelserSkjema
               formHook={formHook}

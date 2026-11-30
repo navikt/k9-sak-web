@@ -200,6 +200,8 @@ export const ApentAksjonspunktPaaVent: Story = {
     });
 
     await step('viser verken vurdering eller skjema', async () => {
+      await expect(canvas.queryByText('Perioden er ikke vurdert.')).not.toBeInTheDocument();
+      await expect(canvas.getByText('Bor søker i Trondheim kommune?')).toBeInTheDocument();
       await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
       await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
     });

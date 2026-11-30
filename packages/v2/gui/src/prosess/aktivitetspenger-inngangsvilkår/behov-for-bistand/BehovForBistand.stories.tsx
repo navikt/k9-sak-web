@@ -121,6 +121,7 @@ export const ApentAksjonspunktPaaVent: Story = {
     });
 
     await step('viser verken vurdering eller skjema', async () => {
+      await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
       await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
       await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
     });
