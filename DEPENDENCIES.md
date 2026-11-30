@@ -43,8 +43,8 @@ Kjent erstatning og få filer. Hver linje kan bli en egen liten PR.
 
 Disse kan ikke fjernes før v1-pakkene er migrert eller slettet.
 
-- [ ] `formik` (20 filer)
-    `prosess-vedtak` (12, trenger avklaring), `form` (5 `*Formik`-komponenter som bare `prosess-vedtak` bruker), `fakta-overstyr-beregning` (2, tier 2) og `fakta-direkte-overgang` (1, `BRUK_V2_DIREKTE_OVERGANG` er på i Q, ikke i prod).
+- [ ] `formik` (19 filer)
+    `prosess-vedtak` (12, trenger avklaring), `form` (5 `*Formik`-komponenter som bare `prosess-vedtak` bruker) og `fakta-overstyr-beregning` (2, tier 2).
 - [ ] `redux-form`, `react-redux`, `redux` og `reselect` (42, 42, 12 og 15 filer)
     Infrastrukturen er `form` (`behandlingForm`), `sak-app/src/configureStore.ts`, `behandling-felles` (`ReduxFormStateCleaner`), `prosess-felles` (`ProsessStegSubmitButton`), `utils-test` og `.storybook/preview.tsx`. Brukere med toggle: `fakta-barn-og-overfoeringsdager`, `fakta-feilutbetaling`, `prosess-avregning` og `prosess-unntak`. Ikke migrert: `prosess-tilbakekreving`, `fakta-arbeidsforhold`, `fakta-opptjening-oms`, `fakta-opplysninger-fra-soknaden`, `prosess-vedtak-tilbakekreving`, anke-pakkene, `fakta-verge`, `prosess-aarskvantum-oms`, `prosess-vedtak` og `modal-sett-pa-vent`.
 - [ ] `moment` (41 filer i 21 pakker)
@@ -60,7 +60,7 @@ Undersøkt, og vi anbefaler å beholde dem.
 
 - `i18n-iso-countries` (2 filer i v2)
     Backend sender landkoder med tre bokstaver (`NOR`, `GBR`). `Intl.DisplayNames` tar bare to bokstaver, og landkoder er bevisst utelatt fra kodeverkoppslaget i v2 (`K9SakKodeverkoppslag.ts`). Vi trenger altså pakken til oversettelsen.
-- `yup` og `@hookform/resolvers` (9 og 3 filer, 5 i v2)
-    Brukes aktivt i v2 med egne utvidelser i `utils/validation/yupSchemas.ts`, og ingen skill sier at vi skal slutte med det. De fire v1-filene forsvinner med `prosess-vedtak`, `fakta-overstyr-beregning` og `fakta-direkte-overgang`.
+- `yup` og `@hookform/resolvers` (8 og 3 filer, 5 i v2)
+    Brukes aktivt i v2 med egne utvidelser i `utils/validation/yupSchemas.ts`, og ingen skill sier at vi skal slutte med det. De tre v1-filene forsvinner med `prosess-vedtak` og `fakta-overstyr-beregning`.
 - `classnames` (41 filer, 6 i v2)
     `@navikt/endringslogg` er avhengig av den, så den blir i `node_modules` uansett. v2 bruker `classnames/bind` sammen med CSS-moduler. Liten gevinst å bytte.

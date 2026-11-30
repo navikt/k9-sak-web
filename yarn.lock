@@ -1188,22 +1188,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@fpsak-frontend/fakta-direkte-overgang@npm:1.0.0, @fpsak-frontend/fakta-direkte-overgang@workspace:packages/fakta-direkte-overgang":
-  version: 0.0.0-use.local
-  resolution: "@fpsak-frontend/fakta-direkte-overgang@workspace:packages/fakta-direkte-overgang"
-  dependencies:
-    "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/shared-components": "npm:1.0.0"
-    "@types/react": "npm:19.3.0"
-    formik: "npm:2.4.9"
-    react: "npm:19.3.1"
-    react-intl: "npm:12.2.2"
-    yup: "npm:1.7.1"
-  peerDependencies:
-    dayjs: 1.10.7
-  languageName: unknown
-  linkType: soft
-
 "@fpsak-frontend/fakta-feilutbetaling@npm:1.0.0, @fpsak-frontend/fakta-feilutbetaling@workspace:packages/fakta-feilutbetaling":
   version: 0.0.0-use.local
   resolution: "@fpsak-frontend/fakta-feilutbetaling@workspace:packages/fakta-feilutbetaling"
@@ -2567,7 +2551,6 @@ __metadata:
   resolution: "@k9-sak-web/behandling-opplaeringspenger@workspace:packages/behandling-opplaeringspenger"
   dependencies:
     "@fpsak-frontend/fakta-arbeidsforhold": "npm:1.0.0"
-    "@fpsak-frontend/fakta-direkte-overgang": "npm:1.0.0"
     "@fpsak-frontend/fakta-opptjening-oms": "npm:1.0.0"
     "@fpsak-frontend/fakta-overstyr-beregning": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
@@ -2656,7 +2639,6 @@ __metadata:
   resolution: "@k9-sak-web/behandling-pleiepenger@workspace:packages/behandling-pleiepenger"
   dependencies:
     "@fpsak-frontend/fakta-arbeidsforhold": "npm:1.0.0"
-    "@fpsak-frontend/fakta-direkte-overgang": "npm:1.0.0"
     "@fpsak-frontend/fakta-opptjening-oms": "npm:1.0.0"
     "@fpsak-frontend/fakta-overstyr-beregning": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
