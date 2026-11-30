@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { TilbakekrevingVidereBehandling } from '@k9-sak-web/backend/combined/kodeverk/økonomi/tilbakekreving/TilbakekrevingVidereBehandling.js';
+import type { BehandlingDto } from '@k9-sak-web/backend/combined/kontrakt/behandling/BehandlingDto.js';
 import type { DetaljertSimuleringResultatDto } from '@k9-sak-web/backend/combined/kontrakt/simulering/v1/DetaljertSimuleringResultatDto.js';
+import { BehandlingProvider } from '@k9-sak-web/gui/context/BehandlingContext.js';
+import { assertDefined } from '@k9-sak-web/gui/utils/validation/assertDefined.js';
 import { FakeBehandlingAvregningBackendApi } from '../../storybook/mocks/FakeBehandlingAvregningBackendApi';
 import { AvregningBackendClientContext } from './AvregningBackendClientContext';
 import { AvregningFormProvider } from './AvregningContext';
@@ -9,6 +12,9 @@ import { sjekkHøyEtterbetalingMock, vurderFeilutbetalingMock } from './Avregnin
 import { AvregningProsessIndex } from './AvregningProsessIndex';
 
 const fakeAvregningBackendClient = new FakeBehandlingAvregningBackendApi();
+const refetchBehandling = fn(async () => vurderFeilutbetalingMock.behandling);
+const settBehandling = fn();
+const oppdaterProsessStegOgFaktaPanelIUrl = fn();
 
 const simulering = vurderFeilutbetalingMock.simuleringResultat?.simuleringResultat;
 const mottaker = simulering?.perioderPerMottaker?.at(0);
@@ -31,13 +37,26 @@ const simuleringMedFlereMottakere: DetaljertSimuleringResultatDto = {
 
 const meta = {
   title: 'gui/prosess/avregning/prosess-avregning',
+  beforeEach: () => {
+    fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling.mockClear();
+    fakeAvregningBackendClient.bekreftAksjonspunktSjekkHøyEtterbetaling.mockClear();
+    refetchBehandling.mockReset();
+    settBehandling.mockClear();
+    oppdaterProsessStegOgFaktaPanelIUrl.mockClear();
+  },
   decorators: [
     Story => (
-      <AvregningBackendClientContext value={fakeAvregningBackendClient}>
-        <AvregningFormProvider behandlingId={1}>
-          <Story />
-        </AvregningFormProvider>
-      </AvregningBackendClientContext>
+      <BehandlingProvider
+        refetchBehandling={refetchBehandling}
+        settBehandling={settBehandling}
+        oppdaterProsessStegOgFaktaPanelIUrl={oppdaterProsessStegOgFaktaPanelIUrl}
+      >
+        <AvregningBackendClientContext value={fakeAvregningBackendClient}>
+          <AvregningFormProvider behandlingId={1}>
+            <Story />
+          </AvregningFormProvider>
+        </AvregningBackendClientContext>
+      </BehandlingProvider>
     ),
   ],
   component: AvregningProsessIndex,
@@ -49,7 +68,7 @@ export const AksjonspunktVurderFeilutbetaling8084 = () => <AvregningProsessIndex
 export const FyllAksjonspunktVurderFeilutbetaling8084: Story = {
   args: { ...vurderFeilutbetalingMock },
 
-  play: async ({ canvas }) => {
+  play: async ({ canvas, args }) => {
     await expect(canvas.getByRole('radio', { name: 'Opprett tilbakekreving, ikke send varsel' })).toBeInTheDocument();
     await expect(canvas.getByRole('radio', { name: 'Avvent samordning, ingen tilbakekreving' })).toBeInTheDocument();
     const begrunnelse = canvas.getByRole('textbox', {
@@ -62,10 +81,25 @@ export const FyllAksjonspunktVurderFeilutbetaling8084: Story = {
     await userEvent.click(fritekst);
     await userEvent.type(fritekst, 'vi skal ha tilbake penga våre!!{enter}{enter}hilsen nav');
 
-    //TODO: Når bruken av window.location.reload() er fjernet kan vi teste at bekreftAksjonspunktVurderFeilutbetaling blir kalt
+    const oppdatering = Promise.withResolvers<BehandlingDto>();
+    refetchBehandling.mockReturnValueOnce(oppdatering.promise);
+    const bekreftKnapp = canvas.getByRole('button', { name: 'Bekreft og fortsett' });
+    await userEvent.click(bekreftKnapp);
+    await waitFor(() => expect(refetchBehandling).toHaveBeenCalledOnce());
+    await expect(bekreftKnapp).toBeDisabled();
+    await expect(oppdaterProsessStegOgFaktaPanelIUrl).not.toHaveBeenCalled();
 
-    // await userEvent.click(canvas.getByText('Bekreft og fortsett'));
-    // await expect(fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling).toHaveBeenCalledOnce();
+    const oppdatertBehandling = { ...args.behandling, versjon: assertDefined(args.behandling.versjon) + 1 };
+    oppdatering.resolve(oppdatertBehandling);
+    await waitFor(() => expect(oppdaterProsessStegOgFaktaPanelIUrl).toHaveBeenCalledWith('default', 'default'));
+    await expect(settBehandling).toHaveBeenCalledWith(oppdatertBehandling);
+    await expect(fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling).toHaveBeenCalledWith(
+      args.behandling.id,
+      args.behandling.versjon,
+      'Arbeidsgiver har oppgitt for lav inntekt i inntektsmelding',
+      TilbakekrevingVidereBehandling.OPPRETT_TILBAKEKREVING,
+      'vi skal ha tilbake penga våre!!\n\nhilsen nav',
+    );
   },
 };
 
@@ -85,17 +119,44 @@ export const VurderFeilutbetalingReadOnly: Story = {
 export const FyllAksjonspunktHøyEtterbetaling8086: Story = {
   args: { ...sjekkHøyEtterbetalingMock },
 
-  play: async ({ canvas }) => {
+  play: async ({ canvas, args }) => {
     const begrunnelse = canvas.getByRole('textbox', {
       name: 'Begrunn hvorfor du går videre med denne behandlingen.',
     });
     await userEvent.click(begrunnelse);
     await userEvent.type(begrunnelse, 'Nye inntektsopplysninger tilsier at søker har krav på etterbetalingen');
 
-    //TODO: Når bruken av window.location.reload() er fjernet kan vi teste at bekreftAksjonspunktSjekkHøyEtterbetaling blir kalt
+    await userEvent.click(canvas.getByRole('button', { name: 'Bekreft og fortsett' }));
+    await waitFor(() => expect(oppdaterProsessStegOgFaktaPanelIUrl).toHaveBeenCalledWith('default', 'default'));
+    await expect(fakeAvregningBackendClient.bekreftAksjonspunktSjekkHøyEtterbetaling).toHaveBeenCalledWith(
+      args.behandling.id,
+      args.behandling.versjon,
+      'Nye inntektsopplysninger tilsier at søker har krav på etterbetalingen',
+    );
+  },
+};
 
-    // await userEvent.click(canvas.getByText('Bekreft og fortsett'));
-    // await expect(fakeAvregningBackendClient.bekreftAksjonspunktSjekkHøyEtterbetaling).toHaveBeenCalledOnce();
+export const FeilVedLagringAvFeilutbetaling: Story = {
+  args: { ...vurderFeilutbetalingMock },
+  parameters: { test: { dangerouslyIgnoreUnhandledErrors: true } },
+  play: async ({ canvas }) => {
+    fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling.mockRejectedValueOnce(
+      new Error('Lagring feilet'),
+    );
+    const begrunnelse = canvas.getByRole('textbox', {
+      name: 'Forklar hva feilutbetalingen skyldes og valget av videre behandling',
+    });
+    await userEvent.type(begrunnelse, 'Arbeidsgiver har oppgitt for lav inntekt');
+    await userEvent.click(canvas.getByRole('radio', { name: 'Opprett tilbakekreving, ikke send varsel' }));
+    const bekreftKnapp = canvas.getByRole('button', { name: 'Bekreft og fortsett' });
+    await userEvent.click(bekreftKnapp);
+    await waitFor(() =>
+      expect(fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling).toHaveBeenCalledOnce(),
+    );
+    await waitFor(() => expect(bekreftKnapp).toBeEnabled());
+    await expect(begrunnelse).toHaveValue('Arbeidsgiver har oppgitt for lav inntekt');
+    await expect(refetchBehandling).not.toHaveBeenCalled();
+    await expect(oppdaterProsessStegOgFaktaPanelIUrl).not.toHaveBeenCalled();
   },
 };
 

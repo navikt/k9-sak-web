@@ -10,6 +10,8 @@ import type { TilbakekrevingValgDto } from '@k9-sak-web/backend/combined/kontrak
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import type { AksjonspunktDto as K9SakAksjonspunktDto } from '@k9-sak-web/backend/k9sak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 import type { AksjonspunktDto as UngSakAksjonspunktDto } from '@k9-sak-web/backend/ungsak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
+import { useBehandlingContext } from '@k9-sak-web/gui/context/BehandlingContext.js';
+import { useMutation } from '@tanstack/react-query';
 import { useContext, useEffect } from 'react';
 import FeatureTogglesContext from '../../../featuretoggles/FeatureTogglesContext';
 import ArrowBox from '../../../shared/arrowBox/ArrowBox';
@@ -75,6 +77,7 @@ export const VurderFeilutbetaling = ({
   });
   const featureToggles = useContext(FeatureTogglesContext);
   const avregningBackendClient = useAvregningBackendClient();
+  const { onAksjonspunktBekreftet } = useBehandlingContext();
   const utvidetVarseltekst = featureToggles?.UTVIDET_VARSELFELT;
   const maxLengthVarseltekst = utvidetVarseltekst ? 12000 : 1500;
 
@@ -97,30 +100,35 @@ export const VurderFeilutbetaling = ({
     window.open(URL.createObjectURL(blob), '_blank');
   };
 
+  const mutation = useMutation({
+    mutationFn: async (values: VurderFeilutbetalingFormValues) => {
+      if (!behandling.id || !behandling.versjon || !behandling.uuid) {
+        throw new Error(
+          'Utviklerfeil: Behandling ID, versjon og UUID er påkrevd for å løse aksjonspunkt. Meld fra i porten.',
+        );
+      }
+
+      const videreBehandling =
+        values.videreBehandling === OPPRETT_TILBAKE_KREVING_IKKE_SEND_VARSEL
+          ? TilbakekrevingVidereBehandling.OPPRETT_TILBAKEKREVING
+          : values.videreBehandling;
+
+      await avregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling(
+        behandling.id,
+        behandling.versjon,
+        values.begrunnelse ?? null,
+        videreBehandling,
+        values.varseltekst ?? null,
+      );
+    },
+    onSuccess: onAksjonspunktBekreftet,
+  });
+
   const submit = formMethods.handleSubmit(async values => {
     if (readOnly) {
       return;
     }
-    if (!behandling.id || !behandling.versjon || !behandling.uuid) {
-      throw new Error(
-        'Utviklerfeil: Behandling ID, versjon og UUID er påkrevd for å løse aksjonspunkt. Meld fra i porten.',
-      );
-    }
-
-    const videreBehandling =
-      values.videreBehandling === OPPRETT_TILBAKE_KREVING_IKKE_SEND_VARSEL
-        ? TilbakekrevingVidereBehandling.OPPRETT_TILBAKEKREVING
-        : values.videreBehandling;
-
-    await avregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling(
-      behandling.id,
-      behandling.versjon,
-      values.begrunnelse ?? null,
-      videreBehandling,
-      values.varseltekst ?? null,
-    );
-    /// trenger polling
-    window.location.reload();
+    await mutation.mutateAsync(values);
   });
 
   return (
