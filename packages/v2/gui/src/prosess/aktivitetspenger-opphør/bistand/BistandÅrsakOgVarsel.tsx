@@ -33,10 +33,17 @@ const kildeLabels: Record<BistandsavklaringKildeType, string> = {
 };
 
 const bistandOpphørsårsaker = [
-  { value: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID, label: 'Har kommet i jobb' },
+  {
+    value: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
+    label: 'Har kommet i jobb, og har ikke lenger behov for bistand',
+  },
   {
     value: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_UTDANNING,
-    label: 'Har startet i utdanning som ikke er et arbeidsmarkedstiltak',
+    label: 'Har startet i utdanning, og har ikke lenger behov for bistand',
+  },
+  {
+    value: BistandsvilkårIkkeOppfyltÅrsak.ANNET,
+    label: 'Annen årsak',
   },
 ] satisfies { value: BistandsvilkårIkkeOppfyltÅrsak; label: string }[];
 
