@@ -6,4 +6,7 @@ export interface DokumenterApi extends BackendTilhørighet {
     behandlingUuid: string,
     signal?: AbortSignal,
   ): Promise<VurderingPerPeriode>;
+
+  // Lenken inneholder en kortlevd kode som gir tilgang til fødselsnummeret. Ikke logg eller lagre den.
+  hentModiaLenke(saksnummer: string): Promise<string>;
 }

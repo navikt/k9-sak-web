@@ -1,7 +1,7 @@
 import { k9_kodeverk_dokument_Kommunikasjonsretning as Kommunikasjonsretning } from '@k9-sak-web/backend/k9sak/generated/types.js';
 import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, screen, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import DokumenterSakIndex from './DokumenterSakIndex';
 import { withQueryClientProvider } from '../../storybook/decorators/withQueryClientProvider.js';
 import withK9Kodeverkoppslag from '../../storybook/decorators/withK9Kodeverkoppslag.js';
@@ -177,14 +177,65 @@ export const UtenDokumentgrupper: Story = {
   render,
 };
 
-export const SeModiaViserAdvarsel: Story = {
+const lagFakeFane = () => ({ opener: window as Window | null, location: { replace: fn() }, close: fn() });
+
+export const SeModiaÅpnerLenkeMedKode: Story = {
   args: { ...defaultArgs, documents: dokumenter },
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: /Se Modia/ }));
-    const dialog = await screen.findByRole('dialog', { name: 'Modia kan vise feil person' });
-    await expect(within(dialog).getByRole('button', { name: /Gå til Modia/ })).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Avbryt' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    const fane = lagFakeFane();
+    const windowOpen = spyOn(window, 'open').mockReturnValue(fane as unknown as Window);
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: /Se Modia/ }));
+      await waitFor(() =>
+        expect(fane.location.replace).toHaveBeenCalledWith(
+          'https://modiapersonoversikt.intern.dev.nav.no/?sokFnrCode=fake-kode',
+        ),
+      );
+      await expect(windowOpen).toHaveBeenCalledWith('', '_blank');
+      await expect(fane.opener).toBeNull();
+      await expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    } finally {
+      windowOpen.mockRestore();
+    }
+  },
+  render,
+};
+
+export const SeModiaViserAdvarselNårLenkeFeiler: Story = {
+  args: { ...defaultArgs, documents: dokumenter },
+  decorators: [withFakeDokumenterApi(undefined, () => Promise.reject(new Error('Feil fra modiacontextholder')))],
+  play: async ({ canvas }) => {
+    const fane = lagFakeFane();
+    const windowOpen = spyOn(window, 'open').mockReturnValue(fane as unknown as Window);
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: /Se Modia/ }));
+      const dialog = await screen.findByRole('dialog', { name: 'Modia kan vise feil person' });
+      await expect(fane.close).toHaveBeenCalled();
+      await expect(fane.location.replace).not.toHaveBeenCalled();
+      const gåTilModia = within(dialog).getByRole('button', { name: /Gå til Modia/ });
+      await expect(gåTilModia.getAttribute('href')).not.toContain(fagsak.person.personnummer);
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Avbryt' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    } finally {
+      windowOpen.mockRestore();
+    }
+  },
+  render,
+};
+
+export const SeModiaViserAdvarselNårFanenBlokkeres: Story = {
+  args: { ...defaultArgs, documents: dokumenter },
+  play: async ({ canvas }) => {
+    const windowOpen = spyOn(window, 'open').mockReturnValue(null);
+    try {
+      await userEvent.click(canvas.getByRole('button', { name: /Se Modia/ }));
+      const dialog = await screen.findByRole('dialog', { name: 'Modia kan vise feil person' });
+      await expect(within(dialog).getByRole('button', { name: /Gå til Modia/ })).toBeInTheDocument();
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Avbryt' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    } finally {
+      windowOpen.mockRestore();
+    }
   },
   render,
 };

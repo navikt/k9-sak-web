@@ -21,7 +21,7 @@ import {
   UNSAFE_Combobox,
 } from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
-import { useContext, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9KodeverkoppslagContext';
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
 import { DokumenterApiContext } from '../api/DokumenterApiContext.js';
@@ -87,47 +87,89 @@ const getModiaPath = () => {
   return '#';
 };
 
-// Midlertidig: Modia ignorerer fnr i URL-en (navikt/modiapersonoversikt#3756) og åpner aktiv bruker fra contextholder.
-const ModiaLenke = ({ fødselsnummer }: { fødselsnummer?: string }) => {
-  const [open, setOpen] = useState(false);
+const erHttpsUrl = (url: string) => {
+  try {
+    return new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+// Backend lager lenke med en kortlevd kode i stedet for fnr. Feiler det, viser vi advarselen, siden Modia da åpner
+// personen som allerede er aktiv i contextholder (navikt/modiapersonoversikt#3756).
+const ModiaLenke = ({ saksnummer, fødselsnummer }: { saksnummer: number; fødselsnummer?: string }) => {
+  const api = useContext(DokumenterApiContext);
+  const lenkeRef = useRef<HTMLButtonElement>(null);
+  const [visAdvarsel, setVisAdvarsel] = useState(false);
+  const [henterLenke, setHenterLenke] = useState(false);
+
+  const åpneModia = async () => {
+    if (henterLenke) {
+      return;
+    }
+    if (!api) {
+      setVisAdvarsel(true);
+      return;
+    }
+    // Fanen må åpnes synkront i klikket, ellers blokkeres den av nettleseren
+    const fane = window.open('', '_blank');
+    if (!fane) {
+      setVisAdvarsel(true);
+      return;
+    }
+    fane.opener = null;
+    setHenterLenke(true);
+    try {
+      const url = await api.hentModiaLenke(String(saksnummer));
+      if (!erHttpsUrl(url)) {
+        throw new Error('Ugyldig Modia-lenke');
+      }
+      fane.location.replace(url);
+    } catch {
+      fane.close();
+      setVisAdvarsel(true);
+    } finally {
+      setHenterLenke(false);
+    }
+  };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger>
-        <Link as="button" className={styles.modiaLink}>
-          <span>Se Modia</span>
-          <img alt="Ekstern lenke" className="ml-2 mb-1" src={eksternLinkImageUrl} />
-        </Link>
-      </Dialog.Trigger>
-      <Dialog.Popup width="small">
-        <Dialog.Header>
-          <Dialog.Title>Modia kan vise feil person</Dialog.Title>
-        </Dialog.Header>
-        <Dialog.Body>
-          <BodyLong spacing>
-            Modia åpner personen som allerede er valgt der, ikke nødvendigvis personen i denne saken. Søk opp personen
-            på nytt i Modia før du går videre.
-          </BodyLong>
-          {fødselsnummer && <CopyButton copyText={fødselsnummer} text="Kopier søkers ID" size="small" />}
-        </Dialog.Body>
-        <Dialog.Footer>
-          <Dialog.CloseTrigger>
-            <Button variant="secondary">Avbryt</Button>
-          </Dialog.CloseTrigger>
-          <Button
-            as="a"
-            href={getModiaPath()}
-            target="_blank"
-            rel="noopener noreferrer"
-            icon={<ExternalLinkIcon title="åpnes i ny fane" />}
-            iconPosition="right"
-            onClick={() => setOpen(false)}
-          >
-            Gå til Modia
-          </Button>
-        </Dialog.Footer>
-      </Dialog.Popup>
-    </Dialog>
+    <>
+      <Link ref={lenkeRef} as="button" className={styles.modiaLink} onClick={åpneModia} aria-busy={henterLenke}>
+        <span>Se Modia</span>
+        <img alt="Ekstern lenke" className="ml-2 mb-1" src={eksternLinkImageUrl} />
+      </Link>
+      <Dialog open={visAdvarsel} onOpenChange={setVisAdvarsel}>
+        <Dialog.Popup width="small" returnFocusTo={lenkeRef}>
+          <Dialog.Header>
+            <Dialog.Title>Modia kan vise feil person</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body>
+            <BodyLong spacing>
+              Vi klarte ikke å åpne personen direkte. Modia åpner personen som allerede er valgt der, ikke nødvendigvis
+              personen i denne saken. Søk opp personen på nytt i Modia før du går videre.
+            </BodyLong>
+            {fødselsnummer && <CopyButton copyText={fødselsnummer} text="Kopier søkers ID" size="small" />}
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Dialog.CloseTrigger>
+              <Button variant="secondary">Avbryt</Button>
+            </Dialog.CloseTrigger>
+            <Button
+              as="a"
+              href={getModiaPath()}
+              target="_blank"
+              rel="noopener noreferrer"
+              icon={<ExternalLinkIcon title="åpnes i ny fane" />}
+              iconPosition="right"
+              onClick={() => setVisAdvarsel(false)}
+            >
+              Gå til Modia
+            </Button>
+          </Dialog.Footer>
+        </Dialog.Popup>
+      </Dialog>
+    </>
   );
 };
 
@@ -246,7 +288,7 @@ const DocumentList = ({
     return (
       <>
         <div className={styles.controlsContainer}>
-          <ModiaLenke fødselsnummer={fagsakPerson?.personnummer} />
+          <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} />
         </div>
         <BodyShort size="small" className={styles.noDocuments} data-testid="no-documents">
           Det finnes ingen dokumenter på saken
@@ -289,7 +331,7 @@ const DocumentList = ({
             placeholder="Alle dokumenttyper"
           />
         </HStack>
-        <ModiaLenke fødselsnummer={fagsakPerson?.personnummer} />
+        <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} />
       </div>
       <Table className="w-full">
         <Table.Header>
