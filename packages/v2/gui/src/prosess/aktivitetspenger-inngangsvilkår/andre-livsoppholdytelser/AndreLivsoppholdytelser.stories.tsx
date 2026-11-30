@@ -157,7 +157,7 @@ export const ApentAksjonspunktPaaVent: Story = {
 
     await step('viser advarselen for et åpent aksjonspunkt på vent', async () => {
       await expect(
-        canvas.getByText('Vurder om søker har andre livsoppholdsytelser på virkningstidspunktet.'),
+        await canvas.findByText('Vurder om søker har andre livsoppholdsytelser på virkningstidspunktet.'),
       ).toBeInTheDocument();
     });
 

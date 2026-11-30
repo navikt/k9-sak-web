@@ -67,6 +67,7 @@ export const IkkeVurdertILesemodus: Story = {
     selectedItemId: '2',
     readOnly: true,
     skjulIkkeVurdertILesemodus: true,
+    children: () => <p>Innhold her</p>,
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
