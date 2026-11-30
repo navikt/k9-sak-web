@@ -1,6 +1,6 @@
 ---
 name: storybook
-description: 'Storybook stories and tests for v2 components: test value, story placement, fake API decorators, kodeverk and feature toggle decorators, play tests vs React Testing Library vs Vitest. USE FOR: writing or reviewing tests and *.stories.tsx, deciding whether a test adds value, tester som kopierer koden, withFake<Feature>Api decorators, mocking backend data in stories, replacing RTL tests when migrating. DO NOT USE FOR: the backend client itself (use backend-client) or queries in components (use data-fetching).'
+description: 'Storybook stories and tests for v2 components: test value, story placement, fake API decorators, kodeverk and feature toggle decorators, play tests vs React Testing Library vs Vitest. USE FOR: writing or reviewing tests and *.stories.tsx, deciding whether a test adds value, avoiding tests that duplicate implementation, withFake<Feature>Api decorators, mocking backend data in stories, replacing RTL tests when migrating. DO NOT USE FOR: the backend client itself (use backend-client) or queries in components (use data-fetching).'
 ---
 
 # Storybook and tests
