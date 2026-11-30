@@ -14,7 +14,6 @@ import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9Kodeverkop
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
 import { DokumenterApiContext } from '../api/DokumenterApiContext.js';
 import { inntektsmeldingerIBrukQueryOptions } from '../api/dokumenterQueryOptions.js';
-import type { FagsakPerson } from '../types/FagsakPerson';
 import styles from './documentList.module.css';
 import arrowLeftPurpleImageUrl from './icons/arrow_left_purple.svg';
 import eksternLinkImageUrl from './icons/ekstern_link_pil_boks.svg';
@@ -64,13 +63,13 @@ const modiaDevHosts = new Set(['k9.intern.dev.nav.no', 'ung.intern.dev.nav.no', 
 
 const modiaProdHosts = new Set(['k9.intern.nav.no', 'ung.intern.nav.no', 'aktivitetspenger.intern.nav.no']);
 
-const getModiaPath = (fødselsnummer?: string) => {
+const getModiaPath = () => {
   const { host } = window.location;
   if (modiaDevHosts.has(host)) {
-    return `https://app-q1.adeo.no/modiapersonoversikt/person/${fødselsnummer}/meldinger/`;
+    return `https://modiapersonoversikt.intern.dev.nav.no/new`;
   }
   if (modiaProdHosts.has(host)) {
-    return `https://app.adeo.no/modiapersonoversikt/person/${fødselsnummer}/meldinger/`;
+    return `https://modiapersonoversikt.intern.nav.no/`;
   }
   return '#';
 };
@@ -78,7 +77,6 @@ const getModiaPath = (fødselsnummer?: string) => {
 interface OwnProps {
   documents: DokumentDto[];
   behandlingId?: number;
-  fagsakPerson?: FagsakPerson;
   saksnummer: number;
   behandlingUuid: string;
   sakstype: FagsakYtelsesType;
@@ -101,7 +99,6 @@ interface DokumentTypeOption {
 const DocumentList = ({
   documents,
   behandlingId,
-  fagsakPerson,
   saksnummer,
   behandlingUuid,
   sakstype,
@@ -187,12 +184,7 @@ const DocumentList = ({
   );
 
   const ModiaLenke = () => (
-    <Link
-      target="_blank"
-      rel="noopener noreferrer"
-      className={styles.modiaLink}
-      href={getModiaPath(fagsakPerson?.personnummer)}
-    >
+    <Link target="_blank" rel="noopener noreferrer" className={styles.modiaLink} href={getModiaPath()}>
       <span>Se Modia</span>
       <img alt="Ekstern lenke" className="ml-2 mb-1" src={eksternLinkImageUrl} />
     </Link>

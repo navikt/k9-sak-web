@@ -22,7 +22,6 @@ const DokumenterSakIndex = ({
   <DocumentList
     documents={documents}
     behandlingId={behandlingId}
-    fagsakPerson={fagsak.person}
     saksnummer={saksnummer}
     behandlingUuid={behandlingUuid}
     sakstype={fagsak?.sakstype}
