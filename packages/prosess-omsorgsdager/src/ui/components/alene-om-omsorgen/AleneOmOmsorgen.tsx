@@ -45,6 +45,7 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
   aksjonspunktLost,
   lesemodus,
   fraDatoFraVilkar,
+  fraDatoFraSoknad,
   informasjonTilLesemodus,
   vedtakFattetVilkarOppfylt,
   erBehandlingstypeRevurdering,
@@ -157,7 +158,8 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
       {lesemodus && !åpenForRedigering && !vedtakFattetVilkarOppfylt && (
         <>
           <AleneOmOmsorgenLesemodus
-            fraDatoFraSoknad={fraDatoFraVilkar}
+            fraDatoFraVilkar={fraDatoFraVilkar}
+            fraDatoFraSoknad={fraDatoFraSoknad}
             informasjonTilLesemodus={informasjonTilLesemodus}
             harAksjonspunktBlivitLostTidligare={aksjonspunktLost}
             åpneForRedigereInformasjon={() => setValue('åpenForRedigering', true)}
@@ -182,6 +184,7 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
           <OpplysningerFraSoknad
             periodeTekst="Fra dato oppgitt"
             periode={formatereDatoTilLesemodus(fraDatoFraVilkar)}
+            fraDatoFraSoknad={fraDatoFraSoknad ? formatereDatoTilLesemodus(fraDatoFraSoknad) : 'Ikke oppgitt'}
           />
 
           <FormProvider {...methods}>

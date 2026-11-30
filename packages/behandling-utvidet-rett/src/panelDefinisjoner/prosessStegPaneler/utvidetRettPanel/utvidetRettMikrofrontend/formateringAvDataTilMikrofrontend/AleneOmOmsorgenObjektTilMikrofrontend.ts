@@ -116,6 +116,7 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
         lesemodus,
         aksjonspunktLost,
         fraDatoFraVilkar: periode.periode.fom,
+        fraDatoFraSoknad: soknad.søknadsperiode?.fom,
         vedtakFattetVilkarOppfylt: skalVilkarsUtfallVises,
         erBehandlingstypeRevurdering: erBehandlingRevurdering,
         informasjonOmVilkar: generereInfoForVurdertVilkar(
@@ -150,6 +151,7 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
         behandlingsID: behandling.id.toString(),
         aksjonspunktLost: false,
         fraDatoFraVilkar: periode.periode.fom,
+        fraDatoFraSoknad: soknad.søknadsperiode?.fom,
         vedtakFattetVilkarOppfylt: true,
         erBehandlingstypeRevurdering: erBehandlingRevurdering,
         informasjonOmVilkar: generereInfoForVurdertVilkar(true, vilkar, '', 'Utvidet Rett', periode),
