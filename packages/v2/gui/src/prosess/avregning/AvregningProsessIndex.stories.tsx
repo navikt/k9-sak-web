@@ -41,8 +41,7 @@ const simuleringMedFlereMottakere: DetaljertSimuleringResultatDto = {
 
 const lagUtførtAvregningAksjonspunkt = (
   definisjon:
-    | typeof AksjonspunktDefinisjon.VURDER_FEILUTBETALING
-    | typeof AksjonspunktDefinisjon.SJEKK_HØY_ETTERBETALING,
+    typeof AksjonspunktDefinisjon.VURDER_FEILUTBETALING | typeof AksjonspunktDefinisjon.SJEKK_HØY_ETTERBETALING,
   begrunnelse: string,
 ): AksjonspunktDto => ({
   aksjonspunktType: 'MANU',
@@ -72,11 +71,26 @@ const vurderFeilutbetalingUtførtMock = {
 const sjekkHøyEtterbetalingUtførtMock = {
   ...sjekkHøyEtterbetalingMock,
   aksjonspunkter: [
-    lagUtførtAvregningAksjonspunkt(
-      AksjonspunktDefinisjon.SJEKK_HØY_ETTERBETALING,
-      'Kontrollert høy etterbetaling.',
-    ),
+    lagUtførtAvregningAksjonspunkt(AksjonspunktDefinisjon.SJEKK_HØY_ETTERBETALING, 'Kontrollert høy etterbetaling.'),
   ],
+};
+
+const simuleringRespons = vurderFeilutbetalingMock.simuleringResultat;
+if (!simuleringRespons) {
+  throw new Error('Testdata må inneholde simulering.');
+}
+
+const resultatMedInntrekk = {
+  ...simuleringRespons.simuleringResultat,
+  sumEtterbetaling: 1000,
+  sumFeilutbetaling: 0,
+  sumInntrekk: -2000,
+};
+const resultatUtenInntrekk = {
+  ...simuleringRespons.simuleringResultat,
+  sumEtterbetaling: 3000,
+  sumFeilutbetaling: -2000,
+  sumInntrekk: 0,
 };
 
 const meta = {
@@ -162,9 +176,7 @@ export const VarseltekstSendesIkkeNårVarselErAv: Story = {
     await expect(canvas.queryByRole('textbox', { name: 'Fritekst i varselet' })).not.toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole('radio', { name: 'Opprett tilbakekreving, send varsel' }));
-    await expect(canvas.getByRole('textbox', { name: 'Fritekst i varselet' })).toHaveValue(
-      'Varselutkast som beholdes',
-    );
+    await expect(canvas.getByRole('textbox', { name: 'Fritekst i varselet' })).toHaveValue('Varselutkast som beholdes');
     await userEvent.click(canvas.getByRole('radio', { name: 'Opprett tilbakekreving, ikke send varsel' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Bekreft og fortsett' }));
 
@@ -384,5 +396,52 @@ export const ApenTilbakekrevingsbehandling: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/Det foreligger en åpen tilbakekrevingsbehandling/)).toBeInTheDocument();
   },
+};
+
+export const SimuleringMedInntrekk: Story = {
+  args: {
+    ...vurderFeilutbetalingMock,
+    aksjonspunkter: [],
+    simuleringResultat: {
+      simuleringResultat: resultatMedInntrekk,
+      simuleringResultatUtenInntrekk: resultatUtenInntrekk,
+      slåttAvInntrekk: false,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('1 000')).toBeInTheDocument();
+    await expect(canvas.getByText('Inntrekk:')).toHaveTextContent('Inntrekk:−2 000');
+    await expect(canvas.queryByText('3 000')).not.toBeInTheDocument();
+  },
+};
+
+export const SimuleringMedAvslåttInntrekk: Story = {
+  args: {
+    ...vurderFeilutbetalingMock,
+    aksjonspunkter: [],
+    simuleringResultat: {
+      ...simuleringRespons,
+      simuleringResultat: resultatUtenInntrekk,
+      slåttAvInntrekk: true,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('3 000')).toBeInTheDocument();
+    await expect(canvas.getByText('−2 000')).toBeInTheDocument();
+    await expect(canvas.getByText('Inntrekk:')).toHaveTextContent('Inntrekk:0');
+    await expect(canvas.queryByText('1 000')).not.toBeInTheDocument();
+  },
+};
+export const SimuleringMedAvslåttInntrekkOgBeggeResultater: Story = {
+  args: {
+    ...vurderFeilutbetalingMock,
+    aksjonspunkter: [],
+    simuleringResultat: {
+      simuleringResultat: resultatMedInntrekk,
+      simuleringResultatUtenInntrekk: resultatUtenInntrekk,
+      slåttAvInntrekk: true,
+    },
+  },
+  play: SimuleringMedAvslåttInntrekk.play,
 };
 export default meta;
