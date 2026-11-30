@@ -25,11 +25,10 @@ interface OwnProps {
 }
 
 const finnRelevantVilkarperiode = (vilkar: Vilkar): Vilkarperiode | undefined => {
-  const perioderForBehandlingen = vilkar?.perioder.some(p => p.vurderesIBehandlingen !== undefined)
-    ? vilkar.perioder.filter(p => p.vurderesIBehandlingen)
-    : vilkar?.perioder;
-  const uvurdertPeriode = perioderForBehandlingen?.find(p => p.vilkarStatus.kode === vilkarUtfallType.IKKE_VURDERT);
-  const sistePeriode = perioderForBehandlingen?.at(-1);
+  const perioderForBehandlingen = vilkar?.perioder.filter(p => p.vurderesIBehandlingen);
+  const relevantePerioder = perioderForBehandlingen?.length ? perioderForBehandlingen : vilkar?.perioder;
+  const uvurdertPeriode = relevantePerioder?.find(p => p.vilkarStatus.kode === vilkarUtfallType.IKKE_VURDERT);
+  const sistePeriode = relevantePerioder?.at(-1);
 
   return uvurdertPeriode ?? sistePeriode;
 };
