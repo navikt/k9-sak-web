@@ -6,6 +6,7 @@ export interface AleneOmOmsorgenProps {
   lesemodus?: boolean;
   aksjonspunktLost: boolean;
   fraDatoFraVilkar: string;
+  fraDatoFraSoknad?: string;
   informasjonTilLesemodus?: AleneOmOmsorgenAksjonspunktObjekt;
   vedtakFattetVilkarOppfylt: boolean;
   erBehandlingstypeRevurdering: boolean;
