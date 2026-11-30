@@ -669,12 +669,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@editorjs/paragraph@npm:2.11.7":
-  version: 2.11.7
-  resolution: "@editorjs/paragraph@npm:2.11.7"
+"@editorjs/paragraph@npm:2.11.8":
+  version: 2.11.8
+  resolution: "@editorjs/paragraph@npm:2.11.8"
   dependencies:
     "@codexteam/icons": "npm:^0.0.4"
-  checksum: 10/06f7f6ed3c162be011c2ca0e0a2e9d8f712779c1532dab65f43f81f53c02060af324948884ad62d6ea4d577e7c538280ddb100b49a68726d81c74d779248ea71
+  checksum: 10/92b52bddb4b4b887b5b7263532f87d7c8b89af32578b3e56a98b9ae7ddf2122622121257748dc4c002ea1de8a3b03126640e5aab0752f2c96c48ffb977589a85
   languageName: node
   linkType: hard
 
@@ -1240,7 +1240,7 @@ __metadata:
     "@fpsak-frontend/shared-components": "npm:1.0.0"
     "@fpsak-frontend/utils": "workspace:^"
     "@k9-sak-web/types": "workspace:^"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/ds-react": "npm:8.23.2"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     date-fns: "npm:4.4.0"
@@ -1277,8 +1277,8 @@ __metadata:
     "@fpsak-frontend/shared-components": "npm:1.0.0"
     "@fpsak-frontend/utils": "npm:1.0.0"
     "@fpsak-frontend/utils-test": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-plattform-komponenter": "npm:14.0.3"
     "@navikt/ft-utils": "npm:8.0.3"
     "@types/react": "npm:19.3.0"
@@ -1459,7 +1459,7 @@ __metadata:
     "@editorjs/editorjs": "npm:2.31.7"
     "@editorjs/header": "npm:2.8.9"
     "@editorjs/list": "npm:2.0.9"
-    "@editorjs/paragraph": "npm:2.11.7"
+    "@editorjs/paragraph": "npm:2.11.8"
     "@fpsak-frontend/form": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
     "@fpsak-frontend/shared-components": "npm:1.0.0"
@@ -1492,7 +1492,7 @@ __metadata:
     "@fpsak-frontend/utils": "npm:1.0.0"
     "@fpsak-frontend/utils-test": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/ds-react": "npm:8.23.2"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     classnames: "npm:2.5.1"
@@ -1540,9 +1540,9 @@ __metadata:
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
     "@k9-sak-web/konstanter": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-css": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-form-hooks": "npm:14.1.4"
     "@navikt/ft-form-validators": "npm:8.0.3"
     "@navikt/ft-plattform-komponenter": "npm:14.0.3"
@@ -2319,7 +2319,7 @@ __metadata:
   resolution: "@k9-sak-web/backend@workspace:packages/v2/backend"
   dependencies:
     "@navikt/k9-klage-typescript-client": "npm:3.1.20261021094520"
-    "@navikt/k9-sak-typescript-client": "npm:^3.0.20261118093636"
+    "@navikt/k9-sak-typescript-client": "npm:^3.0.20261126130117"
     "@navikt/k9-tilbake-typescript-client": "npm:1.1.20261125153555"
     "@navikt/ung-sak-typescript-client": "npm:2.0.20261130125033"
     "@navikt/ung-tilbake-typescript-client": "npm:3.0.20261119102704"
@@ -2378,8 +2378,8 @@ __metadata:
     "@k9-sak-web/modal-sett-pa-vent": "npm:1.0.0"
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-plattform-komponenter": "npm:14.0.3"
     "@navikt/ft-prosess-beregningsgrunnlag": "npm:15.1.4"
     "@navikt/ft-utils": "npm:8.0.3"
@@ -2412,9 +2412,9 @@ __metadata:
     "@k9-sak-web/rest-api": "npm:1.0.0"
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-css": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-fakta-beregning": "npm:16.1.4"
     "@navikt/ft-form-hooks": "npm:14.1.4"
     "@navikt/ft-form-validators": "npm:8.0.3"
@@ -2491,9 +2491,9 @@ __metadata:
     "@k9-sak-web/rest-api": "npm:1.0.0"
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-css": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-fakta-beregning": "npm:16.1.4"
     "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:18.1.4"
     "@navikt/ft-form-hooks": "npm:14.1.4"
@@ -2537,9 +2537,9 @@ __metadata:
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/sak-app": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-css": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-fakta-beregning": "npm:16.1.4"
     "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:18.1.4"
     "@navikt/ft-form-hooks": "npm:14.1.4"
@@ -2580,9 +2580,9 @@ __metadata:
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/sak-app": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-css": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-fakta-beregning": "npm:16.1.4"
     "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:18.1.4"
     "@navikt/ft-form-hooks": "npm:14.1.4"
@@ -2627,9 +2627,9 @@ __metadata:
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/sak-app": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-css": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-fakta-beregning": "npm:16.1.4"
     "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:18.1.4"
     "@navikt/ft-form-hooks": "npm:14.1.4"
@@ -2663,9 +2663,9 @@ __metadata:
     "@k9-sak-web/rest-api": "npm:1.0.0"
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-css": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-form-hooks": "npm:14.1.4"
     "@navikt/ft-form-validators": "npm:8.0.3"
     "@navikt/ft-prosess-tilbakekreving-foreldelse": "npm:12.1.4"
@@ -2696,9 +2696,9 @@ __metadata:
     "@k9-sak-web/rest-api": "npm:1.0.0"
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-css": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-form-hooks": "npm:14.1.4"
     "@navikt/ft-form-validators": "npm:8.0.3"
     "@navikt/ft-prosess-tilbakekreving-foreldelse": "npm:12.1.4"
@@ -2816,9 +2816,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@k9-sak-web/fakta-etablert-tilsyn@workspace:packages/fakta-etablert-tilsyn"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
     "@navikt/ds-icons": "npm:3.4.3"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-plattform-komponenter": "npm:14.0.3"
     "@navikt/ft-utils": "npm:8.0.3"
     "@types/react": "npm:19.3.0"
@@ -2837,10 +2837,10 @@ __metadata:
   dependencies:
     "@fpsak-frontend/form": "npm:1.0.0"
     "@k9-sak-web/gui": "workspace:^"
-    "@navikt/aksel-icons": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
     "@navikt/diagnosekoder": "npm:1.2026.0"
     "@navikt/ds-icons": "npm:3.4.3"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-form-validators": "npm:8.0.3"
     "@navikt/ft-plattform-komponenter": "npm:14.0.3"
     "@navikt/ft-utils": "npm:8.0.3"
@@ -2860,7 +2860,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@k9-sak-web/fakta-om-barnet@workspace:packages/fakta-om-barnet"
   dependencies:
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/ds-react": "npm:8.23.2"
     "@types/react": "npm:19.3.0"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
@@ -2872,9 +2872,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@k9-sak-web/fakta-omsorgen-for@workspace:packages/fakta-omsorgen-for"
   dependencies:
-    "@navikt/aksel-icons": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
     "@navikt/ds-icons": "npm:3.4.3"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/fnrvalidator": "npm:2.2.1"
     "@navikt/ft-plattform-komponenter": "npm:14.0.3"
     "@navikt/ft-utils": "npm:8.0.3"
@@ -2908,15 +2908,15 @@ __metadata:
     "@editorjs/editorjs": "npm:2.31.7"
     "@editorjs/header": "npm:2.8.9"
     "@editorjs/list": "npm:2.0.9"
-    "@editorjs/paragraph": "npm:2.11.7"
+    "@editorjs/paragraph": "npm:2.11.8"
     "@hookform/error-message": "npm:2.0.1"
     "@hookform/resolvers": "npm:7.0.9"
     "@k9-sak-web/backend": "workspace:^"
     "@k9-sak-web/lib": "workspace:^"
     "@nais/apm": "npm:0.7.3"
-    "@navikt/aksel-icons": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
     "@navikt/diagnosekoder": "npm:1.2026.0"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-form-hooks": "npm:14.1.4"
     "@navikt/ft-form-validators": "npm:8.0.3"
     "@navikt/ft-types": "npm:8.0.3"
@@ -3023,7 +3023,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@k9-sak-web/prosess-omsorgsdager@workspace:packages/prosess-omsorgsdager"
   dependencies:
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/ds-react": "npm:8.23.2"
     "@types/react": "npm:19.3.0"
     classnames: "npm:2.5.1"
     dayjs: "npm:1.11.23"
@@ -3062,8 +3062,8 @@ __metadata:
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
     "@fpsak-frontend/shared-components": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-form-hooks": "npm:14.1.4"
     "@navikt/ft-form-validators": "npm:8.0.3"
     "@navikt/ft-ui-komponenter": "npm:10.0.4"
@@ -3120,9 +3120,9 @@ __metadata:
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
     "@nais/apm": "npm:0.7.3"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-css": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-fakta-beregning": "npm:16.1.4"
     "@navikt/ft-form-hooks": "npm:14.1.4"
     "@navikt/ft-form-validators": "npm:8.0.3"
@@ -3170,8 +3170,8 @@ __metadata:
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
     "@nais/apm": "npm:0.7.3"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-form-hooks": "npm:14.1.4"
     "@navikt/ft-plattform-komponenter": "npm:14.0.3"
     "@navikt/ft-ui-komponenter": "npm:10.0.4"
@@ -3297,14 +3297,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@navikt/aksel-icons@npm:8.23.1":
-  version: 8.23.1
-  resolution: "@navikt/aksel-icons@npm:8.23.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Faksel-icons%2F8.23.1%2F79d51d70ed84fed0c7193a47b634fc9752344214"
-  checksum: 10/fa06792b1aba0c142c4cf37d00c5897497e35471f2c40a3f18631bc1293ce197e743f150b07ed0dd86ca7a999825238c714865d9bd14811e0f6f51b41bd1bf4a
-  languageName: node
-  linkType: hard
-
-"@navikt/aksel-icons@npm:^8.23.1":
+"@navikt/aksel-icons@npm:8.23.2, @navikt/aksel-icons@npm:^8.23.2":
   version: 8.23.2
   resolution: "@navikt/aksel-icons@npm:8.23.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Faksel-icons%2F8.23.2%2F5e08ff39bcc83b9c5da45941c483c4b2b485b0a2"
   checksum: 10/09d3ddf81aa01e804b6d03d2a302622a4a6b23d5c182e081ecacec07cff9cd45f0f917e27808e809663fe68c7eb8756c17fcdbb39c674fbddb36db9f22011b79
@@ -3318,10 +3311,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@navikt/ds-css@npm:8.23.1":
-  version: 8.23.1
-  resolution: "@navikt/ds-css@npm:8.23.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-css%2F8.23.1%2F6bde9b8856d4a733e02df5fca8d034fc0551e687"
-  checksum: 10/89d5ff999310ac972b2401c150574af4159e19ec2007cbc7f3d661418e4bcc580c19234c6901c86330925f9d75d4c60e1b84e588d40b8631336da2ff23477082
+"@navikt/ds-css@npm:8.23.2":
+  version: 8.23.2
+  resolution: "@navikt/ds-css@npm:8.23.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-css%2F8.23.2%2F33564fb91d614933a702d75f70301ef0139a1885"
+  checksum: 10/48a70007390be72217d3da3e06dd6e8012a21c478264ce4f3f8d88d4f072038154c94703c85acaeeb2b40dc3a5a10caeef07a09fdc4e6a510f0a3f3049e285e1
   languageName: node
   linkType: hard
 
@@ -3335,32 +3328,32 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@navikt/ds-react@npm:8.23.1":
-  version: 8.23.1
-  resolution: "@navikt/ds-react@npm:8.23.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-react%2F8.23.1%2F3542d53cf505c65151bd2a89090b2d7200c73f0d"
+"@navikt/ds-react@npm:8.23.2":
+  version: 8.23.2
+  resolution: "@navikt/ds-react@npm:8.23.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-react%2F8.23.2%2F7a0cf077cc0520434f86189286111d2c95e44555"
   dependencies:
     "@floating-ui/react": "npm:0.27.20"
     "@floating-ui/react-dom": "npm:^2.1.9"
-    "@navikt/aksel-icons": "npm:^8.23.1"
-    "@navikt/ds-tokens": "npm:^8.23.1"
+    "@navikt/aksel-icons": "npm:^8.23.2"
+    "@navikt/ds-tokens": "npm:^8.23.2"
     date-fns: "npm:^4.0.0"
     react-day-picker: "npm:10.0.2"
   peerDependencies:
     "@types/react": ^17.0.30 || ^18 || ^19
     react: ^17 || ^18 || ^19
     react-dom: ^17 || ^18 || ^19
-  checksum: 10/b185c843d62bdc477db49de05e094ba3a12c1e354ae1beaa68160f32bd75fe8be73a7ae8e6f181c013474c67f8ae9e9a1bdca98033b5798542a9ac68f8f4e70e
+  checksum: 10/ff57140853b4cbecf24b7ee017936b54203298dcc846432790631f60feac27981832fb6b56b35c1741e90765c9532956832c7ef1cf078468b05decb7414b7718
   languageName: node
   linkType: hard
 
-"@navikt/ds-tailwind@npm:8.23.1":
-  version: 8.23.1
-  resolution: "@navikt/ds-tailwind@npm:8.23.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-tailwind%2F8.23.1%2F54ed1bdffd02575323869286ae61bfd7c55586e2"
-  checksum: 10/cc4d627b6bf369744fbc6a50b0f54c9cb4da7b8cfee44d5edc4dffeadeef0b4440e5c891f62447174ce04b8e0859e9e1b4476b649b85baf430e6cdeb51d12cd2
+"@navikt/ds-tailwind@npm:8.23.2":
+  version: 8.23.2
+  resolution: "@navikt/ds-tailwind@npm:8.23.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-tailwind%2F8.23.2%2F17c7c988c9c91cb17361af1b357f58c335e6f981"
+  checksum: 10/9c108d6111a66737fe30117bc72e8687242cdfd06940277ab4501478558969c7c6a4a322e194cf39e5af746bbe7fef2890b68ea5ede84e19ca60898b9877820c
   languageName: node
   linkType: hard
 
-"@navikt/ds-tokens@npm:^8.23.1":
+"@navikt/ds-tokens@npm:^8.23.2":
   version: 8.23.2
   resolution: "@navikt/ds-tokens@npm:8.23.2::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fds-tokens%2F8.23.2%2Ff81e8ca281eeb12b0ed253fb5b7ddd1683a902b5"
   checksum: 10/125c63dd438054c56fadbec4446421fe0d7eca00756ab48f60442c0e725706fca3d363f022980e1ce1a8001905be1fd0c1d15a0741970cedd992973503629967
@@ -3559,10 +3552,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@navikt/k9-sak-typescript-client@npm:^3.0.20261118093636":
-  version: 3.0.20261118093636
-  resolution: "@navikt/k9-sak-typescript-client@npm:3.0.20261118093636::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fk9-sak-typescript-client%2F3.0.20261118093636%2F4156a8747feb8f1e858d3b08de01af03704a93a9"
-  checksum: 10/80532758a8215f3db82556a7bb4a73e80a7d216a3e470b588d8059f181c955cf912fc44f992193b772a03b96138cebac7bdb60ee51cd5d0df9b35b040abff57c
+"@navikt/k9-sak-typescript-client@npm:^3.0.20261126130117":
+  version: 3.0.20261126130117
+  resolution: "@navikt/k9-sak-typescript-client@npm:3.0.20261126130117::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fk9-sak-typescript-client%2F3.0.20261126130117%2Fb04b658e1d99c7f4d5fe019fa9581029821c7a9c"
+  checksum: 10/a1d723245b64438be8c908a7af07c4c8f3b4b87c46c51f3cd1476692f6f6bdc10d45a57f3c34a0b7edbfde12cc7d65ccddbb714b7c63d5389b2cb3f3f50c4c8b
   languageName: node
   linkType: hard
 
@@ -8352,14 +8345,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-config-prettier@npm:10.1.8":
-  version: 10.1.8
-  resolution: "eslint-config-prettier@npm:10.1.8"
+"eslint-config-prettier@npm:10.1.9":
+  version: 10.1.9
+  resolution: "eslint-config-prettier@npm:10.1.9"
   peerDependencies:
     eslint: ">=7.0.0"
   bin:
     eslint-config-prettier: bin/cli.js
-  checksum: 10/03f8e6ea1a6a9b8f9eeaf7c8c52a96499ec4b275b9ded33331a6cc738ed1d56de734097dbd0091f136f0e84bc197388bd8ec22a52a4658105883f8c8b7d8921a
+  checksum: 10/f6ed0e629bc5386f4edd4242c66b62aa6752a313a4fda2a49fe0518ed83c10044c587e2ebf20b0ac989cbc2f5f9343e0427760f1420638e1474ba34ef0b90baf
   languageName: node
   linkType: hard
 
@@ -10839,10 +10832,10 @@ __metadata:
   dependencies:
     "@eslint/js": "npm:10.0.1"
     "@hookform/error-message": "npm:2.0.1"
-    "@navikt/aksel-icons": "npm:8.23.1"
-    "@navikt/ds-css": "npm:8.23.1"
-    "@navikt/ds-react": "npm:8.23.1"
-    "@navikt/ds-tailwind": "npm:8.23.1"
+    "@navikt/aksel-icons": "npm:8.23.2"
+    "@navikt/ds-css": "npm:8.23.2"
+    "@navikt/ds-react": "npm:8.23.2"
+    "@navikt/ds-tailwind": "npm:8.23.2"
     "@navikt/endringslogg": "npm:2.0.2"
     "@navikt/ft-plattform-komponenter": "npm:14.0.3"
     "@navikt/ft-utils": "npm:8.0.3"
@@ -10870,7 +10863,7 @@ __metadata:
     date-fns: "npm:4.4.0"
     dayjs: "npm:1.11.23"
     eslint: "npm:10.15.0"
-    eslint-config-prettier: "npm:10.1.8"
+    eslint-config-prettier: "npm:10.1.9"
     eslint-plugin-jsx-a11y: "npm:6.10.2"
     eslint-plugin-react: "npm:7.37.5"
     eslint-plugin-react-hooks: "npm:7.1.1"
