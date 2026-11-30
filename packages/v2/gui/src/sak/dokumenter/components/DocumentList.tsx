@@ -6,14 +6,27 @@ import {
 import { type FagsakYtelsesType, fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import type { DokumentDto } from '@k9-sak-web/backend/k9sak/kontrakt/dokument/DokumentDto.js';
 import { getBackendUrl } from '@k9-sak-web/lib/paths/paths.js';
-import { StarFillIcon } from '@navikt/aksel-icons';
-import { BodyShort, HStack, Label, Link, Table, Tooltip, UNSAFE_Combobox } from '@navikt/ds-react';
+import { ExternalLinkIcon, StarFillIcon } from '@navikt/aksel-icons';
+import {
+  BodyLong,
+  BodyShort,
+  Button,
+  CopyButton,
+  Dialog,
+  HStack,
+  Label,
+  Link,
+  Table,
+  Tooltip,
+  UNSAFE_Combobox,
+} from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
 import { useContext, useState } from 'react';
 import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9KodeverkoppslagContext';
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
 import { DokumenterApiContext } from '../api/DokumenterApiContext.js';
 import { inntektsmeldingerIBrukQueryOptions } from '../api/dokumenterQueryOptions.js';
+import type { FagsakPerson } from '../types/FagsakPerson';
 import styles from './documentList.module.css';
 import arrowLeftPurpleImageUrl from './icons/arrow_left_purple.svg';
 import eksternLinkImageUrl from './icons/ekstern_link_pil_boks.svg';
@@ -74,9 +87,54 @@ const getModiaPath = () => {
   return '#';
 };
 
+// Midlertidig: Modia ignorerer fnr i URL-en (navikt/modiapersonoversikt#3756) og åpner aktiv bruker fra contextholder.
+const ModiaLenke = ({ fødselsnummer }: { fødselsnummer?: string }) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger>
+        <Link as="button" className={styles.modiaLink}>
+          <span>Se Modia</span>
+          <img alt="Ekstern lenke" className="ml-2 mb-1" src={eksternLinkImageUrl} />
+        </Link>
+      </Dialog.Trigger>
+      <Dialog.Popup width="small">
+        <Dialog.Header>
+          <Dialog.Title>Modia kan vise feil person</Dialog.Title>
+        </Dialog.Header>
+        <Dialog.Body>
+          <BodyLong spacing>
+            Modia åpner personen som allerede er valgt der, ikke nødvendigvis personen i denne saken. Søk opp personen
+            på nytt i Modia før du går videre.
+          </BodyLong>
+          {fødselsnummer && <CopyButton copyText={fødselsnummer} text="Kopier søkers ID" size="small" />}
+        </Dialog.Body>
+        <Dialog.Footer>
+          <Dialog.CloseTrigger>
+            <Button variant="secondary">Avbryt</Button>
+          </Dialog.CloseTrigger>
+          <Button
+            as="a"
+            href={getModiaPath()}
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<ExternalLinkIcon title="åpnes i ny fane" />}
+            iconPosition="right"
+            onClick={() => setOpen(false)}
+          >
+            Gå til Modia
+          </Button>
+        </Dialog.Footer>
+      </Dialog.Popup>
+    </Dialog>
+  );
+};
+
 interface OwnProps {
   documents: DokumentDto[];
   behandlingId?: number;
+  fagsakPerson?: FagsakPerson;
   saksnummer: number;
   behandlingUuid: string;
   sakstype: FagsakYtelsesType;
@@ -103,6 +161,7 @@ const DocumentList = ({
   behandlingUuid,
   sakstype,
   visDokumentgrupper = true,
+  fagsakPerson,
 }: OwnProps) => {
   const kv = useContext(K9KodeverkoppslagContext);
   const api = useContext(DokumenterApiContext);
@@ -183,18 +242,11 @@ const DocumentList = ({
     inntektsmeldingerIBrukQueryOptions(api, behandlingUuid, erStøttetFagsakYtelseType),
   );
 
-  const ModiaLenke = () => (
-    <Link target="_blank" rel="noopener noreferrer" className={styles.modiaLink} href={getModiaPath()}>
-      <span>Se Modia</span>
-      <img alt="Ekstern lenke" className="ml-2 mb-1" src={eksternLinkImageUrl} />
-    </Link>
-  );
-
   if (documents.length === 0) {
     return (
       <>
         <div className={styles.controlsContainer}>
-          <ModiaLenke />
+          <ModiaLenke fødselsnummer={fagsakPerson?.personnummer} />
         </div>
         <BodyShort size="small" className={styles.noDocuments} data-testid="no-documents">
           Det finnes ingen dokumenter på saken
@@ -237,7 +289,7 @@ const DocumentList = ({
             placeholder="Alle dokumenttyper"
           />
         </HStack>
-        <ModiaLenke />
+        <ModiaLenke fødselsnummer={fagsakPerson?.personnummer} />
       </div>
       <Table className="w-full">
         <Table.Header>
