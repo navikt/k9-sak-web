@@ -36,6 +36,7 @@ Paneler som er fullstendig migrert – bruker v2 direkte uten feature toggle.
 - [x] `fakta/om-pleietrengende`
 - [x] `prosess/uttak-antall-dager-sluttfase`
 - [x] `prosess/avregning`
+- [x] `fakta/feilutbetaling`
 
 ---
 
@@ -46,7 +47,6 @@ Paneler som er fullstendig migrert – bruker v2 direkte uten feature toggle.
 Paneler der v1 og v2 eksisterer parallelt, styrt av feature toggle.
 
 - [ ] `fakta-direkte-overgang` → `BRUK_V2_DIREKTE_OVERGANG`
-- [ ] `fakta-feilutbetaling` → `BRUK_V2_FEILUTBETALING`
 - [ ] `prosess-tilkjent-ytelse` → `BRUK_V2_TILKJENT_YTELSE`
       I v1 bruker vi egen tidslinje, mens v2 bruker aksel sin. Dette måtte revertes da saksbehandlerne var misfornøyde med Aksel sin. Må avklares hva veien videre blir. Se tråd: https://nav-it.slack.com/archives/C02M0NEFHNZ/p1763718652362509
 - [ ] `fakta-barn-og-overfoeringsdager` (Deling av dager) → `BRUK_V2_DELING_AV_DAGER`
@@ -97,11 +97,11 @@ Ferdig
 
 ### Tier 3 — Middels
 
-| Panel                             | ~Linjer | Konsumenter           | Merknad                                         |
-| --------------------------------- | ------- | --------------------- | ----------------------------------------------- |
-| `fakta-soknadsperioder`           | 727     | 5                     | Periodeoversikt koblet til vilkår, 1 API        |
-| `fakta-opplysninger-fra-soknaden` | 1268    | 1 (frisinn)           | Frisinn-spesifikk, overstyringsskjema, 1 API    |
-| `prosess-vedtak-tilbakekreving`   | 1498    | 2 (tilbakekreving ×2) | Vedtak med fritekstforhåndsvisning, 1 API       |
+| Panel                             | ~Linjer | Konsumenter           | Merknad                                      |
+| --------------------------------- | ------- | --------------------- | -------------------------------------------- |
+| `fakta-soknadsperioder`           | 727     | 5                     | Periodeoversikt koblet til vilkår, 1 API     |
+| `fakta-opplysninger-fra-soknaden` | 1268    | 1 (frisinn)           | Frisinn-spesifikk, overstyringsskjema, 1 API |
+| `prosess-vedtak-tilbakekreving`   | 1498    | 2 (tilbakekreving ×2) | Vedtak med fritekstforhåndsvisning, 1 API    |
 
 ### Tier 4 — Krevende
 
