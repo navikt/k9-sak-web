@@ -33,8 +33,13 @@
 
 .modiaLink {
   align-items: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
   display: flex;
+  font: inherit;
   margin-left: auto;
+  padding: 0;
   white-space: nowrap;
 }
 
