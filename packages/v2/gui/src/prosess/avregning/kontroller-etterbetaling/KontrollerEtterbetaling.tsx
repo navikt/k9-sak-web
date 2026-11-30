@@ -30,7 +30,8 @@ const KontrollerEtterbetaling: FC<Props> = ({ behandling, aksjonspunkt, readOnly
   const api = useAvregningBackendClient();
   const { onAksjonspunktBekreftet } = useBehandlingContext();
   const { getHøyEtterbetalingState, setHøyEtterbetaling } = useAvregningFormState();
-  const [rediger, setRediger] = useState(skalAksjonspunktUtredes(aksjonspunkt, behandling.status));
+  const erÅpent = skalAksjonspunktUtredes(aksjonspunkt, behandling.status);
+  const [rediger, setRediger] = useState(erÅpent && !readOnly);
   const kanRedigeres = !readOnly && kanAksjonspunktRedigeres(aksjonspunkt, behandling.status);
 
   const initialValues = {
@@ -91,6 +92,11 @@ const KontrollerEtterbetaling: FC<Props> = ({ behandling, aksjonspunkt, readOnly
     if (rediger) reset();
     setRediger(!rediger);
   };
+
+  if (erÅpent && readOnly) {
+    return null;
+  }
+
   return (
     <AksjonspunktBox erAksjonspunktApent={rediger} maxWidth={true}>
       <ReadMore header="Dette bør du undersøke rundt etterbetalingen" size="small">
@@ -127,7 +133,7 @@ const KontrollerEtterbetaling: FC<Props> = ({ behandling, aksjonspunkt, readOnly
                 loading={mutation.isPending}
                 onClick={() => toggleRediger()}
               >
-                {rediger ? 'Avbryt' : 'Rediger'}
+                {rediger ? 'Avbryt' : 'Rediger vurdering'}
               </Button>
             )}
           </HStack>

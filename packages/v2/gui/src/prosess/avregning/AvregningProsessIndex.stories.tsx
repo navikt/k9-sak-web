@@ -1,9 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/combined/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { TilbakekrevingVidereBehandling } from '@k9-sak-web/backend/combined/kodeverk/økonomi/tilbakekreving/TilbakekrevingVidereBehandling.js';
 import type { BehandlingDto } from '@k9-sak-web/backend/combined/kontrakt/behandling/BehandlingDto.js';
 import type { DetaljertSimuleringResultatDto } from '@k9-sak-web/backend/combined/kontrakt/simulering/v1/DetaljertSimuleringResultatDto.js';
+import { aksjonspunktStatus } from '@k9-sak-web/backend/k9sak/kodeverk/AksjonspunktStatus.js';
+import type { AksjonspunktDto } from '@k9-sak-web/backend/k9sak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 import { BehandlingProvider } from '@k9-sak-web/gui/context/BehandlingContext.js';
+import { formatCurrencyWithoutKr } from '@k9-sak-web/gui/utils/formatters.js';
 import { assertDefined } from '@k9-sak-web/gui/utils/validation/assertDefined.js';
 import { FakeBehandlingAvregningBackendApi } from '../../storybook/mocks/FakeBehandlingAvregningBackendApi';
 import { AvregningBackendClientContext } from './AvregningBackendClientContext';
@@ -32,6 +36,46 @@ const simuleringMedFlereMottakere: DetaljertSimuleringResultatDto = {
       mottakerNavn: 'Testbedriften',
       mottakerNummer: '999999999',
     },
+  ],
+};
+
+const lagUtførtAvregningAksjonspunkt = (
+  definisjon:
+    | typeof AksjonspunktDefinisjon.VURDER_FEILUTBETALING
+    | typeof AksjonspunktDefinisjon.SJEKK_HØY_ETTERBETALING,
+  begrunnelse: string,
+): AksjonspunktDto => ({
+  aksjonspunktType: 'MANU',
+  begrunnelse,
+  definisjon,
+  erAktivt: true,
+  kanLoses: true,
+  status: aksjonspunktStatus.UTFØRT,
+  toTrinnsBehandling: false,
+});
+
+const vurderFeilutbetalingUtførtMock = {
+  ...vurderFeilutbetalingMock,
+  aksjonspunkter: [
+    lagUtførtAvregningAksjonspunkt(
+      AksjonspunktDefinisjon.VURDER_FEILUTBETALING,
+      'Arbeidsgiver har oppgitt for lav inntekt.',
+    ),
+  ],
+  tilbakekrevingvalg: {
+    erTilbakekrevingVilkårOppfylt: true,
+    videreBehandling: TilbakekrevingVidereBehandling.OPPRETT_TILBAKEKREVING,
+    varseltekst: 'Varsel om tilbakekreving sendes.',
+  },
+};
+
+const sjekkHøyEtterbetalingUtførtMock = {
+  ...sjekkHøyEtterbetalingMock,
+  aksjonspunkter: [
+    lagUtførtAvregningAksjonspunkt(
+      AksjonspunktDefinisjon.SJEKK_HØY_ETTERBETALING,
+      'Kontrollert høy etterbetaling.',
+    ),
   ],
 };
 
@@ -103,16 +147,79 @@ export const FyllAksjonspunktVurderFeilutbetaling8084: Story = {
   },
 };
 
+export const VarseltekstSendesIkkeNårVarselErAv: Story = {
+  args: { ...vurderFeilutbetalingMock },
+
+  play: async ({ canvas, args }) => {
+    const begrunnelse = canvas.getByRole('textbox', {
+      name: 'Forklar hva feilutbetalingen skyldes og valget av videre behandling',
+    });
+    await userEvent.type(begrunnelse, 'Arbeidsgiver har oppgitt for lav inntekt');
+    await userEvent.click(canvas.getByRole('radio', { name: 'Opprett tilbakekreving, send varsel' }));
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Fritekst i varselet' }), 'Varselutkast som beholdes');
+
+    await userEvent.click(canvas.getByRole('radio', { name: 'Opprett tilbakekreving, ikke send varsel' }));
+    await expect(canvas.queryByRole('textbox', { name: 'Fritekst i varselet' })).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('radio', { name: 'Opprett tilbakekreving, send varsel' }));
+    await expect(canvas.getByRole('textbox', { name: 'Fritekst i varselet' })).toHaveValue(
+      'Varselutkast som beholdes',
+    );
+    await userEvent.click(canvas.getByRole('radio', { name: 'Opprett tilbakekreving, ikke send varsel' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Bekreft og fortsett' }));
+
+    await waitFor(() =>
+      expect(fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling).toHaveBeenCalledWith(
+        args.behandling.id,
+        args.behandling.versjon,
+        'Arbeidsgiver har oppgitt for lav inntekt',
+        TilbakekrevingVidereBehandling.OPPRETT_TILBAKEKREVING,
+        undefined,
+      ),
+    );
+  },
+};
+
 export const AksjonspunktHøyEtterbetaling8086 = () => <AvregningProsessIndex {...sjekkHøyEtterbetalingMock} />;
 
 export const VurderFeilutbetalingReadOnly: Story = {
   args: { ...vurderFeilutbetalingMock, isReadOnly: true },
 
   play: async ({ canvas }) => {
-    const bekreftKnapp = canvas.getByRole('button', { name: 'Bekreft og fortsett' });
-    await expect(bekreftKnapp).toBeDisabled();
-    await userEvent.click(bekreftKnapp);
+    await expect(canvas.getByText('Vurder videre behandling av tilbakekreving')).toBeInTheDocument();
+    await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
     await expect(fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling).not.toHaveBeenCalled();
+  },
+};
+
+export const UtførtVurderFeilutbetaling5084: Story = {
+  args: { ...vurderFeilutbetalingUtførtMock },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Arbeidsgiver har oppgitt for lav inntekt.')).toBeInTheDocument();
+    await expect(canvas.getByText('Opprett tilbakekreving, send varsel')).toBeInTheDocument();
+    await expect(canvas.getByText('Varsel om tilbakekreving sendes.')).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Rediger vurdering' }));
+    await expect(
+      canvas.getByRole('textbox', {
+        name: 'Forklar hva feilutbetalingen skyldes og valget av videre behandling',
+      }),
+    ).toHaveValue('Arbeidsgiver har oppgitt for lav inntekt.');
+    await expect(canvas.getByRole('textbox', { name: 'Fritekst i varselet' })).toHaveValue(
+      'Varsel om tilbakekreving sendes.',
+    );
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
+  },
+};
+
+export const UtførtVurderFeilutbetaling5084ReadOnly: Story = {
+  args: { ...vurderFeilutbetalingUtførtMock, isReadOnly: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Arbeidsgiver har oppgitt for lav inntekt.')).toBeInTheDocument();
+    await expect(canvas.getByText('Varsel om tilbakekreving sendes.')).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Rediger vurdering' })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
   },
 };
 
@@ -133,6 +240,43 @@ export const FyllAksjonspunktHøyEtterbetaling8086: Story = {
       args.behandling.versjon,
       'Nye inntektsopplysninger tilsier at søker har krav på etterbetalingen',
     );
+  },
+};
+
+export const AksjonspunktHøyEtterbetaling8086ReadOnly: Story = {
+  args: { ...sjekkHøyEtterbetalingMock, isReadOnly: true },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText(/Endrede opplysninger vil føre til en høy etterbetaling til bruker/),
+    ).toBeInTheDocument();
+    await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+  },
+};
+
+export const UtførtHøyEtterbetaling8086: Story = {
+  args: { ...sjekkHøyEtterbetalingUtførtMock },
+  play: async ({ canvas }) => {
+    const begrunnelse = canvas.getByRole('textbox', {
+      name: 'Begrunn hvorfor du går videre med denne behandlingen.',
+    });
+    await expect(begrunnelse).toHaveValue('Kontrollert høy etterbetaling.');
+    await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Rediger vurdering' }));
+    await expect(begrunnelse).toHaveValue('Kontrollert høy etterbetaling.');
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
+  },
+};
+
+export const UtførtHøyEtterbetaling8086ReadOnly: Story = {
+  args: { ...sjekkHøyEtterbetalingUtførtMock, isReadOnly: true },
+  play: async ({ canvas }) => {
+    const begrunnelse = canvas.getByRole('textbox', {
+      name: 'Begrunn hvorfor du går videre med denne behandlingen.',
+    });
+    await expect(begrunnelse).toHaveValue('Kontrollert høy etterbetaling.');
+    await expect(canvas.queryByRole('button', { name: 'Rediger vurdering' })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
   },
 };
 
@@ -186,6 +330,22 @@ export const SimuleringMedFlereMottakere: Story = {
     await expect(canvas.getByText('Pleiepenger nærstående nytt beløp')).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Vis færre detaljer Ekspandert' }));
     await expect(canvas.queryByText('Pleiepenger nærstående nytt beløp')).not.toBeInTheDocument();
+  },
+};
+
+export const SimuleringMedAktivtInntrekk: Story = {
+  args: {
+    ...vurderFeilutbetalingMock,
+    aksjonspunkter: [],
+    simuleringResultat: {
+      simuleringResultat: { ...simulering, sumFeilutbetaling: 1234 },
+      simuleringResultatUtenInntrekk: { ...simulering, sumFeilutbetaling: 5678 },
+      slåttAvInntrekk: false,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(assertDefined(formatCurrencyWithoutKr(1234)))).toBeInTheDocument();
+    await expect(canvas.queryByText(assertDefined(formatCurrencyWithoutKr(5678)))).not.toBeInTheDocument();
   },
 };
 

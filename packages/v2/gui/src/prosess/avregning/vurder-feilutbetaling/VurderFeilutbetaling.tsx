@@ -11,8 +11,9 @@ import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/k9sak/kodeverk/behan
 import type { AksjonspunktDto as K9SakAksjonspunktDto } from '@k9-sak-web/backend/k9sak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 import type { AksjonspunktDto as UngSakAksjonspunktDto } from '@k9-sak-web/backend/ungsak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 import { useBehandlingContext } from '@k9-sak-web/gui/context/BehandlingContext.js';
+import { kanAksjonspunktRedigeres, skalAksjonspunktUtredes } from '@k9-sak-web/gui/utils/aksjonspunkt.js';
 import { useMutation } from '@tanstack/react-query';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import FeatureTogglesContext from '../../../featuretoggles/FeatureTogglesContext';
 import ArrowBox from '../../../shared/arrowBox/ArrowBox';
 import { isAktivitetspenger, isUngdomsprogramytelsen } from '../../../utils/urlUtils';
@@ -43,9 +44,7 @@ const buildInitialValues = (
     return undefined;
   }
   const aksjonspunkt = aksjonspunkter.find(
-    ap =>
-      ap.definisjon === AksjonspunktDefinisjon.VURDER_FEILUTBETALING ||
-      ap.definisjon === AksjonspunktDefinisjon.SJEKK_HØY_ETTERBETALING,
+    ap => ap.definisjon === AksjonspunktDefinisjon.VURDER_FEILUTBETALING,
   );
 
   const harTypeIkkeSendt =
@@ -71,13 +70,22 @@ export const VurderFeilutbetaling = ({
   aksjonspunkter,
   tilbakekrevingvalg,
 }: VurderFeilutbetalingProps) => {
+  const aksjonspunkt = aksjonspunkter.find(ap => ap.definisjon === AksjonspunktDefinisjon.VURDER_FEILUTBETALING);
+  const erÅpent =
+    aksjonspunkt && behandling.status ? skalAksjonspunktUtredes(aksjonspunkt, behandling.status) : true;
+  const kanRedigeres =
+    !readOnly && aksjonspunkt && behandling.status
+      ? kanAksjonspunktRedigeres(aksjonspunkt, behandling.status)
+      : false;
   const { getFeilutbetalingState, setFeilutbetaling } = useAvregningFormState();
   const formMethods = useForm<VurderFeilutbetalingFormValues>({
     defaultValues: getFeilutbetalingState() || buildInitialValues(aksjonspunkter, tilbakekrevingvalg),
   });
+  const values = formMethods.watch();
   const featureToggles = useContext(FeatureTogglesContext);
   const avregningBackendClient = useAvregningBackendClient();
   const { onAksjonspunktBekreftet } = useBehandlingContext();
+  const [rediger, setRediger] = useState(erÅpent);
   const utvidetVarseltekst = featureToggles?.UTVIDET_VARSELFELT;
   const maxLengthVarseltekst = utvidetVarseltekst ? 12000 : 1500;
 
@@ -118,7 +126,9 @@ export const VurderFeilutbetaling = ({
         behandling.versjon,
         values.begrunnelse ?? null,
         videreBehandling,
-        values.varseltekst ?? null,
+        values.videreBehandling === TilbakekrevingVidereBehandling.OPPRETT_TILBAKEKREVING
+          ? values.varseltekst ?? undefined
+          : undefined,
       );
     },
     onSuccess: onAksjonspunktBekreftet,
@@ -130,6 +140,48 @@ export const VurderFeilutbetaling = ({
     }
     await mutation.mutateAsync(values);
   });
+
+  if (!aksjonspunkt || (readOnly && erÅpent)) {
+    return null;
+  }
+
+  if (!rediger) {
+    return (
+      <VStack gap="space-8">
+        <div>
+          <BodyShort size="small" className="font-bold">
+            Begrunnelse
+          </BodyShort>
+          <BodyShort size="small">{values.begrunnelse}</BodyShort>
+        </div>
+        <div>
+          <BodyShort size="small" className="font-bold">
+            Videre behandling
+          </BodyShort>
+          <BodyShort size="small">
+            {values.videreBehandling === TilbakekrevingVidereBehandling.OPPRETT_TILBAKEKREVING
+              ? 'Opprett tilbakekreving, send varsel'
+              : values.videreBehandling === OPPRETT_TILBAKE_KREVING_IKKE_SEND_VARSEL
+                ? 'Opprett tilbakekreving, ikke send varsel'
+                : 'Avvent samordning, ingen tilbakekreving'}
+          </BodyShort>
+        </div>
+        {values.videreBehandling === TilbakekrevingVidereBehandling.OPPRETT_TILBAKEKREVING && (
+          <div>
+            <BodyShort size="small" className="font-bold">
+              Fritekst i varselet
+            </BodyShort>
+            <BodyShort size="small">{values.varseltekst}</BodyShort>
+          </div>
+        )}
+        {kanRedigeres && (
+          <Button variant="secondary" size="small" type="button" onClick={() => setRediger(true)}>
+            Rediger vurdering
+          </Button>
+        )}
+      </VStack>
+    );
+  }
 
   return (
     <RhfForm formMethods={formMethods}>
@@ -220,6 +272,19 @@ export const VurderFeilutbetaling = ({
             >
               Bekreft og fortsett
             </Button>
+            {kanRedigeres && (
+              <Button
+                variant="secondary"
+                size="small"
+                type="button"
+                onClick={() => {
+                  formMethods.reset();
+                  setRediger(false);
+                }}
+              >
+                Avbryt
+              </Button>
+            )}
           </div>
         </HGrid>
       </VStack>
