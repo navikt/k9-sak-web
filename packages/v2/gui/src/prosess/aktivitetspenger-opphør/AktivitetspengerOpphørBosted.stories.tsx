@@ -71,6 +71,15 @@ export const ÅrsakOgVarselOpphoreUtenVarsel: Story = {
     });
 
     await step('Callback er kalt etter innsending', async () => {
+      await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(fakeBehandling.uuid, fakeBehandling.versjon, [
+        expect.objectContaining({
+          avklaringer: [
+            expect.objectContaining({
+              vurdering: expect.objectContaining({ skalSendeVarsel: false }),
+            }),
+          ],
+        }),
+      ]);
       await expect(args.onAksjonspunktBekreftet).toHaveBeenCalled();
     });
   },
@@ -128,6 +137,15 @@ export const ÅrsakOgVarselOpphøreMedForhåndsvarsel: Story = {
     });
 
     await step('Callback er kalt etter bekreftelse', async () => {
+      await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(fakeBehandling.uuid, fakeBehandling.versjon, [
+        expect.objectContaining({
+          avklaringer: [
+            expect.objectContaining({
+              vurdering: expect.objectContaining({ skalSendeVarsel: true }),
+            }),
+          ],
+        }),
+      ]);
       await expect(args.onAksjonspunktBekreftet).toHaveBeenCalled();
     });
   },

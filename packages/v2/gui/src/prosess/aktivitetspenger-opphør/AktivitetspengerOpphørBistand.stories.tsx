@@ -137,7 +137,7 @@ export const Bistand: Story = {
                   avklaring: expect.objectContaining({
                     ikkeOppfyltÅrsak: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
                     kilde: 'BRUKER',
-                    skalIkkeSendeVarsel: false,
+                    skalSendeVarsel: true,
                     fritekstTilVarsel: undefined,
                   }),
                 },
@@ -315,7 +315,7 @@ export const BistandVilkårsvurderingOpphørMedFritekst: Story = {
                 erVilkårOppfylt: false,
                 periode: { fom: '2026-01-29', tom: '2027-01-28' },
                 fritekstVurderingBrev: 'Du har kommet i arbeid og har ikke lenger behov for bistand.',
-                skalIkkeSendeVarsel: false,
+                skalSendeVarsel: false,
               },
             ],
           },

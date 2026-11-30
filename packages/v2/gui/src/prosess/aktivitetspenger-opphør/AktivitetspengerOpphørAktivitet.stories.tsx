@@ -138,7 +138,7 @@ export const Aktivitet: Story = {
                     ikkeOppfyltÅrsak: AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET,
                     kilde: 'BRUKER',
                     kildeFritekst: undefined,
-                    skalIkkeSendeVarsel: false,
+                    skalSendeVarsel: true,
                     fritekstTilVarsel: 'Bruker har ikke møtt til planlagte aktiviteter.',
                   }),
                 },
@@ -352,7 +352,7 @@ export const AktivitetVilkårsvurderingOpphør: Story = {
                 erVilkårOppfylt: false,
                 periode: { fom: '2026-01-29', tom: '2027-01-28' },
                 fritekstVurderingBrev: 'Du har ikke deltatt i aktivitetene du har avtalt med Nav.',
-                skalIkkeSendeVarsel: false,
+                skalSendeVarsel: false,
               },
             ],
           },
@@ -511,7 +511,7 @@ export const AktivitetVilkårsvurderingForhåndsutfyltSendeVarselJa: Story = {
       await expect(within(group).getByRole('radio', { name: 'Nei (det sendes ikke vedtaksbrev)' })).not.toBeChecked();
     });
 
-    await step('Valg av «Nei» sender skalIkkeSendeVarsel=true', async () => {
+    await step('Valg av «Nei» sender skalSendeVarsel=false', async () => {
       await userEvent.click(
         within(finnBrukerInformertGroup(canvas)).getByRole('radio', { name: 'Nei (det sendes ikke vedtaksbrev)' }),
       );
@@ -522,7 +522,7 @@ export const AktivitetVilkårsvurderingForhåndsutfyltSendeVarselJa: Story = {
           fakeAktivitetBehandling.versjon,
           [
             expect.objectContaining({
-              vurdertePerioder: [expect.objectContaining({ erVilkårOppfylt: true, skalIkkeSendeVarsel: true })],
+              vurdertePerioder: [expect.objectContaining({ erVilkårOppfylt: true, skalSendeVarsel: false })],
             }),
           ],
         ),
@@ -547,7 +547,7 @@ export const AktivitetVilkårsvurderingForhåndsutfyltSendeVarselNei: Story = {
       await expect(within(group).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' })).not.toBeChecked();
     });
 
-    await step('Valg av «Ja» sender skalIkkeSendeVarsel=false', async () => {
+    await step('Valg av «Ja» sender skalSendeVarsel=true', async () => {
       await userEvent.click(
         within(finnBrukerInformertGroup(canvas)).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
       );
@@ -558,7 +558,7 @@ export const AktivitetVilkårsvurderingForhåndsutfyltSendeVarselNei: Story = {
           fakeAktivitetBehandling.versjon,
           [
             expect.objectContaining({
-              vurdertePerioder: [expect.objectContaining({ erVilkårOppfylt: true, skalIkkeSendeVarsel: false })],
+              vurdertePerioder: [expect.objectContaining({ erVilkårOppfylt: true, skalSendeVarsel: true })],
             }),
           ],
         ),
@@ -589,7 +589,7 @@ export const AktivitetVilkårsvurderingUtenLagretSendeVarsel: Story = {
       await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalled();
     });
 
-    await step('Valg av «Nei» sender skalIkkeSendeVarsel=true', async () => {
+    await step('Valg av «Nei» sender skalSendeVarsel=false', async () => {
       await userEvent.click(
         within(finnBrukerInformertGroup(canvas)).getByRole('radio', { name: 'Nei (det sendes ikke vedtaksbrev)' }),
       );
@@ -600,7 +600,7 @@ export const AktivitetVilkårsvurderingUtenLagretSendeVarsel: Story = {
           fakeAktivitetBehandling.versjon,
           [
             expect.objectContaining({
-              vurdertePerioder: [expect.objectContaining({ erVilkårOppfylt: true, skalIkkeSendeVarsel: true })],
+              vurdertePerioder: [expect.objectContaining({ erVilkårOppfylt: true, skalSendeVarsel: false })],
             }),
           ],
         ),

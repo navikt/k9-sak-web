@@ -105,7 +105,7 @@ const buildPayload = ({ formData, selectedId }: SubmitArgs) => {
         selectedPeriod.kilde === AndreLivsoppholdsytelserAvklaringKildeType.ANNET
           ? selectedPeriod.kildeFritekst
           : undefined,
-      skalIkkeSendeVarsel: !skalSendeVarsel,
+      skalSendeVarsel,
     },
   };
   const avklaringer: [typeof avklaring] = [avklaring];

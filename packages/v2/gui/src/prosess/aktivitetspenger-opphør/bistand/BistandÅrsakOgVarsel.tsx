@@ -146,7 +146,7 @@ const buildPayload = ({ formData, selectedId }: SubmitArgs) => {
       kilde: selectedPeriod.kilde,
       kildeFritekst:
         selectedPeriod.kilde === BistandsavklaringKildeType.ANNET ? selectedPeriod.kildeFritekst : undefined,
-      skalIkkeSendeVarsel: !skalSendeVarsel,
+      skalSendeVarsel,
     },
   };
   const avklaringer: [typeof avklaring] = [avklaring];
