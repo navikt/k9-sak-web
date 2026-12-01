@@ -10,6 +10,7 @@ import MenyHenleggIndexV2 from '@k9-sak-web/gui/sak/meny/henlegg-behandling/Meny
 import MenyMarkerBehandlingV2 from '@k9-sak-web/gui/sak/meny/marker-behandling/MenyMarkerBehandling.js';
 import MenyNyBehandlingIndexV2 from '@k9-sak-web/gui/sak/meny/ny-behandling/MenyNyBehandlingIndex.js';
 import MenySettPaVentIndexV2 from '@k9-sak-web/gui/sak/meny/sett-paa-vent/MenySettPaVentIndex.js';
+import { MenyStoppUtsettelseIndex } from '@k9-sak-web/gui/sak/meny/stopp-utsettelse/MenyStoppUtsettelseIndex.js';
 import MenyTaAvVentIndexV2 from '@k9-sak-web/gui/sak/meny/ta-av-vent/MenyTaAvVentIndex.js';
 import MenyVergeIndexV2 from '@k9-sak-web/gui/sak/meny/verge/MenyVergeIndex.js';
 import { goToLos } from '@k9-sak-web/lib/paths/paths.js';
@@ -253,6 +254,17 @@ export const BehandlingMenuIndex = ({
         new MenyData(true, 'Marker behandling').medModal(lukkModal => (
           <MenyMarkerBehandlingV2 behandlingUuid={behandling?.uuid ?? ''} lukkModal={lukkModal} />
         )),
+        new MenyData(behandlingRettigheter?.behandlingKanEndreUtsettelseAvSoknader, 'Utsettelse av søknader').medModal(
+          lukkModal =>
+            behandling ? (
+              <MenyStoppUtsettelseIndex
+                behandlingUuid={behandling.uuid}
+                behandlingVersjon={behandling.versjon}
+                lukkModal={lukkModal}
+                onLagret={() => window.location.reload()}
+              />
+            ) : null,
+        ),
         new MenyData(behandlingRettigheter?.behandlingKanHenlegges, 'Henlegg behandlingen og avslutt').medModal(
           lukkModal => (
             <MenyHenleggIndexV2
