@@ -20,14 +20,16 @@ import {
   Tooltip,
   UNSAFE_Combobox,
 } from '@navikt/ds-react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useContext, useRef, useState } from 'react';
 import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9KodeverkoppslagContext';
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
+import type { DokumenterApi } from '../api/DokumenterApi.js';
 import { DokumenterApiContext } from '../api/DokumenterApiContext.js';
 import { inntektsmeldingerIBrukQueryOptions } from '../api/dokumenterQueryOptions.js';
 import type { FagsakPerson } from '../types/FagsakPerson';
 import styles from './documentList.module.css';
+import { type ModiaFane, type ÅpneModiaFane, åpneNyFane } from './modiaFane.js';
 import arrowLeftPurpleImageUrl from './icons/arrow_left_purple.svg';
 import eksternLinkImageUrl from './icons/ekstern_link_pil_boks.svg';
 import internDokumentImageUrl from './icons/intern_dokument.svg';
@@ -97,14 +99,44 @@ const erHttpsUrl = (url: string) => {
 
 // Backend lager lenke med en kortlevd kode i stedet for fnr. Feiler det, viser vi advarselen, siden Modia da åpner
 // personen som allerede er aktiv i contextholder (navikt/modiapersonoversikt#3756).
-const ModiaLenke = ({ saksnummer, fødselsnummer }: { saksnummer: number; fødselsnummer?: string }) => {
+const ModiaLenke = ({
+  saksnummer,
+  fødselsnummer,
+  åpneFane,
+}: {
+  saksnummer: number;
+  fødselsnummer?: string;
+  åpneFane: ÅpneModiaFane;
+}) => {
   const api = useContext(DokumenterApiContext);
   const lenkeRef = useRef<HTMLButtonElement>(null);
   const [visAdvarsel, setVisAdvarsel] = useState(false);
-  const [henterLenke, setHenterLenke] = useState(false);
 
-  const åpneModia = async () => {
-    if (henterLenke) {
+  const { mutate: sendFanenTilModia, isPending } = useMutation({
+    // Returnerer ingenting, så lenken med koden ikke blir liggende i mutation-cachen
+    mutationFn: async ({
+      dokumenterApi,
+      saksnummerVedKlikk,
+      fane,
+    }: {
+      dokumenterApi: DokumenterApi;
+      saksnummerVedKlikk: number;
+      fane: ModiaFane;
+    }) => {
+      const url = await dokumenterApi.hentModiaLenke(String(saksnummerVedKlikk));
+      if (!erHttpsUrl(url)) {
+        throw new Error('Ugyldig Modia-lenke');
+      }
+      fane.location.replace(url);
+    },
+    onError: (_feil, { fane }) => {
+      fane.close();
+      setVisAdvarsel(true);
+    },
+  });
+
+  const åpneModia = () => {
+    if (isPending) {
       return;
     }
     if (!api) {
@@ -112,30 +144,18 @@ const ModiaLenke = ({ saksnummer, fødselsnummer }: { saksnummer: number; fødse
       return;
     }
     // Fanen må åpnes synkront i klikket, ellers blokkeres den av nettleseren
-    const fane = window.open('', '_blank');
+    const fane = åpneFane();
     if (!fane) {
       setVisAdvarsel(true);
       return;
     }
     fane.opener = null;
-    setHenterLenke(true);
-    try {
-      const url = await api.hentModiaLenke(String(saksnummer));
-      if (!erHttpsUrl(url)) {
-        throw new Error('Ugyldig Modia-lenke');
-      }
-      fane.location.replace(url);
-    } catch {
-      fane.close();
-      setVisAdvarsel(true);
-    } finally {
-      setHenterLenke(false);
-    }
+    sendFanenTilModia({ dokumenterApi: api, saksnummerVedKlikk: saksnummer, fane });
   };
 
   return (
     <>
-      <Link ref={lenkeRef} as="button" className={styles.modiaLink} onClick={åpneModia} aria-busy={henterLenke}>
+      <Link ref={lenkeRef} as="button" className={styles.modiaLink} onClick={åpneModia} aria-busy={isPending}>
         <span>Se Modia</span>
         <img alt="Ekstern lenke" className="ml-2 mb-1" src={eksternLinkImageUrl} />
       </Link>
@@ -182,6 +202,8 @@ interface OwnProps {
   sakstype: FagsakYtelsesType;
   // Ung har ikke tilgang til k9-sak-kodeverket, og dokumentene har ikke dokumentgruppe
   visDokumentgrupper?: boolean;
+  // Brukes av stories, så de slipper å mocke window.open
+  åpneModiaFane?: ÅpneModiaFane;
 }
 
 interface DokumentTypeOption {
@@ -204,6 +226,7 @@ const DocumentList = ({
   sakstype,
   visDokumentgrupper = true,
   fagsakPerson,
+  åpneModiaFane = åpneNyFane,
 }: OwnProps) => {
   const kv = useContext(K9KodeverkoppslagContext);
   const api = useContext(DokumenterApiContext);
@@ -288,7 +311,7 @@ const DocumentList = ({
     return (
       <>
         <div className={styles.controlsContainer}>
-          <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} />
+          <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
         </div>
         <BodyShort size="small" className={styles.noDocuments} data-testid="no-documents">
           Det finnes ingen dokumenter på saken
@@ -331,7 +354,7 @@ const DocumentList = ({
             placeholder="Alle dokumenttyper"
           />
         </HStack>
-        <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} />
+        <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
       </div>
       <Table className="w-full">
         <Table.Header>
