@@ -1,7 +1,7 @@
 import { k9_kodeverk_dokument_Kommunikasjonsretning as Kommunikasjonsretning } from '@k9-sak-web/backend/k9sak/generated/types.js';
 import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import DokumenterSakIndex from './DokumenterSakIndex';
 import { withQueryClientProvider } from '../../storybook/decorators/withQueryClientProvider.js';
 import withK9Kodeverkoppslag from '../../storybook/decorators/withK9Kodeverkoppslag.js';
@@ -173,6 +173,18 @@ export const UtenDokumentgrupper: Story = {
     await userEvent.click(canvas.getByRole('option', { name: 'Utgående dokumenter' }));
     await expect(canvas.getByRole('link', { name: 'Innvilgelsesbrev' })).toBeInTheDocument();
     await expect(canvas.queryByRole('link', { name: 'Søknad om pleiepenger' })).not.toBeInTheDocument();
+  },
+  render,
+};
+
+export const SeModiaViserAdvarsel: Story = {
+  args: { ...defaultArgs, documents: dokumenter },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Se Modia/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Modia kan vise feil person' });
+    await expect(within(dialog).getByRole('button', { name: /Gå til Modia/ })).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Avbryt' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   },
   render,
 };
