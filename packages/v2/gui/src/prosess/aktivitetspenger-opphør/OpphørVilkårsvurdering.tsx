@@ -155,7 +155,7 @@ const buildPayload = ({
           !erVilkårOppfylt && (kreverFritekstIBrev || selectedFormPeriod.harFritekstbrev)
             ? selectedFormPeriod.fritekstVurderingBrev
             : undefined,
-        skalSendeVarsel: selectedFormPeriod.skalSendeVarsel === 'ja',
+        skalSendeVarsel: selectedFormPeriod.skalSendeVarsel !== 'nei',
       },
     ],
   };
@@ -294,6 +294,11 @@ export const OpphørVilkårsvurdering = ({
                 name={`perioder.${selectedId}.skalOpphøre`}
                 validate={[required]}
                 readOnly={isFormLocked || isPending}
+                onChange={value => {
+                  if (value === 'ja') {
+                    formHook.setValue(`perioder.${selectedId}.skalSendeVarsel`, '');
+                  }
+                }}
               >
                 <Radio value="ja">
                   {erAvslag
