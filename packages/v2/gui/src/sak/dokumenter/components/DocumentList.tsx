@@ -99,7 +99,7 @@ const erHttpsUrl = (url: string) => {
 };
 
 // Backend lager lenke med en kortlevd kode i stedet for fnr. Feiler det, eller er MODIA_SOK_FNR_CODE av, viser vi
-// advarselen, siden Modia da åpner personen som allerede er aktiv i contextholder (navikt/modiapersonoversikt#3756).
+// advarselen, siden lenken uten kode åpner personen som allerede er aktiv i Modia.
 const ModiaLenke = ({
   saksnummer,
   fødselsnummer,
