@@ -22,6 +22,7 @@ import {
 } from '@navikt/ds-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useContext, useRef, useState } from 'react';
+import FeatureTogglesContext from '../../../featuretoggles/FeatureTogglesContext.js';
 import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9KodeverkoppslagContext';
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
 import type { DokumenterApi } from '../api/DokumenterApi.js';
@@ -97,8 +98,8 @@ const erHttpsUrl = (url: string) => {
   }
 };
 
-// Backend lager lenke med en kortlevd kode i stedet for fnr. Feiler det, viser vi advarselen, siden Modia da åpner
-// personen som allerede er aktiv i contextholder (navikt/modiapersonoversikt#3756).
+// Backend lager lenke med en kortlevd kode i stedet for fnr. Feiler det, eller er MODIA_SOK_FNR_CODE av, viser vi
+// advarselen, siden Modia da åpner personen som allerede er aktiv i contextholder (navikt/modiapersonoversikt#3756).
 const ModiaLenke = ({
   saksnummer,
   fødselsnummer,
@@ -109,6 +110,7 @@ const ModiaLenke = ({
   åpneFane: ÅpneModiaFane;
 }) => {
   const api = useContext(DokumenterApiContext);
+  const { MODIA_SOK_FNR_CODE: brukModiaKode } = useContext(FeatureTogglesContext);
   const lenkeRef = useRef<HTMLButtonElement>(null);
   const [visAdvarsel, setVisAdvarsel] = useState(false);
 
@@ -139,7 +141,7 @@ const ModiaLenke = ({
     if (isPending) {
       return;
     }
-    if (!api) {
+    if (!brukModiaKode || !api) {
       setVisAdvarsel(true);
       return;
     }
@@ -166,8 +168,9 @@ const ModiaLenke = ({
           </Dialog.Header>
           <Dialog.Body>
             <BodyLong spacing>
-              Vi klarte ikke å åpne personen direkte. Modia åpner personen som allerede er valgt der, ikke nødvendigvis
-              personen i denne saken. Søk opp personen på nytt i Modia før du går videre.
+              {brukModiaKode && 'Vi klarte ikke å åpne personen direkte. '}
+              Modia åpner personen som allerede er valgt der, ikke nødvendigvis personen i denne saken. Søk opp personen
+              på nytt i Modia før du går videre.
             </BodyLong>
             {fødselsnummer && <CopyButton copyText={fødselsnummer} text="Kopier søkers ID" size="small" />}
           </Dialog.Body>
