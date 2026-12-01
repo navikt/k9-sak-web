@@ -127,8 +127,8 @@ export const VilkårSplittPanel = ({
     setIsFormLocked(shouldStartLocked);
   }, [selectedItemId, defaultIsLocked, shouldStartLocked]);
 
-  const effectiveLocked = isFormLocked || readOnly;
   const canEdit = !readOnly && !isPermanentlyReadOnly;
+  const effectiveLocked = isFormLocked || !canEdit;
 
   return (
     <HGrid columns="400px 1fr" gap="space-32">
@@ -217,7 +217,7 @@ export const VilkårSplittPanel = ({
                 background={effectiveLocked && !hideLockedBackground ? 'info-softA' : undefined}
               >
                 <VStack gap={canEdit ? 'space-12' : 'space-0'}>
-                  {skjulIkkeVurdertILesemodus && readOnly && selectedItem?.status === 'warning' ? (
+                  {skjulIkkeVurdertILesemodus && !canEdit && selectedItem?.status === 'warning' ? (
                     <BodyShort size="small">Perioden er ikke vurdert.</BodyShort>
                   ) : (
                     children(effectiveLocked, setIsFormLocked, defaultIsLocked)

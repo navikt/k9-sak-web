@@ -75,6 +75,32 @@ export const IkkeVurdertILesemodus: Story = {
   },
 };
 
+export const IkkeVurdertPermanentSkrivebeskyttet: Story = {
+  args: {
+    selectedItemId: '2',
+    isPermanentlyReadOnly: true,
+    children: (isLocked: boolean) => <p>{isLocked ? 'Vurdering er låst' : 'Redigerbar vurdering'}</p>,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Vurdering er låst')).toBeInTheDocument();
+    await expect(canvas.queryByText('Redigerbar vurdering')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /Rediger vurdering/i })).not.toBeInTheDocument();
+  },
+};
+
+export const IkkeVurdertPermanentSkrivebeskyttetMedTekst: Story = {
+  args: {
+    selectedItemId: '2',
+    isPermanentlyReadOnly: true,
+    skjulIkkeVurdertILesemodus: true,
+    children: () => <p>Innhold her</p>,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
+    await expect(canvas.queryByText('Innhold her')).not.toBeInTheDocument();
+  },
+};
+
 export const KlikkerPeriodeKallerOnItemSelect: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByText('01.02.2024 - 28.02.2024'));
