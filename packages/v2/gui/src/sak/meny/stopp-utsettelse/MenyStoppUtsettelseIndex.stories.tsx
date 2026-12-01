@@ -41,7 +41,7 @@ export const UtsettelseErPå: Story = {
   },
   decorators: [withFakeStoppUtsettelseApi(utsettelsePå.api)],
   play: async ({ canvas, args, step }) => {
-    const dialog = within(await canvas.findByRole('dialog'));
+    const dialog = within(await canvas.findByRole('dialog', { name: 'Stopp utsettelse av søknader' }));
 
     await step('Viser status og hva som skjer ved stopp', async () => {
       await expect(await dialog.findByRole('heading', { name: 'Stopp utsettelse av søknader' })).toBeInTheDocument();
@@ -87,7 +87,7 @@ export const UtsettelseErStoppet: Story = {
   },
   decorators: [withFakeStoppUtsettelseApi(utsettelseStoppet.api)],
   play: async ({ canvas, args, step }) => {
-    const dialog = within(await canvas.findByRole('dialog'));
+    const dialog = within(await canvas.findByRole('dialog', { name: 'Slå på utsettelse av søknader igjen' }));
 
     await step('Viser status, lagret begrunnelse og hva som skjer når utsettelse slås på igjen', async () => {
       await expect(
