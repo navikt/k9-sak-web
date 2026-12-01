@@ -126,6 +126,7 @@ export const HentingAvStatusFeiler: Story = {
   },
   decorators: [withFakeStoppUtsettelseApi(hentingFeiler.api)],
   play: async ({ canvas, args }) => {
+    await expect(await canvas.findAllByText('Feil ved henting')).not.toHaveLength(0);
     const dialog = within(await canvas.findByRole('dialog'));
     await expect(await dialog.findAllByText('Feil ved henting')).not.toHaveLength(0);
     await userEvent.click(dialog.getByRole('button', { name: 'Lukk' }));
