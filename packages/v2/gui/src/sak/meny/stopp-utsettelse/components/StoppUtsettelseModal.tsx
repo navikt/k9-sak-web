@@ -1,7 +1,8 @@
 import { $StoppUtsettelseRequest } from '@k9-sak-web/backend/k9sak/kontrakt/søknad/StoppUtsettelseDto.js';
+import { NestedErrorModal } from '@k9-sak-web/gui/app/errorhandling/ui/NestedErrorModal.js';
 import { hasValidTextLegacy } from '@k9-sak-web/gui/utils/validation/validators.js';
-import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
-import { BodyLong, Button, InfoCard, List, Modal, VStack } from '@navikt/ds-react';
+import { InformationSquareFillIcon } from '@navikt/aksel-icons';
+import { BodyLong, BodyShort, Button, InfoCard, List, Modal, VStack } from '@navikt/ds-react';
 import { RhfForm, RhfTextarea } from '@navikt/ft-form-hooks';
 import { maxLength, required } from '@navikt/ft-form-validators';
 import { useForm } from 'react-hook-form';
@@ -17,6 +18,7 @@ interface StoppUtsettelseModalProps {
   erUtsettelseStoppet: boolean;
   lagretBegrunnelse?: string;
   lagrer: boolean;
+  lagringsfeil?: Error;
   lagre: (begrunnelse: string) => void;
   lukkModal: () => void;
 }
@@ -37,6 +39,7 @@ export const StoppUtsettelseModal = ({
   erUtsettelseStoppet,
   lagretBegrunnelse,
   lagrer,
+  lagringsfeil,
   lagre,
   lukkModal,
 }: StoppUtsettelseModalProps) => {
@@ -63,19 +66,17 @@ export const StoppUtsettelseModal = ({
                 <strong>Begrunnelse for stopp:</strong> {lagretBegrunnelse}
               </BodyLong>
             )}
-            <InfoCard data-color="warning" size="small">
-              <InfoCard.Header
-                icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
-              >
-                <InfoCard.Title as="h2">Hva skjer hvis du går videre?</InfoCard.Title>
-              </InfoCard.Header>
-              <InfoCard.Content>
+            <InfoCard data-color="info" size="small">
+              <InfoCard.Message icon={<InformationSquareFillIcon aria-hidden color="var(--ax-text-info-decoration)" />}>
+                <BodyShort size="small" weight="semibold">
+                  Hva skjer hvis du går videre?
+                </BodyShort>
                 <List as="ul" size="small">
                   {konsekvenser.map(konsekvens => (
                     <List.Item key={konsekvens}>{konsekvens}</List.Item>
                   ))}
                 </List>
-              </InfoCard.Content>
+              </InfoCard.Message>
             </InfoCard>
             <RhfTextarea
               control={formMethods.control}
@@ -86,6 +87,7 @@ export const StoppUtsettelseModal = ({
               maxLength={begrunnelseMaxLength}
               size="small"
             />
+            <NestedErrorModal error={lagringsfeil} heading="Endringen ble ikke lagret" />
           </VStack>
         </Modal.Body>
         <Modal.Footer>

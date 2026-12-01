@@ -6,8 +6,11 @@ import { backendNavn } from '../../../utils/BackendTilhørighet.js';
 import type { StoppUtsettelseBackendApiType } from './api/StoppUtsettelseBackendApiType.js';
 import { MenyStoppUtsettelseIndex } from './MenyStoppUtsettelseIndex.js';
 
-const lagFakeApi = (hentStoppUtsettelse: () => Promise<StoppUtsettelseDto>) => {
-  const settStoppUtsettelse = fn(async () => {});
+const lagFakeApi = (
+  hentStoppUtsettelse: () => Promise<StoppUtsettelseDto>,
+  lagre: () => Promise<void> = async () => {},
+) => {
+  const settStoppUtsettelse = fn(lagre);
   const api: StoppUtsettelseBackendApiType = {
     backend: backendNavn.k9sak,
     hentStoppUtsettelse,
@@ -43,7 +46,7 @@ export const UtsettelseErPå: Story = {
     await step('Viser status og hva som skjer ved stopp', async () => {
       await expect(await dialog.findByRole('heading', { name: 'Stopp utsettelse av søknader' })).toBeInTheDocument();
       await expect(dialog.getByText('slått på')).toBeInTheDocument();
-      await expect(dialog.getByRole('heading', { name: 'Hva skjer hvis du går videre?' })).toBeInTheDocument();
+      await expect(dialog.getByText('Hva skjer hvis du går videre?')).toBeInTheDocument();
       await expect(
         dialog.getByText('Ingen søknader blir utsatt i denne behandlingen. Alle søknadene blir behandlet nå.'),
       ).toBeInTheDocument();
@@ -124,10 +127,73 @@ export const HentingAvStatusFeiler: Story = {
   decorators: [withFakeStoppUtsettelseApi(hentingFeiler.api)],
   play: async ({ canvas, args }) => {
     const dialog = within(await canvas.findByRole('dialog'));
-    await expect(
-      await dialog.findByText('Kunne ikke hente status for utsettelse av søknader. Prøv igjen senere.'),
-    ).toBeInTheDocument();
+    await expect(await dialog.findAllByText('Feil ved henting')).not.toHaveLength(0);
     await userEvent.click(dialog.getByRole('button', { name: 'Lukk' }));
     await expect(args.lukkModal).toHaveBeenCalled();
+  },
+};
+
+const lagringFeiler = lagFakeApi(
+  async () => ({ stoppUtsettelse: false }),
+  async () => {
+    throw new Error('Feil ved lagring');
+  },
+);
+
+export const LagringFeiler: Story = {
+  args: {
+    lukkModal: fn(),
+    onLagret: fn(),
+  },
+  decorators: [withFakeStoppUtsettelseApi(lagringFeiler.api)],
+  play: async ({ canvas, args, step }) => {
+    const skjema = within(await canvas.findByRole('dialog', { name: 'Stopp utsettelse av søknader' }));
+
+    await step('Lagrer', async () => {
+      await userEvent.type(await skjema.findByLabelText('Begrunnelse'), 'Søknadene skal behandles samlet');
+      await userEvent.click(skjema.getByRole('button', { name: 'Stopp utsettelse' }));
+    });
+
+    await step('Viser feilen i en modal over skjemaet', async () => {
+      const feilmodal = within(await canvas.findByRole('dialog', { name: 'Endringen ble ikke lagret' }));
+      await expect(feilmodal.getAllByText('Feil ved lagring')).not.toHaveLength(0);
+      await expect(args.onLagret).not.toHaveBeenCalled();
+      await expect(args.lukkModal).not.toHaveBeenCalled();
+    });
+
+    await step('Viser teknisk info uten å sende inn skjemaet på nytt', async () => {
+      const feilmodal = within(canvas.getByRole('dialog', { name: 'Endringen ble ikke lagret' }));
+      const infoknapp = feilmodal.getByRole('button', { name: 'Vis teknisk info om feil' });
+      await userEvent.click(infoknapp);
+      await expect(infoknapp).toHaveAttribute('aria-expanded', 'true');
+      await expect(lagringFeiler.settStoppUtsettelse).toHaveBeenCalledTimes(1);
+      await userEvent.click(infoknapp);
+    });
+
+    await step('Lukker feilen, og skjemaet står med begrunnelsen', async () => {
+      const feilmodal = within(canvas.getByRole('dialog', { name: 'Endringen ble ikke lagret' }));
+      await userEvent.click(feilmodal.getByRole('button', { name: 'Lukk' }));
+      await waitFor(() =>
+        expect(canvas.queryByRole('dialog', { name: 'Endringen ble ikke lagret' })).not.toBeInTheDocument(),
+      );
+      await expect(skjema.getByLabelText('Begrunnelse')).toHaveValue('Søknadene skal behandles samlet');
+      await expect(skjema.getByText('Endringen ble ikke lagret.')).toBeInTheDocument();
+      await expect(args.lukkModal).not.toHaveBeenCalled();
+    });
+
+    await step('Åpner feilen på nytt fra skjemaet', async () => {
+      await userEvent.click(skjema.getByRole('button', { name: 'Vis feilen' }));
+      const feilmodal = within(await canvas.findByRole('dialog', { name: 'Endringen ble ikke lagret' }));
+      await userEvent.click(feilmodal.getByRole('button', { name: 'Lukk' }));
+      await waitFor(() =>
+        expect(canvas.queryByRole('dialog', { name: 'Endringen ble ikke lagret' })).not.toBeInTheDocument(),
+      );
+    });
+
+    await step('Prøver å lagre på nytt, og feilen åpnes igjen', async () => {
+      await userEvent.click(skjema.getByRole('button', { name: 'Stopp utsettelse' }));
+      await waitFor(() => expect(lagringFeiler.settStoppUtsettelse).toHaveBeenCalledTimes(2));
+      await expect(await canvas.findByRole('dialog', { name: 'Endringen ble ikke lagret' })).toBeInTheDocument();
+    });
   },
 };
