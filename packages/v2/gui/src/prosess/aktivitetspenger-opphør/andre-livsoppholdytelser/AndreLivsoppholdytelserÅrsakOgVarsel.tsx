@@ -12,17 +12,17 @@ import { required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
   VilkårSplittPanel,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
-import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv.js';
 import { andreLivsoppholdsytelserIkkeOppfyltÅrsaker } from '../../aktivitetspenger-felles/andreLivsoppholdsytelserIkkeOppfyltÅrsaker.js';
 import { erVurderingReadOnly } from '../../aktivitetspenger-felles/utils/utils.js';
 import { vilkårsavklaringerQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
-import { OpphørAvslagValg, getDateRangeFromVilkår } from '../formfields/OpphørAvslagValg.js';
+import { getDateRangeFromVilkår, OpphørAvslagValg } from '../formfields/OpphørAvslagValg.js';
 import { OpphørForhåndsvarselModal } from '../formfields/OpphørForhåndsvarselModal.js';
 import { OpphørKilde } from '../formfields/OpphørKilde.js';
 import { getOpphørPeriods } from '../formfields/OpphørPerioder.js';
@@ -30,10 +30,12 @@ import { OpphørVarsel } from '../formfields/OpphørVarsel.js';
 import type { OpphørVarselPeriodForm } from '../formfields/OpphørVarselFormData.js';
 import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
-const kildeLabels: Record<AndreLivsoppholdsytelserAvklaringKildeType, string> = {
+const kildeLabels: Record<
+  typeof AndreLivsoppholdsytelserAvklaringKildeType.BRUKER | typeof AndreLivsoppholdsytelserAvklaringKildeType.ANNET,
+  string
+> = {
   [AndreLivsoppholdsytelserAvklaringKildeType.BRUKER]: 'Bruker',
-  [AndreLivsoppholdsytelserAvklaringKildeType.NAV]: 'Nav',
-  [AndreLivsoppholdsytelserAvklaringKildeType.ANNET]: 'Annet',
+  [AndreLivsoppholdsytelserAvklaringKildeType.ANNET]: 'Andre',
 };
 
 interface AndreLivsoppholdytelserPeriodForm extends OpphørVarselPeriodForm {
@@ -333,9 +335,9 @@ export const AndreLivsoppholdytelserÅrsakOgVarsel = ({
                     selectedId={selectedId}
                     isFormLocked={isFormLocked || isPending}
                     valgtKilde={valgtKilde}
-                    kildeOptions={Object.values(AndreLivsoppholdsytelserAvklaringKildeType).map(kilde => ({
-                      value: kilde,
-                      label: kildeLabels[kilde],
+                    kildeOptions={Object.entries(kildeLabels).map(([value, label]) => ({
+                      value,
+                      label,
                     }))}
                     kildeAnnetValue={AndreLivsoppholdsytelserAvklaringKildeType.ANNET}
                   />

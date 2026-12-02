@@ -13,13 +13,13 @@ import { required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
   VilkårSplittPanel,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv.js';
-import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { erVurderingReadOnly } from '../../aktivitetspenger-felles/utils/utils.js';
 import { vilkårsavklaringerQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
 import { opphørsårsakLabels } from '../../aktivitetspenger-prosess/types.js';
@@ -31,10 +31,9 @@ import { OpphørVarsel } from '../formfields/OpphørVarsel.js';
 import type { OpphørVarselPeriodForm } from '../formfields/OpphørVarselFormData.js';
 import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
-const kildeLabels: Record<BostedsavklaringKildeType, string> = {
+const kildeLabels: Record<typeof BostedsavklaringKildeType.BRUKER | typeof BostedsavklaringKildeType.ANNET, string> = {
   [BostedsavklaringKildeType.BRUKER]: 'Bruker',
-  [BostedsavklaringKildeType.FOLKEREGISTER]: 'Register',
-  [BostedsavklaringKildeType.ANNET]: 'Annet',
+  [BostedsavklaringKildeType.ANNET]: 'Andre',
 };
 
 interface BostedPeriodForm extends OpphørVarselPeriodForm {
@@ -268,9 +267,9 @@ export const BostedÅrsakOgVarsel = ({
                     selectedId={selectedId}
                     isFormLocked={isFormLocked || isPending}
                     valgtKilde={valgtKilde}
-                    kildeOptions={Object.values(BostedsavklaringKildeType).map(kilde => ({
-                      value: kilde,
-                      label: kildeLabels[kilde],
+                    kildeOptions={Object.entries(kildeLabels).map(([value, label]) => ({
+                      value,
+                      label,
                     }))}
                     kildeAnnetValue={BostedsavklaringKildeType.ANNET}
                   />

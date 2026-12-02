@@ -24,7 +24,7 @@ export const OpphørKilde = <TForm extends FieldValues>({
       control={control}
       name={`perioder.${selectedId}.kilde` as never}
       label="Hvor har du fått opplysningene fra?"
-      description='Velg fra listen eller velg "annet" for å skrive en kort forklaring.'
+      description='Velg fra listen eller velg "andre" for å skrive en kort forklaring.'
       readOnly={isFormLocked}
       validate={[required]}
       selectValues={kildeOptions.map(kilde => (
