@@ -109,7 +109,6 @@ const buildPayload = ({ formData, selectedId }: SubmitArgs) => {
       fom: isOpphør ? selectedPeriod.opphørsdato : selectedPeriod.avslagFom,
       tom: isOpphør ? undefined : selectedPeriod.avslagTom,
     },
-    skalIkkeSendeVarsel: !skalSendeVarsel,
     vurdering: {
       begrunnelse: 'Løser aksjonspunkt VURDER_FAKTA_OM_BOSTED',
       fraflyttingsÅrsak: selectedPeriod.årsak,
@@ -118,6 +117,7 @@ const buildPayload = ({ formData, selectedId }: SubmitArgs) => {
       kilde: selectedPeriod.kilde,
       kildeFritekst:
         selectedPeriod.kilde === BostedsavklaringKildeType.ANNET ? selectedPeriod.kildeFritekst : undefined,
+      skalSendeVarsel,
     },
   };
   const avklaringer: [typeof avklaring] = [avklaring];
