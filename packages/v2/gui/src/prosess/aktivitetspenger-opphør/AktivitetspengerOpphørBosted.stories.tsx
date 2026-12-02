@@ -418,15 +418,17 @@ export const HistoriskBostedsperiodeKanIkkeRedigeres: Story = {
     behandling: fakeBehandlingMedId,
     api: fakeBostedApiMedHistoriskePerioder,
     vilkår: [fakeBostedVilkårMedHistoriskePerioder],
-    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED)],
+    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR)],
     onAksjonspunktBekreftet: fn(),
   },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole('tab', { name: 'Vilkårsvurdering' }));
     await userEvent.click(await canvas.findByRole('row', { name: /01\.01\.2025/i }));
     await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /bekreft og fortsett/i })).not.toBeInTheDocument();
 
     await userEvent.click(await canvas.findByRole('row', { name: /01\.01\.2026/i }));
-    await canvas.findByRole('button', { name: /rediger vurdering/i });
+    await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
   },
 };

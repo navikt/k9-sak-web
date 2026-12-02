@@ -138,7 +138,32 @@ export const IkkeVurdert: Story = {
       AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER,
       AksjonspunktStatus.UTFØRT,
     ),
-    isPermanentlyReadOnly: false,
+  },
+};
+
+export const ApentAksjonspunktPaaVent: Story = {
+  args: {
+    readOnly: true,
+    andreLivsoppholdytelserVilkår: {
+      vilkarType: vilkarType.ANDRE_LIVSOPPHOLDSYTELSER_VILKÅR,
+      perioder: [{ periode, vilkarStatus: Utfall.IKKE_VURDERT }],
+    },
+    andreLivsoppholdytelserAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER),
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('viser advarselen for et åpent aksjonspunkt på vent', async () => {
+      await expect(
+        await canvas.findByText('Vurder om søker har andre livsoppholdsytelser på virkningstidspunktet.'),
+      ).toBeInTheDocument();
+    });
+
+    await step('viser verken vurdering eller skjema', async () => {
+      await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
+      await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+    });
   },
 };
 
@@ -153,7 +178,18 @@ export const Oppfylt: Story = {
       AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER,
       AksjonspunktStatus.UTFØRT,
     ),
-    isPermanentlyReadOnly: false,
+  },
+};
+
+export const GjenåpnetMedLagretVurdering: Story = {
+  args: {
+    ...Oppfylt.args,
+    andreLivsoppholdytelserAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER),
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
+    await expect(canvas.getByRole('radio', { name: 'Ja' })).toBeChecked();
+    await expect(canvas.queryByRole('button', { name: /Rediger vurdering/ })).not.toBeInTheDocument();
   },
 };
 
@@ -176,7 +212,6 @@ export const PeriodeSomIkkeVurderesKanIkkeRedigeres: Story = {
       AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER,
       AksjonspunktStatus.UTFØRT,
     ),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -209,7 +244,6 @@ export const BevarerLagretAvslagVedNyInnsending: Story = {
       AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER,
       AksjonspunktStatus.UTFØRT,
     ),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -274,7 +308,6 @@ export const IkkeOppfylt: Story = {
       AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER,
       AksjonspunktStatus.UTFØRT,
     ),
-    isPermanentlyReadOnly: false,
   },
 };
 
@@ -290,7 +323,6 @@ export const ReadOnly: Story = {
       AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER,
       AksjonspunktStatus.UTFØRT,
     ),
-    isPermanentlyReadOnly: false,
   },
 };
 
@@ -318,7 +350,6 @@ export const FlerePerioder: Story = {
       AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER,
       AksjonspunktStatus.UTFØRT,
     ),
-    isPermanentlyReadOnly: false,
   },
 };
 
@@ -331,7 +362,6 @@ export const MedKunVilkårUtenAksjonspunkt: Story = {
       vilkarType: vilkarType.ANDRE_LIVSOPPHOLDSYTELSER_VILKÅR,
       perioder: [{ periode, vilkarStatus: Utfall.OPPFYLT, begrunnelse: 'Søker har ingen andre livsoppholdytelser.' }],
     },
-    isPermanentlyReadOnly: true,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -380,7 +410,6 @@ export const AlleredeAvkortet: Story = {
       ],
     },
     andreLivsoppholdytelserAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -393,7 +422,6 @@ export const AlleredeAvkortet: Story = {
     });
 
     await step('forhåndsutfyller avkortingen fra eksisterende vurdering', async () => {
-      await userEvent.click(await canvas.findByRole('button', { name: /Rediger vurdering/ }));
       await expect(await canvas.findByLabelText('Rediger til og med')).toBeChecked();
       await expect(await canvas.findByLabelText('Til og med')).toHaveValue('30.06.2024');
       await expect(await canvas.findByLabelText('Begrunn kortere periode enn 260 dager')).toHaveValue(
@@ -417,14 +445,12 @@ export const RedigererMaksdato: Story = {
       ],
     },
     andreLivsoppholdytelserAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
     apiSomHuskerMedOppfyltVurdering.sisteBekreftedeAksjonspunkt = undefined;
 
     await step('maksdato er låst før avkorting er slått på', async () => {
-      await userEvent.click(await canvas.findByLabelText('Rediger vurdering'));
       await expect(await canvas.findByLabelText('Til og med')).toBeDisabled();
     });
 
@@ -484,7 +510,6 @@ export const MaksdatoMåVæreKortere: Story = {
       AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER,
       AksjonspunktStatus.UTFØRT,
     ),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -519,7 +544,6 @@ export const AvslagMedÅpentLokalkontorForeslår: Story = {
       AksjonspunktStatus.UTFØRT,
     ),
     lokalkontorForeslårVilkårAp: lagAksjonspunkt(AksjonspunktDefinisjon.NAV_KONTOR_FORESLÅR_VILKÅR),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -542,7 +566,6 @@ export const LesevisningViserTekst: Story = {
       AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER,
       AksjonspunktStatus.UTFØRT,
     ),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -568,7 +591,6 @@ export const AvbrytTilbakestillerSkjema: Story = {
       AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER,
       AksjonspunktStatus.UTFØRT,
     ),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -597,7 +619,6 @@ export const AnnenYtelseMedFritekst: Story = {
       perioder: [{ periode, vilkarStatus: Utfall.IKKE_VURDERT }],
     },
     andreLivsoppholdytelserAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -660,7 +681,6 @@ export const ByttTilOppfyltFjernerFritekst: Story = {
       perioder: [{ periode, vilkarStatus: Utfall.IKKE_VURDERT }],
     },
     andreLivsoppholdytelserAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);

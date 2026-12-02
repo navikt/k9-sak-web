@@ -208,8 +208,9 @@ export const AktivitetPreutfylt: Story = {
       await userEvent.click(await canvas.findByRole('row', { name: /29\.01\.2026/i }));
     });
 
-    await step('Vurderte perioder starter i lesevisning og kan redigeres', async () => {
-      await userEvent.click(await canvas.findByRole('button', { name: /rediger vurdering/i }));
+    await step('Åpent aksjonspunkt viser det forhåndsutfylte skjemaet direkte', async () => {
+      await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
     });
 
     await step('Feltene er forhåndsutfylt', async () => {
@@ -700,11 +701,13 @@ export const AktivitetVilkårsvurderingPåVent: Story = {
     behandling: { ...fakeAktivitetBehandling, behandlingPåVent: true },
   },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Vurdering av ikke i aktivitet')).toBeInTheDocument();
+    await expect(canvas.getByText('Vurder om bruker ikke lenger er i aktivitet.')).toBeInTheDocument();
+    await expect(canvas.getByRole('heading', { name: 'Vurdering av ikke i aktivitet' })).toBeVisible();
+    await expect(canvas.getByRole('row', { name: /29\.01\.2026/i })).toBeVisible();
+    await expect(canvas.getByText('Jeg har vært syk og har derfor ikke møtt opp.')).toBeVisible();
+    await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeVisible();
     await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
-    await expect(
-      canvas.getByRole('radiogroup', { name: /skal ytelsen opphøre fordi bruker ikke er i aktivitet/i }),
-    ).toHaveAttribute('aria-readonly', 'true');
+    await expect(canvas.queryByRole('radiogroup')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /bekreft og fortsett/i })).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
   },
