@@ -77,13 +77,15 @@ const meta = {
     api: fakeAktivitetspengerApi,
     behandling: fakeBehandling,
     onAksjonspunktBekreftet: () => {},
-    aksjonspunkt: { definisjon: AksjonspunktDefinisjon.AVKLAR_GYLDIG_MEDLEMSKAP },
+    aksjonspunkt: {
+      definisjon: AksjonspunktDefinisjon.AVKLAR_GYLDIG_MEDLEMSKAP,
+      status: AksjonspunktStatus.OPPRETTET,
+    },
     readOnly: false,
     perioder: [
       lagPeriodeInfo(periode1, Utfall.IKKE_VURDERT, 'Sverige', 'SWE', forutgåendePeriode1, false, '198501011234', true),
       lagPeriodeInfo(periode2, Utfall.IKKE_VURDERT, 'USA', 'USA', forutgåendePeriode2, undefined, undefined, false),
     ],
-    isPermanentlyReadOnly: false,
   },
 } satisfies Meta<typeof ForutgåendeMedlemskap>;
 export default meta;
@@ -187,6 +189,58 @@ export const ManueltVurdertUtenNavn: Story = {
   args: {
     aksjonspunkt: { definisjon: AksjonspunktDefinisjon.AVKLAR_GYLDIG_MEDLEMSKAP, status: AksjonspunktStatus.UTFØRT },
     perioder: manueltVurdertIDenneBehandlingen,
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Rediger vurdering/ }));
+    const begrunnelse = canvas.getByRole('textbox', { name: /Vurder om søker har 5 år/ });
+    await userEvent.clear(begrunnelse);
+    await userEvent.type(begrunnelse, 'Denne endringen skal forkastes.');
+    await userEvent.click(canvas.getByRole('button', { name: 'Avbryt' }));
+    await expect(canvas.getByText('Forutgående medlemskap er godkjent.')).toBeInTheDocument();
+    await expect(canvas.queryByText('Denne endringen skal forkastes.')).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: /Rediger vurdering/ }));
+    await expect(canvas.getByRole('textbox', { name: /Vurder om søker har 5 år/ })).toHaveValue(
+      'Forutgående medlemskap er godkjent.',
+    );
+  },
+};
+
+export const GjenåpnetMedLagretVurdering: Story = {
+  args: { perioder: manueltVurdertIDenneBehandlingen },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
+    await expect(canvas.getByRole('textbox', { name: /Vurder om søker har 5 år/ })).toHaveValue(
+      'Forutgående medlemskap er godkjent.',
+    );
+    await expect(canvas.queryByRole('button', { name: 'Avbryt' })).not.toBeInTheDocument();
+  },
+};
+
+export const IkkeVurdertForVeileder: Story = {
+  args: { readOnly: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Opplysninger fra søknaden:')).toBeInTheDocument();
+    await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
+    await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('button', { name: /Rediger vurdering|Bekreft og fortsett/ }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const AvbruttAksjonspunkt: Story = {
+  args: {
+    aksjonspunkt: {
+      definisjon: AksjonspunktDefinisjon.AVKLAR_GYLDIG_MEDLEMSKAP,
+      status: AksjonspunktStatus.AVBRUTT,
+    },
+    perioder: manueltVurdertIDenneBehandlingen,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Forutgående medlemskap er godkjent.')).toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('button', { name: /Rediger vurdering|Bekreft og fortsett/ }),
+    ).not.toBeInTheDocument();
   },
 };
 

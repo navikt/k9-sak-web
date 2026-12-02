@@ -54,7 +54,6 @@ interface VilkårSplittPanelProps {
   isAktivitetspenger?: boolean;
   defaultIsLocked?: boolean;
   readOnly?: boolean;
-  skjulIkkeVurdertILesemodus?: boolean;
   children:
     | ReactNode
     | ((
@@ -64,7 +63,6 @@ interface VilkårSplittPanelProps {
       ) => ReactNode);
   afterEditButton?: ReactNode;
   lockedContent?: ReactNode;
-  isPermanentlyReadOnly?: boolean;
   periodListLabel?: string;
   periodColumnHeader?: string;
   beforeDetailContent?: ReactNode;
@@ -103,13 +101,11 @@ export const VilkårSplittPanel = ({
   detailHeading,
   defaultIsLocked = false,
   readOnly = false,
-  skjulIkkeVurdertILesemodus = false,
   children,
   afterEditButton,
   lockedContent,
   lovreferanse,
   isAktivitetspenger = false,
-  isPermanentlyReadOnly,
   periodListLabel = 'Alle søknader',
   periodColumnHeader = 'Virkningstidspunkt',
   beforeDetailContent,
@@ -118,16 +114,13 @@ export const VilkårSplittPanel = ({
   const sortertePerioder = sortPeriods(periods);
   const selectedItem = periods.find(period => period.id === selectedItemId);
   const isRenderProp = typeof children === 'function';
-  // En periode som allerede har en vurdering (f.eks. fra tidligere behandling) skal starte i lesevisning,
-  // selv om aksjonspunktet er gjenåpnet fordi en annen periode trenger vurdering.
-  const shouldStartLocked = defaultIsLocked || selectedItem?.status !== 'warning';
-  const [isFormLocked, setIsFormLocked] = useState(shouldStartLocked);
+  const [isFormLocked, setIsFormLocked] = useState(defaultIsLocked);
 
   useEffect(() => {
-    setIsFormLocked(shouldStartLocked);
-  }, [selectedItemId, defaultIsLocked, shouldStartLocked]);
+    setIsFormLocked(defaultIsLocked);
+  }, [selectedItemId, defaultIsLocked]);
 
-  const canEdit = !readOnly && !isPermanentlyReadOnly;
+  const canEdit = !readOnly && selectedItem !== undefined;
   const effectiveLocked = isFormLocked || !canEdit;
 
   return (
@@ -217,13 +210,9 @@ export const VilkårSplittPanel = ({
                 background={effectiveLocked && !hideLockedBackground ? 'info-softA' : undefined}
               >
                 <VStack gap={canEdit ? 'space-12' : 'space-0'}>
-                  {skjulIkkeVurdertILesemodus && !canEdit && selectedItem?.status === 'warning' ? (
-                    <BodyShort size="small">Perioden er ikke vurdert.</BodyShort>
-                  ) : (
-                    children(effectiveLocked, setIsFormLocked, defaultIsLocked)
-                  )}
-                  {isFormLocked && lockedContent}
-                  {isFormLocked && canEdit && (
+                  {children(effectiveLocked, setIsFormLocked, defaultIsLocked)}
+                  {effectiveLocked && lockedContent}
+                  {effectiveLocked && canEdit && (
                     <Bleed marginInline="space-8">
                       <Button
                         size="small"
@@ -237,7 +226,7 @@ export const VilkårSplittPanel = ({
                   )}
                 </VStack>
               </Box>
-              {isFormLocked && afterEditButton}
+              {effectiveLocked && afterEditButton}
             </>
           )}
           {!beforeDetailContent && !isRenderProp && children}

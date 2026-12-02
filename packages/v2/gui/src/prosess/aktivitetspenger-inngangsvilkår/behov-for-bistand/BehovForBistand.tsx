@@ -24,8 +24,13 @@ import {
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv';
 import { ForhåndsvisVedtaksbrev } from '../../aktivitetspenger-felles/ForhåndsvisVedtaksbrev.js';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { sendTilBeslutter } from '../../aktivitetspenger-felles/utils/sendTilBeslutter';
-import { aksjonspunktErLøst, aksjonspunktErÅpent } from '../../aktivitetspenger-felles/utils/utils';
+import {
+  aksjonspunktErLøst,
+  aksjonspunktErÅpent,
+  erVurderingReadOnly,
+} from '../../aktivitetspenger-felles/utils/utils';
 import { byggVisningsperioder } from '../../aktivitetspenger-felles/utils/visningsperioder.js';
 import type { AktivitetspengerApi } from '../../aktivitetspenger-prosess/AktivitetspengerApi';
 import { perioderSomKanAvkortesQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions';
@@ -42,7 +47,6 @@ interface Props {
   behandling: BehandlingDto;
   onAksjonspunktBekreftet: () => Promise<void>;
   readOnly: boolean;
-  isPermanentlyReadOnly: boolean;
 }
 
 interface SendTilBeslutterProps {
@@ -103,7 +107,6 @@ export const BehovForBistand = ({
   behandling,
   onAksjonspunktBekreftet,
   readOnly,
-  isPermanentlyReadOnly,
 }: Props) => {
   const { data: avkortingsperioder } = useQuery(perioderSomKanAvkortesQueryOptions(api, behandling));
   const avkortingsperiodeBistand = avkortingsperioder?.resultat.find(v => v.vilkårType === vilkarType.BISTANDSVILKÅR);
@@ -192,6 +195,11 @@ export const BehovForBistand = ({
 
   const vurdering = formHook.watch(`vurderinger.${selectedId}`);
   const isVurderBistandsvilkårApSolved = aksjonspunktErLøst(vurderBistandsvilkårAp);
+  const isReadOnly = erVurderingReadOnly({
+    readOnly,
+    aksjonspunkt: vurderBistandsvilkårAp,
+    periodeErReadOnly: selectedPeriode?.vurderesIBehandlingen === false,
+  });
   const begrunnelseLabel = (
     <span>
       Vurder om søker har behov for bistand, jf.{' '}
@@ -241,10 +249,8 @@ export const BehovForBistand = ({
         onItemSelect={setSelectedId}
         detailHeading="Vurdering av behov for bistand"
         lovreferanse="§ 6"
-        defaultIsLocked={isVurderBistandsvilkårApSolved || lokalkontorKanSendeTilBeslutter}
-        readOnly={readOnly}
-        skjulIkkeVurdertILesemodus
-        isPermanentlyReadOnly={isPermanentlyReadOnly || selectedPeriode?.vurderesIBehandlingen === false}
+        defaultIsLocked={!aksjonspunktErÅpent(vurderBistandsvilkårAp)}
+        readOnly={isReadOnly}
         afterEditButton={
           <SendTilBeslutter
             kanSendeTilBeslutter={lokalkontorKanSendeTilBeslutter}
@@ -266,7 +272,9 @@ export const BehovForBistand = ({
           isFormLocked ? (
             vurdering?.behovForBistand ? (
               <BehovForBistandLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
-            ) : null
+            ) : (
+              <IkkeVurdert />
+            )
           ) : (
             <BehovForBistandSkjema
               formHook={formHook}

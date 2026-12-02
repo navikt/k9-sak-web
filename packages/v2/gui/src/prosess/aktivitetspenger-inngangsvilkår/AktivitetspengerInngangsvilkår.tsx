@@ -1,4 +1,5 @@
 import { BehandlingType } from '@k9-sak-web/backend/combined/kodeverk/behandling/BehandlingType.js';
+import { BehandlingStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/BehandlingStatus.js';
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
 import { Utfall } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Utfall.js';
@@ -180,11 +181,13 @@ export const AktivitetspengerInngangsvilkår = ({
 }: Props) => {
   const kanSaksbehandle = !!innloggetBruker.aktivitetspengerDel1SaksbehandlerTilgang?.kanSaksbehandle;
   const erPåVent = !!behandling.behandlingPåVent;
+  const erBehandlingAvsluttet = behandling.status === BehandlingStatus.AVSLUTTET;
   const kanBeslutte =
     !!innloggetBruker.aktivitetspengerDel1SaksbehandlerTilgang?.kanBeslutte &&
     !!lovligeBehandlingsoperasjoner.behandlingTilGodkjenningVedNavKontor;
 
   const inngangsvilkårdata = useMemo(() => samleInngangsvilkårData(aksjonspunkter, vilkår), [aksjonspunkter, vilkår]);
+  const readOnly = !kanSaksbehandle || erPåVent || erBehandlingAvsluttet || !!inngangsvilkårdata.lokalkontorBeslutterAp;
   const erAlderBlokkert = harUløstTidligereSteg(inngangsvilkårdata.søknadsfristAp);
   const erBostedBlokkert = erAlderBlokkert;
   const erAndreLivsoppholdytelserBlokkert = harUløstTidligereSteg(
@@ -308,11 +311,10 @@ export const AktivitetspengerInngangsvilkår = ({
                 bostedAp={inngangsvilkårdata.bostedAp}
                 lokalkontorForeslårVilkårAp={inngangsvilkårdata.lokalkontorForeslårVilkårAp}
                 lokalkontorBeslutterAp={inngangsvilkårdata.lokalkontorBeslutterAp}
-                readOnly={!kanSaksbehandle || erPåVent}
+                readOnly={readOnly}
                 api={api}
                 behandling={behandling}
                 onAksjonspunktBekreftet={onAksjonspunktBekreftet}
-                isPermanentlyReadOnly={!inngangsvilkårdata.bostedAp || !!inngangsvilkårdata.lokalkontorBeslutterAp}
                 bostedGrunnlag={bostedGrunnlag}
               />
             )}
@@ -325,13 +327,10 @@ export const AktivitetspengerInngangsvilkår = ({
                 lokalkontorForeslårVilkårAp={inngangsvilkårdata.lokalkontorForeslårVilkårAp}
                 lokalkontorBeslutterAp={inngangsvilkårdata.lokalkontorBeslutterAp}
                 andreLivsoppholdytelserVilkår={inngangsvilkårdata.andreLivsoppholdytelserVilkår}
-                readOnly={!kanSaksbehandle || erPåVent}
+                readOnly={readOnly}
                 api={api}
                 behandling={behandling}
                 onAksjonspunktBekreftet={onAksjonspunktBekreftet}
-                isPermanentlyReadOnly={
-                  !inngangsvilkårdata.andreLivsoppholdytelserAp || !!inngangsvilkårdata.lokalkontorBeslutterAp
-                }
               />
             )}
           </Tabs.Panel>
@@ -346,10 +345,7 @@ export const AktivitetspengerInngangsvilkår = ({
                 api={api}
                 behandling={behandling}
                 onAksjonspunktBekreftet={onAksjonspunktBekreftet}
-                readOnly={!kanSaksbehandle || erPåVent}
-                isPermanentlyReadOnly={
-                  !inngangsvilkårdata.vurderBistandsvilkårAp || !!inngangsvilkårdata.lokalkontorBeslutterAp
-                }
+                readOnly={readOnly}
               />
             )}
           </Tabs.Panel>
@@ -366,10 +362,7 @@ export const AktivitetspengerInngangsvilkår = ({
                   api={api}
                   behandling={behandling}
                   onAksjonspunktBekreftet={onAksjonspunktBekreftet}
-                  readOnly={!kanSaksbehandle || erPåVent}
-                  isPermanentlyReadOnly={
-                    !inngangsvilkårdata.vurderAktivitetsvilkårAp || !!inngangsvilkårdata.lokalkontorBeslutterAp
-                  }
+                  readOnly={readOnly}
                 />
               )}
           </Tabs.Panel>
