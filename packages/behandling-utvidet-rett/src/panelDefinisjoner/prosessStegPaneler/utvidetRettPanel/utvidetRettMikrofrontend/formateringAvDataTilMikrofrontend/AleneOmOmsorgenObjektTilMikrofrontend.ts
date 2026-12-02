@@ -4,6 +4,7 @@ import vilkarUtfallType from '@fpsak-frontend/kodeverk/src/vilkarUtfallType';
 import { KomponenterEnum } from '@k9-sak-web/prosess-omsorgsdager';
 import BehandlingType from '@fpsak-frontend/kodeverk/src/behandlingType';
 import aksjonspunktCodes from '@fpsak-frontend/kodeverk/src/aksjonspunktCodes';
+import { VilkårUtfallMerknad } from '@k9-sak-web/backend/k9sak/kodeverk/vilkår/VilkårUtfallMerknad.js';
 import { generereInfoForVurdertVilkar } from '../../../UtvidetRettOmsorgenForMikrofrontendFelles';
 import UtvidetRettSoknad from '../../../../../types/UtvidetRettSoknad';
 import {
@@ -25,8 +26,9 @@ interface OwnProps {
 }
 
 const finnRelevantVilkarperiode = (vilkar: Vilkar): Vilkarperiode | undefined => {
-  const perioderForBehandlingen = vilkar?.perioder.filter(p => p.vurderesIBehandlingen);
-  const relevantePerioder = perioderForBehandlingen?.length ? perioderForBehandlingen : vilkar?.perioder;
+  const perioder = vilkar?.perioder.filter(p => p.merknad?.kode !== VilkårUtfallMerknad.VM_9016);
+  const perioderForBehandlingen = perioder?.filter(p => p.vurderesIBehandlingen);
+  const relevantePerioder = perioderForBehandlingen?.length ? perioderForBehandlingen : perioder;
   const uvurdertPeriode = relevantePerioder?.find(p => p.vilkarStatus.kode === vilkarUtfallType.IKKE_VURDERT);
   const sistePeriode = relevantePerioder?.at(-1);
 
