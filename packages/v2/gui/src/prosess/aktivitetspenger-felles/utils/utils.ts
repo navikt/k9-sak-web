@@ -1,6 +1,12 @@
 import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
 import type { AksjonspunktDto } from '@k9-sak-web/backend/ungsak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 
+/**
+ * Bare OPPRETTET regnes som åpent. UTFØRT, AVBRUTT, manglende aksjonspunkt og ukjent status gir false.
+ * {@link aksjonspunktErLøst} er negasjonen og betyr «ikke åpent», ikke nødvendigvis UTFØRT.
+ * {@link kanRedigereVurdering} tillater likevel UTFØRT for å støtte gjenredigering av løste aksjonspunkter.
+ * Øvrige redigeringssperrer håndteres av {@link erVurderingReadOnly}.
+ */
 export const aksjonspunktErÅpent = (ap?: AksjonspunktDto) => ap?.status === AksjonspunktStatus.OPPRETTET;
 
 export const kanRedigereVurdering = (ap?: AksjonspunktDto): boolean =>

@@ -211,7 +211,7 @@ export const VilkårSplittPanel = ({
               >
                 <VStack gap={canEdit ? 'space-12' : 'space-0'}>
                   {children(effectiveLocked, setIsFormLocked, defaultIsLocked)}
-                  {effectiveLocked && lockedContent}
+                  {selectedItem && effectiveLocked && lockedContent}
                   {effectiveLocked && canEdit && (
                     <Bleed marginInline="space-8">
                       <Button
@@ -226,7 +226,7 @@ export const VilkårSplittPanel = ({
                   )}
                 </VStack>
               </Box>
-              {effectiveLocked && afterEditButton}
+              {selectedItem && effectiveLocked && afterEditButton}
             </>
           )}
           {!beforeDetailContent && !isRenderProp && children}

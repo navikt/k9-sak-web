@@ -30,30 +30,6 @@ describe('kanRedigereVurdering', () => {
     expect(kanRedigereVurdering(lagAksjonspunkt(AksjonspunktStatus.UTFØRT))).toBe(true);
   });
 
-  describe('erVurderingReadOnly', () => {
-    it.each([AksjonspunktStatus.OPPRETTET, AksjonspunktStatus.UTFØRT])(
-      'respekterer eksterne sperrer og periodesperrer for %s',
-      status => {
-        const aksjonspunkt = lagAksjonspunkt(status);
-
-        expect(erVurderingReadOnly({ readOnly: false, aksjonspunkt, periodeErReadOnly: false })).toBe(false);
-        expect(erVurderingReadOnly({ readOnly: true, aksjonspunkt, periodeErReadOnly: false })).toBe(true);
-        expect(erVurderingReadOnly({ readOnly: false, aksjonspunkt, periodeErReadOnly: true })).toBe(true);
-      },
-    );
-
-    it('sperrer redigering uten aksjonspunkt eller med avbrutt aksjonspunkt', () => {
-      expect(erVurderingReadOnly({ readOnly: false, aksjonspunkt: undefined, periodeErReadOnly: false })).toBe(true);
-      expect(
-        erVurderingReadOnly({
-          readOnly: false,
-          aksjonspunkt: lagAksjonspunkt(AksjonspunktStatus.AVBRUTT),
-          periodeErReadOnly: false,
-        }),
-      ).toBe(true);
-    });
-  });
-
   it('avviser manglende, avbrutt og ukjent status', () => {
     expect(kanRedigereVurdering()).toBe(false);
     expect(kanRedigereVurdering(lagAksjonspunkt(AksjonspunktStatus.AVBRUTT))).toBe(false);
@@ -61,5 +37,29 @@ describe('kanRedigereVurdering', () => {
     const aksjonspunktMedUkjentStatus = lagAksjonspunkt(AksjonspunktStatus.OPPRETTET);
     Object.defineProperty(aksjonspunktMedUkjentStatus, 'status', { value: 'UKJENT' });
     expect(kanRedigereVurdering(aksjonspunktMedUkjentStatus)).toBe(false);
+  });
+});
+
+describe('erVurderingReadOnly', () => {
+  it.each([AksjonspunktStatus.OPPRETTET, AksjonspunktStatus.UTFØRT])(
+    'respekterer eksterne sperrer og periodesperrer for %s',
+    status => {
+      const aksjonspunkt = lagAksjonspunkt(status);
+
+      expect(erVurderingReadOnly({ readOnly: false, aksjonspunkt, periodeErReadOnly: false })).toBe(false);
+      expect(erVurderingReadOnly({ readOnly: true, aksjonspunkt, periodeErReadOnly: false })).toBe(true);
+      expect(erVurderingReadOnly({ readOnly: false, aksjonspunkt, periodeErReadOnly: true })).toBe(true);
+    },
+  );
+
+  it('sperrer redigering uten aksjonspunkt eller med avbrutt aksjonspunkt', () => {
+    expect(erVurderingReadOnly({ readOnly: false, aksjonspunkt: undefined, periodeErReadOnly: false })).toBe(true);
+    expect(
+      erVurderingReadOnly({
+        readOnly: false,
+        aksjonspunkt: lagAksjonspunkt(AksjonspunktStatus.AVBRUTT),
+        periodeErReadOnly: false,
+      }),
+    ).toBe(true);
   });
 });
