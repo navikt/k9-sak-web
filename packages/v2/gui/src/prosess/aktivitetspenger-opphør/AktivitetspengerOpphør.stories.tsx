@@ -352,6 +352,7 @@ export const AutomatiskVurderteBistandsperioder: Story = {
                 erVilkårOppfylt: true,
                 begrunnelse: 'Automatisk vurdert periode.',
                 fritekstVurderingBrev: 'Automatisk brevtekst.',
+                skalSendeVarsel: false,
                 vurdertAv: 'Automatikk',
                 vurdertTidspunkt: '2026-01-29T10:00:00',
               },
@@ -609,14 +610,14 @@ export const BistandÅrsakOgVarselÅpentForVeileder: Story = lagÅrsakOgVarselLe
   fakeBistandArgsBase,
   AksjonspunktStatus.OPPRETTET,
   fakeBistandVilkårsavklaringer,
-  ['Har startet i utdanning som ikke er et arbeidsmarkedstiltak', 'Melding fra skolen', 'Bruker har selv meldt fra.'],
+  ['Har startet i utdanning, og har ikke lenger behov for bistand', 'Melding fra skolen', 'Bruker har selv meldt fra.'],
 );
 
 export const BistandÅrsakOgVarselLøstForVeileder: Story = lagÅrsakOgVarselLesevisning(
   fakeBistandArgsBase,
   AksjonspunktStatus.UTFØRT,
   fakeBistandVilkårsavklaringer,
-  ['Har startet i utdanning som ikke er et arbeidsmarkedstiltak', 'Melding fra skolen', 'Bruker har selv meldt fra.'],
+  ['Har startet i utdanning, og har ikke lenger behov for bistand', 'Melding fra skolen', 'Bruker har selv meldt fra.'],
 );
 
 export const AktivitetÅrsakOgVarselÅpentForVeileder: Story = lagÅrsakOgVarselLesevisning(
@@ -683,6 +684,7 @@ const lagFakeAktivitetVilkårsavklaringVurderinger = (
                 fritekstVurderingBrev: 'Du har ikke deltatt i aktivitetene du har avtalt med Nav.',
                 erManuellVurdering: true,
                 erVilkårOppfylt,
+                skalSendeVarsel: true,
                 vurdertAv: 'Z123456',
                 vurdertTidspunkt: '2026-02-12T10:00:00',
               },

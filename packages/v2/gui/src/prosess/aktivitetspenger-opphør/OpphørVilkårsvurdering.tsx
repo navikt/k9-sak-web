@@ -244,6 +244,18 @@ export const OpphørVilkårsvurdering = ({
     </>
   );
 
+  if (readOnly && aksjonspunktErÅpent(vurderVilkårAP)) {
+    return (
+      <InfoCard data-color="warning" size="small">
+        <InfoCard.Message
+          icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
+        >
+          {tekster.varsel}
+        </InfoCard.Message>
+      </InfoCard>
+    );
+  }
+
   return (
     <VStack gap="space-20">
       {!isSolved && vurderVilkårAP && (
