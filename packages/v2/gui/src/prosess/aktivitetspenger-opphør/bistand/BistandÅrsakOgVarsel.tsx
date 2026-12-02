@@ -12,13 +12,13 @@ import { required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
   VilkårSplittPanel,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv.js';
-import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { erVurderingReadOnly } from '../../aktivitetspenger-felles/utils/utils.js';
 import { vilkårsavklaringerQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
 import { getDateRangeFromVilkår, OpphørAvslagValg } from '../formfields/OpphørAvslagValg.js';
@@ -31,7 +31,7 @@ import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
 const kildeLabels: Record<BistandsavklaringKildeType, string> = {
   [BistandsavklaringKildeType.BRUKER]: 'Bruker selv',
-  [BistandsavklaringKildeType.ANNET]: 'Annet',
+  [BistandsavklaringKildeType.ANNET]: 'Andre',
 };
 
 const bistandOpphørsårsaker = [
