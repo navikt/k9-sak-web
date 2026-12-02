@@ -45,6 +45,7 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
   aksjonspunktLost,
   lesemodus,
   fraDatoFraVilkar,
+  fraDatoFraSoknad,
   informasjonTilLesemodus,
   vedtakFattetVilkarOppfylt,
   erBehandlingstypeRevurdering,
@@ -61,7 +62,7 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
     defaultValues: {
       begrunnelse: harAksjonspunktOgVilkarLostTidligere ? informasjonTilLesemodus.begrunnelse : '',
       avslagsårsakKode: harAksjonspunktOgVilkarLostTidligere ? informasjonTilLesemodus.avslagsårsakKode : '',
-      fraDato: harAksjonspunktOgVilkarLostTidligere ? formatereDato(informasjonTilLesemodus.fraDato) : 'dd.mm.åååå',
+      fraDato: formatereDato(harAksjonspunktOgVilkarLostTidligere ? informasjonTilLesemodus.fraDato : fraDatoFraVilkar),
       tilDato: harAksjonspunktOgVilkarLostTidligere ? formatereDato(informasjonTilLesemodus.tilDato) : 'dd.mm.åååå',
       erSokerenAleneOmOmsorgen: harAksjonspunktOgVilkarLostTidligere
         ? booleanTilTekst(informasjonTilLesemodus.vilkarOppfylt)
@@ -157,7 +158,8 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
       {lesemodus && !åpenForRedigering && !vedtakFattetVilkarOppfylt && (
         <>
           <AleneOmOmsorgenLesemodus
-            fraDatoFraSoknad={fraDatoFraVilkar}
+            fraDatoFraVilkar={fraDatoFraVilkar}
+            fraDatoFraSoknad={fraDatoFraSoknad}
             informasjonTilLesemodus={informasjonTilLesemodus}
             harAksjonspunktBlivitLostTidligare={aksjonspunktLost}
             åpneForRedigereInformasjon={() => setValue('åpenForRedigering', true)}
@@ -182,6 +184,7 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
           <OpplysningerFraSoknad
             periodeTekst="Fra dato oppgitt"
             periode={formatereDatoTilLesemodus(fraDatoFraVilkar)}
+            fraDatoFraSoknad={fraDatoFraSoknad ? formatereDatoTilLesemodus(fraDatoFraSoknad) : 'Ikke oppgitt'}
           />
 
           <FormProvider {...methods}>
