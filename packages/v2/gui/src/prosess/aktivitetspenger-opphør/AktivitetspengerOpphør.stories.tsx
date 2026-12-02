@@ -122,7 +122,7 @@ const fakeVilkårsavklaringer = {
         begrunnelseIkkeVarsel: 'Bruker varslet om endringen selv.',
         fritekstTilVarsel: 'Arbeidsavklaringspenger',
         ikkeOppfyltÅrsak: AndreLivsoppholdsytelserIkkeOppfyltÅrsak.MOTTAR_ANNEN_YTELSE,
-        kilde: 'NAV',
+        kilde: 'BRUKER',
         periode: { fom: '2026-01-29', tom: '2026-12-31' },
         referanse: 'andre-livsoppholdsytelser-ref',
         skalSendeVarsel: false,

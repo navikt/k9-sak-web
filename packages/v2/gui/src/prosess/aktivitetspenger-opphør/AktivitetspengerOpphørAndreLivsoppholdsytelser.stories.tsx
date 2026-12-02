@@ -108,7 +108,7 @@ const fakeVilkårsavklaringer = {
         begrunnelseIkkeVarsel: 'Bruker varslet om endringen selv.',
         fritekstTilVarsel: 'Arbeidsavklaringspenger',
         ikkeOppfyltÅrsak: AndreLivsoppholdsytelserIkkeOppfyltÅrsak.MOTTAR_ANNEN_YTELSE,
-        kilde: 'NAV',
+        kilde: 'BRUKER',
         periode: { fom: '2026-01-29', tom: '2026-12-31' },
         referanse: 'andre-livsoppholdsytelser-ref',
         skalSendeVarsel: false,
@@ -147,7 +147,7 @@ export const AndreLivsoppholdytelserPreutfylt: Story = {
       await expect(canvas.getByRole('textbox', { name: /skriv inn hvilken ytelse/i })).toHaveValue(
         'Arbeidsavklaringspenger',
       );
-      await expect(canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i })).toHaveValue('NAV');
+      await expect(canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i })).toHaveValue('BRUKER');
       await expect(canvas.getByRole('radio', { name: 'Nei' })).toBeChecked();
       await expect(
         canvas.getByRole('textbox', { name: /begrunnelse for hvorfor det ikke er behov for varsel/i }),
@@ -186,7 +186,7 @@ export const AndreLivsoppholdytelserMedForhåndsvarsel: Story = {
     await step('Velg kilde og svar at bruker skal varsles', async () => {
       await userEvent.selectOptions(
         canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i }),
-        'NAV',
+        'BRUKER',
       );
       const varsleGroup = findVarselRadiogroup(canvas);
       await userEvent.click(within(varsleGroup).getByRole('radio', { name: 'Ja' }));

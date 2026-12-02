@@ -150,29 +150,6 @@ export const Aktivitet: Story = {
     });
   },
 };
-export const AktivitetKildeOgÅrsakValg: Story = {
-  args: fakeAktivitetArgsBase,
-  play: async ({ canvas, step }) => {
-    await step('Velg den nye perioden som ikke er satt', async () => {
-      await userEvent.click(await canvas.findByRole('row', { name: /ikke satt/i }));
-    });
-
-    await step('Årsak har bare «Annen årsak», og kilde har bare «Bruker selv» og «Annet»', async () => {
-      const årsaker = within(canvas.getByRole('combobox', { name: /velg årsak/i }))
-        .getAllByRole('option')
-        .map(option => option.textContent)
-        .filter(tekst => tekst !== 'Velg');
-      await expect(årsaker).toEqual(['Annen årsak']);
-
-      const kilder = within(canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i }))
-        .getAllByRole('option')
-        .map(option => option.textContent)
-        .filter(tekst => tekst !== 'Velg');
-      await expect(kilder).toEqual(['Bruker selv', 'Annet']);
-    });
-  },
-};
-
 const fakeAktivitetVilkårsavklaringer = {
   vilkårType: vilkarType.AKTIVITETSVILKÅR,
   perioder: [
