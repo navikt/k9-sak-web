@@ -24,8 +24,13 @@ import {
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv';
 import { ForhåndsvisVedtaksbrev } from '../../aktivitetspenger-felles/ForhåndsvisVedtaksbrev.js';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { sendTilBeslutter } from '../../aktivitetspenger-felles/utils/sendTilBeslutter';
-import { aksjonspunktErLøst, aksjonspunktErÅpent } from '../../aktivitetspenger-felles/utils/utils';
+import {
+  aksjonspunktErLøst,
+  aksjonspunktErÅpent,
+  erVurderingReadOnly,
+} from '../../aktivitetspenger-felles/utils/utils';
 import { byggVisningsperioder } from '../../aktivitetspenger-felles/utils/visningsperioder.js';
 import type { AktivitetspengerApi } from '../../aktivitetspenger-prosess/AktivitetspengerApi';
 import { perioderSomKanAvkortesQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions';
@@ -42,7 +47,6 @@ interface Props {
   behandling: BehandlingDto;
   onAksjonspunktBekreftet: () => Promise<void>;
   readOnly: boolean;
-  isPermanentlyReadOnly: boolean;
 }
 
 interface SendTilBeslutterProps {
@@ -103,7 +107,6 @@ export const Aktivitet = ({
   behandling,
   onAksjonspunktBekreftet,
   readOnly,
-  isPermanentlyReadOnly,
 }: Props) => {
   const { data: avkortingsperioder } = useQuery(perioderSomKanAvkortesQueryOptions(api, behandling));
   const avkortingsperiodeAktivitet = avkortingsperioder?.resultat.find(
@@ -193,6 +196,11 @@ export const Aktivitet = ({
 
   const vurdering = formHook.watch(`vurderinger.${selectedId}`);
   const isVurderAktivitetsvilkårApSolved = aksjonspunktErLøst(vurderAktivitetsvilkårAp);
+  const isReadOnly = erVurderingReadOnly({
+    readOnly,
+    aksjonspunkt: vurderAktivitetsvilkårAp,
+    periodeErReadOnly: selectedPeriode?.vurderesIBehandlingen === false,
+  });
   const begrunnelseLabel = (
     <span>
       Vurder om søker oppfyller krav til aktivitet, jf.{' '}
@@ -242,10 +250,8 @@ export const Aktivitet = ({
         onItemSelect={setSelectedId}
         detailHeading="Vurdering av aktivitet"
         lovreferanse="§ 8"
-        defaultIsLocked={isVurderAktivitetsvilkårApSolved || lokalkontorKanSendeTilBeslutter}
-        readOnly={readOnly}
-        skjulIkkeVurdertILesemodus
-        isPermanentlyReadOnly={isPermanentlyReadOnly || selectedPeriode?.vurderesIBehandlingen === false}
+        defaultIsLocked={!aksjonspunktErÅpent(vurderAktivitetsvilkårAp)}
+        readOnly={isReadOnly}
         afterEditButton={
           <SendTilBeslutter
             kanSendeTilBeslutter={lokalkontorKanSendeTilBeslutter}
@@ -267,7 +273,9 @@ export const Aktivitet = ({
           isFormLocked ? (
             vurdering?.erSøkerIAktivitet ? (
               <AktivitetLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
-            ) : null
+            ) : (
+              <IkkeVurdert />
+            )
           ) : (
             <AktivitetSkjema
               formHook={formHook}

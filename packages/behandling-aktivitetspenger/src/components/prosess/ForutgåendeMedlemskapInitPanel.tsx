@@ -64,11 +64,10 @@ export const ForutgåendeMedlemskapInitPanel = ({ api, behandling, onAksjonspunk
     <ForutgåendeMedlemskap
       api={api}
       aksjonspunkt={aksjonspunkt}
-      readOnly={isReadOnly}
+      readOnly={isReadOnly || harBeslutterAksjonspunkt}
       perioder={perioder}
       behandling={behandling}
       onAksjonspunktBekreftet={onAksjonspunktBekreftet}
-      isPermanentlyReadOnly={harBeslutterAksjonspunkt}
     />
   );
 };

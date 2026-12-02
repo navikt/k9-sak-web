@@ -26,10 +26,15 @@ import {
   VilkårSplittPanel,
   type VilkårSplittPanelPeriod,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv';
 import { ForhåndsvisVedtaksbrev } from '../../aktivitetspenger-felles/ForhåndsvisVedtaksbrev.js';
 import { sendTilBeslutter } from '../../aktivitetspenger-felles/utils/sendTilBeslutter.js';
-import { aksjonspunktErLøst, aksjonspunktErÅpent } from '../../aktivitetspenger-felles/utils/utils.js';
+import {
+  aksjonspunktErLøst,
+  aksjonspunktErÅpent,
+  erVurderingReadOnly,
+} from '../../aktivitetspenger-felles/utils/utils.js';
 import { byggVisningsperioder } from '../../aktivitetspenger-felles/utils/visningsperioder.js';
 import type { AktivitetspengerApi } from '../../aktivitetspenger-prosess/AktivitetspengerApi';
 import { perioderSomKanAvkortesQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions';
@@ -46,7 +51,6 @@ interface Props {
   behandling: BehandlingDto;
   api: AktivitetspengerApi;
   onAksjonspunktBekreftet: () => Promise<void>;
-  isPermanentlyReadOnly: boolean;
   bostedGrunnlag: BostedGrunnlagResponseDto;
 }
 
@@ -108,7 +112,6 @@ export const Bosted = ({
   bostedAp,
   lokalkontorForeslårVilkårAp,
   lokalkontorBeslutterAp,
-  isPermanentlyReadOnly,
   bostedGrunnlag,
 }: Props) => {
   const { data: avkortingsperioder } = useQuery(perioderSomKanAvkortesQueryOptions(api, behandling));
@@ -200,6 +203,11 @@ export const Bosted = ({
   });
 
   const isBostedApSolved = aksjonspunktErLøst(bostedAp);
+  const isReadOnly = erVurderingReadOnly({
+    readOnly,
+    aksjonspunkt: bostedAp,
+    periodeErReadOnly: selectedPeriode?.vurderesIBehandlingen === false,
+  });
   const selectedBostedGrunnlagPeriode = bostedGrunnlag.perioder.find(p => p.fom === selectedId);
   const vurdering = formHook.watch(`vurderinger.${selectedId}`);
   const begrunnelseLabel = (
@@ -241,7 +249,7 @@ export const Bosted = ({
         detailHeading="Vurdering av bosatt i Trondheim kommune"
         lovreferanse="§ 2"
         defaultIsLocked={isBostedApSolved}
-        readOnly={readOnly}
+        readOnly={isReadOnly}
         lockedContent={isBostedApSolved ? <VurdertAv ident={bostedAp?.ansvarligSaksbehandler} /> : undefined}
         afterEditButton={
           <SendTilBeslutter
@@ -254,7 +262,6 @@ export const Bosted = ({
             behandling={behandling}
           />
         }
-        isPermanentlyReadOnly={isPermanentlyReadOnly || selectedPeriode?.vurderesIBehandlingen === false}
       >
         {(isFormLocked, setIsFormLocked, isDefaultLocked) => (
           <VStack gap="space-24">
@@ -274,7 +281,9 @@ export const Bosted = ({
             {isFormLocked ? (
               vurdering?.bosatt ? (
                 <BostedLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
-              ) : null
+              ) : (
+                <IkkeVurdert />
+              )
             ) : (
               <BostedSkjema
                 formHook={formHook}

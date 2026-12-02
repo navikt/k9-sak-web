@@ -209,12 +209,37 @@ const fakeBostedApiMedHistoriskePerioder = lagFakeBostedApi({
   vilkårType: vilkarType.BOSTEDSVILKÅR,
   perioder: [
     { periode: { fom: '2025-01-01', tom: '2025-12-31' }, utfall: Utfall.OPPFYLT, vurderesIBehandlingen: false },
-    { periode: { fom: '2026-01-01', tom: '2026-12-31' }, utfall: Utfall.OPPFYLT, vurderesIBehandlingen: true },
+    {
+      periode: { fom: '2026-01-01', tom: '2026-12-31' },
+      utfall: Utfall.OPPFYLT,
+      vurderesIBehandlingen: true,
+      avklaringOgVurdering: {
+        avklaring: {
+          avklaringtype: Avklaringtype.OPPHØR,
+          foreslåttIBehandlingen: true,
+          ikkeOppfyltÅrsak: BostedsvilkårIkkeOppfyltÅrsak.IKKE_BOSATTADRESSE_I_TRONDHEIM,
+          kilde: 'BRUKER',
+          periode: { fom: '2026-01-01', tom: '2026-12-31' },
+          referanse: 'bosted-ref',
+          skalSendeVarsel: false,
+          vurdertAv: 'Z123456',
+          vurdertTidspunkt: '2026-01-29T10:00:00',
+        },
+        vurdering: {
+          begrunnelse: 'Vurdering i behandlingen',
+          erManuellVurdering: true,
+          erVilkårOppfylt: true,
+          vurdertAv: 'Z123456',
+          vurdertTidspunkt: '2026-01-29T10:00:00',
+        },
+      },
+    },
   ],
 });
 
-const apiMedForhåndsvisningsspion = new FakeAktivitetspengerApi();
-apiMedForhåndsvisningsspion.forhåndsvisVedtaksbrev = fn(async () => new Blob());
+const apiMedForhåndsvisningsspion = Object.assign(lagFakeBostedApi(), {
+  forhåndsvisVedtaksbrev: fn(async () => new Blob()),
+});
 
 const mockWindowOpen = () => {
   const windowOpenSpy = spyOn(window, 'open').mockReturnValue(window);
@@ -225,7 +250,7 @@ const fakeAndreLivsoppholdytelserVilkårArgsBase = {
   ...fakeArgsBase,
   behandling: fakeAndreLivsoppholdytelserBehandling,
   vilkår: [fakeAndreLivsoppholdytelserVilkår],
-  aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_ANDRE_LIVSOPPHOLDSYTELSER)],
+  aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER_OPPHØR)],
   api: Object.assign(Object.create(fakeAktivitetspengerApi), {
     bekreftAksjonspunkt: fn(),
     hentVilkårsavklaringVurderinger: fn(async (): Promise<VilkårsavklaringVurderingerDto> => ({
@@ -488,8 +513,8 @@ export const AndreLivsoppholdytelserPreutfylt: Story = {
       await userEvent.click(canvas.getByRole('row', { name: /29\.01\.2026/i }));
     });
 
-    await step('Vurderte perioder starter i lesevisning og kan redigeres', async () => {
-      await userEvent.click(await canvas.findByRole('button', { name: /rediger vurdering/i }));
+    await step('Åpent aksjonspunkt viser skjemaet direkte', async () => {
+      await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
     });
 
     await step('Perioden og feltene er forhåndsutfylt', async () => {
@@ -654,6 +679,27 @@ export const AndreLivsoppholdytelserVilkårsvurderingUtenFritekst: Story = {
         }),
       ],
     );
+  },
+};
+
+export const VilkårsvurderingUtenAksjonspunkt: Story = {
+  args: { ...fakeAndreLivsoppholdytelserVilkårArgsBase, aksjonspunkter: [] },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: 'Vilkårsvurdering' }));
+    await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('button', { name: /Rediger vurdering|Bekreft og fortsett/ }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const VilkårsvurderingMedAvbruttAksjonspunkt: Story = {
+  ...VilkårsvurderingUtenAksjonspunkt,
+  args: {
+    ...fakeAndreLivsoppholdytelserVilkårArgsBase,
+    aksjonspunkter: [
+      lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER_OPPHØR, AksjonspunktStatus.AVBRUTT),
+    ],
   },
 };
 
@@ -1199,7 +1245,10 @@ export const HistoriskBostedsperiodeKanIkkeRedigeres: Story = {
     behandling: fakeBehandlingMedId,
     api: fakeBostedApiMedHistoriskePerioder,
     vilkår: [fakeBostedVilkårMedHistoriskePerioder],
-    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED)],
+    aksjonspunkter: [
+      lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED),
+      lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR, AksjonspunktStatus.UTFØRT),
+    ],
     onAksjonspunktBekreftet: fn(),
   },
   play: async ({ canvas }) => {
@@ -1387,8 +1436,8 @@ export const BistandPreutfylt: Story = {
       await userEvent.click(await canvas.findByRole('row', { name: /29\.01\.2026/i }));
     });
 
-    await step('Vurderte perioder starter i lesevisning og kan redigeres', async () => {
-      await userEvent.click(await canvas.findByRole('button', { name: /rediger vurdering/i }));
+    await step('Åpent aksjonspunkt viser skjemaet direkte', async () => {
+      await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
     });
 
     await step('Feltene er forhåndsutfylt', async () => {
@@ -1438,6 +1487,124 @@ const lagFakeBistandVilkårsvurderingArgs = (ikkeOppfyltÅrsak: BistandsvilkårI
   }) as AktivitetspengerApi,
   onAksjonspunktBekreftet: fn(),
 });
+
+export const AutomatiskVurderteBistandsperioder: Story = {
+  args: {
+    ...lagFakeBistandVilkårsvurderingArgs(BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID),
+    behandling: { ...fakeBistandBehandling, id: 123 },
+    api: Object.assign(new FakeAktivitetspengerApi(), {
+      bekreftAksjonspunkt: fn(),
+      hentVilkårsavklaringVurderinger: async (): Promise<VilkårsavklaringVurderingerDto> => ({
+        vilkårType: vilkarType.BISTANDSVILKÅR,
+        perioder: [
+          {
+            periode: { fom: '2025-01-01', tom: '2026-01-28' },
+            utfall: Utfall.OPPFYLT,
+            vurderesIBehandlingen: false,
+          },
+          ...lagFakeBistandVilkårsavklaringVurderinger(BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID).perioder,
+          {
+            periode: { fom: '2027-01-29', tom: '2027-12-31' },
+            utfall: Utfall.OPPFYLT,
+            vurderesIBehandlingen: false,
+            avklaringOgVurdering: {
+              avklaring: {
+                avklaringtype: Avklaringtype.OPPHØR,
+                foreslåttIBehandlingen: false,
+                ikkeOppfyltÅrsak: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
+                kilde: 'BRUKER',
+                periode: { fom: '2027-01-29', tom: '2027-12-31' },
+                referanse: 'automatisk-bistand-ref',
+                skalSendeVarsel: false,
+                vurdertAv: 'Automatikk',
+                vurdertTidspunkt: '2026-01-29T10:00:00',
+              },
+              vurdering: {
+                erManuellVurdering: false,
+                erVilkårOppfylt: true,
+                begrunnelse: 'Automatisk vurdert periode.',
+                fritekstVurderingBrev: 'Automatisk brevtekst.',
+                vurdertAv: 'Automatikk',
+                vurdertTidspunkt: '2026-01-29T10:00:00',
+              },
+            },
+          },
+        ],
+      }),
+    }),
+  },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Vilkårsvurdering' }));
+
+    if (
+      args.aksjonspunkter.some(
+        ap =>
+          ap.definisjon === AksjonspunktDefinisjon.NAV_KONTOR_FORESLÅR_VILKÅR ||
+          ap.definisjon === AksjonspunktDefinisjon.NAV_KONTOR_BESLUTTER_VILKÅR,
+      )
+    ) {
+      await canvas.findByRole('button', { name: 'Forhåndsvis brev' });
+    }
+
+    for (const dato of ['01.01.2025', '29.01.2027']) {
+      await userEvent.click(canvas.getByRole('row', { name: new RegExp(dato.replaceAll('.', '\\.')) }));
+      const svar = canvas.getByRole('radiogroup', {
+        name: /Skal ytelsen opphøres fordi bruker ikke lenger har behov for bistand\?/,
+      });
+      await expect(within(svar).getByRole('radio', { name: 'Nei' })).toBeChecked();
+      const ja = within(svar).getByRole('radio', { name: /ja, fra og med/i });
+      await expect(ja).not.toBeChecked();
+      await userEvent.click(ja);
+      await expect(within(svar).getByRole('radio', { name: 'Nei' })).toBeChecked();
+      await expect(canvas.getAllByRole('radiogroup')).toHaveLength(1);
+      await expect(canvas.queryByText('Perioden er ikke vurdert.')).not.toBeInTheDocument();
+      await expect(canvas.queryByText('Automatisk vurdert periode.')).not.toBeInTheDocument();
+      await expect(canvas.queryByText('Automatisk brevtekst.')).not.toBeInTheDocument();
+      await expect(canvas.queryByText(/^Vurdering av Z123456/)).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Forhåndsvis brev' })).not.toBeInTheDocument();
+      await expect(
+        canvas.queryByRole('button', { name: /Rediger vurdering|Bekreft og fortsett/ }),
+      ).not.toBeInTheDocument();
+    }
+
+    await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalled();
+  },
+};
+
+export const AutomatiskVurderteBistandsperioderMedLøstAksjonspunkt: Story = {
+  ...AutomatiskVurderteBistandsperioder,
+  args: {
+    ...AutomatiskVurderteBistandsperioder.args,
+    aksjonspunkter: [
+      {
+        ...lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR_OPPHØR, AksjonspunktStatus.UTFØRT),
+        ansvarligSaksbehandler: 'Z123456',
+      },
+    ],
+  },
+};
+
+export const AutomatiskVurderteBistandsperioderKlareForBeslutter: Story = {
+  ...AutomatiskVurderteBistandsperioder,
+  args: {
+    ...AutomatiskVurderteBistandsperioder.args,
+    aksjonspunkter: [
+      lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR_OPPHØR, AksjonspunktStatus.UTFØRT),
+      lagAksjonspunkt(AksjonspunktDefinisjon.NAV_KONTOR_FORESLÅR_VILKÅR),
+    ],
+  },
+};
+
+export const AutomatiskVurderteBistandsperioderSendtTilBeslutter: Story = {
+  ...AutomatiskVurderteBistandsperioder,
+  args: {
+    ...AutomatiskVurderteBistandsperioder.args,
+    aksjonspunkter: [
+      lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR_OPPHØR, AksjonspunktStatus.UTFØRT),
+      lagAksjonspunkt(AksjonspunktDefinisjon.NAV_KONTOR_BESLUTTER_VILKÅR),
+    ],
+  },
+};
 
 export const BistandVilkårsvurderingOpphørMedFritekst: Story = {
   args: lagFakeBistandVilkårsvurderingArgs(BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID),
@@ -1707,8 +1874,8 @@ export const AktivitetPreutfylt: Story = {
       await userEvent.click(await canvas.findByRole('row', { name: /29\.01\.2026/i }));
     });
 
-    await step('Vurderte perioder starter i lesevisning og kan redigeres', async () => {
-      await userEvent.click(await canvas.findByRole('button', { name: /rediger vurdering/i }));
+    await step('Åpent aksjonspunkt viser skjemaet direkte', async () => {
+      await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
     });
 
     await step('Feltene er forhåndsutfylt', async () => {
@@ -1725,9 +1892,166 @@ export const AktivitetPreutfylt: Story = {
   },
 };
 
+export const AktivitetÅrsakOgVarselAvbrytTilbakestillerDato: Story = {
+  args: {
+    ...AktivitetPreutfylt.args,
+    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_AKTIVITET, AksjonspunktStatus.UTFØRT)],
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Rediger vurdering/i }));
+    const dato = canvas.getByRole('textbox', { name: 'Opphøre fra og med' });
+    await userEvent.clear(dato);
+    await userEvent.type(dato, '02.02.2026');
+    await userEvent.tab();
+    await userEvent.click(canvas.getByRole('button', { name: 'Avbryt' }));
+    await userEvent.click(canvas.getByRole('button', { name: /Rediger vurdering/i }));
+    await expect(canvas.getByRole('textbox', { name: 'Opphøre fra og med' })).toHaveValue('29.01.2026');
+  },
+};
+
+const lagÅrsakOgVarselLesevisning = (
+  args: Pick<Parameters<typeof AktivitetspengerOpphør>[0], 'behandling' | 'vilkår' | 'aksjonspunkter'>,
+  status: AksjonspunktDto['status'],
+  avklaringer: VilkårsavklaringerDto,
+  forventedeTekster: string[],
+): Story => ({
+  args: {
+    ...fakeArgsBase,
+    ...args,
+    innloggetBruker: {
+      aktivitetspengerDel1SaksbehandlerTilgang: { kanSaksbehandle: false, kanBeslutte: false },
+    },
+    aksjonspunkter: args.aksjonspunkter.map(ap => lagAksjonspunkt(ap.definisjon, status)),
+    api: Object.assign(new FakeAktivitetspengerApi(), {
+      bekreftAksjonspunkt: fn(),
+      hentVilkårsavklaringer: async (): Promise<VilkårsavklaringerDto> => ({
+        ...avklaringer,
+        perioder: [
+          ...avklaringer.perioder,
+          { periode: { fom: '2027-01-29', tom: '2027-12-31' }, utfall: Utfall.IKKE_VURDERT },
+        ],
+      }),
+    }),
+    onAksjonspunktBekreftet: fn(),
+  },
+  play: async ({ canvas, args, step }) => {
+    await step('Lagret avklaring vises uten redigering eller innsending', async () => {
+      await userEvent.click(await canvas.findByRole('row', { name: /29\.01\.2026/i }));
+      await expect(canvas.getByText('Opphøre fra en dato')).toBeInTheDocument();
+      const dato = canvas.getByRole('textbox', { name: 'Opphøre fra og med' });
+      await expect(dato).toHaveValue('29.01.2026');
+      await expect(dato).toBeDisabled();
+      for (const tekst of forventedeTekster) {
+        await expect(canvas.getByText(tekst)).toBeInTheDocument();
+      }
+      await expect(canvas.queryByText('Perioden er ikke vurdert.')).not.toBeInTheDocument();
+      await expect(
+        canvas.queryByRole('button', { name: /Rediger vurdering|Bekreft og fortsett/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    await step('Periode uten avklaring viser tomtilstand uten skjema', async () => {
+      await userEvent.click(canvas.getByRole('row', { name: /29\.01\.2027/i }));
+      await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
+      await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('combobox')).not.toBeInTheDocument();
+      await expect(
+        canvas.queryByRole('button', { name: /Rediger vurdering|Bekreft og fortsett/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalled();
+  },
+});
+
+const bostedAvklaringerForLesevisning = {
+  vilkårType: vilkarType.BOSTEDSVILKÅR,
+  perioder: [
+    {
+      periode: { fom: '2026-01-29', tom: '2026-12-31' },
+      utfall: Utfall.IKKE_OPPFYLT,
+      avklaring: {
+        avklaringtype: Avklaringtype.OPPHØR,
+        foreslåttIBehandlingen: true,
+        ikkeOppfyltÅrsak: BostedsvilkårIkkeOppfyltÅrsak.IKKE_BOSATTADRESSE_I_TRONDHEIM,
+        kilde: 'BRUKER',
+        periode: { fom: '2026-01-29', tom: '2026-12-31' },
+        referanse: 'bosted-lesevisning-ref',
+        skalSendeVarsel: false,
+        begrunnelseIkkeVarsel: 'Bruker har selv meldt fra.',
+        vurdertAv: 'Z123456',
+        vurdertTidspunkt: '2026-01-29T10:00:00',
+      },
+    },
+  ],
+} satisfies VilkårsavklaringerDto;
+
+const bostedFaktaArgs = {
+  ...fakeArgsBase,
+  aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED)],
+};
+
+export const BostedÅrsakOgVarselÅpentForVeileder: Story = lagÅrsakOgVarselLesevisning(
+  bostedFaktaArgs,
+  AksjonspunktStatus.OPPRETTET,
+  bostedAvklaringerForLesevisning,
+  ['Bruker', 'Bruker har selv meldt fra.'],
+);
+
+export const BostedÅrsakOgVarselLøstForVeileder: Story = lagÅrsakOgVarselLesevisning(
+  bostedFaktaArgs,
+  AksjonspunktStatus.UTFØRT,
+  bostedAvklaringerForLesevisning,
+  ['Bruker', 'Bruker har selv meldt fra.'],
+);
+
+export const BistandÅrsakOgVarselÅpentForVeileder: Story = lagÅrsakOgVarselLesevisning(
+  fakeBistandArgsBase,
+  AksjonspunktStatus.OPPRETTET,
+  fakeBistandVilkårsavklaringer,
+  ['Har startet i utdanning som ikke er et arbeidsmarkedstiltak', 'Melding fra skolen', 'Bruker har selv meldt fra.'],
+);
+
+export const BistandÅrsakOgVarselLøstForVeileder: Story = lagÅrsakOgVarselLesevisning(
+  fakeBistandArgsBase,
+  AksjonspunktStatus.UTFØRT,
+  fakeBistandVilkårsavklaringer,
+  ['Har startet i utdanning som ikke er et arbeidsmarkedstiltak', 'Melding fra skolen', 'Bruker har selv meldt fra.'],
+);
+
+export const AktivitetÅrsakOgVarselÅpentForVeileder: Story = lagÅrsakOgVarselLesevisning(
+  fakeAktivitetArgsBase,
+  AksjonspunktStatus.OPPRETTET,
+  fakeAktivitetVilkårsavklaringer,
+  ['Annen årsak', 'Bruker selv', 'Bruker har selv meldt fra.'],
+);
+
+export const AktivitetÅrsakOgVarselLøstForVeileder: Story = lagÅrsakOgVarselLesevisning(
+  fakeAktivitetArgsBase,
+  AksjonspunktStatus.UTFØRT,
+  fakeAktivitetVilkårsavklaringer,
+  ['Annen årsak', 'Bruker selv', 'Bruker har selv meldt fra.'],
+);
+
+export const AndreLivsoppholdytelserÅrsakOgVarselÅpentForVeileder: Story = lagÅrsakOgVarselLesevisning(
+  fakeAndreLivsoppholdytelserArgsBase,
+  AksjonspunktStatus.OPPRETTET,
+  fakeVilkårsavklaringer,
+  ['Arbeidsavklaringspenger', 'Bruker varslet om endringen selv.'],
+);
+
+export const AndreLivsoppholdytelserÅrsakOgVarselLøstForVeileder: Story = lagÅrsakOgVarselLesevisning(
+  fakeAndreLivsoppholdytelserArgsBase,
+  AksjonspunktStatus.UTFØRT,
+  fakeVilkårsavklaringer,
+  ['Arbeidsavklaringspenger', 'Bruker varslet om endringen selv.'],
+);
+
 const lagFakeAktivitetVilkårsavklaringVurderinger = (
   ikkeOppfyltÅrsak: AktivitetsvilkåretIkkeOppfyltÅrsak,
   utfall: Utfall = Utfall.IKKE_VURDERT,
+  erVilkårOppfylt: boolean | undefined = utfall === Utfall.IKKE_VURDERT ? undefined : utfall === Utfall.OPPFYLT,
 ): VilkårsavklaringVurderingerDto => ({
   vilkårType: vilkarType.AKTIVITETSVILKÅR,
   perioder: [
@@ -1753,13 +2077,13 @@ const lagFakeAktivitetVilkårsavklaringVurderinger = (
           },
         },
         vurdering:
-          utfall === Utfall.IKKE_VURDERT
+          erVilkårOppfylt === undefined
             ? undefined
             : {
                 begrunnelse: 'Bruker har ikke møtt til avtalte aktiviteter.',
                 fritekstVurderingBrev: 'Du har ikke deltatt i aktivitetene du har avtalt med Nav.',
                 erManuellVurdering: true,
-                erVilkårOppfylt: utfall === Utfall.OPPFYLT,
+                erVilkårOppfylt,
                 vurdertAv: 'Z123456',
                 vurdertTidspunkt: '2026-02-12T10:00:00',
               },
@@ -1774,7 +2098,13 @@ const lagFakeAktivitetVilkårsvurderingArgs = (
     status = AksjonspunktStatus.OPPRETTET,
     utfall = Utfall.IKKE_VURDERT,
     kanSaksbehandle = true,
-  }: { status?: AksjonspunktDto['status']; utfall?: Utfall; kanSaksbehandle?: boolean } = {},
+    erVilkårOppfylt = utfall === Utfall.IKKE_VURDERT ? undefined : utfall === Utfall.OPPFYLT,
+  }: {
+    status?: AksjonspunktDto['status'];
+    utfall?: Utfall;
+    kanSaksbehandle?: boolean;
+    erVilkårOppfylt?: boolean;
+  } = {},
 ) => ({
   ...fakeAktivitetArgsBase,
   innloggetBruker: {
@@ -1783,7 +2113,8 @@ const lagFakeAktivitetVilkårsvurderingArgs = (
   aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR_OPPHØR, status)],
   api: Object.assign(Object.create(fakeAktivitetspengerApi), {
     bekreftAksjonspunkt: fn(),
-    hentVilkårsavklaringVurderinger: async () => lagFakeAktivitetVilkårsavklaringVurderinger(ikkeOppfyltÅrsak, utfall),
+    hentVilkårsavklaringVurderinger: async () =>
+      lagFakeAktivitetVilkårsavklaringVurderinger(ikkeOppfyltÅrsak, utfall, erVilkårOppfylt),
   }) as AktivitetspengerApi,
   onAksjonspunktBekreftet: fn(),
 });
@@ -1796,6 +2127,8 @@ export const AktivitetVilkårsvurderingOpphør: Story = {
       await expect(canvas.getByText('Har du en tilbakemelding?')).toBeInTheDocument();
       await expect(canvas.getByText('Svar på forhåndsvarsel')).toBeInTheDocument();
       await expect(canvas.getByText('Jeg har vært syk og har derfor ikke møtt opp.')).toBeInTheDocument();
+      await expect(canvas.getByRole('radio', { name: /ja, fra og med/i })).not.toBeChecked();
+      await expect(canvas.getByRole('radio', { name: 'Nei' })).not.toBeChecked();
     });
 
     await step('Fyll inn begrunnelse og velg opphør', async () => {
@@ -1839,6 +2172,48 @@ export const AktivitetVilkårsvurderingOpphør: Story = {
       );
       await expect(args.onAksjonspunktBekreftet).toHaveBeenCalled();
     });
+  },
+};
+
+export const ReturnertFraBeslutterMedLagretOpphør: Story = {
+  args: {
+    ...lagFakeAktivitetVilkårsvurderingArgs(AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET, {
+      erVilkårOppfylt: false,
+    }),
+    aksjonspunkter: [
+      {
+        definisjon: AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR_OPPHØR,
+        status: AksjonspunktStatus.OPPRETTET,
+        toTrinnsBehandlingGodkjent: false,
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('textbox', { name: /vurder om bruker ikke lenger er i aktivitet/i })).toHaveValue(
+      'Bruker har ikke møtt til avtalte aktiviteter.',
+    );
+    await expect(canvas.getByRole('radio', { name: /ja, fra og med/i })).toBeChecked();
+    await expect(canvas.getByRole('radio', { name: 'Nei' })).not.toBeChecked();
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
+  },
+};
+
+export const ReturnertFraBeslutterUtenOpphør: Story = {
+  args: {
+    ...lagFakeAktivitetVilkårsvurderingArgs(AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET, {
+      erVilkårOppfylt: true,
+    }),
+    aksjonspunkter: [
+      {
+        ...lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR_OPPHØR),
+        toTrinnsBehandlingGodkjent: false,
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('radio', { name: 'Nei' })).toBeChecked();
+    await expect(canvas.getByRole('radio', { name: /ja, fra og med/i })).not.toBeChecked();
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
   },
 };
 
@@ -1911,8 +2286,17 @@ export const AktivitetVilkårsvurderingRedigerVurdering: Story = {
     });
 
     await step('Avbryt går tilbake til lesevisning', async () => {
+      const begrunnelse = canvas.getByRole('textbox', { name: /vurder om bruker ikke lenger er i aktivitet/i });
+      await userEvent.clear(begrunnelse);
+      await userEvent.type(begrunnelse, 'Denne endringen skal forkastes.');
       await userEvent.click(canvas.getByRole('button', { name: 'Avbryt' }));
       await expect(canvas.queryByRole('button', { name: /bekreft og fortsett/i })).not.toBeInTheDocument();
+      await expect(canvas.getByText('Bruker har ikke møtt til avtalte aktiviteter.')).toBeInTheDocument();
+      await expect(canvas.queryByText('Denne endringen skal forkastes.')).not.toBeInTheDocument();
+      await userEvent.click(canvas.getByRole('button', { name: /rediger vurdering/i }));
+      await expect(canvas.getByRole('textbox', { name: /vurder om bruker ikke lenger er i aktivitet/i })).toHaveValue(
+        'Bruker har ikke møtt til avtalte aktiviteter.',
+      );
     });
   },
 };
@@ -1941,9 +2325,9 @@ export const AktivitetVilkårsvurderingPåVent: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('Vurdering av ikke i aktivitet')).toBeInTheDocument();
     await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
-    await expect(
-      canvas.getByRole('radiogroup', { name: /skal ytelsen opphøre fordi bruker ikke er i aktivitet/i }),
-    ).toHaveAttribute('aria-readonly', 'true');
+    await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
+    await expect(canvas.getByText('Jeg har vært syk og har derfor ikke møtt opp.')).toBeInTheDocument();
+    await expect(canvas.queryByRole('radiogroup')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /bekreft og fortsett/i })).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
   },

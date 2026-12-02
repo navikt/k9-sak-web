@@ -1,6 +1,7 @@
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
 import { SkjermlenkeType } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/SkjermlenkeType.js';
+import { BehandlingStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/BehandlingStatus.js';
 import { Utfall } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Utfall.js';
 import { vilkarType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/VilkårType.js';
 import type { AksjonspunktDto } from '@k9-sak-web/backend/ungsak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
@@ -129,9 +130,7 @@ export const MedÅpentLokalkontorBeslutterVilkårPåVent: Story = {
     totrinnskontrollSkjermlenkeContext: [
       {
         skjermlenkeType: SkjermlenkeType.BOSTEDSVILKÅR,
-        totrinnskontrollAksjonspunkter: [
-          { aksjonspunktKode: '5014', totrinnskontrollGodkjent: true },
-        ],
+        totrinnskontrollAksjonspunkter: [{ aksjonspunktKode: '5014', totrinnskontrollGodkjent: true }],
       },
       {
         skjermlenkeType: SkjermlenkeType.BISTANDSVILKÅR,
@@ -212,5 +211,18 @@ export const MedUtførtBostedVilkår: Story = {
     behandling: fakeBehandling,
     onAksjonspunktBekreftet: async () => {},
     totrinnskontrollSkjermlenkeContext: [],
+  },
+};
+
+export const AvsluttetBehandlingKanIkkeGjenredigeres: Story = {
+  args: {
+    ...MedUtførtBostedVilkår.args,
+    behandling: { ...fakeBehandling, status: BehandlingStatus.AVSLUTTET },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Bor søker i Trondheim kommune?')).toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('button', { name: /Rediger vurdering|Bekreft og fortsett/ }),
+    ).not.toBeInTheDocument();
   },
 };

@@ -24,8 +24,13 @@ import {
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv';
 import { ForhåndsvisVedtaksbrev } from '../../aktivitetspenger-felles/ForhåndsvisVedtaksbrev.js';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { sendTilBeslutter } from '../../aktivitetspenger-felles/utils/sendTilBeslutter';
-import { aksjonspunktErLøst, aksjonspunktErÅpent } from '../../aktivitetspenger-felles/utils/utils';
+import {
+  aksjonspunktErLøst,
+  aksjonspunktErÅpent,
+  erVurderingReadOnly,
+} from '../../aktivitetspenger-felles/utils/utils.js';
 import { byggVisningsperioder } from '../../aktivitetspenger-felles/utils/visningsperioder.js';
 import type { AktivitetspengerApi } from '../../aktivitetspenger-prosess/AktivitetspengerApi';
 import {
@@ -45,7 +50,6 @@ interface Props {
   behandling: BehandlingDto;
   api: AktivitetspengerApi;
   onAksjonspunktBekreftet: () => Promise<void>;
-  isPermanentlyReadOnly: boolean;
 }
 
 interface SendTilBeslutterProps {
@@ -106,7 +110,6 @@ export const AndreLivsoppholdytelser = ({
   api,
   behandling,
   onAksjonspunktBekreftet,
-  isPermanentlyReadOnly,
 }: Props) => {
   const { data: avkortingsperioder } = useQuery(perioderSomKanAvkortesQueryOptions(api, behandling));
   const {
@@ -135,6 +138,11 @@ export const AndreLivsoppholdytelser = ({
   }, [perioder, selectedId]);
   const selectedPeriode = perioder.find(period => period.id === selectedId);
   const isAndreLivsoppholdytelserApSolved = aksjonspunktErLøst(andreLivsoppholdytelserAp);
+  const isReadOnly = erVurderingReadOnly({
+    readOnly,
+    aksjonspunkt: andreLivsoppholdytelserAp,
+    periodeErReadOnly: selectedPeriode?.vurderesIBehandlingen === false,
+  });
   const formHook = useForm<AndreLivsoppholdytelserFormData>({
     defaultValues: buildInitialValues(søknadsperioder, vurderinger),
   });
@@ -258,9 +266,7 @@ export const AndreLivsoppholdytelser = ({
         detailHeading="Vurdering av andre livsoppholdsytelser"
         lovreferanse="§ 4"
         defaultIsLocked={isAndreLivsoppholdytelserApSolved}
-        readOnly={readOnly}
-        skjulIkkeVurdertILesemodus
-        isPermanentlyReadOnly={isPermanentlyReadOnly || selectedPeriode?.vurderesIBehandlingen === false}
+        readOnly={isReadOnly}
         afterEditButton={
           <SendTilBeslutter
             kanSendeTilBeslutter={skalViseSendTilBeslutter}
@@ -282,7 +288,9 @@ export const AndreLivsoppholdytelser = ({
           isFormLocked ? (
             vurdering?.andreLivsoppholdytelser ? (
               <AndreLivsoppholdytelserLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
-            ) : null
+            ) : (
+              <IkkeVurdert />
+            )
           ) : (
             <AndreLivsoppholdytelserSkjema
               formHook={formHook}

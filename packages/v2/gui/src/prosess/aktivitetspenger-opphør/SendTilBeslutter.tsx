@@ -6,6 +6,7 @@ import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/Aktivitets
 interface Props {
   kanSendeTilBeslutter: boolean;
   erSendtTilBeslutter: boolean;
+  visForhåndsvisning: boolean;
   isSendingTilBeslutter: boolean;
   onSendTilBeslutter: () => void;
   api: AktivitetspengerApi;
@@ -15,6 +16,7 @@ interface Props {
 export const SendTilBeslutter = ({
   kanSendeTilBeslutter,
   erSendtTilBeslutter,
+  visForhåndsvisning,
   isSendingTilBeslutter,
   onSendTilBeslutter,
   api,
@@ -37,13 +39,13 @@ export const SendTilBeslutter = ({
           >
             Send til beslutter
           </Button>
-          <ForhåndsvisVedtaksbrev api={api} behandling={behandling} />
+          {visForhåndsvisning && <ForhåndsvisVedtaksbrev api={api} behandling={behandling} />}
         </HStack>
       </VStack>
     );
   }
 
-  if (erSendtTilBeslutter) {
+  if (erSendtTilBeslutter && visForhåndsvisning) {
     return <ForhåndsvisVedtaksbrev api={api} behandling={behandling} />;
   }
 
