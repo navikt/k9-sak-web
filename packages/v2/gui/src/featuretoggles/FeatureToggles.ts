@@ -5,25 +5,31 @@ import type { FeatureTogglesFor, FeatureTogglesForProd, FeatureTogglesForQ } fro
  * varianter ein ønsker å ha true på.
  */
 const rootFeatureToggles = {
-  BRUK_V2_INNTEKTSMELDING: false,
   BRUK_V2_TILKJENT_YTELSE: false,
-  BRUK_V2_VILKAR_OPPTJENING: false,
+  VIS_YTELSER_PANEL: false,
   FLYTT_ALDERSVILKAR: false,
   NYE_NOKKELTALL: false,
   OVERSTYR_BEREGNING: false,
-  SAKSBEHANDLERINITIERT_INNTEKTSMELDING: false,
   UNG_KLAGE: false,
   UNNTAKSBEHANDLING: false,
   UTVIDET_VARSELFELT: false, // Brukt i jsx
-  VIS_ALLE_ASYNC_ERRORS: false,
-  VIS_FERIEPENGER_PANEL: false,
   BRUK_V2_AVREGNING: false,
   PROSESS_MENY_V2: false,
   SKJUL_PROSESS_MENY_V2_VELGER: false,
   ENDRE_FRIST: false,
-  AKTIVITETSPENGER: false,
-  REVURDERING_FRA_STEG_V2: false,
+  DELVIS_REVURDERING_MEDISINSK_VILKAR: false,
   SINGLE_AUTHFIXER: false,
+  VIS_INNLEGGELSE_FOR_PILS: false,
+  VIS_GLOBAL_ERRORMODAL: false,
+  BRUK_V2_ARBEID_OG_INNTEKT: false,
+  BRUK_OMSORGEN_FOR_V2: false,
+  BRUK_V2_DELING_AV_DAGER: false,
+  BRUK_V2_PROSESS_UNNTAK: false,
+  BRUK_V2_OM_BARNET: false,
+  BRUK_V2_BARN_OMS: false,
+  NATTEVAAK_BEREDSKAP_OVERSTYRING: false,
+  VIS_ENDRINGSMELDING_PSB_TILGANG: false,
+  MODIA_SOK_FNR_CODE: false,
 } satisfies { [K: `${Uppercase<string>}`]: false }; // Alle toggles skal vere false i utgangspunktet
 
 /**
@@ -35,9 +41,8 @@ const baseQFeatureToggles = {
   isFor: 'Q',
   BRUK_V2_TILKJENT_YTELSE: true,
   UNNTAKSBEHANDLING: true,
-  VIS_ALLE_ASYNC_ERRORS: true,
-  VIS_FERIEPENGER_PANEL: true,
   SINGLE_AUTHFIXER: true,
+  MODIA_SOK_FNR_CODE: true,
 } satisfies FeatureTogglesOverride & FeatureTogglesFor;
 
 // Viss det trengs baseProdFeatureToggles kan det leggast til her på samme måte som baseQFeatureToggles.

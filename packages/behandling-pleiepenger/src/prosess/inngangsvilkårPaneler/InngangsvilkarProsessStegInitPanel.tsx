@@ -1,4 +1,4 @@
-import { vilkarType as k9_kodeverk_vilkår_VilkårType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/VilkårType.js';
+import { VilkårType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/VilkårType.js';
 import type { AksjonspunktDto as k9_sak_kontrakt_aksjonspunkt_AksjonspunktDto } from '@k9-sak-web/backend/k9sak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 import { ProsessPanelContext } from '@k9-sak-web/gui/behandling/prosess/ProsessPanelContext.js';
 import { ProsessStegIkkeBehandlet } from '@k9-sak-web/gui/behandling/prosess/ProsessStegIkkeBehandlet.js';
@@ -8,18 +8,17 @@ import { Behandling } from '@k9-sak-web/types';
 import { HGrid, Tabs, VStack } from '@navikt/ds-react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useContext, useMemo, useState } from 'react';
-import { K9SakProsessApi } from '../api/K9SakProsessApi';
-import { aksjonspunkterQueryOptions, vilkårQueryOptions } from '../api/k9SakQueryOptions';
-import { AlderProsessStegInitPanel } from './AlderProsessStegInitPanel';
-import { OmsorgenForProsessStegInitPanel } from './OmsorgenForProsessStegInitPanel';
-import { SøknadsfristProsessStegInitPanel } from './SøknadsfristProsessStegInitPanel';
+import { K9SakProsessApi } from '@k9-sak-web/gui/behandling/prosess/api/K9SakProsessApi.js';
+import {
+  aksjonspunkterQueryOptions,
+  vilkårQueryOptions,
+} from '@k9-sak-web/gui/behandling/prosess/api/k9SakQueryOptions.js';
+import { AlderProsessStegInitPanel } from '@k9-sak-web/gui/behandling/prosess/vilkårpaneler/AlderProsessStegInitPanel.js';
+import { OmsorgenForProsessStegInitPanel } from '@k9-sak-web/gui/behandling/prosess/vilkårpaneler/OmsorgenForProsessStegInitPanel.js';
+import { SøknadsfristProsessStegInitPanel } from '@k9-sak-web/gui/behandling/prosess/vilkårpaneler/SøknadsfristProsessStegInitPanel.js';
 
 // Relevante vilkår for inngangsvilkår-panelet
-const relevanteVilkårkoder = [
-  k9_kodeverk_vilkår_VilkårType.SØKNADSFRIST,
-  k9_kodeverk_vilkår_VilkårType.ALDERSVILKÅR,
-  k9_kodeverk_vilkår_VilkårType.OMSORGEN_FOR,
-];
+const relevanteVilkårkoder = [VilkårType.SØKNADSFRIST, VilkårType.ALDERSVILKÅR, VilkårType.OMSORGEN_FOR];
 
 const PANEL_ID = prosessStegCodes.INNGANGSVILKAR;
 
@@ -92,7 +91,7 @@ export const InngangsvilkarProsessStegInitPanel = ({
           </Tabs.List>
         </Tabs>
       )}
-      <HGrid columns={2} marginBlock={tabs.length > 1 ? 'space-32' : 'space-16'}>
+      <HGrid columns={2} marginBlock={tabs.length > 1 ? 'space-32' : 'space-16'} gap="space-16">
         <VStack gap="space-48">
           <SøknadsfristProsessStegInitPanel
             behandling={behandling}

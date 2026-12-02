@@ -2,12 +2,14 @@ import BehandlingStatus from '@fpsak-frontend/kodeverk/src/behandlingStatus';
 import BehandlingType, { erTilbakekrevingType } from '@fpsak-frontend/kodeverk/src/behandlingType';
 import kodeverkTyper from '@fpsak-frontend/kodeverk/src/kodeverkTyper';
 import { ung_kodeverk_varsel_EtterlysningStatus } from '@k9-sak-web/backend/ungsak/generated/types.js';
+import { fagsakYtelsesType } from '@k9-sak-web/backend/ungsak/kodeverk/FagsakYtelsesType.js';
 import KlagePart from '@k9-sak-web/behandling-klage/src/types/klagePartTsType';
+import { ignore404Errors } from '@k9-sak-web/gui/app/errorhandling/ignore404Errors.js';
 import FeatureTogglesContext from '@k9-sak-web/gui/featuretoggles/FeatureTogglesContext.js';
 import MenyData from '@k9-sak-web/gui/sak/meny/MenyData.js';
 import { MenySakIndex as MenySakIndexV2 } from '@k9-sak-web/gui/sak/meny/MenySakIndex.js';
 import MenyEndreBehandlendeEnhetIndexV2 from '@k9-sak-web/gui/sak/meny/endre-enhet/MenyEndreBehandlendeEnhetIndex.js';
-import MenyEndreFristBackendClient from '@k9-sak-web/gui/sak/meny/endre-frist/MenyEndreFristBackendClient.js';
+import { MenyEndreFristApiContext } from '@k9-sak-web/gui/sak/meny/endre-frist/MenyEndreFristApiContext.js';
 import { MenyEndreFristIndex } from '@k9-sak-web/gui/sak/meny/endre-frist/MenyEndreFristIndex.js';
 import MenyHenleggIndexV2 from '@k9-sak-web/gui/sak/meny/henlegg-behandling/MenyHenleggIndex.js';
 import MenyMarkerBehandlingV2 from '@k9-sak-web/gui/sak/meny/marker-behandling/MenyMarkerBehandling.js';
@@ -15,6 +17,7 @@ import MenyNyBehandlingIndexV2 from '@k9-sak-web/gui/sak/meny/ny-behandling/Meny
 import MenySettPaVentIndexV2 from '@k9-sak-web/gui/sak/meny/sett-paa-vent/MenySettPaVentIndex.js';
 import MenyTaAvVentIndexV2 from '@k9-sak-web/gui/sak/meny/ta-av-vent/MenyTaAvVentIndex.js';
 import { initializeDate } from '@k9-sak-web/lib/dateUtils/initializeDate.js';
+import { isProd } from '@k9-sak-web/lib/paths/paths.js';
 import ApplicationContextPath from '@k9-sak-web/sak-app/src/app/ApplicationContextPath';
 import BehandlingRettigheter from '@k9-sak-web/sak-app/src/behandling/behandlingRettigheterTsType';
 import SakRettigheter from '@k9-sak-web/sak-app/src/fagsak/sakRettigheterTsType';
@@ -24,17 +27,17 @@ import {
   Fagsak,
   FagsakPerson,
   KodeverkMedNavn,
-  NavAnsatt,
   Personopplysninger,
 } from '@k9-sak-web/types';
 import { ChevronDownIcon } from '@navikt/aksel-icons';
 import { Button } from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import { use, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { getLocationWithDefaultProsessStegAndFakta, pathToBehandling } from '../app/paths';
 import useGetEnabledApplikasjonContext from '../app/useGetEnabledApplikasjonContext';
 import { UngSakApiKeys, restApiHooks } from '../data/ungsakApi';
+import { useNavAnsattForYtelse } from '../data/useNavAnsattForYtelse.js';
 import { useVisForhandsvisningAvMelding } from '../data/useVisForhandsvisningAvMelding';
 import BehandlingMenuVeiledervisning from './BehandlingMenuVeiledervisning';
 import MenyKodeverk from './MenyKodeverk';
@@ -130,7 +133,7 @@ export const BehandlingMenuIndex = ({
   const { startRequest: sjekkTilbakeRevurdKanOpprettes, data: kanRevurderingOpprettes = false } =
     restApiHooks.useRestApiRunner<boolean>(UngSakApiKeys.KAN_TILBAKEKREVING_REVURDERING_OPPRETTES);
 
-  const navAnsatt = restApiHooks.useGlobalStateRestApiData<NavAnsatt>(UngSakApiKeys.NAV_ANSATT);
+  const navAnsatt = useNavAnsattForYtelse(fagsak.sakstype);
 
   const erTilbakekrevingAktivert = useGetEnabledApplikasjonContext().includes(ApplicationContextPath.TILBAKE);
 
@@ -160,12 +163,13 @@ export const BehandlingMenuIndex = ({
   const { startRequest: lagNyBehandlingKlage } = restApiHooks.useRestApiRunner<boolean>(
     UngSakApiKeys.NEW_BEHANDLING_KLAGE,
   );
-  const { startRequest: hentMottakere } = restApiHooks.useRestApiRunner<KlagePart[]>(
+  const { startRequest: hentMottakere } = restApiHooks.useRestApiRunner<KlagePart[] | undefined | null>(
     UngSakApiKeys.PARTER_MED_KLAGERETT,
   );
-  const menyEndreFristClient = useMemo(() => new MenyEndreFristBackendClient(), []);
+  const menyEndreFristClient = use(MenyEndreFristApiContext);
   const { data: etterlysninger = [] } = useQuery({
     queryKey: ['etterlysninger', behandling?.uuid],
+    throwOnError: ignore404Errors,
     queryFn: () => menyEndreFristClient.hentEtterlysninger(behandling?.uuid ?? ''),
     enabled: !!behandling?.uuid,
     select: etterlysninger =>
@@ -218,6 +222,13 @@ export const BehandlingMenuIndex = ({
       </Button>
     );
   }
+
+  const skalKunneOppretteNyBehandling = () => {
+    if (fagsak.sakstype === fagsakYtelsesType.AKTIVITETSPENGER && isProd()) {
+      return false;
+    }
+    return true;
+  };
 
   return (
     <MenySakIndexV2
@@ -279,7 +290,10 @@ export const BehandlingMenuIndex = ({
             lukkModal={lukkModal}
           />
         )),
-        new MenyData(!sakRettigheter.sakSkalTilInfotrygd, 'Opprett ny behandling').medModal(lukkModal => (
+        new MenyData(
+          !sakRettigheter.sakSkalTilInfotrygd && skalKunneOppretteNyBehandling(),
+          'Opprett ny behandling',
+        ).medModal(lukkModal => (
           <MenyNyBehandlingIndexV2
             saksnummer={fagsak.saksnummer}
             behandlingId={behandlingId}
@@ -329,7 +343,6 @@ export const BehandlingMenuIndex = ({
                 behandlingId={behandling.id}
                 behandlingUuid={behandling?.uuid}
                 behandlingVersjon={behandling.versjon}
-                api={menyEndreFristClient}
               />
             );
           }

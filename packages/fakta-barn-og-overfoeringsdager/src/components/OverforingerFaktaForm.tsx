@@ -7,7 +7,6 @@ import {
 import { FlexRow, VerticalSpacer } from '@fpsak-frontend/shared-components/index';
 import { Rammevedtak } from '@k9-sak-web/types/src/omsorgspenger/Rammevedtak';
 import { HelpText, Label } from '@navikt/ds-react';
-import isEmpty from 'just-is-empty';
 import React from 'react';
 import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
@@ -35,7 +34,7 @@ export const OverforingerFaktaForm = ({
   behandlingId,
   behandlingVersjon,
 }: OverforingerFaktaFormProps & InjectedFormProps) => {
-  if (isEmpty(formValues)) {
+  if (!formValues || Object.keys(formValues).length === 0) {
     return null;
   }
 
@@ -130,3 +129,9 @@ export default connect(mapStateToPropsFactory)(
     enableReinitialize: true,
   })(OverforingerFaktaForm),
 );
+
+// Kompileringsfeil her betyr at BRUK_V2_DELING_AV_DAGER er fjernet fra FeatureToggles.
+// Slett denne fila (med tilhørende spec/css) og fjern v1-grenen i DelingAvDagerFaktaPanelDef når migreringen er ferdig.
+// Fila er løst typesjekket (loosely-type-checked-files.json), der TS2339 ignoreres. Bruker derfor satisfies (TS1360).
+// eslint-disable-next-line @typescript-eslint/no-unused-expressions
+'BRUK_V2_DELING_AV_DAGER' satisfies keyof import('@k9-sak-web/gui/featuretoggles/FeatureToggles.js').FeatureToggles;

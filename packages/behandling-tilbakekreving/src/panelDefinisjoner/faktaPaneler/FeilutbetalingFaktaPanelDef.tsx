@@ -1,12 +1,8 @@
-import React from 'react';
-
 import aksjonspunktCodesTilbakekreving from '@fpsak-frontend/kodeverk/src/aksjonspunktCodesTilbakekreving';
-import { faktaPanelCodes } from '@k9-sak-web/konstanter';
-import FeilutbetalingFaktaIndex from '@fpsak-frontend/fakta-feilutbetaling';
 import { FaktaPanelDef } from '@k9-sak-web/behandling-felles';
+import FeilutbetalingFaktaIndex from '@k9-sak-web/gui/fakta/feilutbetaling/FeilutbetalingFaktaIndex.js';
+import { faktaPanelCodes } from '@k9-sak-web/konstanter';
 import { Fagsak, FeilutbetalingFakta } from '@k9-sak-web/types';
-
-import { TilbakekrevingBehandlingApiKeys } from '../../data/tilbakekrevingBehandlingApi';
 
 class FeilutbetalingFaktaPanelDef extends FaktaPanelDef {
   getUrlKode = () => faktaPanelCodes.FEILUTBETALING;
@@ -15,24 +11,23 @@ class FeilutbetalingFaktaPanelDef extends FaktaPanelDef {
 
   getAksjonspunktKoder = () => [aksjonspunktCodesTilbakekreving.AVKLAR_FAKTA_FOR_FEILUTBETALING];
 
-  getKomponent = props => <FeilutbetalingFaktaIndex {...props} />;
+  getKomponent = props => (
+    <FeilutbetalingFaktaIndex
+      behandlingUuid={props.behandling.uuid}
+      behandlingVersjon={props.behandling.versjon}
+      fagsakYtelseType={props.fagsakYtelseTypeKode}
+      readOnly={props.readOnly}
+      hasOpenAksjonspunkter={props.harApneAksjonspunkter}
+      alleMerknaderFraBeslutter={props.alleMerknaderFraBeslutter}
+      submitCallback={props.submitCallback}
+    />
+  );
 
-  getEndepunkter = () => [TilbakekrevingBehandlingApiKeys.FEILUTBETALING_AARSAK];
+  getOverstyrVisningAvKomponent = ({ feilutbetalingFakta }: { feilutbetalingFakta: FeilutbetalingFakta }) =>
+    !!feilutbetalingFakta;
 
-  getOverstyrVisningAvKomponent = ({ feilutbetalingFakta }) => !!feilutbetalingFakta;
-
-  getData = ({
-    feilutbetalingFakta,
-    fagsak,
-    fpsakKodeverk,
-  }: {
-    feilutbetalingFakta: FeilutbetalingFakta;
-    fagsak: Fagsak;
-    fpsakKodeverk: any;
-  }) => ({
-    feilutbetalingFakta,
+  getData = ({ fagsak }: { fagsak: Fagsak }) => ({
     fagsakYtelseTypeKode: fagsak.sakstype,
-    fpsakKodeverk,
   });
 }
 

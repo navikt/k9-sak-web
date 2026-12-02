@@ -1,71 +1,105 @@
-import { isAvslag } from '@fpsak-frontend/kodeverk/src/behandlingResultatType';
-import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/combined/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
-import {
-  k9_kodeverk_behandling_aksjonspunkt_AksjonspunktStatus,
-  k9_oppdrag_kontrakt_simulering_v1_SimuleringDto,
-  k9_sak_kontrakt_aksjonspunkt_AksjonspunktDto,
-  k9_sak_kontrakt_beregningsresultat_BeregningsresultatMedUtbetaltePeriodeDto,
-  k9_sak_kontrakt_vilkår_VilkårMedPerioderDto,
-  k9_sak_web_app_tjenester_behandling_uttak_UttaksplanMedUtsattePerioder,
-  k9_kodeverk_vilkår_Utfall as Utfall,
-  k9_kodeverk_vilkår_VilkårType as VilkårType,
-} from '@k9-sak-web/backend/k9sak/generated/types.js';
-import { finnPanelStatus, sjekkDelvisVilkårStatus } from '@k9-sak-web/gui/behandling/prosess/utils/vilkårUtils.js';
-import { isAksjonspunktOpen } from '@k9-sak-web/gui/utils/aksjonspunktUtils.js';
+import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
+import { vilkårStatus as Utfall } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/VilkårStatus.js';
+import { VilkårType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/VilkårType.js';
+import type { BeregningsresultatMedUtbetaltePeriodeDto } from '@k9-sak-web/backend/k9sak/kontrakt/beregningsresultat/BeregningsresultatMedUtbetaltePeriodeDto.js';
+import { useUttakApi } from '@k9-sak-web/gui/prosess/uttak/api/UttakApiContext.js';
+import { uttakQueryOptions } from '@k9-sak-web/gui/prosess/uttak/api/uttakQueryOptions.js';
+import type { Uttak } from '@k9-sak-web/gui/prosess/uttak/types/Uttak.js';
+import { prosessStegCodes } from '@k9-sak-web/gui/utils/skjermlenke/prosessStegCodes.js';
 import { Behandling } from '@k9-sak-web/types';
 import { ProcessMenuStepType } from '@navikt/ft-plattform-komponenter';
+import {
+  beregnVedtakType,
+  byggMenysteg,
+  byggStegMedOverstyrtStatus,
+  byggVilkårSteg,
+  finnDelpanelStatus,
+  finnRelevanteAksjonspunkter,
+  finnSimuleringStatus,
+  harKunAvslåtteUttak,
+  skalViseDelvisVedtakStatus,
+  SØKNADSFRIST_DELPANEL_ID,
+} from '@k9-sak-web/gui/behandling/prosess/prosessmotor/prosessmotorUtils.js';
+import type {
+  ProsessmotorSteg,
+  Steg,
+  StegStatus,
+} from '@k9-sak-web/gui/behandling/prosess/prosessmotor/prosessmotorUtils.js';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { harKunAvslåtteUttak } from '../TilkjentYtelseProsessStegInitPanel';
-import { K9SakProsessApi } from './K9SakProsessApi';
+import { K9SakProsessApi } from '@k9-sak-web/gui/behandling/prosess/api/K9SakProsessApi.js';
 import {
   aksjonspunkterQueryOptions,
   beregningsresultatUtbetalingQueryOptions,
   simuleringResultatQueryOptions,
-  uttakQueryOptions,
   vilkårQueryOptions,
-} from './k9SakQueryOptions';
+} from '@k9-sak-web/gui/behandling/prosess/api/k9SakQueryOptions.js';
 
 const PROSESS_STEG_KODER = {
-  INNGANGSVILKAR: 'inngangsvilkar',
-  MEDISINSK_VILKAR: 'medisinsk_vilkar',
-  OPPTJENING: 'opptjening',
-  UTTAK: 'uttak',
-  TILKJENT_YTELSE: 'tilkjent_ytelse',
-  SIMULERING: 'simulering',
-  BEREGNINGSGRUNNLAG: 'beregningsgrunnlag',
-  VEDTAK: 'vedtak',
+  INNGANGSVILKAR: prosessStegCodes.INNGANGSVILKAR,
+  MEDISINSK_VILKAR: prosessStegCodes.MEDISINSK_VILKAR,
+  OPPTJENING: prosessStegCodes.OPPTJENING,
+  UTTAK: prosessStegCodes.UTTAK,
+  TILKJENT_YTELSE: prosessStegCodes.TILKJENT_YTELSE,
+  SIMULERING: prosessStegCodes.SIMULERING,
+  BEREGNINGSGRUNNLAG: prosessStegCodes.BEREGNINGSGRUNNLAG,
+  VEDTAK: prosessStegCodes.VEDTAK,
 } as const;
 
-// Vilkår- og aksjonspunktkonfigurasjon per panel
+// Vilkår og aksjonspunkter per steg og delpanel, som i panelDefinisjoner/prosessStegPaneler i gammel rigg
 const PANEL_KONFIG = {
   inngangsvilkår: {
-    aksjonspunkter: [
-      AksjonspunktDefinisjon.OVERSTYRING_AV_SØKNADSFRISTVILKÅRET,
-      AksjonspunktDefinisjon.KONTROLLER_OPPLYSNINGER_OM_SØKNADSFRIST,
-      AksjonspunktDefinisjon.OVERSTYRING_AV_OMSORGEN_FOR,
-    ],
     id: PROSESS_STEG_KODER.INNGANGSVILKAR,
     label: 'Inngangsvilkår',
-    vilkår: [VilkårType.SØKNADSFRIST, VilkårType.ALDERSVILKÅR, VilkårType.OMSORGEN_FOR],
+    delpaneler: [
+      {
+        id: SØKNADSFRIST_DELPANEL_ID,
+        vilkår: [VilkårType.SØKNADSFRIST],
+        aksjonspunkter: [
+          AksjonspunktDefinisjon.OVERSTYRING_AV_SØKNADSFRISTVILKÅRET,
+          AksjonspunktDefinisjon.KONTROLLER_OPPLYSNINGER_OM_SØKNADSFRIST,
+        ],
+      },
+      { id: 'ALDER', vilkår: [VilkårType.ALDERSVILKÅR], aksjonspunkter: [] },
+      {
+        id: 'OMSORGENFOR',
+        vilkår: [VilkårType.OMSORGEN_FOR],
+        aksjonspunkter: [AksjonspunktDefinisjon.OVERSTYRING_AV_OMSORGEN_FOR],
+      },
+    ],
   },
   sykdom: {
-    aksjonspunkter: [AksjonspunktDefinisjon.KONTROLLER_LEGEERKLÆRING],
     id: PROSESS_STEG_KODER.MEDISINSK_VILKAR,
     label: 'Sykdom',
-    vilkår: [VilkårType.MEDISINSKEVILKÅR_UNDER_18_ÅR, VilkårType.MEDISINSKEVILKÅR_18_ÅR],
+    delpaneler: [
+      {
+        id: 'MEDISINSK_VILKAR',
+        vilkår: [VilkårType.MEDISINSKEVILKÅR_UNDER_18_ÅR, VilkårType.MEDISINSKEVILKÅR_18_ÅR],
+        aksjonspunkter: [AksjonspunktDefinisjon.KONTROLLER_LEGEERKLÆRING],
+      },
+    ],
   },
   opptjening: {
-    aksjonspunkter: [
-      AksjonspunktDefinisjon.OVERSTYRING_AV_MEDLEMSKAPSVILKÅRET,
-      AksjonspunktDefinisjon.VURDER_OPPTJENINGSVILKÅRET,
-      AksjonspunktDefinisjon.OVERSTYRING_AV_OPPTJENINGSVILKÅRET,
-    ],
     id: PROSESS_STEG_KODER.OPPTJENING,
     label: 'Inngangsvilkår Fortsettelse',
-    vilkår: [VilkårType.MEDLEMSKAPSVILKÅRET, VilkårType.OPPTJENINGSVILKÅRET],
+    delpaneler: [
+      {
+        id: 'OPPTJENING',
+        vilkår: [VilkårType.OPPTJENINGSVILKÅRET],
+        aksjonspunkter: [AksjonspunktDefinisjon.VURDER_OPPTJENINGSVILKÅRET],
+      },
+      // Fortsatt medlemskap har ikke eget steg: steget i gammel rigg krevde aksjonspunkt 6012, som ikke finnes i backend
+      {
+        id: 'MEDLEMSKAP',
+        vilkår: [VilkårType.MEDLEMSKAPSVILKÅRET],
+        aksjonspunkter: [AksjonspunktDefinisjon.OVERSTYRING_AV_MEDLEMSKAPSVILKÅRET],
+      },
+    ],
   },
   beregning: {
+    id: PROSESS_STEG_KODER.BEREGNINGSGRUNNLAG,
+    label: 'Beregning',
+    vilkår: [VilkårType.BEREGNINGSGRUNNLAGVILKÅR],
     aksjonspunkter: [
       AksjonspunktDefinisjon.FASTSETT_BEREGNINGSGRUNNLAG_ARBEIDSTAKER_FRILANS,
       AksjonspunktDefinisjon.VURDER_VARIG_ENDRET_ELLER_NYOPPSTARTET_NÆRING_SELVSTENDIG_NÆRINGSDRIVENDE,
@@ -74,9 +108,6 @@ const PANEL_KONFIG = {
       AksjonspunktDefinisjon.FASTSETT_BEREGNINGSGRUNNLAG_TIDSBEGRENSET_ARBEIDSFORHOLD,
       AksjonspunktDefinisjon.FASTSETT_BEREGNINGSGRUNNLAG_FOR_SN_NY_I_ARBEIDSLIVET,
     ],
-    id: PROSESS_STEG_KODER.BEREGNINGSGRUNNLAG,
-    label: 'Beregning',
-    vilkår: [VilkårType.BEREGNINGSGRUNNLAGVILKÅR],
   },
   tilkjentYtelse: {
     aksjonspunkter: [AksjonspunktDefinisjon.VURDER_TILBAKETREKK],
@@ -116,253 +147,101 @@ const PANEL_KONFIG = {
   },
 } as const;
 
-const erPanelVurdert = (panelType: ProcessMenuStepType): boolean => {
-  return panelType === ProcessMenuStepType.success || panelType === ProcessMenuStepType.danger;
+export const finnUttakStatus = (uttak: Uttak | null): StegStatus => {
+  const perioder = uttak?.uttaksplan?.perioder;
+  const uttaksperiodeKeys = perioder ? Object.keys(perioder) : [];
+  if (!perioder || uttaksperiodeKeys.length === 0) {
+    return Utfall.IKKE_VURDERT;
+  }
+  return uttaksperiodeKeys.every(key => perioder[key]?.utfall === Utfall.IKKE_OPPFYLT)
+    ? Utfall.IKKE_OPPFYLT
+    : Utfall.OPPFYLT;
 };
 
-interface ProcessMenuStep {
-  id: string;
-  label: string;
-  type: ProcessMenuStepType;
-  usePartialStatus?: boolean;
-  erVurdert?: boolean;
-}
-
-/**
- * Bygger et vilkårbasert panel for prosessmenyen.
- *
- * @param skalVisePanel - Om forrige panel er ferdig vurdert
- * @param vilkår - Alle vilkår for behandlingen
- * @param panelKonfig - Konfigurasjon med relevante vilkår og aksjonspunkter
- * @param aksjonspunkter - Alle aksjonspunkter for behandlingen
- * @param label - Paneltittel
- * @param id - Unik ID for panelet
- * @returns Panelobjekt med status og metadata
- */
-const byggVilkårPanel = (
-  skalVisePanel: boolean | undefined,
-  vilkår: k9_sak_kontrakt_vilkår_VilkårMedPerioderDto[],
-  panelKonfig: { vilkår: readonly string[]; aksjonspunkter: readonly string[]; label: string; id: string },
-  aksjonspunkter: k9_sak_kontrakt_aksjonspunkt_AksjonspunktDto[],
-): ProcessMenuStep => {
-  const relevanteVilkår = vilkår.filter(v => panelKonfig.vilkår.includes(v.vilkarType));
-  const type = finnPanelStatus(!!skalVisePanel, relevanteVilkår, aksjonspunkter, panelKonfig.aksjonspunkter);
-
-  return {
-    type,
-    label: panelKonfig.label,
-    id: panelKonfig.id,
-    usePartialStatus: sjekkDelvisVilkårStatus(relevanteVilkår),
-    erVurdert: erPanelVurdert(type),
-  };
-};
-
-// Hjelpefunksjon for å beregne uttak-status
-export const beregnUttakType = (
-  aksjonspunkter: k9_sak_kontrakt_aksjonspunkt_AksjonspunktDto[],
-  uttak: k9_sak_web_app_tjenester_behandling_uttak_UttaksplanMedUtsattePerioder | null,
-  uttakAksjonspunkter: readonly string[],
-): ProcessMenuStepType => {
-  const harApenAksjonspunkt = aksjonspunkter?.some(
-    ap =>
-      ap.definisjon &&
-      uttakAksjonspunkter.includes(ap.definisjon) &&
-      ap.status === k9_kodeverk_behandling_aksjonspunkt_AksjonspunktStatus.OPPRETTET,
-  );
-
-  if (harApenAksjonspunkt) {
-    return ProcessMenuStepType.warning;
+export const finnTilkjentYtelseStatus = (
+  beregningsresultatUtbetaling: BeregningsresultatMedUtbetaltePeriodeDto | null,
+): StegStatus => {
+  if (!beregningsresultatUtbetaling?.perioder) {
+    return Utfall.IKKE_VURDERT;
   }
-
-  const uttaksperiodeKeys = uttak?.uttaksplan?.perioder ? Object.keys(uttak.uttaksplan.perioder) : [];
-  if (!uttak || !uttak.uttaksplan || !uttak.uttaksplan.perioder || uttaksperiodeKeys.length === 0) {
-    return ProcessMenuStepType.default;
-  }
-
-  const perioder = uttak.uttaksplan.perioder;
-  const alleAvslått = uttaksperiodeKeys.every(key => perioder?.[key]?.utfall === Utfall.IKKE_OPPFYLT);
-
-  return alleAvslått ? ProcessMenuStepType.danger : ProcessMenuStepType.success;
-};
-
-// Hjelpefunksjon for å beregne tilkjent ytelse-status
-export const beregnTilkjentYtelseType = (
-  beregningsresultatUtbetaling: k9_sak_kontrakt_beregningsresultat_BeregningsresultatMedUtbetaltePeriodeDto | null,
-  panelKonfig: { aksjonspunkter: readonly string[] },
-  aksjonspunkter: k9_sak_kontrakt_aksjonspunkt_AksjonspunktDto[],
-): ProcessMenuStepType => {
-  if (
-    !beregningsresultatUtbetaling ||
-    !beregningsresultatUtbetaling.perioder ||
-    beregningsresultatUtbetaling.perioder.length === 0
-  ) {
-    return ProcessMenuStepType.default;
-  }
-  const type = finnPanelStatus(true, [], aksjonspunkter, panelKonfig.aksjonspunkter);
-  if (type === ProcessMenuStepType.warning) {
-    return ProcessMenuStepType.warning;
-  }
-  return harKunAvslåtteUttak(beregningsresultatUtbetaling) ? ProcessMenuStepType.danger : ProcessMenuStepType.success;
-};
-
-// Hjelpefunksjon for å beregne simulering-status
-export const beregnSimuleringType = (
-  aksjonspunkter: k9_sak_kontrakt_aksjonspunkt_AksjonspunktDto[],
-  simuleringResultat: k9_oppdrag_kontrakt_simulering_v1_SimuleringDto | null,
-  simuleringAksjonspunkter: readonly string[],
-): ProcessMenuStepType => {
-  const harApentAksjonspunkt = aksjonspunkter.some(
-    ap =>
-      ap.status === k9_kodeverk_behandling_aksjonspunkt_AksjonspunktStatus.OPPRETTET &&
-      ap.definisjon &&
-      simuleringAksjonspunkter.includes(ap.definisjon),
-  );
-
-  if (harApentAksjonspunkt) {
-    return ProcessMenuStepType.warning;
-  }
-  return simuleringResultat ? ProcessMenuStepType.success : ProcessMenuStepType.default;
-};
-
-// Hjelpefunksjon for å bygge ikke-vilkårbaserte paneler
-const byggPanelUtenVilkår = (
-  forrigeVurdert: boolean | undefined,
-  type: ProcessMenuStepType,
-  label: string,
-  id: string,
-): ProcessMenuStep => ({
-  type: forrigeVurdert ? type : ProcessMenuStepType.default,
-  label,
-  id,
-  erVurdert: erPanelVurdert(forrigeVurdert ? type : ProcessMenuStepType.default),
-});
-
-// Hjelpefunksjon for å beregne vedtak-status
-export const beregnVedtakType = (
-  vilkår: k9_sak_kontrakt_vilkår_VilkårMedPerioderDto[],
-  aksjonspunkter: k9_sak_kontrakt_aksjonspunkt_AksjonspunktDto[],
-  behandling: Pick<Behandling, 'uuid' | 'versjon' | 'behandlingsresultat'>,
-  vedtakAksjonspunkter: readonly string[],
-): ProcessMenuStepType => {
-  if (!vilkår || vilkår.length === 0) {
-    return ProcessMenuStepType.default;
-  }
-
-  const harIkkeVurdertVilkar = vilkår.some(v =>
-    v.perioder?.some(periode => periode.vilkarStatus === Utfall.IKKE_VURDERT),
-  );
-  const harApenOverstyringBeregning = aksjonspunkter?.some(
-    ap =>
-      ap.definisjon === AksjonspunktDefinisjon.OVERSTYRING_AV_BEREGNING && ap.status && isAksjonspunktOpen(ap.status),
-  );
-  const vedtakAksjonspunkterSet = new Set(vedtakAksjonspunkter);
-  const harÅpneVedtakAksjonspunkter = aksjonspunkter?.some(
-    ap => ap.definisjon && vedtakAksjonspunkterSet.has(ap.definisjon) && ap.status && isAksjonspunktOpen(ap.status),
-  );
-
-  const harÅpneIkkeVedtakAksjonspunkter = aksjonspunkter?.some(
-    ap => ap.definisjon && !vedtakAksjonspunkterSet.has(ap.definisjon) && ap.status && isAksjonspunktOpen(ap.status),
-  );
-
-  if (harIkkeVurdertVilkar || harApenOverstyringBeregning || harÅpneIkkeVedtakAksjonspunkter) {
-    return ProcessMenuStepType.default;
-  }
-  if (harÅpneVedtakAksjonspunkter) {
-    return ProcessMenuStepType.warning;
-  }
-  if (behandling?.behandlingsresultat?.type) {
-    return isAvslag(behandling.behandlingsresultat.type) ? ProcessMenuStepType.danger : ProcessMenuStepType.success;
-  }
-  return ProcessMenuStepType.default;
-};
-
-const skalViseDelvisVedtakStatus = (
-  vedtakType: ProcessMenuStepType,
-  vilkår: k9_sak_kontrakt_vilkår_VilkårMedPerioderDto[],
-): boolean => {
-  if (vedtakType === ProcessMenuStepType.default) {
-    return false;
-  }
-  return (
-    vilkår.some(v => v.perioder?.some(periode => periode.vilkarStatus === Utfall.IKKE_OPPFYLT)) &&
-    vilkår.some(v => v.perioder?.some(periode => periode.vilkarStatus === Utfall.OPPFYLT))
-  );
+  // Som i gammel rigg gir tom periodeliste avslag, siden ingen uttak er innvilget
+  return harKunAvslåtteUttak(beregningsresultatUtbetaling) ? Utfall.IKKE_OPPFYLT : Utfall.OPPFYLT;
 };
 
 interface ProsessmotorProps {
   api: K9SakProsessApi;
-  behandling: Pick<Behandling, 'uuid' | 'versjon'>;
+  behandling: Pick<Behandling, 'uuid' | 'versjon' | 'behandlingsresultat' | 'status'>;
 }
 
-export const useProsessmotor = ({ api, behandling }: ProsessmotorProps) => {
+export const useProsessmotor = ({ api, behandling }: ProsessmotorProps): ProsessmotorSteg[] => {
   const { data: vilkår } = useSuspenseQuery(vilkårQueryOptions(api, behandling));
   const { data: aksjonspunkter } = useSuspenseQuery(aksjonspunkterQueryOptions(api, behandling));
-  const { data: uttak } = useSuspenseQuery(uttakQueryOptions(api, behandling));
+  const uttakApi = useUttakApi();
+  const { data: uttak } = useSuspenseQuery(uttakQueryOptions(uttakApi, behandling.uuid, behandling.versjon));
   const { data: beregningsresultatUtbetaling } = useSuspenseQuery(
     beregningsresultatUtbetalingQueryOptions(api, behandling),
   );
   const { data: simuleringResultat } = useSuspenseQuery(simuleringResultatQueryOptions(api, behandling));
 
   return useMemo(() => {
-    // Vilkårbaserte paneler
-    const inngangsvilkårPanel = byggVilkårPanel(true, vilkår, PANEL_KONFIG.inngangsvilkår, aksjonspunkter);
-
-    const sykdomPanel = byggVilkårPanel(inngangsvilkårPanel.erVurdert, vilkår, PANEL_KONFIG.sykdom, aksjonspunkter);
-
-    const inngangsvilkårFortsetterPanel = byggVilkårPanel(
-      sykdomPanel.erVurdert,
-      vilkår,
-      PANEL_KONFIG.opptjening,
-      aksjonspunkter,
+    // Gammel rigg bruker overstyringspanelet for opptjening når vurderingsaksjonspunktet mangler
+    const harVurderOpptjeningAP = aksjonspunkter.some(
+      ap => ap.definisjon === AksjonspunktDefinisjon.VURDER_OPPTJENINGSVILKÅRET,
     );
+    const opptjeningKonfig = {
+      ...PANEL_KONFIG.opptjening,
+      delpaneler: PANEL_KONFIG.opptjening.delpaneler.map(delpanel =>
+        delpanel.id === 'OPPTJENING' && !harVurderOpptjeningAP
+          ? { ...delpanel, aksjonspunkter: [AksjonspunktDefinisjon.OVERSTYRING_AV_OPPTJENINGSVILKÅRET] }
+          : delpanel,
+      ),
+    };
 
-    const beregningPanel = byggVilkårPanel(
-      inngangsvilkårFortsetterPanel.erVurdert,
-      vilkår,
-      PANEL_KONFIG.beregning,
-      aksjonspunkter,
+    const beregningAksjonspunkter = finnRelevanteAksjonspunkter(aksjonspunkter, PANEL_KONFIG.beregning.aksjonspunkter);
+    const beregningVilkår = vilkår.filter(v =>
+      PANEL_KONFIG.beregning.vilkår.some(vilkårType => vilkårType === v.vilkarType),
     );
+    const beregningSteg: Steg = {
+      id: PANEL_KONFIG.beregning.id,
+      label: PANEL_KONFIG.beregning.label,
+      delpaneler: [
+        {
+          id: PANEL_KONFIG.beregning.id,
+          vilkår: beregningVilkår,
+          aksjonspunkter: beregningAksjonspunkter,
+          status: finnDelpanelStatus(beregningVilkår, beregningAksjonspunkter),
+        },
+      ],
+    };
 
-    // Ikke-vilkårbaserte paneler
-    const uttakPanel = byggPanelUtenVilkår(
-      true,
-      beregnUttakType(aksjonspunkter, uttak, PANEL_KONFIG.uttak.aksjonspunkter),
-      PANEL_KONFIG.uttak.label,
-      PANEL_KONFIG.uttak.id,
-    );
+    const steg = [
+      byggVilkårSteg(PANEL_KONFIG.inngangsvilkår, vilkår, aksjonspunkter),
+      byggVilkårSteg(PANEL_KONFIG.sykdom, vilkår, aksjonspunkter),
+      byggVilkårSteg(opptjeningKonfig, vilkår, aksjonspunkter),
+      beregningSteg,
+      byggStegMedOverstyrtStatus(PANEL_KONFIG.uttak, finnUttakStatus(uttak), aksjonspunkter, true),
+      byggStegMedOverstyrtStatus(
+        PANEL_KONFIG.tilkjentYtelse,
+        finnTilkjentYtelseStatus(beregningsresultatUtbetaling),
+        aksjonspunkter,
+      ),
+      byggStegMedOverstyrtStatus(
+        PANEL_KONFIG.simulering,
+        finnSimuleringStatus(simuleringResultat),
+        aksjonspunkter,
+        true,
+      ),
+    ].filter(s => s !== undefined);
 
-    const tilkjentYtelsePanel = byggPanelUtenVilkår(
-      uttakPanel.erVurdert,
-      beregnTilkjentYtelseType(beregningsresultatUtbetaling, PANEL_KONFIG.tilkjentYtelse, aksjonspunkter),
-      PANEL_KONFIG.tilkjentYtelse.label,
-      PANEL_KONFIG.tilkjentYtelse.id,
-    );
-
-    const simuleringPanel = byggPanelUtenVilkår(
-      tilkjentYtelsePanel.erVurdert,
-      beregnSimuleringType(aksjonspunkter, simuleringResultat, PANEL_KONFIG.simulering.aksjonspunkter),
-      PANEL_KONFIG.simulering.label,
-      PANEL_KONFIG.simulering.id,
-    );
-
-    // Vedtak
     const vedtakType = beregnVedtakType(vilkår, aksjonspunkter, behandling, PANEL_KONFIG.vedtak.aksjonspunkter);
-    const vedtakPanel = {
+    const vedtakPanel: ProsessmotorSteg = {
       id: PANEL_KONFIG.vedtak.id,
       label: PANEL_KONFIG.vedtak.label,
       type: vedtakType,
-      usePartialStatus: skalViseDelvisVedtakStatus(vedtakType, vilkår),
+      usePartialStatus: vedtakType === ProcessMenuStepType.success && skalViseDelvisVedtakStatus(vilkår),
+      erVurdert: vedtakType === ProcessMenuStepType.success || vedtakType === ProcessMenuStepType.danger,
     };
 
-    return [
-      inngangsvilkårPanel,
-      sykdomPanel,
-      inngangsvilkårFortsetterPanel,
-      beregningPanel,
-      uttakPanel,
-      tilkjentYtelsePanel,
-      simuleringPanel,
-      vedtakPanel,
-    ];
+    return [...byggMenysteg(steg), vedtakPanel];
   }, [vilkår, aksjonspunkter, uttak, beregningsresultatUtbetaling, simuleringResultat, behandling]);
 };

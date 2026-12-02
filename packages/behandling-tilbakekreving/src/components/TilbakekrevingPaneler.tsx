@@ -2,6 +2,7 @@ import React from 'react';
 
 import { BehandlingPaVent, SettPaVentParams, Rettigheter } from '@k9-sak-web/behandling-felles';
 import { Behandling, Fagsak, FagsakPerson, KodeverkMedNavn } from '@k9-sak-web/types';
+import type { FeatureToggles } from '@k9-sak-web/gui/featuretoggles/FeatureToggles.js';
 
 import TilbakekrevingProsess from './TilbakekrevingProsess';
 import TilbakekrevingFakta from './TilbakekrevingFakta';
@@ -13,7 +14,6 @@ interface OwnProps {
   fagsakPerson: FagsakPerson;
   behandling: Behandling;
   kodeverk: { [key: string]: KodeverkMedNavn[] };
-  fpsakKodeverk: { [key: string]: KodeverkMedNavn[] };
   rettigheter: Rettigheter;
   valgtProsessSteg?: string;
   valgtFaktaSteg?: string;
@@ -24,6 +24,7 @@ interface OwnProps {
   harApenRevurdering: boolean;
   hasFetchError: boolean;
   setBehandling: (behandling: Behandling) => void;
+  featureToggles: FeatureToggles;
 }
 
 const TilbakekrevingPaneler = ({
@@ -32,7 +33,6 @@ const TilbakekrevingPaneler = ({
   fagsakPerson,
   behandling,
   kodeverk,
-  fpsakKodeverk,
   rettigheter,
   valgtProsessSteg,
   valgtFaktaSteg,
@@ -43,6 +43,7 @@ const TilbakekrevingPaneler = ({
   harApenRevurdering,
   hasFetchError,
   setBehandling,
+  featureToggles,
 }: OwnProps) => (
   <>
     <BehandlingPaVent
@@ -73,11 +74,11 @@ const TilbakekrevingPaneler = ({
       behandling={behandling}
       rettigheter={rettigheter}
       alleKodeverk={kodeverk}
-      fpsakKodeverk={fpsakKodeverk}
       valgtFaktaSteg={valgtFaktaSteg}
       oppdaterProsessStegOgFaktaPanelIUrl={oppdaterProsessStegOgFaktaPanelIUrl}
       hasFetchError={hasFetchError}
       setBehandling={setBehandling}
+      featureToggles={featureToggles}
     />
   </>
 );

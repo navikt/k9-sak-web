@@ -4,16 +4,19 @@ import behandlingStatus from '@fpsak-frontend/kodeverk/src/behandlingStatus';
 import fagsakStatus from '@fpsak-frontend/kodeverk/src/fagsakStatus';
 import foreldelseVurderingType from '@fpsak-frontend/kodeverk/src/foreldelseVurderingType';
 import { renderWithIntlAndReduxForm } from '@fpsak-frontend/utils-test/test-utils';
-import { RestApiErrorProvider } from '@k9-sak-web/rest-api-hooks';
 import { Behandling, Fagsak } from '@k9-sak-web/types';
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import { behandlingType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingType.js';
-import { requestTilbakekrevingApi, TilbakekrevingBehandlingApiKeys } from '../data/tilbakekrevingBehandlingApi';
+import { prodFeatureToggles } from '@k9-sak-web/gui/featuretoggles/k9/featureToggles.js';
+import { requestTilbakekrevingApi } from '../data/tilbakekrevingBehandlingApi';
 import vedtakResultatType from '../kodeverk/vedtakResultatType';
+import FeilutbetalingFaktaIndex from '@k9-sak-web/gui/fakta/feilutbetaling/FeilutbetalingFaktaIndex.js';
+import FeilutbetalingFaktaPanelDef from '../panelDefinisjoner/faktaPaneler/FeilutbetalingFaktaPanelDef';
 import TilbakekrevingFakta from './TilbakekrevingFakta';
+import { GlobalUnhandledErrorCatcher } from '@k9-sak-web/gui/app/errorhandling/GlobalUnhandledErrorCatcher.js';
 
 describe('<TilbakekrevingFakta>', () => {
   const fagsak = {
@@ -108,9 +111,8 @@ describe('<TilbakekrevingFakta>', () => {
   });
 
   it('skal rendre faktapaneler og sidemeny korrekt', () => {
-    requestTilbakekrevingApi.mock(TilbakekrevingBehandlingApiKeys.FEILUTBETALING_AARSAK, []);
     renderWithIntlAndReduxForm(
-      <RestApiErrorProvider>
+      <GlobalUnhandledErrorCatcher>
         <TilbakekrevingFakta
           data={{
             aksjonspunkter,
@@ -122,22 +124,21 @@ describe('<TilbakekrevingFakta>', () => {
           fagsak={fagsak}
           rettigheter={rettigheter}
           alleKodeverk={{}}
-          fpsakKodeverk={{}}
           oppdaterProsessStegOgFaktaPanelIUrl={vi.fn()}
           hasFetchError={false}
           setBehandling={vi.fn()}
+          featureToggles={prodFeatureToggles}
         />
-      </RestApiErrorProvider>,
+      </GlobalUnhandledErrorCatcher>,
     );
 
     expect(screen.getByRole('button', { name: /Feilutbetaling/i })).toBeInTheDocument();
   });
 
   it('skal oppdatere url ved valg av faktapanel', async () => {
-    requestTilbakekrevingApi.mock(TilbakekrevingBehandlingApiKeys.FEILUTBETALING_AARSAK, []);
     const oppdaterProsessStegOgFaktaPanelIUrl = vi.fn();
     renderWithIntlAndReduxForm(
-      <RestApiErrorProvider>
+      <GlobalUnhandledErrorCatcher>
         <TilbakekrevingFakta
           data={{
             aksjonspunkter,
@@ -149,12 +150,12 @@ describe('<TilbakekrevingFakta>', () => {
           fagsak={fagsak}
           rettigheter={rettigheter}
           alleKodeverk={{}}
-          fpsakKodeverk={{}}
           oppdaterProsessStegOgFaktaPanelIUrl={oppdaterProsessStegOgFaktaPanelIUrl}
           hasFetchError={false}
           setBehandling={vi.fn()}
+          featureToggles={prodFeatureToggles}
         />
-      </RestApiErrorProvider>,
+      </GlobalUnhandledErrorCatcher>,
     );
 
     await act(async () => {
@@ -167,5 +168,20 @@ describe('<TilbakekrevingFakta>', () => {
     expect(args).toHaveLength(2);
     expect(args[0]).toEqual('default');
     expect(args[1]).toEqual('feilutbetaling');
+  });
+
+  it('skal bruke v2-komponenten uten legacy-endepunkter', () => {
+    const panelDef = new FeilutbetalingFaktaPanelDef();
+
+    expect(panelDef.getEndepunkter()).toEqual([]);
+    expect(
+      panelDef.getKomponent({
+        behandling,
+        fagsakYtelseTypeKode: fagsak.sakstype,
+        readOnly: false,
+        harApneAksjonspunkter: true,
+        submitCallback: vi.fn(),
+      }).type,
+    ).toBe(FeilutbetalingFaktaIndex);
   });
 });

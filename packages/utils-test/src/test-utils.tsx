@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render as rtlRender } from '@testing-library/react';
 import React, { ReactElement } from 'react';
 import { IntlProvider } from 'react-intl';
@@ -6,6 +6,8 @@ import { Provider } from 'react-redux';
 import { combineReducers, createStore } from 'redux';
 import { reducer, reduxForm } from 'redux-form';
 import defaultMessages from '@k9-sak-web/behandling-felles/src/i18n/globalMessages.json';
+import { BehandlingProvider } from '@k9-sak-web/gui/context/BehandlingContext.js';
+import { createQueryClient } from '@k9-sak-web/gui/shared/query/queryClient.js';
 const intlErrorHandler = error => {
   if (error.code === 'MISSING_TRANSLATION') {
     return;
@@ -13,10 +15,20 @@ const intlErrorHandler = error => {
   console.warn(error);
 };
 
+const TestBehandlingProvider = ({ children }) => (
+  <BehandlingProvider
+    refetchBehandling={() => Promise.resolve()}
+    settBehandling={vi.fn()}
+    oppdaterProsessStegOgFaktaPanelIUrl={vi.fn()}
+  >
+    {children}
+  </BehandlingProvider>
+);
+
 export function renderWithIntl(ui: ReactElement<any>, { locale, messages, ...renderOptions }: any = {}) {
   const Wrapper = ({ children }) => (
     <IntlProvider locale={locale || 'nb-NO'} messages={messages || defaultMessages} onError={intlErrorHandler}>
-      {children}
+      <TestBehandlingProvider>{children}</TestBehandlingProvider>
     </IntlProvider>
   );
 
@@ -31,7 +43,9 @@ export function renderWithIntlAndReduxForm(
   const Wrapper = ({ children }) => (
     <Provider store={createStore(combineReducers({ form: reducer }))}>
       <IntlProvider locale={locale || 'nb-NO'} messages={messages || defaultMessages} onError={intlErrorHandler}>
-        <MockForm initialValues={initialValues}>{children}</MockForm>
+        <TestBehandlingProvider>
+          <MockForm initialValues={initialValues}>{children}</MockForm>
+        </TestBehandlingProvider>
       </IntlProvider>
     </Provider>
   );
@@ -40,11 +54,9 @@ export function renderWithIntlAndReduxForm(
 }
 
 const createTestReactQueryClient = () =>
-  new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
+  createQueryClient({
+    queries: {
+      retry: false,
     },
   });
 

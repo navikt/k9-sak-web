@@ -1,4 +1,4 @@
-import { vilkarType as k9_kodeverk_vilkår_VilkårType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/VilkårType.js';
+import { VilkårType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/VilkårType.js';
 import type { AksjonspunktDto as k9_sak_kontrakt_aksjonspunkt_AksjonspunktDto } from '@k9-sak-web/backend/k9sak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 import { ProsessPanelContext } from '@k9-sak-web/gui/behandling/prosess/ProsessPanelContext.js';
 import { ProsessStegIkkeBehandlet } from '@k9-sak-web/gui/behandling/prosess/ProsessStegIkkeBehandlet.js';
@@ -8,16 +8,16 @@ import { Behandling, Fagsak } from '@k9-sak-web/types';
 import { HGrid, Tabs, VStack } from '@navikt/ds-react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useContext, useMemo, useState } from 'react';
-import { K9SakProsessApi } from '../api/K9SakProsessApi';
-import { aksjonspunkterQueryOptions, vilkårQueryOptions } from '../api/k9SakQueryOptions';
-import { FortsattMedlemskapProsessStegInitPanel } from './FortsattMedlemskapProsessStegInitPanel';
-import { OpptjeningProsessStegInitPanel } from './OpptjeningProsessStegInitPanel';
+import { K9SakProsessApi } from '@k9-sak-web/gui/behandling/prosess/api/K9SakProsessApi.js';
+import {
+  aksjonspunkterQueryOptions,
+  vilkårQueryOptions,
+} from '@k9-sak-web/gui/behandling/prosess/api/k9SakQueryOptions.js';
+import { FortsattMedlemskapProsessStegInitPanel } from '@k9-sak-web/gui/behandling/prosess/vilkårpaneler/FortsattMedlemskapProsessStegInitPanel.js';
+import { OpptjeningProsessStegInitPanel } from '@k9-sak-web/gui/behandling/prosess/vilkårpaneler/OpptjeningProsessStegInitPanel.js';
 
 // Relevante vilkår for inngangsvilkår-panelet
-const RELEVANTE_VILKAR_KODER = [
-  k9_kodeverk_vilkår_VilkårType.MEDLEMSKAPSVILKÅRET,
-  k9_kodeverk_vilkår_VilkårType.OPPTJENINGSVILKÅRET,
-];
+const RELEVANTE_VILKAR_KODER = [VilkårType.MEDLEMSKAPSVILKÅRET, VilkårType.OPPTJENINGSVILKÅRET];
 const PANEL_ID = prosessStegCodes.OPPTJENING;
 
 interface InngangsvilkarFortsProsessStegInitPanelProps {
@@ -116,6 +116,7 @@ export const InngangsvilkarFortsProsessStegInitPanel = ({
             vilkår={vilkårForSteg}
             behandling={behandling}
             visAllePerioder={visAllePerioder}
+            overstyrteAksjonspunktKoder={overstyrteAksjonspunktKoder}
           />
         </VStack>
       </HGrid>

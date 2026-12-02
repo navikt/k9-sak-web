@@ -1,14 +1,17 @@
 import {
   k9_kodeverk_person_NavBrukerKjønn as navBrukerKjonn,
-  k9_kodeverk_person_PersonstatusType as personstatus,
   type k9_sak_kontrakt_infotrygd_DirekteOvergangDto as DirekteOvergangDto,
   type k9_sak_kontrakt_fagsak_RelatertSakDto as RelatertSakDto,
 } from '@k9-sak-web/backend/k9sak/generated/types.js';
+import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
+import FeatureTogglesContext from '@k9-sak-web/gui/featuretoggles/FeatureTogglesContext.js';
 import { prettifyDateString } from '@k9-sak-web/lib/dateUtils/dateUtils.js';
 import { dateToday, initializeDate } from '@k9-sak-web/lib/dateUtils/initializeDate.js';
 import { HStack } from '@navikt/ds-react';
 import { Gender, PersonCard } from '@navikt/ft-plattform-komponenter';
-import { isUngWeb } from '../../utils/urlUtils';
+import { useContext } from 'react';
+import type { Fagsak } from '../Fagsak.js';
+import { isUngdomsprogramytelsen } from '../../utils/urlUtils';
 import RelatertFagsak from './relatert-fagsak/RelatertFagsak';
 import TagContainer from './TagContainer';
 import type { FagsakPerson } from './types/FagsakPerson';
@@ -39,6 +42,11 @@ export interface VisittkortPanelProps {
     deltakerErIProgrammet: boolean;
   };
   erIkkeDigitalBruker?: boolean;
+  /** Indikerer om saken har merknad om utenlandssak fra LOS. */
+  erUtenlandssak?: boolean;
+  /** Brukes til å vise om søkeren kan bruke endringsmeldingen for pleiepenger. */
+  saksnummer?: string;
+  sakstype?: Fagsak['sakstype'];
 }
 
 const VisittkortPanel = ({
@@ -53,7 +61,12 @@ const VisittkortPanel = ({
   hideVisittkortDetaljerPopup,
   ungdomsytelseDeltakerStatus,
   erIkkeDigitalBruker,
+  erUtenlandssak,
+  saksnummer,
+  sakstype,
 }: VisittkortPanelProps) => {
+  const featureToggles = useContext(FeatureTogglesContext);
+
   if (!personopplysninger && !harTilbakekrevingVerge) {
     return (
       <div className={styles.container}>
@@ -61,7 +74,7 @@ const VisittkortPanel = ({
           name={fagsakPerson.navn}
           fodselsnummer={fagsakPerson.personnummer}
           gender={fagsakPerson.erKvinne ? Gender.female : Gender.male}
-          showPersonAge={isUngWeb()}
+          showPersonAge={isUngdomsprogramytelsen()}
           age={fagsakPerson.alder}
         />
       </div>
@@ -74,7 +87,7 @@ const VisittkortPanel = ({
           name={fagsakPerson.navn}
           fodselsnummer={fagsakPerson.personnummer}
           gender={fagsakPerson.erKvinne ? Gender.female : Gender.male}
-          showPersonAge={isUngWeb()}
+          showPersonAge={isUngdomsprogramytelsen()}
           age={fagsakPerson.alder}
           renderLabelContent={() => (
             <VisittkortLabels personopplysninger={personopplysninger} harTilbakekrevingVerge={harTilbakekrevingVerge} />
@@ -103,7 +116,10 @@ const VisittkortPanel = ({
       : null;
   const erDirekteOvergangFraInfotrygd =
     direkteOvergangFraInfotrygd && direkteOvergangFraInfotrygd?.skjæringstidspunkter?.length > 0;
-  const erUtenlandssak = personopplysninger?.pleietrengendePart?.personstatus === personstatus.ADNR;
+  const endringsmeldingPsbSaksnummer =
+    featureToggles.VIS_ENDRINGSMELDING_PSB_TILGANG && sakstype === fagsakYtelsesType.PLEIEPENGER_SYKT_BARN
+      ? saksnummer
+      : undefined;
 
   const beregnAlderPåBarn = (fødselsdato: string) => {
     const iDag = dateToday();
@@ -125,10 +141,16 @@ const VisittkortPanel = ({
             renderMenuContent={
               hideVisittkortDetaljerPopup
                 ? undefined
-                : () => <VisittkortDetaljerPopup personopplysninger={søker} språkkode={språkkode} />
+                : () => (
+                    <VisittkortDetaljerPopup
+                      personopplysninger={søker}
+                      språkkode={språkkode}
+                      endringsmeldingPsbSaksnummer={endringsmeldingPsbSaksnummer}
+                    />
+                  )
             }
             renderLabelContent={() => <VisittkortLabels personopplysninger={søker} />}
-            showPersonAge={isUngWeb()}
+            showPersonAge={isUngdomsprogramytelsen()}
             age={fagsakPerson.alder}
           />
           <div>

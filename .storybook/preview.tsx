@@ -2,13 +2,14 @@ import '@fpsak-frontend/assets/styles/global.css';
 import { configureK9KlageClient } from '@k9-sak-web/backend/k9klage/configureK9KlageClient.js';
 import { configureK9SakClient } from '@k9-sak-web/backend/k9sak/configureK9SakClient.js';
 import { configureK9TilbakeClient } from '@k9-sak-web/backend/k9tilbake/configureK9TilbakeClient.js';
+import { withQueryClientProvider } from '@k9-sak-web/gui/storybook/decorators/withQueryClientProvider.js';
 import { switchOnTestMode } from '@k9-sak-web/rest-api';
 import configureStore from '@k9-sak-web/sak-app/src/configureStore';
 import { Theme } from '@navikt/ds-react/Theme';
 import '@navikt/ft-plattform-komponenter/dist/style.css';
 import { Preview } from '@storybook/react-vite';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { initialize, mswLoader } from 'msw-storybook-addon';
+import { setupWorker } from 'msw/browser';
+import { mswLoader } from 'msw-storybook-addon/csf3';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
 
@@ -28,20 +29,16 @@ configureK9SakClient(mockAuthFixer as any);
 configureK9KlageClient(mockAuthFixer as any);
 configureK9TilbakeClient(mockAuthFixer as any);
 
-initialize({
-  onUnhandledRequest: 'bypass',
-  quiet: true,
-  serviceWorker: {
-    url: VITE_LOCAL_STORYBOOK ? '/mockServiceWorker.js' : '/k9-sak-web/mockServiceWorker.js',
-  },
-});
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
+const loadMsw = mswLoader(async () => {
+  const worker = setupWorker();
+  await worker.start({
+    onUnhandledFrame: 'bypass',
+    quiet: true,
+    serviceWorker: {
+      url: VITE_LOCAL_STORYBOOK ? '/mockServiceWorker.js' : '/k9-sak-web/mockServiceWorker.js',
     },
-  },
+  });
+  return worker;
 });
 
 const preview: Preview = {
@@ -55,16 +52,15 @@ const preview: Preview = {
     },
   },
   decorators: [
+    withQueryClientProvider(),
     Story => {
       const store = configureStore();
       return (
         <Provider store={store}>
           <MemoryRouter>
-            <QueryClientProvider client={queryClient}>
-              <Theme theme="light">
-                <Story />
-              </Theme>
-            </QueryClientProvider>
+            <Theme theme="light">
+              <Story />
+            </Theme>
           </MemoryRouter>
         </Provider>
       );
@@ -85,7 +81,7 @@ const preview: Preview = {
 
   loaders: [
     async context => {
-      await mswLoader(context);
+      await loadMsw(context);
       await waitForActivatedServiceWorker();
     },
   ],

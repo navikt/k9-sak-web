@@ -8,8 +8,6 @@ import { initProdFeatureToggles, initQFeatureToggles, type YtelseSpesifikkeFeatu
 const k9SpecificFeatureToggles = {
   FLYTT_ALDERSVILKAR: true,
   UTVIDET_VARSELFELT: true,
-  SAKSBEHANDLERINITIERT_INNTEKTSMELDING: true,
-  BRUK_V2_INNTEKTSMELDING: true,
 } as const satisfies YtelseSpesifikkeFeatureToggles;
 
 /**
@@ -22,10 +20,20 @@ const k9SpecificFeatureToggles = {
 export const qFeatureToggles = initQFeatureToggles(k9SpecificFeatureToggles)({
   NYE_NOKKELTALL: true,
   OVERSTYR_BEREGNING: true,
-  BRUK_V2_VILKAR_OPPTJENING: true,
+  BRUK_V2_ARBEID_OG_INNTEKT: true,
+  VIS_YTELSER_PANEL: true,
   BRUK_V2_AVREGNING: true,
   PROSESS_MENY_V2: true,
-  REVURDERING_FRA_STEG_V2: true,
+  SKJUL_PROSESS_MENY_V2_VELGER: true,
+  DELVIS_REVURDERING_MEDISINSK_VILKAR: true,
+  VIS_INNLEGGELSE_FOR_PILS: true,
+  BRUK_OMSORGEN_FOR_V2: true,
+  BRUK_V2_DELING_AV_DAGER: true,
+  BRUK_V2_PROSESS_UNNTAK: true,
+  BRUK_V2_OM_BARNET: true,
+  BRUK_V2_BARN_OMS: true,
+  NATTEVAAK_BEREDSKAP_OVERSTYRING: true,
+  VIS_ENDRINGSMELDING_PSB_TILGANG: true,
 });
 
 /**
@@ -38,4 +46,5 @@ export const qFeatureToggles = initQFeatureToggles(k9SpecificFeatureToggles)({
 export const prodFeatureToggles = initProdFeatureToggles(k9SpecificFeatureToggles)({
   isFor: 'prod',
   SKJUL_PROSESS_MENY_V2_VELGER: true,
+  VIS_ENDRINGSMELDING_PSB_TILGANG: true,
 });

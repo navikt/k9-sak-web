@@ -16,11 +16,14 @@ const meta = {
         sykdom: `${mockUrlPrepend}/mock/sykdom`,
         sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
       },
-      httpErrorHandler: () => {},
       lagreBeredskapvurdering: fn(),
       lagreNattevåkvurdering: fn(),
-      harAksjonspunktForBeredskap: true,
-      harAksjonspunktForNattevåk: true,
+      harUløstAksjonspunktForBeredskap: true,
+      harUløstAksjonspunktForNattevåk: true,
+      harLøstAksjonspunktForBeredskap: false,
+      harLøstAksjonspunktForNattevåk: false,
+      kanRedigereBeredskap: true,
+      kanRedigereNattevåk: true,
     },
   },
   parameters: {
@@ -61,6 +64,7 @@ export const EtablertTilsyn: Story = {
       await fireEvent.submit(form!);
       await waitFor(() =>
         expect(args.data.lagreBeredskapvurdering).toHaveBeenCalledWith({
+          periode: { fom: '2021-07-11', tom: '2021-07-12' },
           vurderinger: [
             {
               begrunnelse: 'test',
@@ -97,6 +101,7 @@ export const EtablertTilsyn: Story = {
       await fireEvent.submit(form!);
       await waitFor(() =>
         expect(args.data.lagreNattevåkvurdering).toHaveBeenCalledWith({
+          periode: { fom: '2021-07-11', tom: '2021-07-12' },
           vurderinger: [
             {
               begrunnelse: 'test',
@@ -120,6 +125,165 @@ EtablertTilsyn.parameters = {
   },
 };
 
+export const UtenAksjonspunkter: Story = {
+  args: {
+    data: {
+      readOnly: false,
+      endpoints: {
+        tilsyn: `${mockUrlPrepend}/mock/tilsyn`,
+        sykdom: `${mockUrlPrepend}/mock/sykdom`,
+        sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
+      },
+      lagreBeredskapvurdering: fn(),
+      lagreNattevåkvurdering: fn(),
+      harUløstAksjonspunktForBeredskap: false,
+      harUløstAksjonspunktForNattevåk: false,
+      harLøstAksjonspunktForBeredskap: false,
+      harLøstAksjonspunktForNattevåk: false,
+      kanRedigereBeredskap: false,
+      kanRedigereNattevåk: false,
+    },
+  },
+  parameters: {
+    msw: {
+      handlers,
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('skal ikke vise submit-knapp for beredskap uten aksjonspunkt', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Beredskap' }));
+      await waitFor(async () => {
+        await expect(
+          canvas.getByRole('textbox', {
+            name: 'Gjør en vurdering av om det er behov for beredskap etter § 9-11, tredje ledd.',
+          }),
+        ).toBeDisabled();
+      });
+      await expect(canvas.queryByText('Bekreft og fortsett')).not.toBeInTheDocument();
+    });
+
+    await step('skal ikke vise submit-knapp for nattevåk uten aksjonspunkt', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Nattevåk' }));
+      await waitFor(async () => {
+        await expect(
+          canvas.getByRole('textbox', {
+            name: 'Gjør en vurdering av om det er behov for nattevåk etter § 9-11, tredje ledd.',
+          }),
+        ).toBeDisabled();
+      });
+      await expect(canvas.queryByText('Bekreft og fortsett')).not.toBeInTheDocument();
+    });
+  },
+};
+
+export const BareNattevåkAksjonspunkt: Story = {
+  args: {
+    data: {
+      readOnly: false,
+      endpoints: {
+        tilsyn: `${mockUrlPrepend}/mock/tilsyn`,
+        sykdom: `${mockUrlPrepend}/mock/sykdom`,
+        sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
+      },
+      lagreBeredskapvurdering: fn(),
+      lagreNattevåkvurdering: fn(),
+      harUløstAksjonspunktForBeredskap: false,
+      harUløstAksjonspunktForNattevåk: true,
+      harLøstAksjonspunktForBeredskap: false,
+      harLøstAksjonspunktForNattevåk: false,
+      kanRedigereBeredskap: false,
+      kanRedigereNattevåk: true,
+    },
+  },
+  parameters: {
+    msw: {
+      handlers,
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('skal ikke vise submit-knapp for beredskap uten aksjonspunkt', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Beredskap' }));
+      await waitFor(async () => {
+        await expect(
+          canvas.getByRole('textbox', {
+            name: 'Gjør en vurdering av om det er behov for beredskap etter § 9-11, tredje ledd.',
+          }),
+        ).toBeDisabled();
+      });
+      await expect(canvas.queryByText('Bekreft og fortsett')).not.toBeInTheDocument();
+    });
+
+    await step('skal vise submit-knapp for nattevåk med aksjonspunkt', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Nattevåk' }));
+      await waitFor(async () => {
+        await expect(
+          canvas.getByRole('textbox', {
+            name: 'Gjør en vurdering av om det er behov for nattevåk etter § 9-11, tredje ledd.',
+          }),
+        ).not.toBeDisabled();
+      });
+      await expect(canvas.getByText('Bekreft og fortsett')).toBeInTheDocument();
+    });
+  },
+};
+
+export const BareBeredskapAksjonspunkt: Story = {
+  args: {
+    data: {
+      readOnly: false,
+      endpoints: {
+        tilsyn: `${mockUrlPrepend}/mock/tilsyn`,
+        sykdom: `${mockUrlPrepend}/mock/sykdom`,
+        sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
+      },
+      lagreBeredskapvurdering: fn(),
+      lagreNattevåkvurdering: fn(),
+      harUløstAksjonspunktForBeredskap: true,
+      harUløstAksjonspunktForNattevåk: false,
+      harLøstAksjonspunktForBeredskap: false,
+      harLøstAksjonspunktForNattevåk: false,
+      kanRedigereBeredskap: true,
+      kanRedigereNattevåk: false,
+    },
+  },
+  parameters: {
+    msw: {
+      handlers,
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('skal vise submit-knapp for beredskap med aksjonspunkt', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Beredskap' }));
+      await waitFor(async () => {
+        await expect(
+          canvas.getByRole('textbox', {
+            name: 'Gjør en vurdering av om det er behov for beredskap etter § 9-11, tredje ledd.',
+          }),
+        ).not.toBeDisabled();
+      });
+      await expect(canvas.getByText('Bekreft og fortsett')).toBeInTheDocument();
+    });
+
+    await step('skal ikke vise submit-knapp for nattevåk uten aksjonspunkt', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Nattevåk' }));
+      await waitFor(async () => {
+        await expect(
+          canvas.getByRole('textbox', {
+            name: 'Gjør en vurdering av om det er behov for nattevåk etter § 9-11, tredje ledd.',
+          }),
+        ).toBeDisabled();
+      });
+      await expect(canvas.queryByText('Bekreft og fortsett')).not.toBeInTheDocument();
+    });
+  },
+};
+
 export const BeredskapFerdigVurdert: Story = {
   args: {
     data: {
@@ -129,11 +293,14 @@ export const BeredskapFerdigVurdert: Story = {
         sykdom: `${mockUrlPrepend}/mock/sykdom`,
         sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
       },
-      httpErrorHandler: () => {},
       lagreBeredskapvurdering: data => console.log('Lagrer beredskap:', data),
       lagreNattevåkvurdering: data => console.log('Lagrer nattevåk:', data),
-      harAksjonspunktForBeredskap: true,
-      harAksjonspunktForNattevåk: false,
+      harUløstAksjonspunktForBeredskap: true,
+      harUløstAksjonspunktForNattevåk: false,
+      harLøstAksjonspunktForBeredskap: false,
+      harLøstAksjonspunktForNattevåk: false,
+      kanRedigereBeredskap: true,
+      kanRedigereNattevåk: false,
     },
   },
   parameters: {
@@ -152,6 +319,293 @@ export const BeredskapFerdigVurdert: Story = {
         ).toBeInTheDocument();
       });
       await expect(canvas.getByRole('button', { name: 'Fortsett' })).toBeInTheDocument();
+    });
+  },
+};
+
+export const LøstAksjonspunktBeredskap: Story = {
+  args: {
+    data: {
+      readOnly: false,
+      endpoints: {
+        tilsyn: `${mockUrlPrepend}/mock/tilsyn-ferdig-vurdert`,
+        sykdom: `${mockUrlPrepend}/mock/sykdom`,
+        sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
+      },
+      lagreBeredskapvurdering: fn(),
+      lagreNattevåkvurdering: fn(),
+      harUløstAksjonspunktForBeredskap: false,
+      harUløstAksjonspunktForNattevåk: false,
+      harLøstAksjonspunktForBeredskap: true,
+      harLøstAksjonspunktForNattevåk: false,
+      kanRedigereBeredskap: true,
+      kanRedigereNattevåk: false,
+    },
+  },
+  parameters: {
+    msw: {
+      handlers,
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('skal starte på Etablert tilsyn-fanen (ikke beredskap) når aksjonspunkt er løst', async () => {
+      await waitFor(async () => {
+        await expect(canvas.getByRole('tab', { name: 'Etablert tilsyn' })).toHaveAttribute('aria-selected', 'true');
+      });
+    });
+
+    await step('skal vise rediger-knapp for ferdig vurderte perioder', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Beredskap' }));
+      await waitFor(async () => {
+        await expect(canvas.getByText('Alle perioder')).toBeInTheDocument();
+      });
+      await userEvent.click(canvas.getAllByRole('button')[0]);
+      await waitFor(async () => {
+        await expect(canvas.getByText('Vurdering av beredskap')).toBeInTheDocument();
+      });
+      await expect(canvas.getByRole('button', { name: 'Rediger vurdering' })).toBeInTheDocument();
+    });
+
+    await step('skal ikke vise fortsett-knapp når aksjonspunkt er løst', async () => {
+      await expect(canvas.queryByRole('button', { name: 'Fortsett' })).not.toBeInTheDocument();
+    });
+  },
+};
+
+export const LøstAksjonspunktNattevåk: Story = {
+  args: {
+    data: {
+      readOnly: false,
+      endpoints: {
+        tilsyn: `${mockUrlPrepend}/mock/tilsyn-ferdig-vurdert`,
+        sykdom: `${mockUrlPrepend}/mock/sykdom`,
+        sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
+      },
+      lagreBeredskapvurdering: fn(),
+      lagreNattevåkvurdering: fn(),
+      harUløstAksjonspunktForBeredskap: false,
+      harUløstAksjonspunktForNattevåk: false,
+      harLøstAksjonspunktForBeredskap: false,
+      harLøstAksjonspunktForNattevåk: true,
+      kanRedigereBeredskap: false,
+      kanRedigereNattevåk: true,
+    },
+  },
+  parameters: {
+    msw: {
+      handlers,
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('skal starte på Etablert tilsyn-fanen (ikke nattevåk) når aksjonspunkt er løst', async () => {
+      await waitFor(async () => {
+        await expect(canvas.getByRole('tab', { name: 'Etablert tilsyn' })).toHaveAttribute('aria-selected', 'true');
+      });
+    });
+
+    await step('skal ikke vise varselikon på nattevåk-fane når aksjonspunkt er løst', async () => {
+      const nattevåkTab = canvas.getByRole('tab', { name: 'Nattevåk' });
+      void expect(nattevåkTab.querySelector('svg')).toBeNull();
+    });
+  },
+};
+
+export const VarseltrekantVedUløstAksjonspunkt: Story = {
+  args: {
+    data: {
+      readOnly: false,
+      endpoints: {
+        tilsyn: `${mockUrlPrepend}/mock/tilsyn`,
+        sykdom: `${mockUrlPrepend}/mock/sykdom`,
+        sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
+      },
+      lagreBeredskapvurdering: fn(),
+      lagreNattevåkvurdering: fn(),
+      harUløstAksjonspunktForBeredskap: true,
+      harUløstAksjonspunktForNattevåk: true,
+      harLøstAksjonspunktForBeredskap: false,
+      harLøstAksjonspunktForNattevåk: false,
+      kanRedigereBeredskap: true,
+      kanRedigereNattevåk: true,
+    },
+  },
+  parameters: {
+    msw: {
+      handlers,
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('skal vise varselikon på beredskap-fane ved uløst aksjonspunkt', async () => {
+      await waitFor(async () => {
+        const beredskapTab = canvas.getByRole('tab', { name: 'Beredskap' });
+        await expect(beredskapTab.querySelector('svg')).toBeInTheDocument();
+      });
+    });
+
+    await step('skal vise varselikon på nattevåk-fane ved uløst aksjonspunkt', async () => {
+      const nattevåkTab = canvas.getByRole('tab', { name: 'Nattevåk' });
+      await expect(nattevåkTab.querySelector('svg')).toBeInTheDocument();
+    });
+
+    await step('skal auto-velge beredskap-fane som default ved uløst aksjonspunkt', async () => {
+      await expect(canvas.getByRole('tab', { name: 'Beredskap' })).toHaveAttribute('aria-selected', 'true');
+    });
+  },
+};
+
+export const IngenRedigeringUtenAksjonspunkt: Story = {
+  args: {
+    data: {
+      readOnly: false,
+      endpoints: {
+        tilsyn: `${mockUrlPrepend}/mock/tilsyn-ferdig-vurdert`,
+        sykdom: `${mockUrlPrepend}/mock/sykdom`,
+        sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
+      },
+      lagreBeredskapvurdering: fn(),
+      lagreNattevåkvurdering: fn(),
+      harUløstAksjonspunktForBeredskap: false,
+      harUløstAksjonspunktForNattevåk: false,
+      harLøstAksjonspunktForBeredskap: false,
+      harLøstAksjonspunktForNattevåk: false,
+      kanRedigereBeredskap: false,
+      kanRedigereNattevåk: false,
+    },
+  },
+  parameters: {
+    msw: {
+      handlers,
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('skal ikke vise rediger-knapp for beredskap uten aksjonspunkt', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Beredskap' }));
+      await waitFor(async () => {
+        await expect(canvas.getByText('Alle perioder')).toBeInTheDocument();
+      });
+      await userEvent.click(canvas.getAllByRole('button')[0]);
+      await waitFor(async () => {
+        await expect(canvas.getByText('Vurdering av beredskap')).toBeInTheDocument();
+      });
+      await expect(canvas.queryByRole('button', { name: 'Rediger vurdering' })).not.toBeInTheDocument();
+    });
+
+    await step('skal ikke vise fortsett-knapp for beredskap uten aksjonspunkt', async () => {
+      await expect(canvas.queryByRole('button', { name: 'Fortsett' })).not.toBeInTheDocument();
+    });
+  },
+};
+
+const redigerbarUtenAksjonspunktData = {
+  readOnly: false,
+  endpoints: {
+    tilsyn: `${mockUrlPrepend}/mock/tilsyn-ferdig-vurdert`,
+    sykdom: `${mockUrlPrepend}/mock/sykdom`,
+    sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
+  },
+  lagreBeredskapvurdering: fn(),
+  lagreNattevåkvurdering: fn(),
+  harUløstAksjonspunktForBeredskap: false,
+  harUløstAksjonspunktForNattevåk: false,
+  harLøstAksjonspunktForBeredskap: false,
+  harLøstAksjonspunktForNattevåk: false,
+  kanRedigereBeredskap: true,
+  kanRedigereNattevåk: true,
+};
+
+// Revurdering der ordinært aksjonspunkt ikke er utledet, men saksbehandler kan redigere med overstyringsaksjonspunkt
+export const RedigerTidligereVurderingUtenAksjonspunkt: Story = {
+  args: {
+    data: redigerbarUtenAksjonspunktData,
+  },
+  parameters: {
+    msw: {
+      handlers,
+    },
+  },
+  play: async ({ canvasElement, step, args }) => {
+    const canvas = within(canvasElement);
+
+    await step('skal ikke vise varselikon når ingen aksjonspunkt er åpne', async () => {
+      await waitFor(async () => {
+        await expect(canvas.getByRole('tab', { name: 'Etablert tilsyn' })).toHaveAttribute('aria-selected', 'true');
+      });
+      await expect(canvas.getByRole('tab', { name: 'Beredskap' }).querySelector('svg')).toBeNull();
+      await expect(canvas.getByRole('tab', { name: 'Nattevåk' }).querySelector('svg')).toBeNull();
+    });
+
+    await step('skal kunne redigere tidligere vurdering av beredskap', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Beredskap' }));
+      await waitFor(async () => {
+        await expect(canvas.getByText('Alle perioder')).toBeInTheDocument();
+      });
+      await userEvent.click(canvas.getAllByRole('button')[0]);
+      await userEvent.click(await canvas.findByRole('button', { name: 'Rediger vurdering' }));
+      await userEvent.click(canvas.getByRole('radio', { name: 'Ja' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Bekreft og fortsett' }));
+      await waitFor(() =>
+        expect(args.data.lagreBeredskapvurdering).toHaveBeenCalledWith({
+          periode: { fom: '2021-06-11', tom: '2021-06-11' },
+          vurderinger: [
+            {
+              begrunnelse: 'Beredskap er vurdert og ikke oppfylt',
+              kilde: 'ANNEN_PART',
+              periode: { fom: '2021-06-11', tom: '2021-06-11' },
+              resultat: 'OPPFYLT',
+            },
+          ],
+        }),
+      );
+    });
+
+    await step('skal ikke vise fortsett-knapp uten åpent aksjonspunkt', async () => {
+      await expect(canvas.queryByRole('button', { name: 'Fortsett' })).not.toBeInTheDocument();
+    });
+
+    await step('skal kunne redigere tidligere vurdering av nattevåk', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Nattevåk' }));
+      await waitFor(async () => {
+        await expect(canvas.getByText('Alle perioder')).toBeInTheDocument();
+      });
+      await userEvent.click(canvas.getAllByRole('button')[0]);
+      await expect(await canvas.findByRole('button', { name: 'Rediger vurdering' })).toBeInTheDocument();
+    });
+  },
+};
+
+export const IngenRedigeringUtenAksjonspunktILesemodus: Story = {
+  args: {
+    data: {
+      ...redigerbarUtenAksjonspunktData,
+      readOnly: true,
+    },
+  },
+  parameters: {
+    msw: {
+      handlers,
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('skal ikke vise rediger-knapp i lesemodus', async () => {
+      await userEvent.click(canvas.getByRole('tab', { name: 'Beredskap' }));
+      await waitFor(async () => {
+        await expect(canvas.getByText('Alle perioder')).toBeInTheDocument();
+      });
+      await userEvent.click(canvas.getAllByRole('button')[0]);
+      await waitFor(async () => {
+        await expect(canvas.getByText('Vurdering av beredskap')).toBeInTheDocument();
+      });
+      await expect(canvas.queryByRole('button', { name: 'Rediger vurdering' })).not.toBeInTheDocument();
     });
   },
 };

@@ -8,12 +8,14 @@ import { KodeverkType } from '@k9-sak-web/lib/kodeverk/types.js';
 import AksjonspunktCodes from '@k9-sak-web/lib/kodeverk/types/AksjonspunktCodes.js';
 import { Box, Button, HStack, Heading, VStack } from '@navikt/ds-react';
 import { RhfForm, RhfTextarea } from '@navikt/ft-form-hooks';
-import { hasValidText, required } from '@navikt/ft-form-validators';
+import { required } from '@navikt/ft-form-validators';
+import { hasValidText } from '@k9-sak-web/gui/utils/validation/validators.js';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { SaveKlageParams } from '../felles/SaveKlageParams';
 import { TempSaveAndPreviewKlageLink } from '../felles/TempSaveAndPreviewKlageLink';
 import TempsaveKlageButton from '../felles/TempsaveKlageButton';
+import { validerTekstfelterForMellomlagring } from '../felles/validerTekstfelterForMellomlagring.js';
 import styles from './behandleKlageFormKa.module.css';
 import type { BehandleKlageFormKaFormValues } from './BehandleKlageFormKaFormValues';
 import { KlageVurderingRadioOptionsKa } from './KlageVurderingRadioOptionsKa';
@@ -51,6 +53,19 @@ export const BehandleKlageFormKa = ({
     } finally {
       setIsSubmitting(false);
     }
+  };
+  const handleSaveKlage = async (params: SaveKlageParams): Promise<boolean> => {
+    const klageVurderingErGyldig = await formMethods.trigger('klageVurdering');
+    const tekstfelterErGyldige = validerTekstfelterForMellomlagring({
+      values: formMethods.getValues(),
+      setError: formMethods.setError,
+      clearErrors: formMethods.clearErrors,
+    });
+    if (!klageVurderingErGyldig || !tekstfelterErGyldige) {
+      return false;
+    }
+    await saveKlage(params);
+    return true;
   };
   const formValues = formMethods.watch();
   const { hentKodeverkForKode } = useKodeverkContext();
@@ -90,7 +105,7 @@ export const BehandleKlageFormKa = ({
             formValues.fritekstTilBrev.length > 2 && (
               <TempSaveAndPreviewKlageLink
                 formValues={formValues}
-                saveKlage={saveKlage}
+                saveKlage={handleSaveKlage}
                 readOnly={isReadOnly}
                 aksjonspunktCode={AksjonspunktCodes.BEHANDLE_KLAGE_NK}
                 previewCallback={previewCallback}
@@ -103,7 +118,7 @@ export const BehandleKlageFormKa = ({
               </Button>
               <TempsaveKlageButton
                 formValues={formValues}
-                saveKlage={saveKlage}
+                saveKlage={handleSaveKlage}
                 readOnly={isReadOnly}
                 aksjonspunktCode={AksjonspunktCodes.BEHANDLE_KLAGE_NK}
                 isSubmitting={isSubmitting}

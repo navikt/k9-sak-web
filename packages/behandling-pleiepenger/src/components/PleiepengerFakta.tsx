@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 
 import ac from '@fpsak-frontend/kodeverk/src/aksjonspunktCodes';
+import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/combined/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { LoadingPanel } from '@k9-sak-web/gui/shared/loading-panel/LoadingPanel.js';
 import { Rettigheter, SideMenuWrapper, faktaHooks, useSetBehandlingVedEndring } from '@k9-sak-web/behandling-felles';
-import { RestApiState, useRestApiErrorDispatcher } from '@k9-sak-web/rest-api-hooks';
-import ErrorBoundary from '@k9-sak-web/gui/app/feilmeldinger/ErrorBoundary.js';
+import { RestApiState } from '@k9-sak-web/rest-api-hooks';
+import ErrorBoundary from '@k9-sak-web/gui/app/errorhandling/boundary/ErrorBoundary.js';
 import {
   ArbeidsgiverOpplysningerPerId,
   Behandling,
@@ -19,7 +20,12 @@ import { PleiepengerBehandlingApiKeys, restApiPleiepengerHooks } from '../data/p
 import faktaPanelDefinisjoner from '../panelDefinisjoner/faktaPleiepengerPanelDefinisjoner';
 import FetchedData from '../types/FetchedData';
 
-const overstyringApCodes = [ac.OVERSTYRING_AV_BEREGNINGSAKTIVITETER, ac.OVERSTYRING_AV_BEREGNINGSGRUNNLAG];
+const overstyringApCodes = [
+  ac.OVERSTYRING_AV_BEREGNINGSAKTIVITETER,
+  ac.OVERSTYRING_AV_BEREGNINGSGRUNNLAG,
+  AksjonspunktDefinisjon.OVERSTYRING_AV_NATTEVÅK,
+  AksjonspunktDefinisjon.OVERSTYRING_AV_BEREDSKAP,
+];
 
 interface OwnProps {
   data: FetchedData;
@@ -59,7 +65,6 @@ const PleiepengerFakta = ({
   beregningErBehandlet,
 }: OwnProps) => {
   const { aksjonspunkter, ...rest } = data;
-  const { addErrorMessage } = useRestApiErrorDispatcher();
 
   const { startRequest: lagreAksjonspunkter, data: apBehandlingRes } =
     restApiPleiepengerHooks.useRestApiRunner<Behandling>(PleiepengerBehandlingApiKeys.SAVE_AKSJONSPUNKT);
@@ -143,26 +148,29 @@ const PleiepengerFakta = ({
       <SideMenuWrapper paneler={sidemenyPaneler} onClick={velgFaktaPanelCallback}>
         {valgtPanel && isLoading && <LoadingPanel />}
         {valgtPanel && !isLoading && (
-          <ErrorBoundary errorMessageCallback={addErrorMessage}>
-            {valgtPanel.getPanelDef().getKomponent({
-              ...faktaData,
-              ...faktaDataUtenCaching,
-              behandling,
-              alleKodeverk,
-              featureToggles,
-              submitCallback: bekreftAksjonspunktCallback,
-              ...valgtPanel.getKomponentData(
-                rettigheter,
-                dataTilUtledingAvPleiepengerPaneler,
-                hasFetchError,
+          <Suspense fallback={<LoadingPanel />}>
+            <ErrorBoundary>
+              {valgtPanel.getPanelDef().getKomponent({
+                ...faktaData,
+                ...faktaDataUtenCaching,
+                fagsak,
+                behandling,
+                alleKodeverk,
                 featureToggles,
-              ),
-              dokumenter,
-              beregningErBehandlet,
-              formData,
-              setFormData,
-            })}
-          </ErrorBoundary>
+                submitCallback: bekreftAksjonspunktCallback,
+                ...valgtPanel.getKomponentData(
+                  rettigheter,
+                  dataTilUtledingAvPleiepengerPaneler,
+                  hasFetchError,
+                  featureToggles,
+                ),
+                dokumenter,
+                beregningErBehandlet,
+                formData,
+                setFormData,
+              })}
+            </ErrorBoundary>
+          </Suspense>
         )}
       </SideMenuWrapper>
     );

@@ -2,7 +2,7 @@ import type { BeregningsgrunnlagDto } from '@k9-sak-web/backend/ungsak/kontrakt/
 import { BesteBeregningResultatType } from '@k9-sak-web/backend/ungsak/kontrakt/aktivitetspenger/BesteBeregningResultatType.js';
 import { formatDate } from '@k9-sak-web/gui/utils/formatters.js';
 import { CheckmarkHeavyIcon } from '@navikt/aksel-icons';
-import { BodyShort, Box, Heading, HStack, InlineMessage, Table, VStack } from '@navikt/ds-react';
+import { BodyShort, Box, Heading, HelpText, HStack, InlineMessage, Table, VStack } from '@navikt/ds-react';
 import styles from './aktivitetspengerBeregning.module.css';
 
 const formatter = new Intl.NumberFormat('nb-NO', {
@@ -37,7 +37,10 @@ const AktivitetspengerBeregningsgrunnlag = ({ data }: Props) => {
       <VStack gap="space-36">
         <Box padding="space-16" background="info-soft" width="fit-content">
           <InlineMessage size="small" status="info">
-            Skjæringstidspunkt for beregning {formatDate(data.skjæringstidspunkt)}
+            <HStack gap="space-8" align="center">
+              Skjæringstidspunkt for beregning {formatDate(data.skjæringstidspunkt)}
+              <HelpText placement="right">Tidspunkt for endringen som utløste rett til støtte fra Nav</HelpText>
+            </HStack>
           </InlineMessage>
         </Box>
         <div>
@@ -59,8 +62,15 @@ const AktivitetspengerBeregningsgrunnlag = ({ data }: Props) => {
                     <Table.HeaderCell align="right">Arbeid/Frilans</Table.HeaderCell>
                     <Table.HeaderCell align="right">Næring</Table.HeaderCell>
                     <Table.HeaderCell align="right">Sum</Table.HeaderCell>
-                    <Table.HeaderCell align="right">Sum avkortet 6G</Table.HeaderCell>
-                    <Table.HeaderCell align="right">G-justert({årstallForSkjæringstidspunkt})</Table.HeaderCell>
+                    <Table.HeaderCell>
+                      <HStack gap="space-4" justify="end" align="center">
+                        G-justert({årstallForSkjæringstidspunkt})
+                        <HelpText>
+                          Inntekt over 6G er fjernet, siden inntekt over 6G ikke tas med i grunnlaget jf. forskriftens §
+                          11
+                        </HelpText>
+                      </HStack>
+                    </Table.HeaderCell>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
@@ -72,7 +82,6 @@ const AktivitetspengerBeregningsgrunnlag = ({ data }: Props) => {
                         <Table.DataCell align="right">{formatter.format(pgi.arbeidsinntekt)}</Table.DataCell>
                         <Table.DataCell align="right">{formatter.format(pgi.næring)}</Table.DataCell>
                         <Table.DataCell align="right">{formatter.format(pgi.sum)}</Table.DataCell>
-                        <Table.DataCell align="right">{formatter.format(pgi.sumAvkortet)}</Table.DataCell>
                         <Table.DataCell align="right">
                           {isBesteberegning ? (
                             <SelectedCell>{formatter.format(pgi.sumAvkortetOgOppjustert)}</SelectedCell>
@@ -84,7 +93,7 @@ const AktivitetspengerBeregningsgrunnlag = ({ data }: Props) => {
                     );
                   })}
                   <Table.Row className={`${styles.bottomCell} ${styles.rowWithSpacing}`}>
-                    <Table.HeaderCell scope="row" colSpan={5}>
+                    <Table.HeaderCell scope="row" colSpan={4}>
                       Gjennomsnittlig pensjonsgivende inntekt siste 3 år{' '}
                     </Table.HeaderCell>
                     <Table.DataCell align="right">
@@ -117,7 +126,7 @@ const AktivitetspengerBeregningsgrunnlag = ({ data }: Props) => {
                   <Table.DataCell scope="row">Beregningsgrunnlag redusert til 66 %</Table.DataCell>
                   <Table.DataCell align="right">{formatter.format(data.beregningsgrunnlagRedusert)}</Table.DataCell>
                 </Table.Row>
-                {data.dagsats && (
+                {data.dagsats !== undefined && (
                   <Table.Row className={`${styles.bottomCell} ${styles.rowWithSpacing}`}>
                     <Table.HeaderCell scope="row">Dagsats (beregningsgrunnlag/260 dager)</Table.HeaderCell>
                     <Table.DataCell align="right">{formatter.format(data.dagsats)}</Table.DataCell>

@@ -5,11 +5,15 @@ interface ContainerContract {
     sykdom: string;
     sykdomInnleggelse: string;
   };
-  httpErrorHandler: (statusCode: number, locationHeader?: string) => void;
   lagreBeredskapvurdering: (data: any) => void;
   lagreNattevåkvurdering: (data: any) => void;
-  harAksjonspunktForBeredskap: boolean;
-  harAksjonspunktForNattevåk: boolean;
+  harUløstAksjonspunktForBeredskap: boolean;
+  harUløstAksjonspunktForNattevåk: boolean;
+  harLøstAksjonspunktForBeredskap: boolean;
+  harLøstAksjonspunktForNattevåk: boolean;
+  /** Om saksbehandler kan redigere vurderinger, med ordinært aksjonspunkt eller overstyringsaksjonspunkt. */
+  kanRedigereBeredskap: boolean;
+  kanRedigereNattevåk: boolean;
 }
 
 export default ContainerContract;

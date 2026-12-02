@@ -1,9 +1,17 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
+import { isProd } from '@k9-sak-web/lib/paths/paths.js';
 import { VilkarKroniskSyktBarnProps } from '../../../../types/VilkarKroniskSyktBarnProps';
 import VilkarKroniskSyktBarn, { AvslagskoderKroniskSyk } from '../../vilkar-kronisk-sykt-barn/VilkarKroniskSyktBarn';
+import { KroniskSyktBarnDatoContext } from '../../vilkar-kronisk-sykt-barn/KroniskSyktBarnDatoContext';
 import FormStateTilTest from '../dataTilTest/FormStateTilTest';
 import './axe-setup';
+
+vi.mock(import('@k9-sak-web/lib/paths/paths.js'), async importOriginal => ({
+  ...(await importOriginal()),
+  isProd: vi.fn(() => true),
+}));
 
 const personopplysninger = {
   navBrukerKjonn: { kode: 'K', kodeverk: 'KJONN' },
@@ -21,6 +29,134 @@ const personopplysninger = {
 };
 
 describe('<VilkarKroniskSyktBarn>', () => {
+  const innvilgedePerioder = [
+    { fom: '2025-12-01', tom: '2025-12-31' },
+    { fom: '2026-01-10', tom: '2026-12-31' },
+  ];
+  const overlappFeil = 'Perioden overlapper et tidligere innvilget vedtak.';
+  const bekreft = () => userEvent.click(screen.getByRole('button', { name: 'Bekreft og fortsett' }));
+
+  const lagPropsMedDato = (fraDato: string, tilDato = ''): VilkarKroniskSyktBarnProps => ({
+    behandlingsID: '123',
+    lesemodus: false,
+    aksjonspunktLost: true,
+    soknadsdato: '2025-04-06',
+    begrunnelseFraBruker: '',
+    informasjonTilLesemodus: {
+      begrunnelse: 'Barnet oppfyller vilkåret',
+      vilkarOppfylt: true,
+      avslagsårsakKode: '',
+      fraDato,
+      tilDato,
+      erTidsbegrenset: tilDato !== '',
+    },
+    losAksjonspunkt: vi.fn(),
+    vedtakFattetVilkarOppfylt: false,
+    formState: { getState: vi.fn(), setState: vi.fn(), deleteState: vi.fn() },
+    personopplysninger,
+  });
+
+  const renderMedDato = (
+    props: VilkarKroniskSyktBarnProps,
+    datoer: { innvilgedePerioder: typeof innvilgedePerioder; foreslåttFraDato?: string } = {
+      innvilgedePerioder,
+      foreslåttFraDato: '2027-01-01',
+    },
+  ) =>
+    render(
+      <KroniskSyktBarnDatoContext.Provider value={datoer}>
+        <VilkarKroniskSyktBarn {...props} />
+      </KroniskSyktBarnDatoContext.Provider>,
+    );
+
+  test.each(
+    [
+      { miljø: 'dev/Q', prod: false, antallTidligereÅr: 3 },
+      { miljø: 'prod', prod: true, antallTidligereÅr: 0 },
+    ].flatMap(miljø =>
+      [undefined, 10, 17].map(alder => ({
+        ...miljø,
+        alder,
+      })),
+    ),
+  )('viser riktige årstall i $miljø når barnets alder er $alder', ({ prod, antallTidligereÅr, alder }) => {
+    vi.mocked(isProd).mockReturnValue(prod);
+    const inneværendeÅr = new Date().getFullYear();
+    const props = lagPropsMedDato(`${inneværendeÅr}-01-01`, `${inneværendeÅr}-12-31`);
+    if (alder !== undefined) {
+      props.personopplysninger = {
+        ...personopplysninger,
+        pleietrengendePart: { ...personopplysninger, fodselsdato: `${inneværendeÅr - alder}-01-01` },
+      };
+    }
+
+    renderMedDato(props, { innvilgedePerioder: [] });
+
+    const sisteÅr = alder === undefined ? inneværendeÅr + 17 : inneværendeÅr - alder + 17;
+    expect(screen.getAllByRole('option').map(option => option.getAttribute('value'))).toEqual(
+      Array.from(
+        { length: sisteÅr - inneværendeÅr + antallTidligereÅr + 1 },
+        (_, index) => `${inneværendeÅr - antallTidligereÅr + index}-12-31`,
+      ),
+    );
+  });
+
+  test('avviser manuelt skrevet dato som gir overlapp', async () => {
+    const props = lagPropsMedDato('2027-01-01');
+    renderMedDato(props);
+
+    const datofelt = screen.getByRole('textbox', { name: '' });
+    await userEvent.clear(datofelt);
+    await userEvent.type(datofelt, '01.01.2026');
+
+    expect(datofelt).toHaveValue('01.01.2026');
+    await bekreft();
+    expect(await screen.findByText(overlappFeil)).toBeInTheDocument();
+    expect(props.losAksjonspunkt).not.toHaveBeenCalled();
+  });
+
+  test('godtar fra-dato frem i tid', async () => {
+    const fremtidigÅr = new Date().getFullYear() + 1;
+    const props = lagPropsMedDato(`${fremtidigÅr}-01-01`);
+    renderMedDato(props, { innvilgedePerioder: [] });
+
+    await bekreft();
+
+    expect(props.losAksjonspunkt).toHaveBeenCalledWith(
+      true,
+      'Barnet oppfyller vilkåret',
+      '',
+      `${fremtidigÅr}-01-01`,
+      '',
+      false,
+    );
+  });
+
+  test('sperrer kalenderdatoer i innvilgede perioder', async () => {
+    const props = lagPropsMedDato('2026-01-21');
+    renderMedDato(props);
+
+    await userEvent.click(screen.getByRole('button', { name: /åpne datovelger/i }));
+
+    expect(screen.getByRole('button', { name: 'lørdag 10' })).toBeDisabled();
+  });
+
+  test('foreslår dagen etter siste innvilgede periode for et nytt skjema', async () => {
+    const props = lagPropsMedDato('');
+    props.informasjonTilLesemodus = {
+      begrunnelse: '',
+      vilkarOppfylt: false,
+      avslagsårsakKode: '',
+      fraDato: '',
+      tilDato: '',
+      erTidsbegrenset: false,
+    };
+    renderMedDato(props);
+    await userEvent.click(screen.getByRole('radio', { name: 'Ja' }));
+
+    expect(screen.getByRole('textbox', { name: '' })).toHaveValue('01.01.2027');
+  });
+
   test('VilkarKroniskSyktBarn viser åpen aksjonspunkt som forventet', () => {
     const props = {
       behandlingsID: '123',

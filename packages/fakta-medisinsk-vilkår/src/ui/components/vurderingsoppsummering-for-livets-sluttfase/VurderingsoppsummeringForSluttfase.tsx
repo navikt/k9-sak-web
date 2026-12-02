@@ -5,7 +5,7 @@ import { Box } from '@navikt/ds-react';
 import { type JSX } from 'react';
 import Vurdering from '../../../types/Vurdering';
 import Vurderingsresultat from '../../../types/Vurderingsresultat';
-import DekketAvInnleggelsesperiodeMelding from '../dekket-av-innleggelsesperiode-melding/DekketAvInnleggelsesperiodeMelding';
+import AvslåttAvInnleggelsesperiodeMelding from '../avslått-av-innleggelsesperiode-melding/AvslåttAvInnleggelsesperiodeMelding';
 import DetailViewVurdering from '../detail-view-vurdering/DetailViewVurdering';
 import DokumentLink from '../dokument-link/DokumentLink';
 
@@ -13,12 +13,14 @@ interface VurderingsoppsummeringForSluttfaseProps {
   vurdering: Vurdering;
   redigerVurdering: () => void;
   erInnleggelsesperiode: boolean;
+  innleggelsesbegrunnelse?: string;
 }
 
 const VurderingsoppsummeringForSluttfase = ({
   vurdering,
   redigerVurdering,
   erInnleggelsesperiode,
+  innleggelsesbegrunnelse,
 }: VurderingsoppsummeringForSluttfaseProps): JSX.Element => {
   const gjeldendeVurdering = vurdering.versjoner[0];
   const { dokumenter, perioder, tekst, resultat } = gjeldendeVurdering;
@@ -31,7 +33,7 @@ const VurderingsoppsummeringForSluttfase = ({
       redigerVurdering={!erInnleggelsesperiode ? redigerVurdering : null}
     >
       <Box marginBlock="space-24 space-0">
-        {erInnleggelsesperiode && <DekketAvInnleggelsesperiodeMelding />}
+        {erInnleggelsesperiode && <AvslåttAvInnleggelsesperiodeMelding begrunnelse={innleggelsesbegrunnelse} />}
         <Box marginBlock="space-16 space-0">
           <LabelledContent
             label="Hvilke dokumenter er brukt i vurderingen om livets sluttfase?"

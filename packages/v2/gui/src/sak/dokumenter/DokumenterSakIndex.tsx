@@ -1,16 +1,27 @@
+import type { DokumentDto } from '@k9-sak-web/backend/k9sak/kontrakt/dokument/DokumentDto.js';
 import DocumentList from './components/DocumentList';
-import type { Document } from './types/Document';
+import type { ÅpneModiaFane } from './components/modiaFane.js';
 import type { Fagsak } from './types/Fagsak';
 
 interface OwnProps {
-  documents: Document[];
+  documents: DokumentDto[];
   behandlingId?: number;
   fagsak: Fagsak;
   saksnummer: number;
   behandlingUuid: string;
+  visDokumentgrupper?: boolean;
+  åpneModiaFane?: ÅpneModiaFane;
 }
 
-const DokumenterSakIndex = ({ documents, behandlingId, fagsak, saksnummer, behandlingUuid }: OwnProps) => (
+const DokumenterSakIndex = ({
+  documents,
+  behandlingId,
+  fagsak,
+  saksnummer,
+  behandlingUuid,
+  visDokumentgrupper,
+  åpneModiaFane,
+}: OwnProps) => (
   <DocumentList
     documents={documents}
     behandlingId={behandlingId}
@@ -18,6 +29,8 @@ const DokumenterSakIndex = ({ documents, behandlingId, fagsak, saksnummer, behan
     saksnummer={saksnummer}
     behandlingUuid={behandlingUuid}
     sakstype={fagsak?.sakstype}
+    visDokumentgrupper={visDokumentgrupper}
+    åpneModiaFane={åpneModiaFane}
   />
 );
 

@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { LoadingPanel } from '@k9-sak-web/gui/shared/loading-panel/LoadingPanel.js';
+import type { FeatureToggles } from '@k9-sak-web/gui/featuretoggles/FeatureToggles.js';
 import { ReduxFormStateCleaner, Rettigheter, useSetBehandlingVedEndring } from '@k9-sak-web/behandling-felles';
-import NetworkErrorPage from '@k9-sak-web/gui/app/feilmeldinger/NetworkErrorPage.js';
-import { RestApiState, useRestApiErrorDispatcher } from '@k9-sak-web/rest-api-hooks';
-import { extractErrorInfo } from '@k9-sak-web/rest-api-hooks/src/error/extractErrorInfo';
+import { RestApiState } from '@k9-sak-web/rest-api-hooks';
 import { Behandling, Fagsak, FagsakPerson, KodeverkMedNavn } from '@k9-sak-web/types';
+import { BehandlingProvider } from '@k9-sak-web/gui/context/BehandlingContext.js';
 import TilbakekrevingPaneler from './components/TilbakekrevingPaneler';
 import {
   requestTilbakekrevingApi,
@@ -13,6 +13,7 @@ import {
   TilbakekrevingBehandlingApiKeys,
 } from './data/tilbakekrevingBehandlingApi';
 import FetchedData from './types/fetchedDataTsType';
+import { AppError } from '@k9-sak-web/gui/app/errorhandling/AppError.js';
 
 const tilbakekrevingData = [
   { key: TilbakekrevingBehandlingApiKeys.AKSJONSPUNKTER },
@@ -35,16 +36,15 @@ interface OwnProps {
   };
   opneSokeside: () => void;
   harApenRevurdering: boolean;
-  kodeverk: { [key: string]: KodeverkMedNavn[] };
   setRequestPendingMessage: (message: string) => void;
   behandlingUuid: string | undefined;
+  featureToggles: FeatureToggles;
 }
 
 const BehandlingTilbakekrevingUngdomsytelseIndex = ({
   behandlingEventHandler,
   behandlingUuid,
   oppdaterBehandlingVersjon,
-  kodeverk: fpsakKodeverk,
   fagsak,
   fagsakPerson,
   rettigheter,
@@ -54,6 +54,7 @@ const BehandlingTilbakekrevingUngdomsytelseIndex = ({
   valgtFaktaSteg,
   harApenRevurdering,
   setRequestPendingMessage,
+  featureToggles,
 }: OwnProps) => {
   const [nyOgForrigeBehandling, setBehandlinger] = useState<{ current?: Behandling; previous?: Behandling }>({
     current: undefined,
@@ -62,7 +63,13 @@ const BehandlingTilbakekrevingUngdomsytelseIndex = ({
   const behandling = nyOgForrigeBehandling.current;
   const forrigeBehandling = nyOgForrigeBehandling.previous;
 
+  const sisteSatteBehandling = useRef<Behandling>(undefined);
   const setBehandling = useCallback(nyBehandling => {
+    // Samme behandling settes både rett etter lagring og via useSetBehandlingVedEndring
+    if (sisteSatteBehandling.current === nyBehandling) {
+      return;
+    }
+    sisteSatteBehandling.current = nyBehandling;
     requestTilbakekrevingApi.resetCache();
     requestTilbakekrevingApi.setLinks(nyBehandling.links);
     setBehandlinger(prevState => ({ current: nyBehandling, previous: prevState.current }));
@@ -78,8 +85,6 @@ const BehandlingTilbakekrevingUngdomsytelseIndex = ({
     state: behandlingState,
   } = restApiTilbakekrevingHooks.useRestApiRunner<Behandling>(TilbakekrevingBehandlingApiKeys.BEHANDLING_TILBAKE);
   useSetBehandlingVedEndring(behandlingRes, setBehandling);
-
-  const { addErrorMessage } = useRestApiErrorDispatcher();
 
   const { startRequest: nyBehandlendeEnhet } = restApiTilbakekrevingHooks.useRestApiRunner(
     TilbakekrevingBehandlingApiKeys.BEHANDLING_NY_BEHANDLENDE_ENHET,
@@ -116,7 +121,6 @@ const BehandlingTilbakekrevingUngdomsytelseIndex = ({
     });
 
     requestTilbakekrevingApi.setRequestPendingHandler(setRequestPendingMessage);
-    requestTilbakekrevingApi.setAddErrorMessageHandler(addErrorMessage);
 
     void hentBehandling(behandlingUuid, false);
 
@@ -135,9 +139,14 @@ const BehandlingTilbakekrevingUngdomsytelseIndex = ({
   if (!behandling || !tilbakekrevingKodeverk || (hasNotFinished && data === undefined)) {
     return <LoadingPanel />;
   }
+  const erBehandlingsdataUtdatert = hasNotFinished && !!forrigeBehandling;
 
   if (state === RestApiState.ERROR) {
-    return <NetworkErrorPage {...extractErrorInfo(error)} />;
+    if (error != null) {
+      throw error;
+    } else {
+      throw new AppError({ message: 'state == RestApiState.Error, men error var undefined' });
+    }
   }
 
   return (
@@ -146,24 +155,31 @@ const BehandlingTilbakekrevingUngdomsytelseIndex = ({
         behandlingId={behandling.id}
         behandlingVersjon={hasNotFinished ? forrigeBehandling.versjon : behandling.versjon}
       />
-      <TilbakekrevingPaneler
-        behandling={hasNotFinished ? forrigeBehandling : behandling}
-        fetchedData={data}
-        fagsak={fagsak}
-        fagsakPerson={fagsakPerson}
-        kodeverk={tilbakekrevingKodeverk}
-        fpsakKodeverk={fpsakKodeverk}
-        rettigheter={rettigheter}
-        valgtProsessSteg={valgtProsessSteg}
-        valgtFaktaSteg={valgtFaktaSteg}
+      <BehandlingProvider
+        refetchBehandling={() => hentBehandling(behandlingUuid, true)}
+        erBehandlingsdataUtdatert={erBehandlingsdataUtdatert}
+        settBehandling={setBehandling}
         oppdaterProsessStegOgFaktaPanelIUrl={oppdaterProsessStegOgFaktaPanelIUrl}
-        oppdaterBehandlingVersjon={oppdaterBehandlingVersjon}
-        settPaVent={settPaVent}
-        opneSokeside={opneSokeside}
-        harApenRevurdering={harApenRevurdering}
-        hasFetchError={behandlingState === RestApiState.ERROR}
-        setBehandling={setBehandling}
-      />
+      >
+        <TilbakekrevingPaneler
+          behandling={hasNotFinished ? forrigeBehandling : behandling}
+          fetchedData={data}
+          fagsak={fagsak}
+          fagsakPerson={fagsakPerson}
+          kodeverk={tilbakekrevingKodeverk}
+          rettigheter={rettigheter}
+          valgtProsessSteg={valgtProsessSteg}
+          valgtFaktaSteg={valgtFaktaSteg}
+          oppdaterProsessStegOgFaktaPanelIUrl={oppdaterProsessStegOgFaktaPanelIUrl}
+          oppdaterBehandlingVersjon={oppdaterBehandlingVersjon}
+          settPaVent={settPaVent}
+          opneSokeside={opneSokeside}
+          harApenRevurdering={harApenRevurdering}
+          hasFetchError={behandlingState === RestApiState.ERROR}
+          setBehandling={setBehandling}
+          featureToggles={featureToggles}
+        />
+      </BehandlingProvider>
     </>
   );
 };

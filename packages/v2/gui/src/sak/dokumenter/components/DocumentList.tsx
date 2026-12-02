@@ -1,40 +1,59 @@
-import { k9_kodeverk_dokument_Kommunikasjonsretning as Kommunikasjonsretning } from '@k9-sak-web/backend/k9sak/generated/types.js';
+import { type DokumentfilterGruppeType } from '@k9-sak-web/backend/k9sak/kodeverk/dokument/DokumentfilterGruppe.js';
+import {
+  Kommunikasjonsretning,
+  type KommunikasjonsretningType,
+} from '@k9-sak-web/backend/k9sak/kodeverk/dokument/Kommunikasjonsretning.js';
 import { type FagsakYtelsesType, fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
-import { addLegacySerializerOption } from '@k9-sak-web/gui/utils/axios/axiosUtils.js';
-import { StarFillIcon } from '@navikt/aksel-icons';
-import { BodyShort, Label, Link, Select, Table, Tooltip } from '@navikt/ds-react';
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
-import { useState } from 'react';
+import type { DokumentDto } from '@k9-sak-web/backend/k9sak/kontrakt/dokument/DokumentDto.js';
+import { getBackendUrl } from '@k9-sak-web/lib/paths/paths.js';
+import { ExternalLinkIcon, StarFillIcon } from '@navikt/aksel-icons';
+import {
+  BodyLong,
+  BodyShort,
+  Button,
+  CopyButton,
+  Dialog,
+  HStack,
+  Label,
+  Link,
+  Table,
+  Tooltip,
+  UNSAFE_Combobox,
+} from '@navikt/ds-react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useContext, useRef, useState } from 'react';
+import FeatureTogglesContext from '../../../featuretoggles/FeatureTogglesContext.js';
+import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9KodeverkoppslagContext';
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
-import { isUngWeb } from '../../../utils/urlUtils';
-import type { Document } from '../types/Document';
+import type { DokumenterApi } from '../api/DokumenterApi.js';
+import { DokumenterApiContext } from '../api/DokumenterApiContext.js';
+import { inntektsmeldingerIBrukQueryOptions } from '../api/dokumenterQueryOptions.js';
 import type { FagsakPerson } from '../types/FagsakPerson';
-import { type Kompletthet } from '../types/Kompletthetsperioder';
 import styles from './documentList.module.css';
+import { type ModiaFane, type ÅpneModiaFane, åpneNyFane } from './modiaFane.js';
 import arrowLeftPurpleImageUrl from './icons/arrow_left_purple.svg';
 import eksternLinkImageUrl from './icons/ekstern_link_pil_boks.svg';
 import internDokumentImageUrl from './icons/intern_dokument.svg';
 import mottaDokumentImageUrl from './icons/motta_dokument.svg';
 import sendDokumentImageUrl from './icons/send_dokument.svg';
 
-const getBackendPath = () => (isUngWeb() ? 'ung' : 'k9');
-
 const headerTexts = ['Inn/ut', 'Dokument', 'Gjelder', 'Sendt/mottatt'];
-
-const alleBehandlinger = 'ALLE';
 
 const vedtaksdokumenter = ['INNVILGELSE', 'AVSLAG', 'FRITKS', 'ENDRING', 'MANUELL'];
 
 const inntektsmeldingBrevkode = '4936';
 
-const isVedtaksdokument = (document: Document) =>
+const KUN_DENNE_BEHANDLINGEN = 'KUN_DENNE_BEHANDLINGEN';
+const INNGAENDE_DOKUMENTER = 'INNGAENDE_DOKUMENTER';
+const UTGAENDE_DOKUMENTER = 'UTGAENDE_DOKUMENTER';
+
+const isVedtaksdokument = (document: DokumentDto) =>
   vedtaksdokumenter.some(vedtaksdokument => vedtaksdokument === document.brevkode);
 
 const isTextMoreThan25char = (text?: string): boolean => !!text && text.length > 25;
 const trimText = (text: string): string => `${text?.substring(0, 24)}...`;
 
-const getDirectionImage = (document: Document): string => {
+const getDirectionImage = (document: DokumentDto): string => {
   if (isVedtaksdokument(document)) {
     return arrowLeftPurpleImageUrl;
   }
@@ -46,7 +65,7 @@ const getDirectionImage = (document: Document): string => {
   }
   return internDokumentImageUrl;
 };
-const getDirectionText = (document: Document): string => {
+const getDirectionText = (document: DokumentDto): string => {
   if (document.kommunikasjonsretning === Kommunikasjonsretning.INN) {
     return 'Inn';
   }
@@ -56,24 +75,144 @@ const getDirectionText = (document: Document): string => {
   return 'Intern';
 };
 
-const getModiaPath = (fødselsnummer?: string) => {
+const modiaDevHosts = new Set(['k9.intern.dev.nav.no', 'ung.intern.dev.nav.no', 'aktivitetspenger.intern.dev.nav.no']);
+
+const modiaProdHosts = new Set(['k9.intern.nav.no', 'ung.intern.nav.no', 'aktivitetspenger.intern.nav.no']);
+
+const getModiaPath = () => {
   const { host } = window.location;
-  if (host === 'app-q1.adeo.no' || host === 'k9.dev.intern.nav.no' || host === 'ung.intern.dev.nav.no') {
-    return `https://app-q1.adeo.no/modiapersonoversikt/person/${fødselsnummer}/meldinger/`;
+  if (modiaDevHosts.has(host)) {
+    return `https://modiapersonoversikt.intern.dev.nav.no/new`;
   }
-  if (host === 'app.adeo.no' || host === 'k9.intern.nav.no' || host === 'ung.intern.nav.no') {
-    return `https://app.adeo.no/modiapersonoversikt/person/${fødselsnummer}/meldinger/`;
+  if (modiaProdHosts.has(host)) {
+    return `https://modiapersonoversikt.intern.nav.no/`;
   }
   return '#';
 };
 
+const erHttpsUrl = (url: string) => {
+  try {
+    return new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+// Backend lager lenke med en kortlevd kode i stedet for fnr. Feiler det, eller er MODIA_SOK_FNR_CODE av, viser vi
+// advarselen, siden lenken uten kode åpner personen som allerede er aktiv i Modia.
+const ModiaLenke = ({
+  saksnummer,
+  fødselsnummer,
+  åpneFane,
+}: {
+  saksnummer: number;
+  fødselsnummer?: string;
+  åpneFane: ÅpneModiaFane;
+}) => {
+  const api = useContext(DokumenterApiContext);
+  const { MODIA_SOK_FNR_CODE: brukModiaKode } = useContext(FeatureTogglesContext);
+  const lenkeRef = useRef<HTMLButtonElement>(null);
+  const [visAdvarsel, setVisAdvarsel] = useState(false);
+
+  const { mutate: sendFanenTilModia, isPending } = useMutation({
+    // Returnerer ingenting, så lenken med koden ikke blir liggende i mutation-cachen
+    mutationFn: async ({
+      dokumenterApi,
+      saksnummerVedKlikk,
+      fane,
+    }: {
+      dokumenterApi: DokumenterApi;
+      saksnummerVedKlikk: number;
+      fane: ModiaFane;
+    }) => {
+      const url = await dokumenterApi.hentModiaLenke(String(saksnummerVedKlikk));
+      if (!erHttpsUrl(url)) {
+        throw new Error('Ugyldig Modia-lenke');
+      }
+      fane.location.replace(url);
+    },
+    onError: (_feil, { fane }) => {
+      fane.close();
+      setVisAdvarsel(true);
+    },
+  });
+
+  const åpneModia = () => {
+    if (isPending) {
+      return;
+    }
+    if (!brukModiaKode || !api) {
+      setVisAdvarsel(true);
+      return;
+    }
+    // Fanen må åpnes synkront i klikket, ellers blokkeres den av nettleseren
+    const fane = åpneFane();
+    if (!fane) {
+      setVisAdvarsel(true);
+      return;
+    }
+    fane.opener = null;
+    sendFanenTilModia({ dokumenterApi: api, saksnummerVedKlikk: saksnummer, fane });
+  };
+
+  return (
+    <>
+      <Link ref={lenkeRef} as="button" className={styles.modiaLink} onClick={åpneModia} aria-busy={isPending}>
+        <span>Se Modia</span>
+        <img alt="Ekstern lenke" className="ml-2 mb-1" src={eksternLinkImageUrl} />
+      </Link>
+      <Dialog open={visAdvarsel} onOpenChange={setVisAdvarsel}>
+        <Dialog.Popup width="small" returnFocusTo={lenkeRef}>
+          <Dialog.Header>
+            <Dialog.Title>Modia kan vise feil person</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body>
+            <BodyLong spacing>
+              {brukModiaKode && 'Vi klarte ikke å åpne personen direkte. '}
+              Modia åpner personen som allerede er valgt der, ikke nødvendigvis personen i denne saken. Søk opp personen
+              på nytt i Modia før du går videre.
+            </BodyLong>
+            {fødselsnummer && <CopyButton copyText={fødselsnummer} text="Kopier søkers ID" size="small" />}
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Dialog.CloseTrigger>
+              <Button variant="secondary">Avbryt</Button>
+            </Dialog.CloseTrigger>
+            <Button
+              as="a"
+              href={getModiaPath()}
+              target="_blank"
+              rel="noopener noreferrer"
+              icon={<ExternalLinkIcon title="åpnes i ny fane" />}
+              iconPosition="right"
+              onClick={() => setVisAdvarsel(false)}
+            >
+              Gå til Modia
+            </Button>
+          </Dialog.Footer>
+        </Dialog.Popup>
+      </Dialog>
+    </>
+  );
+};
+
 interface OwnProps {
-  documents: Document[];
+  documents: DokumentDto[];
   behandlingId?: number;
   fagsakPerson?: FagsakPerson;
   saksnummer: number;
   behandlingUuid: string;
   sakstype: FagsakYtelsesType;
+  // Ung har ikke tilgang til k9-sak-kodeverket, og dokumentene har ikke dokumentgruppe
+  visDokumentgrupper?: boolean;
+  // Brukes av stories, så de slipper å mocke window.open
+  åpneModiaFane?: ÅpneModiaFane;
+}
+
+interface DokumentTypeOption {
+  label: string;
+  value:
+    typeof KUN_DENNE_BEHANDLINGEN | typeof INNGAENDE_DOKUMENTER | typeof UTGAENDE_DOKUMENTER | DokumentfilterGruppeType;
 }
 
 /**
@@ -82,8 +221,83 @@ interface OwnProps {
  * Presentasjonskomponent. Viser dokumenter i en liste. Finnes ingen dokumenter blir det kun vist en label
  * som viser at ingen dokumenter finnes på fagsak.
  */
-const DocumentList = ({ documents, behandlingId, fagsakPerson, saksnummer, behandlingUuid, sakstype }: OwnProps) => {
-  const [selectedFilter, setSelectedFilter] = useState(alleBehandlinger);
+const DocumentList = ({
+  documents,
+  behandlingId,
+  saksnummer,
+  behandlingUuid,
+  sakstype,
+  visDokumentgrupper = true,
+  fagsakPerson,
+  åpneModiaFane = åpneNyFane,
+}: OwnProps) => {
+  const kv = useContext(K9KodeverkoppslagContext);
+  const api = useContext(DokumenterApiContext);
+  const dokumentFilterGrupper = visDokumentgrupper ? kv.k9sak.alleKodeverdierForKodeverk('dokumentFilterGrupper') : [];
+
+  const dokumentTypeAlternativer: DokumentTypeOption[] = [
+    { label: 'Vis kun dokumenter fra denne behandlingen', value: KUN_DENNE_BEHANDLINGEN },
+    { label: 'Inngående dokumenter', value: INNGAENDE_DOKUMENTER },
+    { label: 'Utgående dokumenter', value: UTGAENDE_DOKUMENTER },
+    ...dokumentFilterGrupper
+      .sort((a, b) => a.navn.localeCompare(b.navn))
+      .map(gruppe => ({
+        label: gruppe.navn,
+        value: gruppe.kilde,
+      })),
+  ];
+
+  const [kunDenneBehandlingen, setKunDenneBehandlingen] = useState(false);
+  const [valgteDokumentTyper, setValgteDokumentTyper] = useState<
+    Set<DokumentfilterGruppeType | KommunikasjonsretningType>
+  >(new Set());
+
+  const erDokumentfilterGruppeType = (value: string): value is DokumentfilterGruppeType =>
+    dokumentFilterGrupper.some(gruppe => gruppe.kilde === value);
+
+  const erKommunikasjonsretning = (value: string): value is typeof INNGAENDE_DOKUMENTER | typeof UTGAENDE_DOKUMENTER =>
+    value === INNGAENDE_DOKUMENTER || value === UTGAENDE_DOKUMENTER;
+
+  const getKommunikasjonsretning = (
+    value: typeof INNGAENDE_DOKUMENTER | typeof UTGAENDE_DOKUMENTER,
+  ): KommunikasjonsretningType => {
+    if (value === INNGAENDE_DOKUMENTER) {
+      return Kommunikasjonsretning.INN;
+    }
+    return Kommunikasjonsretning.UT;
+  };
+
+  const onToggleDokumentType = (option: string, isSelected?: boolean) => {
+    if (option === KUN_DENNE_BEHANDLINGEN) {
+      setKunDenneBehandlingen(prev => isSelected ?? !prev);
+      return;
+    }
+    if (erKommunikasjonsretning(option)) {
+      const retning = getKommunikasjonsretning(option);
+      setValgteDokumentTyper(prev => {
+        const newSet = new Set(prev);
+        if (isSelected) {
+          newSet.add(retning);
+        } else {
+          newSet.delete(retning);
+        }
+        return newSet;
+      });
+      return;
+    }
+    if (!erDokumentfilterGruppeType(option)) {
+      throw new Error(`Ugyldig dokumentfiltergruppe type: ${option}`);
+    }
+    setValgteDokumentTyper(prev => {
+      const newSet = new Set(prev);
+      if (isSelected) {
+        newSet.add(option);
+      } else {
+        newSet.delete(option);
+      }
+      return newSet;
+    });
+  };
 
   const erStøttetFagsakYtelseType = [
     fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
@@ -92,42 +306,15 @@ const DocumentList = ({ documents, behandlingId, fagsakPerson, saksnummer, behan
     fagsakYtelsesType.OPPLÆRINGSPENGER,
   ].some(t => t === sakstype);
 
-  const getInntektsmeldingerIBruk = (signal?: AbortSignal) =>
-    axios
-      .get<Kompletthet>(
-        `/${getBackendPath()}/sak/api/behandling/kompletthet/beregning/vurderinger`,
-        addLegacySerializerOption({
-          signal,
-          params: {
-            behandlingUuid,
-          },
-        }),
-      )
-      .then(({ data }) => {
-        const inntektsmeldingerIBruk = data?.vurderinger?.flatMap(kompletthetvurdering =>
-          kompletthetvurdering.vurderinger.filter(vurdering => vurdering.vurdering === 'I_BRUK'),
-        );
-        return inntektsmeldingerIBruk;
-      });
-
-  const { data: inntektsmeldingerIBruk } = useQuery({
-    queryKey: ['kompletthet'],
-    queryFn: ({ signal }) => getInntektsmeldingerIBruk(signal),
-    enabled: erStøttetFagsakYtelseType && !!behandlingUuid,
-  });
-
-  const ModiaLenke = () => (
-    <Link target="_blank" className={styles.modiaLink} href={getModiaPath(fagsakPerson?.personnummer)}>
-      <span>Se dialog med søker i Modia</span>
-      <img alt="Ekstern lenke" className="ml-2 mb-1" src={eksternLinkImageUrl} />
-    </Link>
+  const { data: inntektsmeldingerIBruk } = useQuery(
+    inntektsmeldingerIBrukQueryOptions(api, behandlingUuid, erStøttetFagsakYtelseType),
   );
 
   if (documents.length === 0) {
     return (
       <>
         <div className={styles.controlsContainer}>
-          <ModiaLenke />
+          <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
         </div>
         <BodyShort size="small" className={styles.noDocuments} data-testid="no-documents">
           Det finnes ingen dokumenter på saken
@@ -136,10 +323,10 @@ const DocumentList = ({ documents, behandlingId, fagsakPerson, saksnummer, behan
     );
   }
 
-  const makeDocumentURL = (document: Document) =>
-    `/${getBackendPath()}/sak/api/dokument/hent-dokument?saksnummer=${saksnummer}&journalpostId=${document.journalpostId}&dokumentId=${document.dokumentId}`;
+  const makeDocumentURL = (document: DokumentDto) =>
+    `/${getBackendUrl()}/sak/api/dokument/hent-dokument?saksnummer=${saksnummer}&journalpostId=${document.journalpostId}&dokumentId=${document.dokumentId}`;
 
-  const erInntektsmeldingOgBruktIDenneBehandlingen = (document: Document) =>
+  const erInntektsmeldingOgBruktIDenneBehandlingen = (document: DokumentDto) =>
     document.brevkode === inntektsmeldingBrevkode &&
     inntektsmeldingerIBruk &&
     inntektsmeldingerIBruk.length > 0 &&
@@ -148,18 +335,31 @@ const DocumentList = ({ documents, behandlingId, fagsakPerson, saksnummer, behan
   return (
     <>
       <div className={styles.controlsContainer}>
-        <Select
-          size="small"
-          onChange={event => setSelectedFilter(event.target.value)}
-          label="Hvilke behandlinger skal vises?"
-          hideLabel
-        >
-          <option value={alleBehandlinger}>Alle behandlinger</option>
-          <option value={behandlingId}>Denne behandlingen</option>
-        </Select>
-        <ModiaLenke />
+        <HStack gap="space-16" align="end" className={styles.dokumenttypeContainer}>
+          <UNSAFE_Combobox
+            size="small"
+            label="Dokumenttype"
+            hideLabel
+            className={styles.dokumenttypeFilter}
+            options={dokumentTypeAlternativer}
+            selectedOptions={dokumentTypeAlternativer.filter(a => {
+              if (a.value === KUN_DENNE_BEHANDLINGEN) {
+                return kunDenneBehandlingen;
+              }
+              if (erKommunikasjonsretning(a.value)) {
+                return valgteDokumentTyper.has(getKommunikasjonsretning(a.value));
+              }
+              return valgteDokumentTyper.has(a.value);
+            })}
+            onToggleSelected={onToggleDokumentType}
+            isMultiSelect
+            shouldAutocomplete
+            placeholder="Alle dokumenttyper"
+          />
+        </HStack>
+        <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
       </div>
-      <Table>
+      <Table className="w-full">
         <Table.Header>
           <Table.Row>
             {headerTexts.map(text => (
@@ -171,11 +371,20 @@ const DocumentList = ({ documents, behandlingId, fagsakPerson, saksnummer, behan
         </Table.Header>
         <Table.Body>
           {documents
-            .filter(document =>
-              `${behandlingId}` === selectedFilter
-                ? document.behandlinger?.some(behandling => behandling === behandlingId)
-                : true,
-            )
+            .filter(document => {
+              if (kunDenneBehandlingen && !document.behandlinger?.some(b => b === behandlingId)) {
+                return false;
+              }
+              if (valgteDokumentTyper.size === 0) {
+                return true;
+              }
+              const { dokumentgruppe } = document;
+              return [...valgteDokumentTyper].some(
+                type =>
+                  type === document.kommunikasjonsretning ||
+                  (dokumentgruppe != null && dokumentgruppe.some(gruppe => gruppe === type)),
+              );
+            })
             .map(document => {
               const directionImage = getDirectionImage(document);
               const directionText = getDirectionText(document);

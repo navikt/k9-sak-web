@@ -2,14 +2,17 @@ import type { BehandlingDto } from '@k9-sak-web/backend/k9sak/kontrakt/behandlin
 import { Dialog } from '@navikt/ds-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import dayjs from 'dayjs';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { expect, userEvent, within } from 'storybook/test';
 import { InntektsmeldingApiContext } from '../api/InntektsmeldingApiContext.js';
+import type { InntektsmeldingApi } from '../api/InntektsmeldingApi.js';
 import InntektsmeldingContext from '../context/InntektsmeldingContext.js';
 import type { InntektsmeldingContextType } from '../types.js';
 import { ForespørselSendtSettPåVent } from '../ui/components/NyInntektsmeldingDialog/ForespørselSendtSettPåVent.js';
+import { createQueryClient } from '../../../shared/query/queryClient.js';
+import { backendNavn } from '@k9-sak-web/gui/utils/BackendTilhørighet.js';
 
-const queryClient = new QueryClient();
+const queryClient = createQueryClient();
 
 const contextValue: InntektsmeldingContextType = {
   behandling: {
@@ -20,11 +23,12 @@ const contextValue: InntektsmeldingContextType = {
   readOnly: false,
   arbeidsforhold: {},
   dokumenter: [],
-  onFinished: () => undefined,
+  onFinished: () => Promise.resolve(),
   aksjonspunkter: [],
 };
 
-const apiValue = {
+const apiValue: InntektsmeldingApi = {
+  backend: backendNavn.k9sak,
   hentKompletthetsoversikt: async () => ({ tilstand: [] }),
   etterspørInntektsmelding: async () => undefined,
   settPåVent: async () => undefined,
@@ -65,6 +69,6 @@ export const ViserFeilVedFristOver14Dager: Story = {
     await user.tab();
     await user.click(await root.findByRole('button', { name: 'Sett på vent' }));
 
-    await expect(root.getByText(/Maks frist er/i)).toBeInTheDocument();
+    await expect(await root.findByText(/Maks frist er/i)).toBeInTheDocument();
   },
 };

@@ -1,9 +1,7 @@
 import { behandlingType as k9KlageBehandlingType } from '@k9-sak-web/backend/k9klage/kodeverk/behandling/BehandlingType.js';
-import {
-  k9_kodeverk_behandling_BehandlingStatus as BehandlingDtoStatus,
-  k9_kodeverk_behandling_BehandlingType as BehandlingDtoType,
-} from '@k9-sak-web/backend/k9sak/generated/types.js';
-import { ung_sak_kontrakt_behandling_BehandlingVisningsnavn } from '@k9-sak-web/backend/ungsak/generated/types.js';
+import { BehandlingStatus as BehandlingDtoStatus } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingStatus.js';
+import { behandlingType as BehandlingDtoType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingType.js';
+import { BehandlingVisningsnavn } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingVisningsnavn.js';
 import { useKodeverkContext } from '@k9-sak-web/gui/kodeverk/index.js';
 import { finnKodeverkTypeForBehandlingType } from '@k9-sak-web/gui/utils/behandlingUtils.js';
 import { formaterVisningsnavn } from '@k9-sak-web/gui/utils/formaterVisningsnavn.js';
@@ -23,6 +21,7 @@ import BehandlingPickerItemContent from './BehandlingPickerItemContent';
 import BehandlingSelected from './BehandlingSelected';
 import styles from './behandlingPicker.module.css';
 import {
+  erAutomatiskBehandlet,
   filterPerioderForBarnetillegg,
   filterPerioderForKontrollAvInntekt,
   sortBehandlinger,
@@ -44,9 +43,6 @@ const getBehandlingNavn = (behandlingType: string, kodeverkNavnFraKode: Kodeverk
   }
 };
 
-const erAutomatiskBehandlet = (behandling: Behandling) =>
-  !behandling.ansvarligSaksbehandler && behandling.status === BehandlingDtoStatus.AVSLUTTET;
-
 /**
  * Henter søknadsperioder for valgt behandling.
  * For "Kontroll av inntekt" behandlinger filtreres kun perioder med KONTROLL_AV_INNTEKT som årsak.
@@ -56,10 +52,10 @@ const getSøknadsperioderForValgtBehandling = (
   valgtBehandling?: Behandling,
 ) => {
   const dataForValgtBehandling = søknadsperioder.find(periode => periode.data?.id === valgtBehandling?.id)?.data;
-  if (valgtBehandling?.visningsnavn === ung_sak_kontrakt_behandling_BehandlingVisningsnavn.KONTROLL_AV_INNTEKT) {
+  if (valgtBehandling?.visningsnavn === BehandlingVisningsnavn.KONTROLL_AV_INNTEKT) {
     return filterPerioderForKontrollAvInntekt(dataForValgtBehandling);
   }
-  if (valgtBehandling?.visningsnavn === ung_sak_kontrakt_behandling_BehandlingVisningsnavn.ENDRING_AV_BARNETILLEGG) {
+  if (valgtBehandling?.visningsnavn === BehandlingVisningsnavn.ENDRING_AV_BARNETILLEGG) {
     return filterPerioderForBarnetillegg(dataForValgtBehandling);
   }
   return dataForValgtBehandling?.perioder ?? [];
@@ -67,6 +63,7 @@ const getSøknadsperioderForValgtBehandling = (
 
 const renderListItems = ({
   behandlinger,
+  behandlingsnummerById,
   getBehandlingLocation,
   setValgtBehandlingId,
   alleSøknadsperioder,
@@ -74,13 +71,14 @@ const renderListItems = ({
   kodeverkNavnFraKode,
 }: {
   behandlinger: Behandling[];
+  behandlingsnummerById: Map<number, number>;
   getBehandlingLocation: (behandlingId: number) => Location;
   setValgtBehandlingId: React.Dispatch<React.SetStateAction<number | undefined>>;
   alleSøknadsperioder: UseQueryResult<PerioderMedBehandlingsId, unknown>[];
   aktiveFilter: string[];
   kodeverkNavnFraKode: KodeverkNavnFraKodeType;
 }): ReactElement<void>[] => {
-  const sorterteOgFiltrerteBehandlinger = sortBehandlinger(behandlinger).filter(behandling => {
+  const sorterteOgFiltrerteBehandlinger = behandlinger.filter(behandling => {
     if (aktiveFilter.length === 0) {
       return true;
     }
@@ -90,8 +88,9 @@ const renderListItems = ({
     return aktiveFilter.includes(behandling.type);
   });
 
-  return sorterteOgFiltrerteBehandlinger.map((behandling, index) => {
+  return sorterteOgFiltrerteBehandlinger.map(behandling => {
     const visningsnavn = formaterVisningsnavn(behandling.visningsnavn);
+    const globalIndex = behandlingsnummerById.get(behandling.id) ?? 0;
     return (
       <li data-testid="BehandlingPickerItem" key={behandling.id}>
         <NavLink
@@ -108,7 +107,7 @@ const renderListItems = ({
             }
             erAutomatiskRevurdering={erAutomatiskBehandlet(behandling)}
             søknadsperioder={getSøknadsperioderForValgtBehandling(alleSøknadsperioder, behandling)}
-            index={sorterteOgFiltrerteBehandlinger.length - index}
+            index={globalIndex}
           />
         </NavLink>
       </li>
@@ -209,15 +208,22 @@ const BehandlingPicker = ({
     return sorterteBehandlinger.slice(0, numberOfBehandlingperioderToFetch);
   };
 
+  const sorterteBehandlinger = useMemo(() => sortBehandlinger(behandlinger), [behandlinger]);
+
   const behandlingerSomSkalVises = useMemo(() => {
-    const sorterteBehandlinger = sortBehandlinger(behandlinger);
     return getBehandlingerSomSkalVises(
       sorterteBehandlinger,
       valgtBehandlingId,
       numberOfBehandlingperioderToFetch,
       aktiveFilter,
     );
-  }, [behandlinger, numberOfBehandlingperioderToFetch, valgtBehandlingId, aktiveFilter]);
+  }, [sorterteBehandlinger, numberOfBehandlingperioderToFetch, valgtBehandlingId, aktiveFilter]);
+
+  const behandlingsnummerById = useMemo(() => {
+    return new Map(
+      sorterteBehandlinger.map((behandling, index) => [behandling.id, sorterteBehandlinger.length - index]),
+    );
+  }, [sorterteBehandlinger]);
 
   const behandlingerMedPerioderMedÅrsak = useMemo(
     () =>
@@ -228,7 +234,7 @@ const BehandlingPicker = ({
   );
   const søknadsperioder = useQueries({
     queries: behandlingerMedPerioderMedÅrsak.map(behandling => ({
-      queryKey: ['behandlingId', behandling.id, api],
+      queryKey: ['behandlingPerioderÅrsaker', behandling.uuid, behandling.id],
       queryFn: () => api.getBehandlingPerioderÅrsaker(behandling),
       staleTime: 3 * 60 * 1000,
       enabled: hentSøknadsperioder,
@@ -332,6 +338,7 @@ const BehandlingPicker = ({
             {!noExistingBehandlinger &&
               renderListItems({
                 behandlinger: behandlingerSomSkalVises,
+                behandlingsnummerById,
                 getBehandlingLocation,
                 setValgtBehandlingId,
                 alleSøknadsperioder: søknadsperioder,
