@@ -45,7 +45,7 @@ List what you found before deleting, so the user can check the scope.
 This also covers other places that pick between v1 and v2 on the toggle, such as `*ProsessStegInitPanel.tsx`, `InngangsvilkarPanel` and container components that read `FeatureTogglesContext`.
 
 - [ ] `getKomponent` renders the v2 component directly: remove the toggle check, the v1 branch and any `VersjonsvelgerV1V2` wrapper
-- [ ] Update or delete PanelDef specs (`*PanelDef.spec.tsx`) that set the toggle or test the v1 branch. They often declare their own toggle type (e.g. `featureToggles?: { BRUK_V2_OM_BARNET: boolean }`), so `yarn ts-check` will not catch them. Keep the v2 assertions without the toggle
+- [ ] Update or delete PanelDef specs (`*PanelDef.spec.tsx`) that set the toggle or test the v1 branch. They often declare their own toggle type (e.g. `featureToggles?: { BRUK_V2_OM_BARNET: boolean }`), so `yarn ts-check` will not catch them. Evaluate remaining assertions using [Test value](../storybook/SKILL.md#test-value)
 - [ ] Remove `getEndepunkter` entries that only the v1 component used. Remove `getData` / `getOverstyrVisningAvKomponent` logic that only depends on those endpoints
 - [ ] Remove the matching keys and `.withRel(...)` lines in each `*BehandlingApi.ts`, but only after searching for other consumers of the same key
 - [ ] Remove unused imports (v1 package, `VersjonsvelgerV1V2`, `*BehandlingApiKeys`)
