@@ -702,7 +702,10 @@ export const AktivitetVilkårsvurderingPåVent: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Vurder om bruker ikke lenger er i aktivitet.')).toBeInTheDocument();
-    await expect(canvas.queryByText('Vurdering av ikke i aktivitet')).not.toBeInTheDocument();
+    await expect(canvas.getByRole('heading', { name: 'Vurdering av ikke i aktivitet' })).toBeVisible();
+    await expect(canvas.getByRole('row', { name: /29\.01\.2026/i })).toBeVisible();
+    await expect(canvas.getByText('Jeg har vært syk og har derfor ikke møtt opp.')).toBeVisible();
+    await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeVisible();
     await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('radiogroup')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /bekreft og fortsett/i })).not.toBeInTheDocument();
