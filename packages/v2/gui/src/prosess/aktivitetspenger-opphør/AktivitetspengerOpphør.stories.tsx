@@ -209,7 +209,31 @@ const fakeBostedApiMedHistoriskePerioder = lagFakeBostedApi({
   vilkårType: vilkarType.BOSTEDSVILKÅR,
   perioder: [
     { periode: { fom: '2025-01-01', tom: '2025-12-31' }, utfall: Utfall.OPPFYLT, vurderesIBehandlingen: false },
-    { periode: { fom: '2026-01-01', tom: '2026-12-31' }, utfall: Utfall.OPPFYLT, vurderesIBehandlingen: true },
+    {
+      periode: { fom: '2026-01-01', tom: '2026-12-31' },
+      utfall: Utfall.OPPFYLT,
+      vurderesIBehandlingen: true,
+      avklaringOgVurdering: {
+        avklaring: {
+          avklaringtype: Avklaringtype.OPPHØR,
+          foreslåttIBehandlingen: true,
+          ikkeOppfyltÅrsak: BostedsvilkårIkkeOppfyltÅrsak.IKKE_BOSATTADRESSE_I_TRONDHEIM,
+          kilde: 'BRUKER',
+          periode: { fom: '2026-01-01', tom: '2026-12-31' },
+          referanse: 'bosted-ref',
+          skalSendeVarsel: false,
+          vurdertAv: 'Z123456',
+          vurdertTidspunkt: '2026-01-29T10:00:00',
+        },
+        vurdering: {
+          begrunnelse: 'Vurdering i behandlingen',
+          erManuellVurdering: true,
+          erVilkårOppfylt: true,
+          vurdertAv: 'Z123456',
+          vurdertTidspunkt: '2026-01-29T10:00:00',
+        },
+      },
+    },
   ],
 });
 
@@ -1462,6 +1486,101 @@ const lagFakeBistandVilkårsvurderingArgs = (ikkeOppfyltÅrsak: BistandsvilkårI
   }) as AktivitetspengerApi,
   onAksjonspunktBekreftet: fn(),
 });
+
+export const AutomatiskVurderteBistandsperioder: Story = {
+  args: {
+    ...lagFakeBistandVilkårsvurderingArgs(BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID),
+    behandling: { ...fakeBistandBehandling, id: 123 },
+    api: Object.assign(new FakeAktivitetspengerApi(), {
+      bekreftAksjonspunkt: fn(),
+      hentVilkårsavklaringVurderinger: async (): Promise<VilkårsavklaringVurderingerDto> => ({
+        vilkårType: vilkarType.BISTANDSVILKÅR,
+        perioder: [
+          {
+            periode: { fom: '2025-01-01', tom: '2026-01-28' },
+            utfall: Utfall.OPPFYLT,
+            vurderesIBehandlingen: false,
+          },
+          ...lagFakeBistandVilkårsavklaringVurderinger(BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID).perioder,
+          {
+            periode: { fom: '2027-01-29', tom: '2027-12-31' },
+            utfall: Utfall.OPPFYLT,
+            vurderesIBehandlingen: false,
+          },
+        ],
+      }),
+    }),
+  },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Vilkårsvurdering' }));
+
+    if (
+      args.aksjonspunkter.some(
+        ap =>
+          ap.definisjon === AksjonspunktDefinisjon.NAV_KONTOR_FORESLÅR_VILKÅR ||
+          ap.definisjon === AksjonspunktDefinisjon.NAV_KONTOR_BESLUTTER_VILKÅR,
+      )
+    ) {
+      await canvas.findByRole('button', { name: 'Forhåndsvis brev' });
+    }
+
+    for (const dato of ['01.01.2025', '29.01.2027']) {
+      await userEvent.click(canvas.getByRole('row', { name: new RegExp(dato.replaceAll('.', '\\.')) }));
+      const svar = canvas.getByRole('radiogroup', {
+        name: /Skal ytelsen opphøres fordi bruker ikke lenger har behov for bistand\?/,
+      });
+      await expect(within(svar).getByRole('radio', { name: 'Nei' })).toBeChecked();
+      const ja = within(svar).getByRole('radio', { name: /ja, fra og med/i });
+      await expect(ja).not.toBeChecked();
+      await userEvent.click(ja);
+      await expect(within(svar).getByRole('radio', { name: 'Nei' })).toBeChecked();
+      await expect(canvas.getAllByRole('radiogroup')).toHaveLength(1);
+      await expect(canvas.queryByText('Perioden er ikke vurdert.')).not.toBeInTheDocument();
+      await expect(canvas.queryByText(/^Vurdering av Z123456/)).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Forhåndsvis brev' })).not.toBeInTheDocument();
+      await expect(
+        canvas.queryByRole('button', { name: /Rediger vurdering|Bekreft og fortsett/ }),
+      ).not.toBeInTheDocument();
+    }
+
+    await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalled();
+  },
+};
+
+export const AutomatiskVurderteBistandsperioderMedLøstAksjonspunkt: Story = {
+  ...AutomatiskVurderteBistandsperioder,
+  args: {
+    ...AutomatiskVurderteBistandsperioder.args,
+    aksjonspunkter: [
+      {
+        ...lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR_OPPHØR, AksjonspunktStatus.UTFØRT),
+        ansvarligSaksbehandler: 'Z123456',
+      },
+    ],
+  },
+};
+
+export const AutomatiskVurderteBistandsperioderKlareForBeslutter: Story = {
+  ...AutomatiskVurderteBistandsperioder,
+  args: {
+    ...AutomatiskVurderteBistandsperioder.args,
+    aksjonspunkter: [
+      lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR_OPPHØR, AksjonspunktStatus.UTFØRT),
+      lagAksjonspunkt(AksjonspunktDefinisjon.NAV_KONTOR_FORESLÅR_VILKÅR),
+    ],
+  },
+};
+
+export const AutomatiskVurderteBistandsperioderSendtTilBeslutter: Story = {
+  ...AutomatiskVurderteBistandsperioder,
+  args: {
+    ...AutomatiskVurderteBistandsperioder.args,
+    aksjonspunkter: [
+      lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR_OPPHØR, AksjonspunktStatus.UTFØRT),
+      lagAksjonspunkt(AksjonspunktDefinisjon.NAV_KONTOR_BESLUTTER_VILKÅR),
+    ],
+  },
+};
 
 export const BistandVilkårsvurderingOpphørMedFritekst: Story = {
   args: lagFakeBistandVilkårsvurderingArgs(BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID),

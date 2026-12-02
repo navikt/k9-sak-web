@@ -1,6 +1,7 @@
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
 import { Avklaringtype } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Avklaringtype.js';
+import { Utfall } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Utfall.js';
 import type { VilkårType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/VilkårType.js';
 import type { AksjonspunktDto } from '@k9-sak-web/backend/ungsak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 import type { BekreftetAksjonspunktDto } from '@k9-sak-web/backend/ungsak/kontrakt/aksjonspunkt/BekreftetAksjonspunktDto.js';
@@ -9,7 +10,7 @@ import type { VilkårsavklaringVurderingerDto } from '@k9-sak-web/backend/ungsak
 import { $VurderingAvVilkårPeriodeEtterAvklaringDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VurderingAvVilkårPeriodeEtterAvklaringDto.js';
 import { formatDate, formatPeriod } from '@k9-sak-web/gui/utils/formatters.js';
 import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
-import { Button, HStack, InfoCard, Radio, VStack } from '@navikt/ds-react';
+import { Button, HStack, InfoCard, Radio, RadioGroup, VStack } from '@navikt/ds-react';
 import { RhfCheckbox, RhfForm, RhfRadioGroup, RhfTextarea } from '@navikt/ft-form-hooks';
 import { maxLength, minLength, required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
@@ -183,9 +184,12 @@ export const OpphørVilkårsvurdering = ({
     defaultValues: buildInitialValues(vilkårsavklaringVurderinger),
   });
   const [selectedId, setSelectedId] = useState(() => getDefaultSelectedPeriodId(periods));
-  const valgtAvklaringOgVurdering = vilkårsavklaringVurderinger.perioder.find(
-    p => p.periode.fom === selectedId,
-  )?.avklaringOgVurdering;
+  const valgtVilkårsperiode = vilkårsavklaringVurderinger.perioder.find(p => p.periode.fom === selectedId);
+  const valgtAvklaringOgVurdering = valgtVilkårsperiode?.avklaringOgVurdering;
+  const valgtVurdering = valgtAvklaringOgVurdering?.vurdering;
+  const harVurdertUtfall =
+    valgtVilkårsperiode?.utfall === Utfall.OPPFYLT || valgtVilkårsperiode?.utfall === Utfall.IKKE_OPPFYLT;
+  const erAutomatiskVurdert = harVurdertUtfall && !valgtVurdering?.erManuellVurdering;
   const valgtAvklaring = valgtAvklaringOgVurdering?.avklaring;
   const uttalelse = valgtAvklaring?.uttalelse;
   const selectedPeriod = periods.find(p => p.id === selectedId);
@@ -218,6 +222,19 @@ export const OpphørVilkårsvurdering = ({
     !readOnly && !!lokalkontorForeslårVilkårAP && aksjonspunktErÅpent(lokalkontorForeslårVilkårAP);
   const skalOpphøre = useWatch({ control: formHook.control, name: `perioder.${selectedId}.skalOpphøre` });
   const harFritekstbrev = useWatch({ control: formHook.control, name: `perioder.${selectedId}.harFritekstbrev` });
+  const spørsmålsbeskrivelse = erAvslag
+    ? 'Skal du endre perioden som skal avslås, gå tilbake til «Årsak og varsel» og endre datoene.'
+    : 'Skal du opphøre fra en annen dato, gå tilbake til «Årsak og varsel» og endre datoen.';
+  const radioAlternativer = (
+    <>
+      <Radio value="ja">
+        {erAvslag
+          ? `Ja, fra ${selectedPeriod?.label ?? ''}`
+          : `Ja, fra og med ${selectedPeriod?.periode?.fom ? formatDate(selectedPeriod.periode.fom) : ''}`}
+      </Radio>
+      <Radio value="nei">{tekster.nei}</Radio>
+    </>
+  );
 
   return (
     <VStack gap="space-20">
@@ -245,13 +262,18 @@ export const OpphørVilkårsvurdering = ({
           <SendTilBeslutter
             kanSendeTilBeslutter={erLokalkontorForeslårAPÅpent}
             erSendtTilBeslutter={!!lokalkontorBeslutterAP}
+            visForhåndsvisning={!erAutomatiskVurdert}
             isSendingTilBeslutter={isSendingTilBeslutter}
             onSendTilBeslutter={() => void sendTilBeslutterMutation()}
             api={api}
             behandling={behandling}
           />
         }
-        lockedContent={isSolved ? <VurdertAv ident={vurderVilkårAP?.ansvarligSaksbehandler} /> : undefined}
+        lockedContent={
+          isSolved && valgtVurdering?.erManuellVurdering ? (
+            <VurdertAv ident={vurderVilkårAP?.ansvarligSaksbehandler} />
+          ) : undefined
+        }
       >
         {(isFormLocked, setIsFormLocked) => (
           <RhfForm
@@ -269,8 +291,20 @@ export const OpphørVilkårsvurdering = ({
           >
             <VStack gap="space-24" maxWidth="70ch" width="100%">
               <OpphørUttalelse uttalelse={uttalelse} />
-              {isFormLocked && !valgtAvklaringOgVurdering?.vurdering ? (
-                <IkkeVurdert />
+              {isFormLocked && !valgtVurdering ? (
+                harVurdertUtfall ? (
+                  <RadioGroup
+                    legend={tekster.spørsmål}
+                    description={spørsmålsbeskrivelse}
+                    value={valgtVilkårsperiode?.utfall === Utfall.OPPFYLT ? 'nei' : 'ja'}
+                    readOnly
+                    size="small"
+                  >
+                    {radioAlternativer}
+                  </RadioGroup>
+                ) : (
+                  <IkkeVurdert />
+                )
               ) : (
                 <>
                   <RhfTextarea
@@ -288,18 +322,9 @@ export const OpphørVilkårsvurdering = ({
                     name={`perioder.${selectedId}.skalOpphøre`}
                     validate={[required]}
                     readOnly={isFormLocked || isPending}
-                    description={
-                      erAvslag
-                        ? 'Skal du endre perioden som skal avslås, gå tilbake til «Årsak og varsel» og endre datoene.'
-                        : 'Skal du opphøre fra en annen dato, gå tilbake til «Årsak og varsel» og endre datoen.'
-                    }
+                    description={spørsmålsbeskrivelse}
                   >
-                    <Radio value="ja">
-                      {erAvslag
-                        ? `Ja, fra ${selectedPeriod?.label ?? ''}`
-                        : `Ja, fra og med ${selectedPeriod?.periode?.fom ? formatDate(selectedPeriod.periode.fom) : ''}`}
-                    </Radio>
-                    <Radio value="nei">{tekster.nei}</Radio>
+                    {radioAlternativer}
                   </RhfRadioGroup>
                   {skalOpphøre === 'ja' && !kreverFritekstIBrev && (
                     <RhfCheckbox
