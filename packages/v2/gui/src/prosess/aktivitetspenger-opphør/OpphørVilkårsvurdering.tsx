@@ -16,13 +16,13 @@ import { maxLength, minLength, required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { IkkeVurdert } from '../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
   VilkårSplittPanel,
   type VilkårSplittPanelPeriod,
 } from '../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
-import { IkkeVurdert } from '../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { VurdertAv } from '../../shared/vurdert-av/VurdertAv.js';
 import { sendTilBeslutter } from '../aktivitetspenger-felles/utils/sendTilBeslutter.js';
 import { aksjonspunktErÅpent, erVurderingReadOnly } from '../aktivitetspenger-felles/utils/utils.js';
@@ -243,18 +243,6 @@ export const OpphørVilkårsvurdering = ({
       <Radio value="nei">{tekster.nei}</Radio>
     </>
   );
-
-  if (readOnly && aksjonspunktErÅpent(vurderVilkårAP)) {
-    return (
-      <InfoCard data-color="warning" size="small">
-        <InfoCard.Message
-          icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
-        >
-          {tekster.varsel}
-        </InfoCard.Message>
-      </InfoCard>
-    );
-  }
 
   return (
     <VStack gap="space-20">
