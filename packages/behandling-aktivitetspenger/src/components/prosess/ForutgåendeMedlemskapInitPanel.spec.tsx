@@ -1,3 +1,5 @@
+import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
+import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
 import { BehandlingStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/BehandlingStatus.js';
 import type { BehandlingDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingDto.js';
 import { ProsessPanelContext } from '@k9-sak-web/gui/behandling/prosess/ProsessPanelContext.js';
@@ -10,7 +12,9 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { ForutgåendeMedlemskapInitPanel } from './ForutgåendeMedlemskapInitPanel';
 
 vi.mock('@k9-sak-web/gui/prosess/aktivitetspenger-forutgående-medlemskap/ForutgåendeMedlemskap.js', () => ({
-  ForutgåendeMedlemskap: () => <div data-testid={'forutgående-medlemskap'} />,
+  ForutgåendeMedlemskap: ({ readOnly }: { readOnly: boolean }) => (
+    <div data-testid={'forutgående-medlemskap'} data-read-only={readOnly} />
+  ),
 }));
 
 const createApi = (): AktivitetspengerApi =>
@@ -29,18 +33,14 @@ describe('ForutgåendeMedlemskapInitPanel', () => {
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   });
 
-  const renderPanel = (erTilBehandlingEllerBehandlet: boolean) =>
+  const renderPanel = (erTilBehandlingEllerBehandlet: boolean, api = createApi()) =>
     render(
       <QueryClientProvider client={queryClient}>
         <ProsessPanelContext.Provider
           value={{ erValgt: () => true, erTilBehandlingEllerBehandlet: () => erTilBehandlingEllerBehandlet }}
         >
           <Suspense fallback={'laster'}>
-            <ForutgåendeMedlemskapInitPanel
-              api={createApi()}
-              behandling={behandling}
-              onAksjonspunktBekreftet={() => {}}
-            />
+            <ForutgåendeMedlemskapInitPanel api={api} behandling={behandling} onAksjonspunktBekreftet={() => {}} />
           </Suspense>
         </ProsessPanelContext.Provider>
       </QueryClientProvider>,
@@ -58,4 +58,26 @@ describe('ForutgåendeMedlemskapInitPanel', () => {
 
     expect(await screen.findByTestId('forutgående-medlemskap')).toBeVisible();
   });
+
+  test.each([false, true])(
+    'samler besluttersperren i readOnly når beslutteraksjonspunkt finnes: %s',
+    async harBeslutter => {
+      const api = Object.assign(createApi(), {
+        getAksjonspunkter: async () =>
+          harBeslutter
+            ? [{ definisjon: AksjonspunktDefinisjon.FATTER_VEDTAK, status: AksjonspunktStatus.OPPRETTET }]
+            : [],
+        getInnloggetBruker: async () => ({
+          aktivitetspengerDel2SaksbehandlerTilgang: { kanSaksbehandle: true, kanBeslutte: false },
+        }),
+      });
+
+      renderPanel(true, api);
+
+      expect(await screen.findByTestId('forutgående-medlemskap')).toHaveAttribute(
+        'data-read-only',
+        String(harBeslutter),
+      );
+    },
+  );
 });

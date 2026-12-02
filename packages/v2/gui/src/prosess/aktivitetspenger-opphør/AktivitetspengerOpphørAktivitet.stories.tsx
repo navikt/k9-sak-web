@@ -208,8 +208,9 @@ export const AktivitetPreutfylt: Story = {
       await userEvent.click(await canvas.findByRole('row', { name: /29\.01\.2026/i }));
     });
 
-    await step('Vurderte perioder starter i lesevisning og kan redigeres', async () => {
-      await userEvent.click(await canvas.findByRole('button', { name: /rediger vurdering/i }));
+    await step('Åpent aksjonspunkt viser det forhåndsutfylte skjemaet direkte', async () => {
+      await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
     });
 
     await step('Feltene er forhåndsutfylt', async () => {
@@ -352,7 +353,7 @@ export const AktivitetVilkårsvurderingOpphør: Story = {
                 erVilkårOppfylt: false,
                 periode: { fom: '2026-01-29', tom: '2027-01-28' },
                 fritekstVurderingBrev: 'Du har ikke deltatt i aktivitetene du har avtalt med Nav.',
-                skalSendeVarsel: false,
+                skalSendeVarsel: true,
               },
             ],
           },
@@ -463,20 +464,26 @@ export const AktivitetVilkårsvurderingSkjultSvarBlokkererIkkeInnsending: Story 
   },
 };
 
-export const AktivitetVilkårsvurderingBeholderInformertSvarEtterSkjul: Story = {
+export const AktivitetVilkårsvurderingNullstillerInformertSvarVedOpphør: Story = {
   args: lagFakeAktivitetVilkårsvurderingArgs(AktivitetsvilkåretIkkeOppfyltÅrsak.AVKORTET, {
     skalSendeVarsel: false,
   }),
-  play: async ({ canvas, step }) => {
-    await step('Svar på spørsmålet ved nei uten varsel', async () => {
+  play: async ({ canvas, step, args }) => {
+    await step('Svar «Nei» på spørsmålet ved nei uten varsel', async () => {
+      await userEvent.type(
+        canvas.getByRole('textbox', { name: /vurder om bruker ikke lenger er i aktivitet/i }),
+        'Bruker har ikke møtt til avtalte aktiviteter.',
+      );
       await userEvent.click(canvas.getByRole('radio', { name: 'Nei' }));
       const brukerInformertGroup = canvas.getByRole('radiogroup', {
         name: 'Er brukeren kjent med at saken vurderes på nytt?',
       });
-      await userEvent.click(within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }));
+      await userEvent.click(
+        within(brukerInformertGroup).getByRole('radio', { name: 'Nei (det sendes ikke vedtaksbrev)' }),
+      );
     });
 
-    await step('Skjul og vis spørsmålet igjen', async () => {
+    await step('Spørsmålet er ubesvart når det vises igjen etter opphør', async () => {
       await userEvent.click(canvas.getByRole('radio', { name: /ja, fra og med 29\.01\.2026/i }));
       await expect(
         canvas.queryByRole('radiogroup', { name: 'Er brukeren kjent med at saken vurderes på nytt?' }),
@@ -487,7 +494,29 @@ export const AktivitetVilkårsvurderingBeholderInformertSvarEtterSkjul: Story = 
       });
       await expect(
         within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
-      ).toBeChecked();
+      ).not.toBeChecked();
+      await expect(
+        within(brukerInformertGroup).getByRole('radio', { name: 'Nei (det sendes ikke vedtaksbrev)' }),
+      ).not.toBeChecked();
+    });
+
+    await step('Svar «Nei», velg opphør og send inn med skalSendeVarsel=true', async () => {
+      await userEvent.click(
+        within(finnBrukerInformertGroup(canvas)).getByRole('radio', { name: 'Nei (det sendes ikke vedtaksbrev)' }),
+      );
+      await userEvent.click(canvas.getByRole('radio', { name: /ja, fra og med 29\.01\.2026/i }));
+      await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
+      await waitFor(() =>
+        expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(
+          fakeAktivitetBehandling.uuid,
+          fakeAktivitetBehandling.versjon,
+          [
+            expect.objectContaining({
+              vurdertePerioder: [expect.objectContaining({ erVilkårOppfylt: false, skalSendeVarsel: true })],
+            }),
+          ],
+        ),
+      );
     });
   },
 };
@@ -672,11 +701,13 @@ export const AktivitetVilkårsvurderingPåVent: Story = {
     behandling: { ...fakeAktivitetBehandling, behandlingPåVent: true },
   },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Vurdering av ikke i aktivitet')).toBeInTheDocument();
+    await expect(canvas.getByText('Vurder om bruker ikke lenger er i aktivitet.')).toBeInTheDocument();
+    await expect(canvas.getByRole('heading', { name: 'Vurdering av ikke i aktivitet' })).toBeVisible();
+    await expect(canvas.getByRole('row', { name: /29\.01\.2026/i })).toBeVisible();
+    await expect(canvas.getByText('Jeg har vært syk og har derfor ikke møtt opp.')).toBeVisible();
+    await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeVisible();
     await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
-    await expect(
-      canvas.getByRole('radiogroup', { name: /skal ytelsen opphøre fordi bruker ikke er i aktivitet/i }),
-    ).toHaveAttribute('aria-readonly', 'true');
+    await expect(canvas.queryByRole('radiogroup')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /bekreft og fortsett/i })).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
   },

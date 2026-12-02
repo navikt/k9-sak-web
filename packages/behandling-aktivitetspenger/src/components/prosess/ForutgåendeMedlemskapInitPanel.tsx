@@ -42,7 +42,8 @@ export const ForutgåendeMedlemskapInitPanel = ({ api, behandling, onAksjonspunk
     return (
       (!innloggetBruker.aktivitetspengerDel2SaksbehandlerTilgang?.kanBeslutte &&
         !innloggetBruker.aktivitetspengerDel2SaksbehandlerTilgang?.kanSaksbehandle) ||
-      behandling.status === BehandlingStatus.AVSLUTTET
+      behandling.status === BehandlingStatus.AVSLUTTET ||
+      !!behandling.behandlingPåVent
     );
   }, [innloggetBruker, behandling]);
 
@@ -63,11 +64,10 @@ export const ForutgåendeMedlemskapInitPanel = ({ api, behandling, onAksjonspunk
     <ForutgåendeMedlemskap
       api={api}
       aksjonspunkt={aksjonspunkt}
-      readOnly={isReadOnly}
+      readOnly={isReadOnly || harBeslutterAksjonspunkt}
       perioder={perioder}
       behandling={behandling}
       onAksjonspunktBekreftet={onAksjonspunktBekreftet}
-      isPermanentlyReadOnly={harBeslutterAksjonspunkt}
     />
   );
 };

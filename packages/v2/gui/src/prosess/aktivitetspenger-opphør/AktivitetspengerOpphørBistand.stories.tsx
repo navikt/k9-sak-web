@@ -219,8 +219,9 @@ export const BistandPreutfylt: Story = {
       await userEvent.click(await canvas.findByRole('row', { name: /29\.01\.2026/i }));
     });
 
-    await step('Vurderte perioder starter i lesevisning og kan redigeres', async () => {
-      await userEvent.click(await canvas.findByRole('button', { name: /rediger vurdering/i }));
+    await step('Åpent aksjonspunkt viser det forhåndsutfylte skjemaet direkte', async () => {
+      await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
     });
 
     await step('Feltene er forhåndsutfylt', async () => {
@@ -315,7 +316,7 @@ export const BistandVilkårsvurderingOpphørMedFritekst: Story = {
                 erVilkårOppfylt: false,
                 periode: { fom: '2026-01-29', tom: '2027-01-28' },
                 fritekstVurderingBrev: 'Du har kommet i arbeid og har ikke lenger behov for bistand.',
-                skalSendeVarsel: false,
+                skalSendeVarsel: true,
               },
             ],
           },

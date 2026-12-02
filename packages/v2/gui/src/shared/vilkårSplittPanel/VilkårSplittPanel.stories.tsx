@@ -40,6 +40,34 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const IngenValgtPeriode: Story = {
+  args: {
+    selectedItemId: '',
+    defaultIsLocked: true,
+    lockedContent: <p>Vurdert av saksbehandler</p>,
+    afterEditButton: <button type="button">Forhåndsvis brev</button>,
+    children: (isLocked: boolean) => <p>{isLocked ? 'Lesevisning' : 'Redigerbart skjema'}</p>,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Lesevisning')).toBeInTheDocument();
+    await expect(canvas.queryByText('Redigerbart skjema')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /Rediger vurdering/ })).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Vurdert av saksbehandler')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Forhåndsvis brev' })).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByText('01.01.2024 - 31.01.2024'));
+
+    await expect(canvas.getByText('Vurdert av saksbehandler')).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Forhåndsvis brev' })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: /Rediger vurdering/ })).toBeInTheDocument();
+  },
+};
+
+export const UgyldigValgtPeriode: Story = {
+  ...IngenValgtPeriode,
+  args: { ...IngenValgtPeriode.args, selectedItemId: 'finnes-ikke' },
+};
+
 export const MedLovreferanse: Story = {
   args: {
     lovreferanse: '§ 9-10',
@@ -58,7 +86,22 @@ export const Låst: Story = {
 export const ReadOnly: Story = {
   args: {
     readOnly: true,
-    children: () => <p>Skrivebeskyttet vurdering</p>,
+    children: (isLocked: boolean) => <p>{isLocked ? 'Skrivebeskyttet vurdering' : 'Redigerbar vurdering'}</p>,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Skrivebeskyttet vurdering')).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /Rediger vurdering/i })).not.toBeInTheDocument();
+  },
+};
+
+export const SuccessPeriodeViserSkjema: Story = {
+  args: {
+    selectedItemId: '1',
+    children: (isLocked: boolean) => <p>{isLocked ? 'Låst tekst' : 'Redigerbar tekst'}</p>,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Redigerbar tekst')).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /Rediger vurdering/i })).not.toBeInTheDocument();
   },
 };
 
@@ -81,5 +124,21 @@ export const LåsOppVurdering: Story = {
 
     await expect(canvas.getByText('Redigerbar tekst')).toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /Rediger vurdering/i })).not.toBeInTheDocument();
+  },
+};
+
+export const PeriodeskifteNullstillerModus: Story = {
+  args: {
+    defaultIsLocked: true,
+    children: (isLocked: boolean) => <p>{isLocked ? 'Låst tekst' : 'Redigerbar tekst'}</p>,
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Rediger vurdering/i }));
+    await expect(canvas.getByText('Redigerbar tekst')).toBeInTheDocument();
+
+    await userEvent.click(canvas.getByText('01.02.2024 - 28.02.2024'));
+
+    await expect(canvas.getByText('Låst tekst')).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: /Rediger vurdering/i })).toBeInTheDocument();
   },
 };
