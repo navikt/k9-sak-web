@@ -4,6 +4,7 @@ import findStatusForVedtak from '@fpsak-frontend/utils/src/findStatusForVedtak';
 import { ProsessStegDef, ProsessStegPanelDef } from '@k9-sak-web/behandling-felles';
 import { prosessStegCodes } from '@k9-sak-web/konstanter';
 import { konverterKodeverkTilKode } from '@k9-sak-web/lib/kodeverk/konverterKodeverkTilKode.js';
+import { VilkårUtfallMerknad } from '@k9-sak-web/backend/k9sak/kodeverk/vilkår/VilkårUtfallMerknad.js';
 import { Fagsak } from '@k9-sak-web/types';
 import { UtvidetRettBehandlingApiKeys } from '../../data/utvidetRettBehandlingApi';
 
@@ -32,7 +33,15 @@ class PanelDef extends ProsessStegPanelDef {
   getOverstyrVisningAvKomponent = () => true;
 
   getOverstyrtStatus = ({ vilkar, aksjonspunkter, behandling, aksjonspunkterForSteg }) =>
-    findStatusForVedtak(vilkar, aksjonspunkter, aksjonspunkterForSteg, behandling.behandlingsresultat);
+    findStatusForVedtak(
+      vilkar.map(v => ({
+        ...v,
+        perioder: v.perioder.filter(periode => periode.merknad?.kode !== VilkårUtfallMerknad.VM_9016),
+      })),
+      aksjonspunkter,
+      aksjonspunkterForSteg,
+      behandling.behandlingsresultat,
+    );
 
   getData = ({
     previewCallback,
