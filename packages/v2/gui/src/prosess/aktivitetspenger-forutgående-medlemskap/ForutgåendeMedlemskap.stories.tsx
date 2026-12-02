@@ -228,6 +228,25 @@ export const IkkeVurdertForVeileder: Story = {
   },
 };
 
+export const LøstAksjonspunktForVeileder: Story = {
+  args: {
+    readOnly: true,
+    aksjonspunkt: {
+      definisjon: AksjonspunktDefinisjon.AVKLAR_GYLDIG_MEDLEMSKAP,
+      status: AksjonspunktStatus.UTFØRT,
+    },
+    perioder: manueltVurdertIDenneBehandlingen,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Forutgående medlemskap er godkjent.')).toBeInTheDocument();
+    await expect(canvas.getByText('Ja')).toBeInTheDocument();
+    await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('button', { name: /Rediger vurdering|Bekreft og fortsett/ }),
+    ).not.toBeInTheDocument();
+  },
+};
+
 export const AvbruttAksjonspunkt: Story = {
   args: {
     aksjonspunkt: {

@@ -291,7 +291,7 @@ export const OpphørVilkårsvurdering = ({
           >
             <VStack gap="space-24" maxWidth="70ch" width="100%">
               <OpphørUttalelse uttalelse={uttalelse} />
-              {isFormLocked && !valgtVurdering ? (
+              {isFormLocked && (erAutomatiskVurdert || !valgtVurdering) ? (
                 harVurdertUtfall ? (
                   <RadioGroup
                     legend={tekster.spørsmål}
