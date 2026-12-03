@@ -119,9 +119,10 @@ export interface FormState {
   ventearsakVariant: string | undefined;
 }
 
+// Data fra det gamle /kodeverk-endepunktet: kanVelges kommer som streng, og bare ung-sak sender ytelseTyper.
 interface UtvidetKodeverkObject extends KodeverkObject {
   kanVelges: string;
-  ytelseTyper?: string[];
+  ytelseTyper?: FagsakYtelsesType[];
 }
 
 const maxLength200 = maxLength(200);
