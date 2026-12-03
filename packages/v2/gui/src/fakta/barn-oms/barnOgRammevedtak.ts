@@ -12,7 +12,7 @@ export interface Gyldighetsperiode {
 export interface RammevedtakForBarn {
   nøkkel: string;
   kroniskSykdom?: Gyldighetsperiode[];
-  aleneomsorg?: Gyldighetsperiode;
+  aleneomsorg?: Gyldighetsperiode[];
   fosterbarn?: Gyldighetsperiode;
   utenlandskBarn?: Gyldighetsperiode;
   deltBosted?: Gyldighetsperiode;
@@ -55,9 +55,14 @@ export const grupperRammevedtakPerNøkkel = (rammevedtak: RammevedtakDto[]): Ram
         leggTil(nøkkel, { kroniskSykdom: perioder });
         break;
       }
-      case 'AleneOmOmsorgen':
-        leggTil(rv.aleneOmOmsorgenFor, { aleneomsorg: tilPeriode(rv) });
+      case 'AleneOmOmsorgen': {
+        const nøkkel = rv.aleneOmOmsorgenFor;
+        const perioder = rammevedtak
+          .filter(annet => annet.type === 'AleneOmOmsorgen' && annet.aleneOmOmsorgenFor === nøkkel)
+          .map(tilPeriode);
+        leggTil(nøkkel, { aleneomsorg: perioder });
         break;
+      }
       case 'Fosterbarn':
         leggTil(rv.mottaker, { fosterbarn: tilPeriode(rv) });
         break;
