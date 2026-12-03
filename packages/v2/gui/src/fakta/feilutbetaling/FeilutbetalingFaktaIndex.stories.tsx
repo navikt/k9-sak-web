@@ -1,6 +1,5 @@
 import withK9Kodeverkoppslag from '@k9-sak-web/gui/storybook/decorators/withK9Kodeverkoppslag.js';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Suspense } from 'react';
 import { expect, fn } from 'storybook/test';
 import type { FeilutbetalingFaktaApi } from './api/FeilutbetalingFaktaApi.js';
@@ -15,28 +14,28 @@ import type {
 import FeilutbetalingFaktaIndex from './FeilutbetalingFaktaIndex.js';
 import { backendNavn } from '@k9-sak-web/gui/utils/BackendTilhørighet.js';
 
-const fakta: FeilutbetalingFaktaViewModel = {
-  behandlingFakta: {
-    totalPeriodeFom: '2024-01-01',
-    totalPeriodeTom: '2024-03-31',
-    aktuellFeilUtbetaltBeløp: 15000,
-    tidligereVarseltBeløp: 12000,
-    begrunnelse: undefined,
-    datoForRevurderingsvedtak: '2024-04-15',
-    perioder: [
-      { fom: '2024-01-01', tom: '2024-01-31', belop: 5000 },
-      { fom: '2024-02-01', tom: '2024-02-29', belop: 5000 },
-      { fom: '2024-03-01', tom: '2024-03-31', belop: 5000 },
-    ],
-    tilbakekrevingValg: {
-      videreBehandling: 'TILBAKEKR_OPPRETT' as const,
-    },
+const behandlingFakta: NonNullable<FeilutbetalingFaktaViewModel['behandlingFakta']> = {
+  totalPeriodeFom: '2024-01-01',
+  totalPeriodeTom: '2024-03-31',
+  aktuellFeilUtbetaltBeløp: 15000,
+  tidligereVarseltBeløp: 12000,
+  begrunnelse: undefined,
+  datoForRevurderingsvedtak: '2024-04-15',
+  perioder: [
+    { fom: '2024-01-01', tom: '2024-01-31', belop: 5000 },
+    { fom: '2024-02-01', tom: '2024-02-29', belop: 5000 },
+    { fom: '2024-03-01', tom: '2024-03-31', belop: 5000 },
+  ],
+  tilbakekrevingValg: {
+    videreBehandling: 'TILBAKEKR_OPPRETT',
   },
 };
 
+const fakta: FeilutbetalingFaktaViewModel = { behandlingFakta };
+
 const faktaMedÅrsaker: FeilutbetalingFaktaViewModel = {
   behandlingFakta: {
-    ...fakta.behandlingFakta!,
+    ...behandlingFakta,
     begrunnelse: 'Feil i beregningen førte til for mye utbetalt.',
     perioder: [
       {
@@ -44,8 +43,8 @@ const faktaMedÅrsaker: FeilutbetalingFaktaViewModel = {
         tom: '2024-01-31',
         belop: 5000,
         feilutbetalingÅrsakDto: {
-          hendelseType: 'PSB_ANNET_TYPE' as const,
-          hendelseUndertype: 'ANNET_FRITEKST' as const,
+          hendelseType: 'PSB_ANNET_TYPE',
+          hendelseUndertype: 'ANNET_FRITEKST',
         },
       },
       {
@@ -53,8 +52,8 @@ const faktaMedÅrsaker: FeilutbetalingFaktaViewModel = {
         tom: '2024-02-29',
         belop: 5000,
         feilutbetalingÅrsakDto: {
-          hendelseType: 'PSB_ANNET_TYPE' as const,
-          hendelseUndertype: 'ANNET_FRITEKST' as const,
+          hendelseType: 'PSB_ANNET_TYPE',
+          hendelseUndertype: 'ANNET_FRITEKST',
         },
       },
     ],
@@ -63,18 +62,18 @@ const faktaMedÅrsaker: FeilutbetalingFaktaViewModel = {
 
 const faktaUtenPerioder: FeilutbetalingFaktaViewModel = {
   behandlingFakta: {
-    ...fakta.behandlingFakta!,
+    ...behandlingFakta,
     perioder: [],
   },
 };
 
 const årsaker: FeilutbetalingÅrsakerPerYtelseViewModel[] = [
   {
-    ytelseType: 'PSB' as const,
+    ytelseType: 'PSB',
     hendelseTyper: [
       {
-        hendelseType: 'PSB_ANNET_TYPE' as const,
-        hendelseUndertyper: ['ANNET_FRITEKST' as const],
+        hendelseType: 'PSB_ANNET_TYPE',
+        hendelseUndertyper: ['ANNET_FRITEKST'],
       },
     ],
   },
@@ -89,18 +88,15 @@ const createFakeApi = (
   hentFeilutbetalingÅrsaker: async () => årsakerData,
 });
 
-const withApi = (api: FeilutbetalingFaktaApi): Decorator => {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return Story => (
-    <QueryClientProvider client={queryClient}>
-      <FeilutbetalingFaktaApiContext value={api}>
-        <Suspense>
-          <Story />
-        </Suspense>
-      </FeilutbetalingFaktaApiContext>
-    </QueryClientProvider>
+const withApi =
+  (api: FeilutbetalingFaktaApi): Decorator =>
+  Story => (
+    <FeilutbetalingFaktaApiContext value={api}>
+      <Suspense>
+        <Story />
+      </Suspense>
+    </FeilutbetalingFaktaApiContext>
   );
-};
 
 const withFakeApi = (
   faktaData: FeilutbetalingFaktaViewModel,
