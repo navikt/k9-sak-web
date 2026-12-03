@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { ErrorFixAction } from './ui/ErrorFixAction.js';
 import type { ErrorViewProps } from './ui/resolveErrorViewProps.js';
 
@@ -24,7 +24,7 @@ export class UserFriendlyError extends Error {
     return this.#title;
   }
 
-  get errorInfo(): React.ReactNode {
+  get errorInfo(): ReactNode {
     return this.#errorInfo;
   }
 
