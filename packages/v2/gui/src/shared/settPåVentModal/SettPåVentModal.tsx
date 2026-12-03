@@ -1,6 +1,7 @@
 import { k9_kodeverk_behandling_aksjonspunkt_Venteårsak } from '@k9-sak-web/backend/k9sak/generated/types.js';
 import { VenteÅrsakType } from '@k9-sak-web/backend/k9sak/kodeverk/VenteÅrsakType.js';
 import { ung_kodeverk_behandling_aksjonspunkt_Venteårsak } from '@k9-sak-web/backend/ungsak/generated/types.js';
+import type { FagsakYtelsesType } from '@k9-sak-web/backend/ungsak/kodeverk/FagsakYtelsesType.js';
 import { useKodeverkContext } from '@k9-sak-web/gui/kodeverk/index.js';
 import { formatDate } from '@k9-sak-web/gui/utils/formatters.js';
 import { type KodeverkObject, KodeverkType } from '@k9-sak-web/lib/kodeverk/types.js';
@@ -106,6 +107,7 @@ interface PureOwnProps {
   visBrevErBestilt?: boolean;
   hasManualPaVent: boolean;
   frist?: string;
+  fagsakYtelseType?: FagsakYtelsesType;
   ventearsak?: string;
   ventearsakVariant?: string;
   navigerEtterEndreFrist: () => void;
@@ -119,6 +121,7 @@ export interface FormState {
 
 interface UtvidetKodeverkObject extends KodeverkObject {
   kanVelges: string;
+  ytelseTyper?: string[];
 }
 
 const maxLength200 = maxLength(200);
@@ -128,6 +131,7 @@ export const SettPåVentModal = ({
   showModal,
   erTilbakekreving,
   erKlage,
+  fagsakYtelseType,
   frist: originalFrist,
   ventearsak: originalVentearsak,
   visBrevErBestilt = false,
@@ -262,7 +266,10 @@ export const SettPåVentModal = ({
                             .filter(va =>
                               erTilbakekreving
                                 ? inkluderVentearsak(va, ventearsak)
-                                : venteArsakerSomKanVelges.includes(va.kode),
+                                : venteArsakerSomKanVelges.includes(va.kode) &&
+                                  (!fagsakYtelseType ||
+                                    !va.ytelseTyper ||
+                                    va.ytelseTyper.includes(fagsakYtelseType)),
                             )
                             .sort((v1, v2) => v1.navn.localeCompare(v2.navn))
                             .map(va => (
