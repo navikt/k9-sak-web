@@ -150,6 +150,83 @@ export const Aktivitet: Story = {
     });
   },
 };
+export const AktivitetBytteÅrsakSkjulerOgBevarerVarseltekst: Story = {
+  args: {
+    ...fakeAktivitetArgsBase,
+    api: Object.assign(Object.create(fakeAktivitetApi), {
+      bekreftAksjonspunkt: fn(),
+    }),
+  },
+  play: async ({ canvas, canvasElement, step, args }) => {
+    const varseltekst = 'Bruker har ikke møtt til planlagte aktiviteter.';
+
+    await step('Fyll inn opphør og forhåndsvarsel med årsak Annet', async () => {
+      await userEvent.click(await canvas.findByRole('row', { name: /ikke satt/i }));
+      await userEvent.click(canvas.getByRole('radio', { name: 'Opphøre fra en dato' }));
+      const opphørsdato = canvas.getByRole('textbox', { name: /opphøre fra og med/i });
+      await userEvent.clear(opphørsdato);
+      await userEvent.type(opphørsdato, '01.05.2026');
+      await userEvent.selectOptions(
+        canvas.getByRole('combobox', { name: /velg årsak/i }),
+        AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET,
+      );
+      await userEvent.selectOptions(
+        canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i }),
+        'BRUKER',
+      );
+      await userEvent.click(within(findVarselRadiogroup(canvas)).getByRole('radio', { name: 'Ja' }));
+      await userEvent.type(canvas.getByRole('textbox', { name: /tekst i forhåndsvarsel/i }), varseltekst);
+    });
+
+    await step('Nye årsaker skjuler teksten, og Annet gjenoppretter den', async () => {
+      for (const årsak of [
+        AktivitetsvilkåretIkkeOppfyltÅrsak.FRAVÆR_FRA_PLANLAGT_AKTIVITET,
+        AktivitetsvilkåretIkkeOppfyltÅrsak.AVSTÅR_FRA_TILBUD_OM_ARBEID_UTEN_RIMELIG_GRUNN,
+      ]) {
+        await userEvent.selectOptions(canvas.getByRole('combobox', { name: /velg årsak/i }), årsak);
+        await expect(canvas.queryByRole('textbox', { name: /tekst i forhåndsvarsel/i })).not.toBeInTheDocument();
+        await userEvent.selectOptions(
+          canvas.getByRole('combobox', { name: /velg årsak/i }),
+          AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET,
+        );
+        await expect(canvas.getByRole('textbox', { name: /tekst i forhåndsvarsel/i })).toHaveValue(varseltekst);
+      }
+    });
+
+    await step('Send forhåndsvarsel med ny årsak uten den skjulte teksten', async () => {
+      await userEvent.selectOptions(
+        canvas.getByRole('combobox', { name: /velg årsak/i }),
+        AktivitetsvilkåretIkkeOppfyltÅrsak.FRAVÆR_FRA_PLANLAGT_AKTIVITET,
+      );
+      await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
+      const modal = await within(canvasElement.ownerDocument.body).findByRole('dialog', {
+        name: /send forhåndsvarsel/i,
+      });
+      await userEvent.click(within(modal).getByRole('button', { name: /send forhåndsvarsel/i }));
+      await waitFor(() =>
+        expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(
+          fakeAktivitetBehandling.uuid,
+          fakeAktivitetBehandling.versjon,
+          [
+            expect.objectContaining({
+              '@type': AksjonspunktDefinisjon.VURDER_FAKTA_OM_AKTIVITET,
+              avklaringer: [
+                expect.objectContaining({
+                  avklaring: expect.objectContaining({
+                    ikkeOppfyltÅrsak: AktivitetsvilkåretIkkeOppfyltÅrsak.FRAVÆR_FRA_PLANLAGT_AKTIVITET,
+                    skalSendeVarsel: true,
+                    fritekstTilVarsel: undefined,
+                  }),
+                }),
+              ],
+            }),
+          ],
+        ),
+      );
+    });
+  },
+};
+
 const fakeAktivitetVilkårsavklaringer = {
   vilkårType: vilkarType.AKTIVITETSVILKÅR,
   perioder: [

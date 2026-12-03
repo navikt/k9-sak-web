@@ -475,6 +475,34 @@ export const LesevisningViserTekst: Story = {
   },
 };
 
+export const LesevisningAvslagsårsak: Story = {
+  args: {
+    vurderBistandsvilkårVilkår: {
+      vilkarType: vilkarType.BISTANDSVILKÅR,
+      perioder: [
+        {
+          periode: avkortingsperiode,
+          vilkarStatus: Utfall.IKKE_OPPFYLT,
+          ikkeOppfyltÅrsak: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
+          fritekstVurderingBrev: 'Denne teksten skal ikke vises.',
+        },
+      ],
+    },
+    vurderBistandsvilkårAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR, AksjonspunktStatus.UTFØRT),
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('viser den lagrede avslagsårsaken uten fritekstfelt', async () => {
+      await expect(
+        await canvas.findByText('Søker er i arbeid, og har ikke behov for bistand fra Nav'),
+      ).toBeInTheDocument();
+      await expect(canvas.queryByText('Fritekst avslagsbrev')).not.toBeInTheDocument();
+      await expect(canvas.queryByText('Denne teksten skal ikke vises.')).not.toBeInTheDocument();
+    });
+  },
+};
+
 export const MaksdatoMåVæreKortere: Story = {
   args: {
     vurderBistandsvilkårVilkår: {
