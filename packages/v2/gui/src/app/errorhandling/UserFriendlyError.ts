@@ -1,7 +1,6 @@
 import React, { type ReactNode } from 'react';
 import type { ErrorFixAction } from './ui/ErrorFixAction.js';
 import type { ErrorViewProps } from './ui/resolveErrorViewProps.js';
-import { ExtendedApiError } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
 
 /**
  * Brukes for å kaste feil som spesifikt beskriver hva standardkomponentene for feilvisning skal vise når feilen blir fanget.
@@ -40,11 +39,5 @@ export class UserFriendlyError extends Error {
       fixAction: this.fixAction,
       error: this.cause instanceof Error ? this.cause : this,
     };
-  }
-
-  static throwIfNotFoundError(error: unknown, title: string, errorInfo: ReactNode, fixAction: ErrorFixAction) {
-    if (error instanceof ExtendedApiError && error.isNotFound) {
-      throw new UserFriendlyError(title, errorInfo, fixAction, error);
-    }
   }
 }
