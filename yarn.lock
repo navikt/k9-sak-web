@@ -2305,7 +2305,7 @@ __metadata:
     "@navikt/k9-klage-typescript-client": "npm:3.1.20261021094520"
     "@navikt/k9-sak-typescript-client": "npm:^3.0.20261201160622"
     "@navikt/k9-tilbake-typescript-client": "npm:1.1.20261125153555"
-    "@navikt/ung-sak-typescript-client": "npm:2.0.20261201151916"
+    "@navikt/ung-sak-typescript-client": "npm:2.0.20261203123424"
     "@navikt/ung-tilbake-typescript-client": "npm:3.0.20261119102704"
   languageName: unknown
   linkType: soft
@@ -3548,10 +3548,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@navikt/ung-sak-typescript-client@npm:2.0.20261201151916":
-  version: 2.0.20261201151916
-  resolution: "@navikt/ung-sak-typescript-client@npm:2.0.20261201151916::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fung-sak-typescript-client%2F2.0.20261201151916%2F641bed426bfeaa7060c2ec940a00690bb400e146"
-  checksum: 10/f5509bcbe20d01a782af1bb64c29ff58f97ac09f83c1cdbc1e9d0a7ed2168a831776fb400d2f381406b16056043f9094aac1368c5bc36447fd95d2ba58177013
+"@navikt/ung-sak-typescript-client@npm:2.0.20261203123424":
+  version: 2.0.20261203123424
+  resolution: "@navikt/ung-sak-typescript-client@npm:2.0.20261203123424::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fung-sak-typescript-client%2F2.0.20261203123424%2F6197e1d5511901c22227936b22d573923b9bbdb9"
+  checksum: 10/72ddfb0d87e5864d2930bdf6e4aba1ca453bf1d03891dc44a6d6f6b1d97e4a954c4d50e96a4767f6f68ee3bfaf83ac3d081a5ce5b8a81218c3ea9b323ef38442
   languageName: node
   linkType: hard
 
