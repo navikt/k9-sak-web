@@ -50,7 +50,7 @@ const fakeAndreLivsoppholdytelserVilkårArgsBase = {
   ...fakeArgsBase,
   behandling: fakeAndreLivsoppholdytelserBehandling,
   vilkår: [fakeAndreLivsoppholdytelserVilkår],
-  aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_ANDRE_LIVSOPPHOLDSYTELSER)],
+  aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER_OPPHØR)],
   api: Object.assign(Object.create(fakeAktivitetspengerApi), {
     bekreftAksjonspunkt: fn(),
     hentVilkårsavklaringVurderinger: fn(async (): Promise<VilkårsavklaringVurderingerDto> => ({
@@ -108,7 +108,7 @@ const fakeVilkårsavklaringer = {
         begrunnelseIkkeVarsel: 'Bruker varslet om endringen selv.',
         fritekstTilVarsel: 'Arbeidsavklaringspenger',
         ikkeOppfyltÅrsak: AndreLivsoppholdsytelserIkkeOppfyltÅrsak.MOTTAR_ANNEN_YTELSE,
-        kilde: 'NAV',
+        kilde: 'BRUKER',
         periode: { fom: '2026-01-29', tom: '2026-12-31' },
         referanse: 'andre-livsoppholdsytelser-ref',
         skalSendeVarsel: false,
@@ -134,8 +134,9 @@ export const AndreLivsoppholdytelserPreutfylt: Story = {
       await userEvent.click(canvas.getByRole('row', { name: /29\.01\.2026/i }));
     });
 
-    await step('Vurderte perioder starter i lesevisning og kan redigeres', async () => {
-      await userEvent.click(await canvas.findByRole('button', { name: /rediger vurdering/i }));
+    await step('Åpent aksjonspunkt viser det forhåndsutfylte skjemaet direkte', async () => {
+      await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
     });
 
     await step('Perioden og feltene er forhåndsutfylt', async () => {
@@ -146,7 +147,7 @@ export const AndreLivsoppholdytelserPreutfylt: Story = {
       await expect(canvas.getByRole('textbox', { name: /skriv inn hvilken ytelse/i })).toHaveValue(
         'Arbeidsavklaringspenger',
       );
-      await expect(canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i })).toHaveValue('NAV');
+      await expect(canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i })).toHaveValue('BRUKER');
       await expect(canvas.getByRole('radio', { name: 'Nei' })).toBeChecked();
       await expect(
         canvas.getByRole('textbox', { name: /begrunnelse for hvorfor det ikke er behov for varsel/i }),
@@ -185,7 +186,7 @@ export const AndreLivsoppholdytelserMedForhåndsvarsel: Story = {
     await step('Velg kilde og svar at bruker skal varsles', async () => {
       await userEvent.selectOptions(
         canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i }),
-        'NAV',
+        'BRUKER',
       );
       const varsleGroup = findVarselRadiogroup(canvas);
       await userEvent.click(within(varsleGroup).getByRole('radio', { name: 'Ja' }));

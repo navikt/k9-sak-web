@@ -106,7 +106,6 @@ export const IkkeVurdert: Story = {
       perioder: [{ periode, vilkarStatus: Utfall.IKKE_VURDERT }],
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR, AksjonspunktStatus.UTFØRT),
-    isPermanentlyReadOnly: false,
   },
 };
 
@@ -117,7 +116,28 @@ export const Oppfylt: Story = {
       perioder: [{ periode, vilkarStatus: Utfall.OPPFYLT, begrunnelse: 'Søker er bosatt i Trondheim kommune.' }],
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR, AksjonspunktStatus.UTFØRT),
-    isPermanentlyReadOnly: false,
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /Rediger vurdering/ }));
+    const begrunnelse = canvas.getByRole('textbox', { name: /Vurder om søker er bosatt/ });
+    await userEvent.clear(begrunnelse);
+    await userEvent.type(begrunnelse, 'Denne endringen skal forkastes.');
+    await userEvent.click(canvas.getByRole('button', { name: 'Avbryt' }));
+    await expect(canvas.getByText('Søker er bosatt i Trondheim kommune.')).toBeInTheDocument();
+    await expect(canvas.queryByText('Denne endringen skal forkastes.')).not.toBeInTheDocument();
+  },
+};
+
+export const GjenåpnetMedLagretVurdering: Story = {
+  args: {
+    ...Oppfylt.args,
+    bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR),
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('textbox', { name: /Vurder om søker er bosatt/ })).toHaveValue(
+      'Søker er bosatt i Trondheim kommune.',
+    );
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
   },
 };
 
@@ -128,7 +148,6 @@ export const LesevisningViserTekst: Story = {
       perioder: [{ periode, vilkarStatus: Utfall.OPPFYLT, begrunnelse: 'Søker er bosatt i Trondheim kommune.' }],
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR, AksjonspunktStatus.UTFØRT),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -157,7 +176,6 @@ export const IkkeOppfylt: Story = {
       ],
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR, AksjonspunktStatus.UTFØRT),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -176,7 +194,33 @@ export const ReadOnly: Story = {
       perioder: [{ periode, vilkarStatus: Utfall.OPPFYLT, begrunnelse: 'Søker er bosatt i Trondheim kommune.' }],
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR, AksjonspunktStatus.UTFØRT),
-    isPermanentlyReadOnly: false,
+  },
+};
+
+export const ApentAksjonspunktPaaVent: Story = {
+  args: {
+    readOnly: true,
+    bostedVilkår: {
+      vilkarType: vilkarType.BOSTEDSVILKÅR,
+      perioder: [{ periode, vilkarStatus: Utfall.IKKE_VURDERT }],
+    },
+    bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR),
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('viser advarselen for et åpent aksjonspunkt på vent', async () => {
+      await expect(
+        canvas.getByText('Vurder om søker er bosatt i Trondheim kommune på virkningstidspunktet.'),
+      ).toBeInTheDocument();
+    });
+
+    await step('viser verken vurdering eller skjema', async () => {
+      await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
+      await expect(canvas.getByText('Bor søker i Trondheim kommune?')).toBeInTheDocument();
+      await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+    });
   },
 };
 
@@ -190,7 +234,6 @@ export const FlerePerioder: Story = {
       ],
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR, AksjonspunktStatus.UTFØRT),
-    isPermanentlyReadOnly: false,
   },
 };
 
@@ -204,7 +247,6 @@ export const BeholderVerdierVedPeriodebytte: Story = {
       ],
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -236,7 +278,6 @@ export const MedKunVilkårUtenAksjonspunkt: Story = {
       vilkarType: vilkarType.BOSTEDSVILKÅR,
       perioder: [{ periode, vilkarStatus: Utfall.OPPFYLT, begrunnelse: 'Søker er bosatt i Trondheim kommune.' }],
     },
-    isPermanentlyReadOnly: true,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -260,7 +301,6 @@ export const ViserFritekstVedAvslag: Story = {
       perioder: [{ periode, vilkarStatus: Utfall.IKKE_VURDERT }],
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -292,7 +332,6 @@ export const AvslagMedÅpentLokalkontorForeslår: Story = {
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR, AksjonspunktStatus.UTFØRT),
     lokalkontorForeslårVilkårAp: lagAksjonspunkt(AksjonspunktDefinisjon.NAV_KONTOR_FORESLÅR_VILKÅR),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -341,7 +380,6 @@ export const AvslagKunIUtelattPeriode: Story = {
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR, AksjonspunktStatus.UTFØRT),
     lokalkontorForeslårVilkårAp: lagAksjonspunkt(AksjonspunktDefinisjon.NAV_KONTOR_FORESLÅR_VILKÅR),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -367,7 +405,6 @@ export const AvslagMedLokalkontorBeslutter: Story = {
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR, AksjonspunktStatus.UTFØRT),
     lokalkontorBeslutterAp: lagAksjonspunkt(AksjonspunktDefinisjon.NAV_KONTOR_BESLUTTER_VILKÅR),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -387,7 +424,6 @@ export const ByttTilOppfyltFjernerFritekst: Story = {
       perioder: [{ periode, vilkarStatus: Utfall.IKKE_VURDERT }],
     },
     bostedAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDVILKÅR),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);

@@ -12,6 +12,7 @@ import { required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
@@ -19,8 +20,9 @@ import {
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv.js';
 import { andreLivsoppholdsytelserIkkeOppfyltÅrsaker } from '../../aktivitetspenger-felles/andreLivsoppholdsytelserIkkeOppfyltÅrsaker.js';
+import { erVurderingReadOnly } from '../../aktivitetspenger-felles/utils/utils.js';
 import { vilkårsavklaringerQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
-import { OpphørAvslagValg, getDateRangeFromVilkår } from '../formfields/OpphørAvslagValg.js';
+import { getDateRangeFromVilkår, OpphørAvslagValg } from '../formfields/OpphørAvslagValg.js';
 import { OpphørForhåndsvarselModal } from '../formfields/OpphørForhåndsvarselModal.js';
 import { OpphørKilde } from '../formfields/OpphørKilde.js';
 import { getOpphørPeriods } from '../formfields/OpphørPerioder.js';
@@ -28,10 +30,12 @@ import { OpphørVarsel } from '../formfields/OpphørVarsel.js';
 import type { OpphørVarselPeriodForm } from '../formfields/OpphørVarselFormData.js';
 import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
-const kildeLabels: Record<AndreLivsoppholdsytelserAvklaringKildeType, string> = {
+const kildeLabels: Record<
+  typeof AndreLivsoppholdsytelserAvklaringKildeType.BRUKER | typeof AndreLivsoppholdsytelserAvklaringKildeType.ANNET,
+  string
+> = {
   [AndreLivsoppholdsytelserAvklaringKildeType.BRUKER]: 'Bruker',
-  [AndreLivsoppholdsytelserAvklaringKildeType.NAV]: 'Nav',
-  [AndreLivsoppholdsytelserAvklaringKildeType.ANNET]: 'Annet',
+  [AndreLivsoppholdsytelserAvklaringKildeType.ANNET]: 'Andre',
 };
 
 interface AndreLivsoppholdytelserPeriodForm extends OpphørVarselPeriodForm {
@@ -123,7 +127,6 @@ export const AndreLivsoppholdytelserÅrsakOgVarsel = ({
   behandling,
   onAksjonspunktBekreftet,
   readOnly,
-  isPermanentlyReadOnly,
 }: OpphørÅrsakOgVarselProps) => {
   const queryClient = useQueryClient();
   const vilkårsavklaringerOptions = vilkårsavklaringerQueryOptions(
@@ -158,6 +161,11 @@ export const AndreLivsoppholdytelserÅrsakOgVarsel = ({
   const isSolved = vurderFaktaAP?.status === AksjonspunktStatus.UTFØRT;
   const erValgtPeriodeInnvilgetUtenAvklaring =
     valgtOpphørPeriode?.status === 'success' && !valgtVilkårsavklaringPeriode?.avklaring;
+  const isReadOnly = erVurderingReadOnly({
+    readOnly,
+    aksjonspunkt: vurderFaktaAP,
+    periodeErReadOnly: erValgtPeriodeInnvilgetUtenAvklaring,
+  });
 
   const { mutateAsync: bekreftAksjonspunktMutation, isPending } = useMutation({
     mutationFn: async (submitArgs: SubmitArgs) => {
@@ -213,8 +221,7 @@ export const AndreLivsoppholdytelserÅrsakOgVarsel = ({
         periodColumnHeader="Dato/periode"
         lovreferanse="§ 4"
         defaultIsLocked={isSolved}
-        readOnly={readOnly}
-        isPermanentlyReadOnly={isPermanentlyReadOnly || erValgtPeriodeInnvilgetUtenAvklaring}
+        readOnly={isReadOnly}
         beforeDetailContent={
           erValgtPeriodeInnvilgetUtenAvklaring ? (
             <InfoCard data-color="info" size="small">
@@ -226,124 +233,146 @@ export const AndreLivsoppholdytelserÅrsakOgVarsel = ({
         }
         lockedContent={isSolved ? <VurdertAv ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
       >
-        {(isFormLocked, setIsFormLocked) => (
+        {(isFormLocked, setIsFormLocked, isDefaultLocked) => (
           <>
-            <RhfForm formMethods={formHook} onSubmit={data => handleSubmit(data, setIsFormLocked)}>
-              <VStack gap="space-24" maxWidth="78ch" width="100%">
-                <OpphørAvslagValg
-                  control={formHook.control}
-                  selectedId={selectedId}
-                  isFormLocked={isFormLocked || isPending}
-                  opphøreEllerAvslå={opphøreEllerAvslå}
-                  avslagFom={valgtFormPeriode?.avslagFom ?? ''}
-                  dateRange={getDateRangeFromVilkår(vilkår.perioder)}
-                />
-                <RhfSelect
-                  control={formHook.control}
-                  name={`perioder.${selectedId}.livsoppholdytelse`}
-                  label="Hvilken ytelse mottar bruker?"
-                  description={
-                    <ReadMore size="small" header="Hvilke ytelser kan bruker motta samtidig som aktivitetspenger?">
-                      <VStack gap="space-20">
-                        <BodyLong size="small">
-                          Aktivitetspenger kan som hovedregel ikke mottas samtidig med andre ytelser som skal sikre
-                          inntekt til livsopphold. Det gjelder alle livsoppholdsytelser, både i og utenfor Nav.
-                        </BodyLong>
-                        <VStack gap="space-8">
-                          <BodyShort size="small">
-                            Det finnes noen unntak. Bruker kan motta aktivitetspenger samtidig med:
-                          </BodyShort>
-                          <List size="small">
-                            <List.Item>
-                              økonomisk stønad (
-                              <Link
-                                href="https://lovdata.no/pro/#document/NL/lov/2009-12-18-131/%C2%A718"
-                                target="_blank"
-                              >
-                                sosialtjenesteloven § 18
-                              </Link>{' '}
-                              og{' '}
-                              <Link
-                                href="https://lovdata.no/pro/#document/NL/lov/2009-12-18-131/%C2%A719"
-                                target="_blank"
-                              >
-                                § 19
-                              </Link>
-                              )
-                            </List.Item>
-                            <List.Item>
-                              stønad ved barns eller andre nærståendes sykdom (
-                              <Link href="https://lovdata.no/pro/#document/NL/lov/1997-02-28-19/kap9" target="_blank">
-                                folketrygdloven kapittel 9
-                              </Link>
-                              )
-                            </List.Item>
-                            <List.Item>
-                              lån og stipend til utdanning (
-                              <Link href="https://lovdata.no/pro/#document/SF/forskrift/2020-04-15-798" target="_blank">
-                                forskrift om utdanningsstøtte
-                              </Link>
-                              )
-                            </List.Item>
-                          </List>
-                        </VStack>
-                        <BodyLong size="small">
-                          Et medlem som allerede mottar sykepenger på tidspunktet hen setter fram krav om
-                          aktivitetspenger, skal først benytte retten til sykepenger fullt ut.
-                        </BodyLong>
-                        <BodyLong size="small">
-                          Mottak av stønad ved barns og andre nærståendes sykdom vil føre til reduksjon av
-                          aktivitetspenger, se §&nbsp;14. Det samme vil skje hvis en person har tjent opp rett til
-                          sykepenger etter oppstart med aktivitetspenger.
-                        </BodyLong>
-                      </VStack>
-                    </ReadMore>
-                  }
-                  readOnly={isFormLocked || isPending}
-                  validate={[required]}
-                  selectValues={andreLivsoppholdsytelserIkkeOppfyltÅrsaker.map(option => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                />
-                {valgtYtelse === AndreLivsoppholdsytelserIkkeOppfyltÅrsak.MOTTAR_ANNEN_YTELSE && (
-                  <RhfTextField
+            {isFormLocked && !valgtVilkårsavklaringPeriode?.avklaring ? (
+              <IkkeVurdert />
+            ) : (
+              <RhfForm formMethods={formHook} onSubmit={data => handleSubmit(data, setIsFormLocked)}>
+                <VStack gap="space-24" maxWidth="78ch" width="100%">
+                  <OpphørAvslagValg
+                    key={`${selectedId}-${isFormLocked}`}
                     control={formHook.control}
-                    name={`perioder.${selectedId}.annenLivsoppholdytelse`}
-                    label="Skriv inn hvilken ytelse"
+                    selectedId={selectedId}
+                    isFormLocked={isFormLocked || isPending}
+                    opphøreEllerAvslå={opphøreEllerAvslå}
+                    avslagFom={valgtFormPeriode?.avslagFom ?? ''}
+                    dateRange={getDateRangeFromVilkår(vilkår.perioder)}
+                  />
+                  <RhfSelect
+                    control={formHook.control}
+                    name={`perioder.${selectedId}.livsoppholdytelse`}
+                    label="Hvilken ytelse mottar bruker?"
+                    description={
+                      <ReadMore size="small" header="Hvilke ytelser kan bruker motta samtidig som aktivitetspenger?">
+                        <VStack gap="space-20">
+                          <BodyLong size="small">
+                            Aktivitetspenger kan som hovedregel ikke mottas samtidig med andre ytelser som skal sikre
+                            inntekt til livsopphold. Det gjelder alle livsoppholdsytelser, både i og utenfor Nav.
+                          </BodyLong>
+                          <VStack gap="space-8">
+                            <BodyShort size="small">
+                              Det finnes noen unntak. Bruker kan motta aktivitetspenger samtidig med:
+                            </BodyShort>
+                            <List size="small">
+                              <List.Item>
+                                økonomisk stønad (
+                                <Link
+                                  href="https://lovdata.no/pro/#document/NL/lov/2009-12-18-131/%C2%A718"
+                                  target="_blank"
+                                >
+                                  sosialtjenesteloven § 18
+                                </Link>{' '}
+                                og{' '}
+                                <Link
+                                  href="https://lovdata.no/pro/#document/NL/lov/2009-12-18-131/%C2%A719"
+                                  target="_blank"
+                                >
+                                  § 19
+                                </Link>
+                                )
+                              </List.Item>
+                              <List.Item>
+                                stønad ved barns eller andre nærståendes sykdom (
+                                <Link href="https://lovdata.no/pro/#document/NL/lov/1997-02-28-19/kap9" target="_blank">
+                                  folketrygdloven kapittel 9
+                                </Link>
+                                )
+                              </List.Item>
+                              <List.Item>
+                                lån og stipend til utdanning (
+                                <Link
+                                  href="https://lovdata.no/pro/#document/SF/forskrift/2020-04-15-798"
+                                  target="_blank"
+                                >
+                                  forskrift om utdanningsstøtte
+                                </Link>
+                                )
+                              </List.Item>
+                            </List>
+                          </VStack>
+                          <BodyLong size="small">
+                            Et medlem som allerede mottar sykepenger på tidspunktet hen setter fram krav om
+                            aktivitetspenger, skal først benytte retten til sykepenger fullt ut.
+                          </BodyLong>
+                          <BodyLong size="small">
+                            Mottak av stønad ved barns og andre nærståendes sykdom vil føre til reduksjon av
+                            aktivitetspenger, se §&nbsp;14. Det samme vil skje hvis en person har tjent opp rett til
+                            sykepenger etter oppstart med aktivitetspenger.
+                          </BodyLong>
+                        </VStack>
+                      </ReadMore>
+                    }
                     readOnly={isFormLocked || isPending}
                     validate={[required]}
+                    selectValues={andreLivsoppholdsytelserIkkeOppfyltÅrsaker.map(option => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
                   />
-                )}
-                <OpphørKilde
-                  control={formHook.control}
-                  selectedId={selectedId}
-                  isFormLocked={isFormLocked || isPending}
-                  valgtKilde={valgtKilde}
-                  kildeOptions={Object.values(AndreLivsoppholdsytelserAvklaringKildeType).map(kilde => ({
-                    value: kilde,
-                    label: kildeLabels[kilde],
-                  }))}
-                  kildeAnnetValue={AndreLivsoppholdsytelserAvklaringKildeType.ANNET}
-                />
-                <OpphørVarsel
-                  control={formHook.control}
-                  selectedId={selectedId}
-                  isFormLocked={isFormLocked || isPending}
-                  skalSendeForhåndsvarsel={skalSendeVarselOmOpphør}
-                  skalViseForhåndsvarselTekst={false}
-                  forhåndsvarselBeskrivelse="Forklar hvorfor du har satt dato for opphør fordi bruker mottar andre livsoppholdsytelser."
-                />
-                {!isFormLocked && (
-                  <HStack gap="space-24">
-                    <Button type="submit" size="small" loading={isPending}>
-                      Bekreft og fortsett
-                    </Button>
-                  </HStack>
-                )}
-              </VStack>
-            </RhfForm>
+                  {valgtYtelse === AndreLivsoppholdsytelserIkkeOppfyltÅrsak.MOTTAR_ANNEN_YTELSE && (
+                    <RhfTextField
+                      control={formHook.control}
+                      name={`perioder.${selectedId}.annenLivsoppholdytelse`}
+                      label="Skriv inn hvilken ytelse"
+                      readOnly={isFormLocked || isPending}
+                      validate={[required]}
+                    />
+                  )}
+                  <OpphørKilde
+                    control={formHook.control}
+                    selectedId={selectedId}
+                    isFormLocked={isFormLocked || isPending}
+                    valgtKilde={valgtKilde}
+                    kildeOptions={Object.entries(kildeLabels).map(([value, label]) => ({
+                      value,
+                      label,
+                    }))}
+                    kildeAnnetValue={AndreLivsoppholdsytelserAvklaringKildeType.ANNET}
+                  />
+                  <OpphørVarsel
+                    control={formHook.control}
+                    selectedId={selectedId}
+                    isFormLocked={isFormLocked || isPending}
+                    skalSendeForhåndsvarsel={skalSendeVarselOmOpphør}
+                    skalViseForhåndsvarselTekst={false}
+                    forhåndsvarselBeskrivelse="Forklar hvorfor du har satt dato for opphør fordi bruker mottar andre livsoppholdsytelser."
+                  />
+                  {!isFormLocked && (
+                    <HStack gap="space-24">
+                      <Button type="submit" size="small" loading={isPending}>
+                        Bekreft og fortsett
+                      </Button>
+                      {isDefaultLocked && (
+                        <Button
+                          type="button"
+                          size="small"
+                          variant="tertiary"
+                          disabled={isPending || pendingSubmit !== null}
+                          onClick={() => {
+                            formHook.reset(buildInitialValues(vilkårsavklaringer));
+                            setIsFormLocked(true);
+                          }}
+                        >
+                          Avbryt
+                        </Button>
+                      )}
+                    </HStack>
+                  )}
+                </VStack>
+              </RhfForm>
+            )}
             {pendingSubmit && (
               <OpphørForhåndsvarselModal
                 open

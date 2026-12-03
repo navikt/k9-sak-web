@@ -1,5 +1,6 @@
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
+import { BostedsvilkårIkkeOppfyltÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/BostedsvilkårIkkeOppfyltÅrsak.js';
 import type { BehandlingOperasjonerDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingOperasjonerDto.js';
 import type { InnloggetAnsattUngV2Dto } from '@k9-sak-web/backend/ungsak/kontrakt/nav-ansatt/InnloggetAnsattUngV2Dto.js';
 import type { TotrinnskontrollSkjermlenkeContextDto } from '@k9-sak-web/backend/ungsak/kontrakt/vedtak/TotrinnskontrollSkjermlenkeContextDto.js';
@@ -11,8 +12,8 @@ import {
   fakeArgsBase,
   fakeBehandling,
   fakeInnloggetBruker,
-  fakeBostedApiMedHistoriskePerioder,
   fakeBostedVilkårMedHistoriskePerioder,
+  lagFakeBostedVilkårsavklaringVurderinger,
   lagAksjonspunkt,
 } from './AktivitetspengerOpphør.storyUtils.js';
 
@@ -26,8 +27,11 @@ type Story = StoryObj<typeof meta>;
 
 const fakeBehandlingMedId = { ...fakeBehandling, id: 123 };
 
-const apiMedForhåndsvisningsspion = new FakeAktivitetspengerApi();
-apiMedForhåndsvisningsspion.forhåndsvisVedtaksbrev = fn(async () => new Blob());
+const apiMedForhåndsvisningsspion = Object.assign(new FakeAktivitetspengerApi(), {
+  forhåndsvisVedtaksbrev: fn(async () => new Blob()),
+  hentVilkårsavklaringVurderinger: async () =>
+    lagFakeBostedVilkårsavklaringVurderinger(BostedsvilkårIkkeOppfyltÅrsak.IKKE_BOSATTADRESSE_I_TRONDHEIM),
+});
 
 const mockWindowOpen = () => {
   const windowOpenSpy = spyOn(window, 'open').mockReturnValue(window);
@@ -215,7 +219,7 @@ export const BeslutterKanForhåndsvise: Story = {
   args: {
     ...fakeBeslutterArgsBase,
     behandling: fakeBehandlingMedId,
-    api: fakeBostedApiMedHistoriskePerioder,
+    api: apiMedForhåndsvisningsspion,
     vilkår: [fakeBostedVilkårMedHistoriskePerioder],
     onAksjonspunktBekreftet: fn(),
   },

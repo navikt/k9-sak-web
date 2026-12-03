@@ -173,14 +173,14 @@ export const ÅrsakOgVarselKildeAnnetKreverFritekst: Story = {
       );
     });
 
-    await step('Fritekstfeltet er skjult før "Annet" er valgt', async () => {
+    await step('Fritekstfeltet er skjult før "Andre" er valgt', async () => {
       await expect(canvas.queryByRole('textbox', { name: /skriv inn hvor du har fått opplysningene fra/i })).toBeNull();
     });
 
-    await step('Velg kilde "Annet"', async () => {
+    await step('Velg kilde "Andre"', async () => {
       await userEvent.selectOptions(
         canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i }),
-        'Annet',
+        'Andre',
       );
     });
 
@@ -386,7 +386,7 @@ export const ÅrsakOgVarselAvslå: Story = {
     await step('Velg kilde til opplysningene', async () => {
       await userEvent.selectOptions(
         canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i }),
-        'Register',
+        'Bruker',
       );
     });
 
@@ -418,15 +418,17 @@ export const HistoriskBostedsperiodeKanIkkeRedigeres: Story = {
     behandling: fakeBehandlingMedId,
     api: fakeBostedApiMedHistoriskePerioder,
     vilkår: [fakeBostedVilkårMedHistoriskePerioder],
-    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED)],
+    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR)],
     onAksjonspunktBekreftet: fn(),
   },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole('tab', { name: 'Vilkårsvurdering' }));
     await userEvent.click(await canvas.findByRole('row', { name: /01\.01\.2025/i }));
     await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /bekreft og fortsett/i })).not.toBeInTheDocument();
 
     await userEvent.click(await canvas.findByRole('row', { name: /01\.01\.2026/i }));
-    await canvas.findByRole('button', { name: /rediger vurdering/i });
+    await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
   },
 };

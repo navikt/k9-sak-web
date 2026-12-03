@@ -10,12 +10,13 @@ import type { VilkårsavklaringVurderingerDto } from '@k9-sak-web/backend/ungsak
 import { $VurderingAvVilkårPeriodeEtterAvklaringDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VurderingAvVilkårPeriodeEtterAvklaringDto.js';
 import { formatDate, formatPeriod } from '@k9-sak-web/gui/utils/formatters.js';
 import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
-import { Button, HStack, InfoCard, Radio, VStack } from '@navikt/ds-react';
+import { Button, HStack, InfoCard, Radio, RadioGroup, VStack } from '@navikt/ds-react';
 import { RhfCheckbox, RhfForm, RhfRadioGroup, RhfTextarea } from '@navikt/ft-form-hooks';
 import { maxLength, minLength, required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { IkkeVurdert } from '../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
@@ -24,7 +25,7 @@ import {
 } from '../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../shared/vurdert-av/VurdertAv.js';
 import { sendTilBeslutter } from '../aktivitetspenger-felles/utils/sendTilBeslutter.js';
-import { aksjonspunktErÅpent } from '../aktivitetspenger-felles/utils/utils.js';
+import { aksjonspunktErÅpent, erVurderingReadOnly } from '../aktivitetspenger-felles/utils/utils.js';
 import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/AktivitetspengerApi.js';
 import { vilkårsavklaringVurderingerQueryOptions } from '../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
 import { OpphørUttalelse } from './formfields/OpphørUttalelse.js';
@@ -77,19 +78,19 @@ interface FormData {
   >;
 }
 
-const tilJaEllerNei = (utfall: Utfall): 'ja' | 'nei' | '' => {
-  if (utfall === Utfall.IKKE_OPPFYLT) return 'ja';
-  if (utfall === Utfall.OPPFYLT) return 'nei';
+const tilJaEllerNei = (erVilkårOppfylt: boolean | undefined): 'ja' | 'nei' | '' => {
+  if (erVilkårOppfylt === false) return 'ja';
+  if (erVilkårOppfylt === true) return 'nei';
   return '';
 };
 
 const buildInitialValues = (vilkårsavklaringVurderinger: VilkårsavklaringVurderingerDto): FormData => ({
   perioder: Object.fromEntries(
-    vilkårsavklaringVurderinger.perioder.map(({ periode, utfall, avklaringOgVurdering }) => [
+    vilkårsavklaringVurderinger.perioder.map(({ periode, avklaringOgVurdering }) => [
       periode.fom,
       {
         begrunnelse: avklaringOgVurdering?.vurdering?.begrunnelse ?? '',
-        skalOpphøre: tilJaEllerNei(utfall),
+        skalOpphøre: tilJaEllerNei(avklaringOgVurdering?.vurdering?.erVilkårOppfylt),
         fritekstVurderingBrev: avklaringOgVurdering?.vurdering?.fritekstVurderingBrev ?? '',
         harFritekstbrev: !!avklaringOgVurdering?.vurdering?.fritekstVurderingBrev,
         skalSendeVarsel:
@@ -168,7 +169,6 @@ interface Props {
   behandling: BehandlingDto;
   onAksjonspunktBekreftet: () => void;
   readOnly: boolean;
-  isPermanentlyReadOnly: boolean;
   lokalkontorForeslårVilkårAP?: AksjonspunktDto;
   lokalkontorBeslutterAP?: AksjonspunktDto;
 }
@@ -181,7 +181,6 @@ export const OpphørVilkårsvurdering = ({
   behandling,
   onAksjonspunktBekreftet,
   readOnly,
-  isPermanentlyReadOnly,
   lokalkontorBeslutterAP,
 }: Props) => {
   const { vilkårType, aksjonspunktKode, årsakSomKreverFritekstIBrev, begrunnelseMaxLength, tekster } = oppsett;
@@ -193,10 +192,20 @@ export const OpphørVilkårsvurdering = ({
     defaultValues: buildInitialValues(vilkårsavklaringVurderinger),
   });
   const [selectedId, setSelectedId] = useState(() => getDefaultSelectedPeriodId(periods));
-  const valgtAvklaring = vilkårsavklaringVurderinger.perioder.find(p => p.periode.fom === selectedId)
-    ?.avklaringOgVurdering?.avklaring;
+  const valgtVilkårsperiode = vilkårsavklaringVurderinger.perioder.find(p => p.periode.fom === selectedId);
+  const valgtAvklaringOgVurdering = valgtVilkårsperiode?.avklaringOgVurdering;
+  const valgtVurdering = valgtAvklaringOgVurdering?.vurdering;
+  const harVurdertUtfall =
+    valgtVilkårsperiode?.utfall === Utfall.OPPFYLT || valgtVilkårsperiode?.utfall === Utfall.IKKE_OPPFYLT;
+  const erAutomatiskVurdert = harVurdertUtfall && !valgtVurdering?.erManuellVurdering;
+  const valgtAvklaring = valgtAvklaringOgVurdering?.avklaring;
   const uttalelse = valgtAvklaring?.uttalelse;
   const selectedPeriod = periods.find(p => p.id === selectedId);
+  const isReadOnly = erVurderingReadOnly({
+    readOnly,
+    aksjonspunkt: vurderVilkårAP,
+    periodeErReadOnly: selectedPeriod?.vurderesIBehandlingen === false,
+  });
   const kreverFritekstIBrev =
     årsakSomKreverFritekstIBrev !== undefined && valgtAvklaring?.ikkeOppfyltÅrsak === årsakSomKreverFritekstIBrev;
   const erAvslag = valgtAvklaring?.avklaringtype === Avklaringtype.AVSLAG;
@@ -219,9 +228,21 @@ export const OpphørVilkårsvurdering = ({
   const isSolved = vurderVilkårAP?.status === AksjonspunktStatus.UTFØRT;
   const erLokalkontorForeslårAPÅpent =
     !readOnly && !!lokalkontorForeslårVilkårAP && aksjonspunktErÅpent(lokalkontorForeslårVilkårAP);
-  const defaultIsLocked = isSolved || erLokalkontorForeslårAPÅpent;
   const skalOpphøre = useWatch({ control: formHook.control, name: `perioder.${selectedId}.skalOpphøre` });
   const harFritekstbrev = useWatch({ control: formHook.control, name: `perioder.${selectedId}.harFritekstbrev` });
+  const spørsmålsbeskrivelse = erAvslag
+    ? 'Skal du endre perioden som skal avslås, gå tilbake til «Årsak og varsel» og endre datoene.'
+    : 'Skal du opphøre fra en annen dato, gå tilbake til «Årsak og varsel» og endre datoen.';
+  const radioAlternativer = (
+    <>
+      <Radio value="ja">
+        {erAvslag
+          ? `Ja, fra ${selectedPeriod?.label ?? ''}`
+          : `Ja, fra og med ${selectedPeriod?.periode?.fom ? formatDate(selectedPeriod.periode.fom) : ''}`}
+      </Radio>
+      <Radio value="nei">{tekster.nei}</Radio>
+    </>
+  );
 
   return (
     <VStack gap="space-20">
@@ -243,20 +264,24 @@ export const OpphørVilkårsvurdering = ({
         periodListLabel="Alle perioder"
         periodColumnHeader="Dato/periode"
         lovreferanse={tekster.lovreferanse}
-        defaultIsLocked={defaultIsLocked}
-        readOnly={readOnly}
-        isPermanentlyReadOnly={isPermanentlyReadOnly || selectedPeriod?.vurderesIBehandlingen === false}
+        defaultIsLocked={isSolved}
+        readOnly={isReadOnly}
         afterEditButton={
           <SendTilBeslutter
             kanSendeTilBeslutter={erLokalkontorForeslårAPÅpent}
             erSendtTilBeslutter={!!lokalkontorBeslutterAP}
+            visForhåndsvisning={!erAutomatiskVurdert}
             isSendingTilBeslutter={isSendingTilBeslutter}
             onSendTilBeslutter={() => void sendTilBeslutterMutation()}
             api={api}
             behandling={behandling}
           />
         }
-        lockedContent={isSolved ? <VurdertAv ident={vurderVilkårAP?.ansvarligSaksbehandler} /> : undefined}
+        lockedContent={
+          isSolved && valgtVurdering?.erManuellVurdering ? (
+            <VurdertAv ident={vurderVilkårAP?.ansvarligSaksbehandler} />
+          ) : undefined
+        }
         selectedPeriodDescription={
           erAvslag
             ? 'Dersom du skal avslå en annen periode, gå tilbake til “årsak og varsel” og endre datoene.'
@@ -279,79 +304,102 @@ export const OpphørVilkårsvurdering = ({
           >
             <VStack gap="space-24" maxWidth="70ch" width="100%">
               <OpphørUttalelse uttalelse={uttalelse} />
-              <RhfTextarea
-                control={formHook.control}
-                name={`perioder.${selectedId}.begrunnelse`}
-                label={<span>{tekster.begrunnelseLedetekst}</span>}
-                readOnly={isFormLocked || isPending}
-                validate={[required, minLength(3), maxLength(begrunnelseMaxLength)]}
-                resize
-                maxLength={begrunnelseMaxLength}
-              />
-              <RhfRadioGroup
-                control={formHook.control}
-                legend={tekster.spørsmål}
-                name={`perioder.${selectedId}.skalOpphøre`}
-                validate={[required]}
-                readOnly={isFormLocked || isPending}
-                onChange={value => {
-                  if (value === 'ja') {
-                    formHook.setValue(`perioder.${selectedId}.skalSendeVarsel`, '');
-                  }
-                }}
-              >
-                <Radio value="ja">
-                  {erAvslag
-                    ? `Ja, fra ${selectedPeriod?.label ?? ''}`
-                    : `Ja, fra og med ${selectedPeriod?.periode?.fom ? formatDate(selectedPeriod.periode.fom) : ''}`}
-                </Radio>
-                <Radio value="nei">{tekster.nei}</Radio>
-              </RhfRadioGroup>
-              {skalOpphøre === 'ja' && !kreverFritekstIBrev && (
-                <RhfCheckbox
-                  control={formHook.control}
-                  name={`perioder.${selectedId}.harFritekstbrev`}
-                  label="Legg til fritekstbeskrivelse i avslagsbrev"
-                  readOnly={isFormLocked || isPending}
-                />
-              )}
-              {skalOpphøre === 'ja' && (kreverFritekstIBrev || harFritekstbrev) && (
-                <RhfTextarea
-                  control={formHook.control}
-                  name={`perioder.${selectedId}.fritekstVurderingBrev`}
-                  label={erAvslag ? 'Fritekst avslagsbrev' : 'Fritekst opphørsbrev'}
-                  description={`Forklar hvorfor vilkåret er ${erAvslag ? 'avslått' : 'opphørt'}. Teksten vises i vedtaksbrevet.`}
-                  readOnly={isFormLocked || isPending}
-                  validate={[required, minLength(3), maxLength(fritekstVurderingBrevMaxLength)]}
-                  resize
-                  maxLength={fritekstVurderingBrevMaxLength}
-                />
-              )}
-              {skalOpphøre === 'nei' && harSendtVarsel === false && (
-                <RhfRadioGroup
-                  control={formHook.control}
-                  legend="Er brukeren kjent med at saken vurderes på nytt?"
-                  name={`perioder.${selectedId}.skalSendeVarsel`}
-                  validate={[required]}
-                  readOnly={isFormLocked}
-                >
-                  <Radio value="ja">Ja (det sendes vedtaksbrev)</Radio>
-                  <Radio value="nei">
-                    Nei (det sendes <b>ikke</b> vedtaksbrev)
-                  </Radio>
-                </RhfRadioGroup>
-              )}
-              {!isFormLocked && (
-                <HStack gap="space-16">
-                  <Button type="submit" size="small" loading={isPending}>
-                    Bekreft og fortsett
-                  </Button>
-                  {defaultIsLocked && (
-                    <Button type="button" size="small" variant="secondary" onClick={() => setIsFormLocked(true)}>
-                      Avbryt
-                    </Button>
+              {isFormLocked && (erAutomatiskVurdert || !valgtVurdering) ? (
+                harVurdertUtfall ? (
+                  <RadioGroup
+                    legend={tekster.spørsmål}
+                    description={spørsmålsbeskrivelse}
+                    value={valgtVilkårsperiode?.utfall === Utfall.OPPFYLT ? 'nei' : 'ja'}
+                    readOnly
+                    size="small"
+                  >
+                    {radioAlternativer}
+                  </RadioGroup>
+                ) : (
+                  <IkkeVurdert />
+                )
+              ) : (
+                <>
+                  <RhfTextarea
+                    control={formHook.control}
+                    name={`perioder.${selectedId}.begrunnelse`}
+                    label={<span>{tekster.begrunnelseLedetekst}</span>}
+                    readOnly={isFormLocked || isPending}
+                    validate={[required, minLength(3), maxLength(begrunnelseMaxLength)]}
+                    resize
+                    maxLength={begrunnelseMaxLength}
+                  />
+                  <RhfRadioGroup
+                    control={formHook.control}
+                    legend={tekster.spørsmål}
+                    name={`perioder.${selectedId}.skalOpphøre`}
+                    validate={[required]}
+                    readOnly={isFormLocked || isPending}
+                    description={spørsmålsbeskrivelse}
+                    onChange={value => {
+                      if (value === 'ja') {
+                        formHook.setValue(`perioder.${selectedId}.skalSendeVarsel`, '');
+                      }
+                    }}
+                  >
+                    {radioAlternativer}
+                  </RhfRadioGroup>
+                  {skalOpphøre === 'ja' && !kreverFritekstIBrev && (
+                    <RhfCheckbox
+                      control={formHook.control}
+                      name={`perioder.${selectedId}.harFritekstbrev`}
+                      label="Legg til fritekstbeskrivelse i avslagsbrev"
+                      readOnly={isFormLocked || isPending}
+                    />
                   )}
-                </HStack>
+                  {skalOpphøre === 'ja' && (kreverFritekstIBrev || harFritekstbrev) && (
+                    <RhfTextarea
+                      control={formHook.control}
+                      name={`perioder.${selectedId}.fritekstVurderingBrev`}
+                      label={erAvslag ? 'Fritekst avslagsbrev' : 'Fritekst opphørsbrev'}
+                      description={`Forklar hvorfor vilkåret er ${erAvslag ? 'avslått' : 'opphørt'}. Teksten vises i vedtaksbrevet.`}
+                      readOnly={isFormLocked || isPending}
+                      validate={[required, minLength(3), maxLength(fritekstVurderingBrevMaxLength)]}
+                      resize
+                      maxLength={fritekstVurderingBrevMaxLength}
+                    />
+                  )}
+                  {skalOpphøre === 'nei' && harSendtVarsel === false && (
+                    <RhfRadioGroup
+                      control={formHook.control}
+                      legend="Er brukeren kjent med at saken vurderes på nytt?"
+                      name={`perioder.${selectedId}.skalSendeVarsel`}
+                      validate={[required]}
+                      readOnly={isFormLocked || isPending}
+                    >
+                      <Radio value="ja">Ja (det sendes vedtaksbrev)</Radio>
+                      <Radio value="nei">
+                        Nei (det sendes <b>ikke</b> vedtaksbrev)
+                      </Radio>
+                    </RhfRadioGroup>
+                  )}
+                  {!isFormLocked && (
+                    <HStack gap="space-16">
+                      <Button type="submit" size="small" loading={isPending}>
+                        Bekreft og fortsett
+                      </Button>
+                      {isSolved && (
+                        <Button
+                          type="button"
+                          size="small"
+                          variant="secondary"
+                          disabled={isPending}
+                          onClick={() => {
+                            formHook.reset(buildInitialValues(vilkårsavklaringVurderinger));
+                            setIsFormLocked(true);
+                          }}
+                        >
+                          Avbryt
+                        </Button>
+                      )}
+                    </HStack>
+                  )}
+                </>
               )}
             </VStack>
           </RhfForm>
