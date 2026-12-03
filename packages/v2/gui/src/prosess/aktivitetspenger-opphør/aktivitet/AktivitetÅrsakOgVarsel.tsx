@@ -34,10 +34,20 @@ const kildeOptions = [
   { value: AktivitetsavklaringKildeType.ANNET, label: 'Andre' },
 ] satisfies { value: AktivitetsavklaringKildeType; label: string }[];
 
-const aktivitetOpphørsårsaker = [{ value: AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET, label: 'Annen årsak' }] satisfies {
-  value: AktivitetsvilkåretIkkeOppfyltÅrsak;
-  label: string;
-}[];
+const aktivitetOpphørsårsaker = [
+  {
+    value: AktivitetsvilkåretIkkeOppfyltÅrsak.FRAVÆR_FRA_PLANLAGT_AKTIVITET,
+    label: 'Fravær fra planlagt aktivitet',
+  },
+  {
+    value: AktivitetsvilkåretIkkeOppfyltÅrsak.AVSTÅR_FRA_TILBUD_OM_ARBEID_UTEN_RIMELIG_GRUNN,
+    label: 'Avstår fra tilbud om arbeid uten rimelig grunn',
+  },
+  {
+    value: AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET,
+    label: 'Annet',
+  },
+] satisfies { value: AktivitetsvilkåretIkkeOppfyltÅrsak; label: string }[];
 
 interface AktivitetPeriodForm extends OpphørVarselPeriodForm {
   avslagFom: string;
@@ -58,7 +68,7 @@ const erAktivitetsavklaringKilde = (verdi: string): verdi is Aktivitetsavklaring
   kildeOptions.some(kilde => kilde.value === verdi);
 
 const erAktivitetsvilkåretIkkeOppfyltÅrsak = (verdi: string): verdi is AktivitetsvilkåretIkkeOppfyltÅrsak =>
-  verdi === AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET;
+  aktivitetOpphørsårsaker.some(årsak => årsak.value === verdi);
 
 const tilOpphøreEllerAvslå = (avklaringtype?: Avklaringtype): string => {
   if (avklaringtype === Avklaringtype.OPPHØR) return 'opphøre';
