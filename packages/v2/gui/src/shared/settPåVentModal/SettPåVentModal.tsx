@@ -267,9 +267,9 @@ export const SettPåVentModal = ({
                               erTilbakekreving
                                 ? inkluderVentearsak(va, ventearsak)
                                 : venteArsakerSomKanVelges.includes(va.kode) &&
-                                  (!fagsakYtelseType ||
-                                    !va.ytelseTyper ||
-                                    va.ytelseTyper.includes(fagsakYtelseType)),
+                                  // Modalen brukes av både k9 og ung. k9 sender ikke fagsakYtelseType, og
+                                  // venteårsakene fra k9-sak og klage har ikke ytelseTyper. Da vises alle.
+                                  (!fagsakYtelseType || !va.ytelseTyper || va.ytelseTyper.includes(fagsakYtelseType)),
                             )
                             .sort((v1, v2) => v1.navn.localeCompare(v2.navn))
                             .map(va => (
