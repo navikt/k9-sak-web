@@ -10,6 +10,7 @@ import { resolveAxiosErrorView } from './resolveAxiosErrorView.js';
 import TimeoutError from '../legacycompat/TimeoutError.js';
 import { resolveTimeoutErrorView } from './resolveTimeoutErrorView.js';
 import { AppError } from '../AppError.js';
+import { UserFriendlyError } from '../UserFriendlyError.js';
 
 export type ErrorViewProps = Readonly<{
   error: Error;
@@ -51,6 +52,9 @@ const authAbortedViewProps = (error: AuthAbortedError): ErrorViewProps => {
 // Utleder tekst og handling for å hjelpe bruker handtere ulike feil som kan oppstå.
 // Returverdi passer inn i diverse gui komponenter for visning av feil.
 export const resolveErrorViewProps = (error: Error): ErrorViewProps => {
+  if (error instanceof UserFriendlyError) {
+    return error.toErrorViewProps();
+  }
   if (error instanceof ExtendedApiError) {
     return resolveApiErrorViewProps(error);
   }

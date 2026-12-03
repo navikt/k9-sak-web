@@ -17,7 +17,6 @@ import { AppError } from '@k9-sak-web/gui/app/errorhandling/AppError.js';
 
 const tilbakekrevingData = [
   { key: TilbakekrevingBehandlingApiKeys.AKSJONSPUNKTER },
-  { key: TilbakekrevingBehandlingApiKeys.FEILUTBETALING_FAKTA },
   { key: TilbakekrevingBehandlingApiKeys.PERIODER_FORELDELSE },
   { key: TilbakekrevingBehandlingApiKeys.BEREGNINGSRESULTAT },
 ];

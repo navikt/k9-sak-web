@@ -2,7 +2,7 @@ import {
   behandlingfakta_hentFeilutbetalingFakta,
   kodeverk_hentAlleFeilutbetalingÅrsaker,
 } from '@k9-sak-web/backend/ungtilbake/api/feilutbetaling.js';
-import type { FeilutbetalingFaktaApi } from './FeilutbetalingFaktaApi.js';
+import { medFeilutbetalingFaktaIkkeFunnetHåndtering, type FeilutbetalingFaktaApi } from './FeilutbetalingFaktaApi.js';
 import type {
   FeilutbetalingFaktaViewModel,
   FeilutbetalingÅrsakerPerYtelseViewModel,
@@ -13,10 +13,11 @@ export class UngTilbakeFeilutbetalingFaktaBackendClient implements Feilutbetalin
   readonly backend = backendNavn.ungtilbake;
 
   async hentFeilutbetalingFakta(behandlingUuid: string): Promise<FeilutbetalingFaktaViewModel> {
-    const response = await behandlingfakta_hentFeilutbetalingFakta({
-      query: { behandlingUuid },
-    });
-    return response.data;
+    return medFeilutbetalingFaktaIkkeFunnetHåndtering(
+      behandlingfakta_hentFeilutbetalingFakta({
+        query: { behandlingUuid },
+      }).then(response => response.data),
+    );
   }
 
   async hentFeilutbetalingÅrsaker(): Promise<FeilutbetalingÅrsakerPerYtelseViewModel[]> {

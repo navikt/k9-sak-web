@@ -2,7 +2,7 @@ import aksjonspunktCodesTilbakekreving from '@fpsak-frontend/kodeverk/src/aksjon
 import { FaktaPanelDef } from '@k9-sak-web/behandling-felles';
 import FeilutbetalingFaktaIndex from '@k9-sak-web/gui/fakta/feilutbetaling/FeilutbetalingFaktaIndex.js';
 import { faktaPanelCodes } from '@k9-sak-web/konstanter';
-import { Fagsak, FeilutbetalingFakta } from '@k9-sak-web/types';
+import { Behandling, Fagsak } from '@k9-sak-web/types';
 
 class FeilutbetalingFaktaPanelDef extends FaktaPanelDef {
   getUrlKode = () => faktaPanelCodes.FEILUTBETALING;
@@ -23,8 +23,10 @@ class FeilutbetalingFaktaPanelDef extends FaktaPanelDef {
     />
   );
 
-  getOverstyrVisningAvKomponent = ({ feilutbetalingFakta }: { feilutbetalingFakta: FeilutbetalingFakta }) =>
-    !!feilutbetalingFakta;
+  // Backend gir lenken bare når behandlingen har kommet til steget for fakta om feilutbetaling eller har data for det.
+  // Panelet vises da også om hentingen feiler, slik at feilmeldingen vises i panelet.
+  getOverstyrVisningAvKomponent = ({ behandling }: { behandling: Behandling }) =>
+    behandling.links.some(link => link.rel === 'feilutbetalingFakta');
 
   getData = ({ fagsak }: { fagsak: Fagsak }) => ({
     fagsakYtelseTypeKode: fagsak.sakstype,

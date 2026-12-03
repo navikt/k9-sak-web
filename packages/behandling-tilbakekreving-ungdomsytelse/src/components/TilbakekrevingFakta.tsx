@@ -37,7 +37,7 @@ const TilbakekrevingFakta = ({
   setBehandling,
   featureToggles,
 }: OwnProps) => {
-  const { aksjonspunkter, perioderForeldelse, beregningsresultat, feilutbetalingFakta } = data;
+  const { aksjonspunkter, perioderForeldelse, beregningsresultat } = data;
 
   const { startRequest: lagreAksjonspunkter, data: apBehandlingRes } =
     restApiTilbakekrevingHooks.useRestApiRunner<Behandling>(TilbakekrevingBehandlingApiKeys.SAVE_AKSJONSPUNKT);
@@ -48,7 +48,6 @@ const TilbakekrevingFakta = ({
     behandling,
     perioderForeldelse,
     beregningsresultat,
-    feilutbetalingFakta,
   };
 
   const [faktaPaneler, valgtPanel, sidemenyPaneler] = faktaHooks.useFaktaPaneler(
@@ -105,7 +104,8 @@ const TilbakekrevingFakta = ({
       <SideMenuWrapper paneler={sidemenyPaneler} onClick={velgFaktaPanelCallback}>
         {valgtPanel && isLoading && <LoadingPanel />}
         {valgtPanel && !isLoading && (
-          <ErrorBoundary>
+          // key nullstiller feil fra forrige faktapanel når saksbehandler bytter panel
+          <ErrorBoundary key={valgtPanel.getUrlKode()}>
             {valgtPanel.getPanelDef().getKomponent({
               ...faktaData,
               ...faktaDataUtenCaching,
