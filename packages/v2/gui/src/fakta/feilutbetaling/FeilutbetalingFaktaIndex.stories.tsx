@@ -5,6 +5,9 @@ import { Suspense } from 'react';
 import { expect, fn } from 'storybook/test';
 import type { FeilutbetalingFaktaApi } from './api/FeilutbetalingFaktaApi.js';
 import { FeilutbetalingFaktaApiContext } from './api/FeilutbetalingFaktaApiContext.js';
+import { FeilutbetalingFaktaApiErrorHandler } from './api/FeilutbetalingFaktaApiErrorHandler.js';
+import withErrorBoundary from '@k9-sak-web/gui/storybook/decorators/withErrorBoundary.js';
+import { makeFakeExtendedApiError } from '@k9-sak-web/gui/storybook/mocks/fakeExtendedApiError.js';
 import type {
   FeilutbetalingFaktaViewModel,
   FeilutbetalingÅrsakerPerYtelseViewModel,
@@ -86,14 +89,11 @@ const createFakeApi = (
   hentFeilutbetalingÅrsaker: async () => årsakerData,
 });
 
-const withFakeApi = (
-  faktaData: FeilutbetalingFaktaViewModel,
-  årsakerData: FeilutbetalingÅrsakerPerYtelseViewModel[],
-): Decorator => {
+const withApi = (api: FeilutbetalingFaktaApi): Decorator => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return Story => (
     <QueryClientProvider client={queryClient}>
-      <FeilutbetalingFaktaApiContext value={createFakeApi(faktaData, årsakerData)}>
+      <FeilutbetalingFaktaApiContext value={api}>
         <Suspense>
           <Story />
         </Suspense>
@@ -101,6 +101,11 @@ const withFakeApi = (
     </QueryClientProvider>
   );
 };
+
+const withFakeApi = (
+  faktaData: FeilutbetalingFaktaViewModel,
+  årsakerData: FeilutbetalingÅrsakerPerYtelseViewModel[],
+): Decorator => withApi(createFakeApi(faktaData, årsakerData));
 
 const meta = {
   title: 'gui/fakta/feilutbetaling/FeilutbetalingFaktaIndex',
@@ -148,5 +153,21 @@ export const UtenPerioder: Story = {
   decorators: [withK9Kodeverkoppslag(), withFakeApi(faktaUtenPerioder, årsaker)],
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('cell', { name: 'Ingen perioder med feilutbetaling' })).toBeInTheDocument();
+  },
+};
+
+export const FaktaIkkeFunnet: Story = {
+  decorators: [
+    withErrorBoundary(),
+    withK9Kodeverkoppslag(),
+    withApi(
+      new FeilutbetalingFaktaApiErrorHandler({
+        ...createFakeApi(fakta, årsaker),
+        hentFeilutbetalingFakta: () => Promise.reject(makeFakeExtendedApiError({ status: 404 })),
+      }),
+    ),
+  ],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Fakta om feilutbetaling ble ikke funnet.')).toBeInTheDocument();
   },
 };
