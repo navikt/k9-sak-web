@@ -6,8 +6,9 @@ import { LabelledContent } from '../../../shared/labelled-content/LabelledConten
 import type { BehovForBistandFormData } from './behovForBistandFormData.js';
 
 const avslagsårsakLabels: Record<string, string> = {
-  [BistandsvilkårIkkeOppfyltÅrsak.IKKE_14A_VEDTAK]: 'Søker har ikke behov for bistand fra Nav',
-  fritekst: 'Fritekst',
+  [BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID]: 'Søker er i arbeid, og har ikke behov for bistand fra Nav',
+  [BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_UTDANNING]: 'Søker er i utdanning, og har ikke behov for bistand fra Nav',
+  [BistandsvilkårIkkeOppfyltÅrsak.ANNET]: 'Fritekst',
 };
 
 interface Props {
@@ -32,9 +33,9 @@ export const BehovForBistandLesevisning = ({ begrunnelseLabel, vurdering }: Prop
         <BodyShort size="small">{avslagsårsakLabels[vurdering.avslagsårsak]}</BodyShort>
       </VStack>
     )}
-    {vurdering.behovForBistand === 'ikkeOppfylt' && vurdering.fritekst && (
-      <LabelledContent label="Fritekst avslagsbrev" indentContent content={vurdering.fritekst} />
-    )}
+    {vurdering.behovForBistand === 'ikkeOppfylt' &&
+      vurdering.avslagsårsak === BistandsvilkårIkkeOppfyltÅrsak.ANNET &&
+      vurdering.fritekst && <LabelledContent label="Fritekst avslagsbrev" indentContent content={vurdering.fritekst} />}
     {vurdering.behovForBistand === 'oppfylt' && (
       <VStack gap="space-8">
         <Label size="small" as="p">

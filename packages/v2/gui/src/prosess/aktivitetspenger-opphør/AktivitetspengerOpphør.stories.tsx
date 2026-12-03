@@ -624,14 +624,14 @@ export const AktivitetÅrsakOgVarselÅpentForVeileder: Story = lagÅrsakOgVarsel
   fakeAktivitetArgsBase,
   AksjonspunktStatus.OPPRETTET,
   fakeAktivitetVilkårsavklaringer,
-  ['Annen årsak', 'Bruker selv', 'Bruker har selv meldt fra.'],
+  ['Annet', 'Bruker selv', 'Bruker har selv meldt fra.'],
 );
 
 export const AktivitetÅrsakOgVarselLøstForVeileder: Story = lagÅrsakOgVarselLesevisning(
   fakeAktivitetArgsBase,
   AksjonspunktStatus.UTFØRT,
   fakeAktivitetVilkårsavklaringer,
-  ['Annen årsak', 'Bruker selv', 'Bruker har selv meldt fra.'],
+  ['Annet', 'Bruker selv', 'Bruker har selv meldt fra.'],
 );
 
 export const AndreLivsoppholdytelserÅrsakOgVarselÅpentForVeileder: Story = lagÅrsakOgVarselLesevisning(
