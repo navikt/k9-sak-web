@@ -61,8 +61,8 @@ const buildInitialValues = (vilkårsavklaringer: VilkårsavklaringerDto): AndreL
       return [
         periode.fom,
         {
-          avslagFom: avklaring?.periode.fom ?? periode.fom,
-          avslagTom: avklaring ? (avklaring.periode.tom ?? '') : (periode.tom ?? ''),
+          avslagFom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? avklaring.periode.fom : '',
+          avslagTom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? (avklaring.periode.tom ?? '') : '',
           begrunnelseForIkkeVarsle: avklaring?.begrunnelseIkkeVarsel ?? '',
           kilde: avklaring?.kilde ?? '',
           kildeFritekst: avklaring?.kildeFritekst ?? '',

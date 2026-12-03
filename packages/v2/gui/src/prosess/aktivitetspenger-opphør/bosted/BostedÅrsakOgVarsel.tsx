@@ -74,8 +74,8 @@ const buildInitialValues = (vilkårsavklaringer: VilkårsavklaringerDto): Bosted
     vilkårsavklaringer.perioder.map(({ periode, avklaring }) => [
       periode.fom,
       {
-        avslagFom: avklaring?.periode.fom ?? '',
-        avslagTom: avklaring?.periode.tom ?? '',
+        avslagFom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? avklaring.periode.fom : '',
+        avslagTom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? (avklaring.periode.tom ?? '') : '',
         begrunnelseForIkkeVarsle: avklaring?.begrunnelseIkkeVarsel ?? '',
         fritekstTilVarsel: avklaring?.fritekstTilVarsel ?? '',
         kilde: avklaring && erBostedsavklaringKilde(avklaring.kilde) ? avklaring.kilde : '',
