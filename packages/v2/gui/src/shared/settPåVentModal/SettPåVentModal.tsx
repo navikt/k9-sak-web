@@ -269,8 +269,7 @@ export const SettPåVentModal = ({
                                 : venteArsakerSomKanVelges.includes(va.kode) &&
                                   (!fagsakYtelseType ||
                                     !va.ytelseTyper ||
-                                    va.ytelseTyper.includes(fagsakYtelseType) ||
-                                    va.kode === originalVentearsak),
+                                    va.ytelseTyper.includes(fagsakYtelseType)),
                             )
                             .sort((v1, v2) => v1.navn.localeCompare(v2.navn))
                             .map(va => (
