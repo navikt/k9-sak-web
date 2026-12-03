@@ -8,6 +8,7 @@ description: 'Storybook stories and tests for v2 components: test value, story p
 ## Test value
 
 - Do not add tests that nearly copy the implementation. Tests should protect observable behaviour or error-prone logic, not restate how the code is written.
+- Do not add tests that merely read static option lists and compare their values and labels against an equivalent hardcoded list, such as checking that source options are `BRUKER`/"Bruker" and `ANNET`/"Andre". Test what selecting an option does instead: selecting "Andre" reveals a required free-text field, or the correct source and free text are submitted. Test available options when they depend on data or a concrete business rule, not when the test merely repeats a static list.
 - Avoid wiring tests that only assert a component choice and a list of forwarded props, such as calling `getKomponent` and comparing `element.type` and `element.props` to the JSX in a `FaktaPanelDef`. A test of mapping or branching must cover a concrete rule or regression risk, not merely reproduce the mapping or branch.
 - Removing a v1/v2 toggle does not by itself require a new test that v2 is rendered. Run the existing relevant tests and type-check instead.
 
@@ -24,11 +25,11 @@ description: 'Storybook stories and tests for v2 components: test value, story p
 
 All decorators are in `packages/v2/gui/src/storybook/decorators/`.
 
-| Need | Decorator |
-| --- | --- |
+| Need                   | Decorator                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Component fetches data | A reusable `withFake<Feature>Api(data)` that provides the API context and `<Suspense>`. See `withFakeOmBarnetApi.tsx` |
-| Kodeverk lookups | `withK9Kodeverkoppslag()` or `withUngKodeverkoppslag()` |
-| Feature toggles | `withFeatureToggles({ ... })` |
+| Kodeverk lookups       | `withK9Kodeverkoppslag()` or `withUngKodeverkoppslag()`                                                               |
+| Feature toggles        | `withFeatureToggles({ ... })`                                                                                         |
 
 `withQueryClientProvider()` is added globally. Never create a `QueryClient` or `QueryClientProvider` in a story.
 

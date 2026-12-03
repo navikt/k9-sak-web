@@ -5,7 +5,6 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import DokumenterSakIndex from './DokumenterSakIndex';
 import { withQueryClientProvider } from '../../storybook/decorators/withQueryClientProvider.js';
 import withK9Kodeverkoppslag from '../../storybook/decorators/withK9Kodeverkoppslag.js';
-import withFeatureToggles from '../../storybook/decorators/withFeatureToggles.js';
 import { DokumentfilterGruppe } from '@k9-sak-web/backend/k9sak/kodeverk/dokument/DokumentfilterGruppe.js';
 import { withFakeDokumenterApi } from './mock/withFakeDokumenterApi.js';
 
@@ -189,13 +188,10 @@ const lagFakeFane = () => {
   return { fane, nullstill };
 };
 
-const medModiaKode = withFeatureToggles({ MODIA_SOK_FNR_CODE: true });
-
 const faneSomFårKode = lagFakeFane();
 
 export const SeModiaÅpnerLenkeMedKode: Story = {
   args: { ...defaultArgs, documents: dokumenter, åpneModiaFane: () => faneSomFårKode.fane },
-  decorators: [medModiaKode],
   beforeEach: faneSomFårKode.nullstill,
   play: async ({ canvas }) => {
     const { fane } = faneSomFårKode;
@@ -216,10 +212,7 @@ const faneSomLukkes = lagFakeFane();
 
 export const SeModiaViserAdvarselNårLenkeFeiler: Story = {
   args: { ...defaultArgs, documents: dokumenter, åpneModiaFane: () => faneSomLukkes.fane },
-  decorators: [
-    medModiaKode,
-    withFakeDokumenterApi(undefined, () => Promise.reject(new Error('Feil fra modiacontextholder'))),
-  ],
+  decorators: [withFakeDokumenterApi(undefined, () => Promise.reject(new Error('Feil fra modiacontextholder')))],
   beforeEach: faneSomLukkes.nullstill,
   play: async ({ canvas }) => {
     const { fane } = faneSomLukkes;
@@ -238,30 +231,9 @@ export const SeModiaViserAdvarselNårLenkeFeiler: Story = {
 
 export const SeModiaViserAdvarselNårFanenBlokkeres: Story = {
   args: { ...defaultArgs, documents: dokumenter, åpneModiaFane: () => null },
-  decorators: [medModiaKode],
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Se Modia/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Modia kan vise feil person' });
-    await expect(within(dialog).getByRole('button', { name: /Gå til Modia/ })).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Avbryt' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-  },
-  render,
-};
-
-const åpneFaneNårToggleErAv = fn(() => null);
-
-// MODIA_SOK_FNR_CODE er av i prod. Da viser klikket advarselen med en gang, uten å hente kode eller åpne fane.
-export const SeModiaViserAdvarselNårToggleErAv: Story = {
-  args: { ...defaultArgs, documents: dokumenter, åpneModiaFane: åpneFaneNårToggleErAv },
-  beforeEach: () => {
-    åpneFaneNårToggleErAv.mockClear();
-  },
-  play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: /Se Modia/ }));
-    const dialog = await screen.findByRole('dialog', { name: 'Modia kan vise feil person' });
-    await expect(åpneFaneNårToggleErAv).not.toHaveBeenCalled();
-    await expect(within(dialog).queryByText(/Vi klarte ikke/)).not.toBeInTheDocument();
     await expect(within(dialog).getByRole('button', { name: /Gå til Modia/ })).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Avbryt' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
