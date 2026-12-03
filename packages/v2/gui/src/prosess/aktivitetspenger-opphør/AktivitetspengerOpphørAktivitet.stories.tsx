@@ -16,7 +16,7 @@ import type {
 } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VilkårsavklaringerDto.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { fakeAktivitetspengerApi } from '../../storybook/mocks/FakeAktivitetspengerApi.js';
+import { FakeAktivitetspengerApi, fakeAktivitetspengerApi } from '../../storybook/mocks/FakeAktivitetspengerApi.js';
 import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/AktivitetspengerApi.js';
 import { AktivitetspengerOpphør } from './AktivitetspengerOpphør.js';
 import {
@@ -177,10 +177,11 @@ export const AktivitetPreutfylt: Story = {
     ...fakeAktivitetArgsBase,
     behandling: { ...fakeAktivitetBehandling, uuid: 'fake-aktivitet-preutfylt-behandling' },
     api: Object.assign(Object.create(fakeAktivitetspengerApi), {
+      bekreftAksjonspunkt: fn(),
       hentVilkårsavklaringer: fn(async () => fakeAktivitetVilkårsavklaringer),
     }) as AktivitetspengerApi,
   },
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, step, args }) => {
     await step('Velg perioden fra avklaringen', async () => {
       await userEvent.click(await canvas.findByRole('row', { name: /29\.01\.2026/i }));
     });
@@ -201,6 +202,72 @@ export const AktivitetPreutfylt: Story = {
         canvas.getByRole('textbox', { name: /begrunnelse for hvorfor det ikke er behov for varsel/i }),
       ).toHaveValue('Bruker har selv meldt fra.');
     });
+
+    await step('Datoene er tomme når opphør endres til avslag', async () => {
+      await userEvent.click(canvas.getByRole('radio', { name: 'Avslå en innvilget periode' }));
+      await expect(canvas.getByRole('textbox', { name: 'Fra og med' })).toHaveValue('');
+      await expect(canvas.getByRole('textbox', { name: 'Til og med' })).toHaveValue('');
+    });
+
+    await step('Nye avslagsdatoer sendes i payload', async () => {
+      await userEvent.type(canvas.getByRole('textbox', { name: 'Fra og med' }), '02.03.2026');
+      await userEvent.type(canvas.getByRole('textbox', { name: 'Til og med' }), '30.06.2026');
+      await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
+
+      await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(args.behandling.uuid, args.behandling.versjon, [
+        expect.objectContaining({
+          avklaringer: [
+            expect.objectContaining({
+              periode: { fom: '2026-03-02', tom: '2026-06-30' },
+            }),
+          ],
+        }),
+      ]);
+    });
+  },
+};
+
+export const AktivitetAvslagPreutfylt: Story = {
+  args: {
+    ...fakeAktivitetArgsBase,
+    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_AKTIVITET, AksjonspunktStatus.UTFØRT)],
+    behandling: { ...fakeAktivitetBehandling, uuid: 'fake-aktivitet-avslag-preutfylt-behandling' },
+    api: Object.assign(new FakeAktivitetspengerApi(), {
+      bekreftAksjonspunkt: fn(),
+      hentVilkårsavklaringer: fn(async (): Promise<VilkårsavklaringerDto> => ({
+        vilkårType: vilkarType.AKTIVITETSVILKÅR,
+        perioder: fakeAktivitetVilkårsavklaringer.perioder.map(periode => ({
+          ...periode,
+          avklaring: {
+            ...periode.avklaring,
+            avklaringtype: Avklaringtype.AVSLAG,
+            periode: { fom: '2026-03-02', tom: '2026-06-30' },
+          },
+        })),
+      })),
+    }),
+  },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Rediger vurdering/i }));
+    await expect(canvas.getByRole('radio', { name: 'Avslå en innvilget periode' })).toBeChecked();
+    await expect(canvas.getByRole('textbox', { name: 'Fra og med' })).toHaveValue('02.03.2026');
+    await expect(canvas.getByRole('textbox', { name: 'Til og med' })).toHaveValue('30.06.2026');
+
+    await userEvent.click(canvas.getByRole('radio', { name: 'Opphøre fra en dato' }));
+    const opphørsdato = canvas.getByRole('textbox', { name: 'Opphøre fra og med' });
+    await userEvent.clear(opphørsdato);
+    await userEvent.type(opphørsdato, '15.04.2026');
+    await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
+
+    await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(args.behandling.uuid, args.behandling.versjon, [
+      expect.objectContaining({
+        avklaringer: [
+          expect.objectContaining({
+            periode: { fom: '2026-04-15', tom: undefined },
+          }),
+        ],
+      }),
+    ]);
   },
 };
 
