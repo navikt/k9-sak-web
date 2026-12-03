@@ -149,6 +149,18 @@ describe('<SettPaVentModal>', () => {
     );
 
     expect(screen.getByRole('option', { name: medlemskapÅrsak })).toBeInTheDocument();
+
+    rerender(
+      <KodeverkProvider behandlingType={undefined} kodeverk={kodeverk} klageKodeverk={{}} tilbakeKodeverk={{}}>
+        <SettPåVentModal
+          {...modalProps}
+          fagsakYtelseType="UNG"
+          ventearsak="VENT_OPPL_MEDLEMSKAP_UTLAND"
+        />
+      </KodeverkProvider>,
+    );
+
+    expect(screen.getByRole('option', { name: medlemskapÅrsak })).toBeInTheDocument();
   });
 
   it('skal ikke vise frist-input når behandling automatisk er satt på vent uten frist', () => {
