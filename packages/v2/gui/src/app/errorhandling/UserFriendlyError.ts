@@ -4,6 +4,8 @@ import type { ErrorViewProps } from './ui/resolveErrorViewProps.js';
 
 /**
  * Brukes for å kaste feil som spesifikt beskriver hva standardkomponentene for feilvisning skal vise når feilen blir fanget.
+ *
+ * <b>NB: Inkluder alltid evt original feil i cause parameter</b>, for å på korrekt teknisk info til feilsøking.
  */
 export class UserFriendlyError extends Error {
   #title: string;
