@@ -6,12 +6,14 @@ import FormStateTilTest from '../dataTilTest/FormStateTilTest';
 import './axe-setup';
 
 describe('<AleneOmOmsorgen>', () => {
-  test('AleneOmOmsorgen viser åpen aksjonspunkt som forventet', () => {
+  test.each([false, true])('viser åpent aksjonspunkt og FOM (redigering: %s)', async kanRedigereFraDato => {
+    const user = userEvent.setup();
     const props = {
       behandlingsID: '123',
       aksjonspunktLost: false,
       lesemodus: false,
-      fraDatoFraVilkar: '22.22.02',
+      fraDatoFraVilkar: '2026-10-27',
+      fraDatoFraSoknad: '2026-11-21',
       vedtakFattetVilkarOppfylt: false,
       informasjonOmVilkar: {
         begrunnelse: 'begrunnelse',
@@ -26,12 +28,13 @@ describe('<AleneOmOmsorgen>', () => {
         fraDato: '',
         tilDato: '22.12.2020',
       },
-      erBehandlingstypeRevurdering: false,
+      erBehandlingstypeRevurdering: true,
+      kanRedigereFraDato,
       losAksjonspunkt: () => {
         console.log('losAksjonspunkt alene om omsorgen');
       },
       formState: FormStateTilTest,
-    } as AleneOmOmsorgenProps;
+    } satisfies AleneOmOmsorgenProps;
 
     render(<AleneOmOmsorgen {...props} />);
 
@@ -52,6 +55,11 @@ describe('<AleneOmOmsorgen>', () => {
 
     const hentetVilkarOppfyltText = screen.getByText(vilkarOppfyltText);
     expect(hentetVilkarOppfyltText).toBeInTheDocument();
+    expect(screen.getByText('21.11.2026')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'Ja' }));
+    expect(screen.getByLabelText('Fra')).toHaveValue('27.10.2026');
+    expect(screen.getByLabelText('Fra')).toHaveProperty('disabled', !kanRedigereFraDato);
   });
 
   test('AleneOmOmsorgen viser åpen aksjonspunkt med informasjon fra tidigare lost vilkar (kommer tillbake etter totrinnskontroll)', () => {
