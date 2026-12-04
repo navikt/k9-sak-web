@@ -327,9 +327,9 @@ export const AndreLivsoppholdytelserVilkårsvurderingByttTilNeiFjernerFritekst: 
       await userEvent.type(canvas.getByRole('textbox', { name: 'Fritekst opphørsbrev' }), 'Tidligere fritekst.');
     });
 
-    await step('Bytt til nei og skjul fritekstfeltet', async () => {
+    await step('Bytt til nei og behold friteksten når vedtaksbrev skal sendes', async () => {
       await userEvent.click(canvas.getByRole('radio', { name: 'Nei' }));
-      await expect(canvas.queryByRole('textbox', { name: 'Fritekst opphørsbrev' })).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('textbox', { name: 'Fritekst' })).not.toBeInTheDocument();
       const brukerInformertGroup = canvas.getByRole('radiogroup', {
         name: 'Er brukeren kjent med at saken vurderes på nytt?',
       });
@@ -338,9 +338,10 @@ export const AndreLivsoppholdytelserVilkårsvurderingByttTilNeiFjernerFritekst: 
         within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
       ).not.toBeChecked();
       await userEvent.click(within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }));
+      await expect(canvas.getByRole('textbox', { name: 'Fritekst' })).toHaveValue('Tidligere fritekst.');
     });
 
-    await step('Bekreft vurderingen uten fritekst i payloaden', async () => {
+    await step('Bekreft vurderingen med fritekst i payloaden', async () => {
       await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
       await waitFor(async () => {
         await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(
@@ -351,7 +352,7 @@ export const AndreLivsoppholdytelserVilkårsvurderingByttTilNeiFjernerFritekst: 
               vurdertePerioder: [
                 expect.objectContaining({
                   erVilkårOppfylt: true,
-                  fritekstVurderingBrev: undefined,
+                  fritekstVurderingBrev: 'Tidligere fritekst.',
                 }),
               ],
             }),

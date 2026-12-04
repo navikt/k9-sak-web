@@ -502,7 +502,7 @@ export const AktivitetVilkårsvurderingIkkeOpphør: Story = {
         'Bruker er fortsatt i aktivitet.',
       );
       await userEvent.click(canvas.getByRole('radio', { name: 'Nei' }));
-      await expect(canvas.queryByLabelText('Legg til fritekstbeskrivelse i avslagsbrev')).not.toBeInTheDocument();
+      await expect(canvas.queryByLabelText('Legg til fritekstbeskrivelse i brevet')).not.toBeInTheDocument();
       const brukerInformertGroup = canvas.getByRole('radiogroup', {
         name: 'Er brukeren kjent med at saken vurderes på nytt?',
       });
@@ -511,6 +511,7 @@ export const AktivitetVilkårsvurderingIkkeOpphør: Story = {
         within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
       ).not.toBeChecked();
       await userEvent.click(within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }));
+      await expect(canvas.getByLabelText('Legg til fritekstbeskrivelse i brevet')).toBeInTheDocument();
       await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
     });
 
@@ -659,12 +660,17 @@ export const AktivitetVilkårsvurderingForhåndsutfyltSendeVarselJa: Story = {
       const group = finnBrukerInformertGroup(canvas);
       await expect(within(group).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' })).toBeChecked();
       await expect(within(group).getByRole('radio', { name: 'Nei (det sendes ikke vedtaksbrev)' })).not.toBeChecked();
+      await expect(canvas.getByRole('textbox', { name: 'Fritekst' })).toHaveValue(
+        'Du har ikke deltatt i aktivitetene du har avtalt med Nav.',
+      );
     });
 
     await step('Valg av «Nei» sender skalSendeVarsel=false', async () => {
       await userEvent.click(
         within(finnBrukerInformertGroup(canvas)).getByRole('radio', { name: 'Nei (det sendes ikke vedtaksbrev)' }),
       );
+      await expect(canvas.queryByRole('textbox', { name: 'Fritekst' })).not.toBeInTheDocument();
+      await expect(canvas.queryByLabelText('Legg til fritekstbeskrivelse i brevet')).not.toBeInTheDocument();
       await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
       await waitFor(() =>
         expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(
@@ -672,7 +678,13 @@ export const AktivitetVilkårsvurderingForhåndsutfyltSendeVarselJa: Story = {
           fakeAktivitetBehandling.versjon,
           [
             expect.objectContaining({
-              vurdertePerioder: [expect.objectContaining({ erVilkårOppfylt: true, skalSendeVarsel: false })],
+              vurdertePerioder: [
+                expect.objectContaining({
+                  erVilkårOppfylt: true,
+                  skalSendeVarsel: false,
+                  fritekstVurderingBrev: undefined,
+                }),
+              ],
             }),
           ],
         ),
@@ -695,11 +707,15 @@ export const AktivitetVilkårsvurderingForhåndsutfyltSendeVarselNei: Story = {
       const group = finnBrukerInformertGroup(canvas);
       await expect(within(group).getByRole('radio', { name: 'Nei (det sendes ikke vedtaksbrev)' })).toBeChecked();
       await expect(within(group).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' })).not.toBeChecked();
+      await expect(canvas.queryByRole('textbox', { name: 'Fritekst' })).not.toBeInTheDocument();
     });
 
     await step('Valg av «Ja» sender skalSendeVarsel=true', async () => {
       await userEvent.click(
         within(finnBrukerInformertGroup(canvas)).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
+      );
+      await expect(canvas.getByRole('textbox', { name: 'Fritekst' })).toHaveValue(
+        'Du har ikke deltatt i aktivitetene du har avtalt med Nav.',
       );
       await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
       await waitFor(() =>
@@ -708,7 +724,13 @@ export const AktivitetVilkårsvurderingForhåndsutfyltSendeVarselNei: Story = {
           fakeAktivitetBehandling.versjon,
           [
             expect.objectContaining({
-              vurdertePerioder: [expect.objectContaining({ erVilkårOppfylt: true, skalSendeVarsel: true })],
+              vurdertePerioder: [
+                expect.objectContaining({
+                  erVilkårOppfylt: true,
+                  skalSendeVarsel: true,
+                  fritekstVurderingBrev: 'Du har ikke deltatt i aktivitetene du har avtalt med Nav.',
+                }),
+              ],
             }),
           ],
         ),
