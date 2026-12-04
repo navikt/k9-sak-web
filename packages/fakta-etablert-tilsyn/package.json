@@ -7,9 +7,9 @@
   "license": "MIT",
   "private": true,
   "dependencies": {
-    "@navikt/aksel-icons": "8.23.2",
+    "@navikt/aksel-icons": "8.24.0",
     "@navikt/ds-icons": "3.4.3",
-    "@navikt/ds-react": "8.23.2",
+    "@navikt/ds-react": "8.24.0",
     "@navikt/ft-plattform-komponenter": "14.0.4",
     "@navikt/ft-utils": "8.0.4",
     "classnames": "2.5.1",
