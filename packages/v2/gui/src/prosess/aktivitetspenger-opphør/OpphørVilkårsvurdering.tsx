@@ -73,7 +73,7 @@ interface FormData {
       skalOpphøre: 'ja' | 'nei' | '';
       fritekstVurderingBrev: string;
       harFritekstbrev: boolean;
-      skalSendeVarsel: 'ja' | 'nei' | '';
+      skalSendeVedtaksbrevUtenOpphør: 'ja' | 'nei' | '';
     }
   >;
 }
@@ -93,7 +93,7 @@ const buildInitialValues = (vilkårsavklaringVurderinger: VilkårsavklaringVurde
         skalOpphøre: tilJaEllerNei(avklaringOgVurdering?.vurdering?.erVilkårOppfylt),
         fritekstVurderingBrev: avklaringOgVurdering?.vurdering?.fritekstVurderingBrev ?? '',
         harFritekstbrev: !!avklaringOgVurdering?.vurdering?.fritekstVurderingBrev,
-        skalSendeVarsel:
+        skalSendeVedtaksbrevUtenOpphør:
           avklaringOgVurdering?.vurdering?.skalSendeVarsel === true
             ? 'ja'
             : avklaringOgVurdering?.vurdering?.skalSendeVarsel === false
@@ -125,6 +125,7 @@ interface SubmitArgs {
   selectedId: string;
   periods: VilkårSplittPanelPeriod[];
   kreverFritekstIBrev: boolean;
+  skalViseBrevfelt: boolean;
   aksjonspunktKode: OpphørAksjonspunktKode;
 }
 
@@ -133,6 +134,7 @@ const buildPayload = ({
   selectedId,
   periods,
   kreverFritekstIBrev,
+  skalViseBrevfelt,
   aksjonspunktKode,
 }: SubmitArgs): VurderingEtterAvklaring => {
   const selectedFormPeriod = formData.perioder[selectedId];
@@ -153,10 +155,10 @@ const buildPayload = ({
           tom: valgtPeriode?.periode?.tom,
         },
         fritekstVurderingBrev:
-          !erVilkårOppfylt && (kreverFritekstIBrev || selectedFormPeriod.harFritekstbrev)
+          skalViseBrevfelt && (kreverFritekstIBrev || selectedFormPeriod.harFritekstbrev)
             ? selectedFormPeriod.fritekstVurderingBrev
             : undefined,
-        skalSendeVarsel: selectedFormPeriod.skalSendeVarsel !== 'nei',
+        skalSendeVarsel: selectedFormPeriod.skalSendeVedtaksbrevUtenOpphør !== 'nei',
       },
     ],
   };
@@ -230,6 +232,12 @@ export const OpphørVilkårsvurdering = ({
     !readOnly && !!lokalkontorForeslårVilkårAP && aksjonspunktErÅpent(lokalkontorForeslårVilkårAP);
   const skalOpphøre = useWatch({ control: formHook.control, name: `perioder.${selectedId}.skalOpphøre` });
   const harFritekstbrev = useWatch({ control: formHook.control, name: `perioder.${selectedId}.harFritekstbrev` });
+  const skalSendeVedtaksbrevUtenOpphør = useWatch({
+    control: formHook.control,
+    name: `perioder.${selectedId}.skalSendeVedtaksbrevUtenOpphør`,
+  });
+  const erBrevAvklartUtenOpphør = skalOpphøre === 'nei' && skalSendeVedtaksbrevUtenOpphør === 'ja';
+  const skalViseBrevfelt = skalOpphøre === 'ja' || erBrevAvklartUtenOpphør;
   const spørsmålsbeskrivelse = erAvslag
     ? 'Skal du endre perioden som skal avslås, gå tilbake til «Årsak og varsel» og endre datoene.'
     : 'Skal du opphøre fra en annen dato, gå tilbake til «Årsak og varsel» og endre datoen.';
@@ -297,6 +305,7 @@ export const OpphørVilkårsvurdering = ({
                 selectedId,
                 periods,
                 kreverFritekstIBrev,
+                skalViseBrevfelt,
                 aksjonspunktKode,
               });
               setIsFormLocked(true);
@@ -338,37 +347,17 @@ export const OpphørVilkårsvurdering = ({
                     description={spørsmålsbeskrivelse}
                     onChange={value => {
                       if (value === 'ja') {
-                        formHook.setValue(`perioder.${selectedId}.skalSendeVarsel`, '');
+                        formHook.setValue(`perioder.${selectedId}.skalSendeVedtaksbrevUtenOpphør`, '');
                       }
                     }}
                   >
                     {radioAlternativer}
                   </RhfRadioGroup>
-                  {skalOpphøre === 'ja' && !kreverFritekstIBrev && (
-                    <RhfCheckbox
-                      control={formHook.control}
-                      name={`perioder.${selectedId}.harFritekstbrev`}
-                      label="Legg til fritekstbeskrivelse i avslagsbrev"
-                      readOnly={isFormLocked || isPending}
-                    />
-                  )}
-                  {skalOpphøre === 'ja' && (kreverFritekstIBrev || harFritekstbrev) && (
-                    <RhfTextarea
-                      control={formHook.control}
-                      name={`perioder.${selectedId}.fritekstVurderingBrev`}
-                      label={erAvslag ? 'Fritekst avslagsbrev' : 'Fritekst opphørsbrev'}
-                      description={`Forklar hvorfor vilkåret er ${erAvslag ? 'avslått' : 'opphørt'}. Teksten vises i vedtaksbrevet.`}
-                      readOnly={isFormLocked || isPending}
-                      validate={[required, minLength(3), maxLength(fritekstVurderingBrevMaxLength)]}
-                      resize
-                      maxLength={fritekstVurderingBrevMaxLength}
-                    />
-                  )}
                   {skalOpphøre === 'nei' && harSendtVarsel === false && (
                     <RhfRadioGroup
                       control={formHook.control}
                       legend="Er brukeren kjent med at saken vurderes på nytt?"
-                      name={`perioder.${selectedId}.skalSendeVarsel`}
+                      name={`perioder.${selectedId}.skalSendeVedtaksbrevUtenOpphør`}
                       validate={[required]}
                       readOnly={isFormLocked || isPending}
                     >
@@ -377,6 +366,36 @@ export const OpphørVilkårsvurdering = ({
                         Nei (det sendes <b>ikke</b> vedtaksbrev)
                       </Radio>
                     </RhfRadioGroup>
+                  )}
+                  {skalViseBrevfelt && !kreverFritekstIBrev && (
+                    <RhfCheckbox
+                      control={formHook.control}
+                      name={`perioder.${selectedId}.harFritekstbrev`}
+                      label={
+                        skalOpphøre === 'nei'
+                          ? 'Legg til fritekstbeskrivelse i brevet'
+                          : 'Legg til fritekstbeskrivelse i avslagsbrev'
+                      }
+                      readOnly={isFormLocked || isPending}
+                    />
+                  )}
+                  {skalViseBrevfelt && (kreverFritekstIBrev || harFritekstbrev) && (
+                    <RhfTextarea
+                      control={formHook.control}
+                      name={`perioder.${selectedId}.fritekstVurderingBrev`}
+                      label={
+                        skalOpphøre === 'nei' ? 'Fritekst' : erAvslag ? 'Fritekst avslagsbrev' : 'Fritekst opphørsbrev'
+                      }
+                      description={
+                        skalOpphøre === 'nei'
+                          ? 'Forklar hvorfor det ikke ble en endring. Teksten vises i vedtaksbrevet.'
+                          : `Forklar hvorfor vilkåret er ${erAvslag ? 'avslått' : 'opphørt'}. Teksten vises i vedtaksbrevet.`
+                      }
+                      readOnly={isFormLocked || isPending}
+                      validate={[required, minLength(3), maxLength(fritekstVurderingBrevMaxLength)]}
+                      resize
+                      maxLength={fritekstVurderingBrevMaxLength}
+                    />
                   )}
                   {!isFormLocked && (
                     <HStack gap="space-16">
