@@ -164,6 +164,10 @@ export const FaktaIkkeFunnet: Story = {
     ),
   ],
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Fakta om feilutbetaling ble ikke funnet.')).toBeInTheDocument();
+    await expect(
+      await canvas.findByText(
+        'Fakta om feilutbetaling ble ikke funnet. Kan skyldes feil ved henting av kravgrunnlag fra økonomi.',
+      ),
+    ).toBeInTheDocument();
   },
 };

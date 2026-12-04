@@ -26,7 +26,7 @@ export class FeilutbetalingFaktaApiErrorHandler implements FeilutbetalingFaktaAp
       if (e instanceof ExtendedApiError && e.isNotFound) {
         throw new UserFriendlyError(
           'Ikke funnet',
-          'Fakta om feilutbetaling ble ikke funnet.',
+          'Fakta om feilutbetaling ble ikke funnet. Kan skyldes feil ved henting av kravgrunnlag fra økonomi.',
           {
             info: 'Hvis problemet vedvarer: Meld feil i Porten',
           },
