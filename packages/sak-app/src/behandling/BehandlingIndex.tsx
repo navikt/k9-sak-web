@@ -331,7 +331,12 @@ const BehandlingIndex = ({
     );
   };
 
-  return <AvregningFormProvider behandlingId={behandling.id}>{renderContent()}</AvregningFormProvider>;
+  return (
+    <AvregningFormProvider behandlingId={behandling.id}>
+      {/* key sørger for at ErrorBoundary nullstilles når saksbehandler bytter behandling */}
+      <React.Fragment key={behandling.id}>{renderContent()}</React.Fragment>
+    </AvregningFormProvider>
+  );
 };
 
 export default BehandlingIndex;

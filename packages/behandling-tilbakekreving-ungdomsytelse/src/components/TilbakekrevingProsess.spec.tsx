@@ -80,37 +80,6 @@ describe('<TilbakekrevingProsess>', () => {
     },
   };
 
-  const feilutbetalingFakta = {
-    behandlingFakta: {
-      aktuellFeilUtbetaltBeløp: 122,
-      datoForRevurderingsvedtak: '2020-01-01',
-      totalPeriodeFom: '2020-01-01',
-      totalPeriodeTom: '2020-02-01',
-      perioder: [
-        {
-          fom: '2020-01-01',
-          tom: '2020-02-01',
-          belop: 1212,
-        },
-      ],
-      behandlingsresultat: {
-        type: {
-          kode: 'TEST',
-          kodeverk: 'BEHANDLINGSRESULTAT',
-        },
-        konsekvenserForYtelsen: [],
-      },
-      behandlingÅrsaker: [
-        {
-          behandlingArsakType: {
-            kode: '',
-            kodeverk: '',
-          },
-        },
-      ],
-    },
-  };
-
   afterEach(() => {
     requestTilbakekrevingApi.clearAllMockData();
   });
@@ -126,7 +95,6 @@ describe('<TilbakekrevingProsess>', () => {
           aksjonspunkter,
           perioderForeldelse,
           beregningsresultat,
-          feilutbetalingFakta,
         }}
         fagsak={fagsak}
         fagsakPerson={fagsakPerson}
@@ -161,7 +129,6 @@ describe('<TilbakekrevingProsess>', () => {
           aksjonspunkter,
           perioderForeldelse,
           beregningsresultat,
-          feilutbetalingFakta,
         }}
         fagsak={fagsak}
         fagsakPerson={fagsakPerson}
