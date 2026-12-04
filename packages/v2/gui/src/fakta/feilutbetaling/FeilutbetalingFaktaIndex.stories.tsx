@@ -1,7 +1,8 @@
 import withK9Kodeverkoppslag from '@k9-sak-web/gui/storybook/decorators/withK9Kodeverkoppslag.js';
+import withUngKodeverkoppslag from '@k9-sak-web/gui/storybook/decorators/withUngKodeverkoppslag.js';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { Suspense } from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { FeilutbetalingFaktaApi } from './api/FeilutbetalingFaktaApi.js';
 import { FeilutbetalingFaktaApiContext } from './api/FeilutbetalingFaktaApiContext.js';
 import { FeilutbetalingFaktaApiErrorHandler } from './api/FeilutbetalingFaktaApiErrorHandler.js';
@@ -79,11 +80,61 @@ const årsaker: FeilutbetalingÅrsakerPerYtelseViewModel[] = [
   },
 ];
 
+const periodeMedÅrsak = (fom: string, tom: string, hendelseType: string, hendelseUndertype?: string) => ({
+  fom,
+  tom,
+  belop: 5000,
+  feilutbetalingÅrsakDto: { hendelseType, hendelseUndertype },
+});
+
+const faktaMedUkjenteKoder: FeilutbetalingFaktaViewModel = {
+  behandlingFakta: {
+    ...behandlingFakta,
+    perioder: [periodeMedÅrsak('2024-01-01', '2024-01-31', 'UKJENT_HENDELSE', 'UKJENT_UNDERAARSAK')],
+    tilbakekrevingValg: { videreBehandling: 'UKJENT_VIDERE_BEHANDLING' },
+  },
+};
+
+const årsakerMedUkjenteKoder: FeilutbetalingÅrsakerPerYtelseViewModel[] = [
+  {
+    ytelseType: 'PSB',
+    hendelseTyper: [{ hendelseType: 'UKJENT_HENDELSE', hendelseUndertyper: ['UKJENT_UNDERAARSAK'] }],
+  },
+];
+
+const faktaMedUtilgjengeligeÅrsaker: FeilutbetalingFaktaViewModel = {
+  behandlingFakta: {
+    ...faktaMedÅrsaker.behandlingFakta,
+    perioder: [
+      periodeMedÅrsak('2024-01-01', '2024-01-31', 'MEDLEMSKAP', 'ANNET_FRITEKST'),
+      periodeMedÅrsak('2024-02-01', '2024-02-29', 'PSB_ANNET_TYPE', 'GAMMEL_UNDERÅRSAK'),
+    ],
+  },
+};
+
+const faktaMedMedlemskap: FeilutbetalingFaktaViewModel = {
+  behandlingFakta: {
+    ...faktaMedÅrsaker.behandlingFakta,
+    perioder: [periodeMedÅrsak('2024-01-01', '2024-01-31', 'MEDLEMSKAP', 'ANNET_FRITEKST')],
+  },
+};
+
+const årsakerMedHendelseUtenUndertyper: FeilutbetalingÅrsakerPerYtelseViewModel[] = [
+  {
+    ytelseType: 'PSB',
+    hendelseTyper: [
+      { hendelseType: 'MEDLEMSKAP', hendelseUndertyper: ['ANNET_FRITEKST'] },
+      { hendelseType: 'PSB_ANNET_TYPE', hendelseUndertyper: [] },
+    ],
+  },
+];
+
 const createFakeApi = (
   faktaData: FeilutbetalingFaktaViewModel,
   årsakerData: FeilutbetalingÅrsakerPerYtelseViewModel[],
+  backend: FeilutbetalingFaktaApi['backend'] = backendNavn.k9tilbake,
 ): FeilutbetalingFaktaApi => ({
-  backend: backendNavn.k9tilbake,
+  backend,
   hentFeilutbetalingFakta: async () => faktaData,
   hentFeilutbetalingÅrsaker: async () => årsakerData,
 });
@@ -102,6 +153,15 @@ const withFakeApi = (
   faktaData: FeilutbetalingFaktaViewModel,
   årsakerData: FeilutbetalingÅrsakerPerYtelseViewModel[],
 ): Decorator => withApi(createFakeApi(faktaData, årsakerData));
+
+const bekreftMedNyBegrunnelse = async (canvas: ReturnType<typeof within>) => {
+  const begrunnelse = await canvas.findByRole('textbox', { name: 'Forklar årsaken(e) til feilutbetalingen' });
+  await userEvent.clear(begrunnelse);
+  await userEvent.type(begrunnelse, 'Oppdatert begrunnelse');
+  const bekreftKnapp = canvas.getByRole('button', { name: /Bekreft og fortsett/ });
+  await userEvent.click(bekreftKnapp);
+  return bekreftKnapp;
+};
 
 const meta = {
   title: 'gui/fakta/feilutbetaling/FeilutbetalingFaktaIndex',
@@ -128,6 +188,15 @@ export const Default: Story = {
   },
 };
 
+export const UngTilbake: Story = {
+  decorators: [withUngKodeverkoppslag(), withApi(createFakeApi(faktaMedÅrsaker, årsaker, backendNavn.ungtilbake))],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Feilutbetaling med tilbakekreving')).toBeInTheDocument();
+    await expect(await canvas.findAllByRole('option', { name: 'Annet' })).toHaveLength(2);
+    await expect(await canvas.findAllByRole('option', { name: 'Annet - fritekst' })).toHaveLength(2);
+  },
+};
+
 export const ReadOnly: Story = {
   args: {
     readOnly: true,
@@ -141,8 +210,77 @@ export const ReadOnly: Story = {
   },
 };
 
-export const MedEksisterendeÅrsaker: Story = {
+export const Bekreft: Story = {
+  args: {
+    // Lagringen fullføres aldri, slik at vi kan sjekke at knappen er deaktivert mens den pågår
+    submitCallback: fn(() => new Promise<void>(() => {})),
+  },
   decorators: [withK9Kodeverkoppslag(), withFakeApi(faktaMedÅrsaker, årsaker)],
+  play: async ({ canvas, args }) => {
+    const bekreftKnapp = await bekreftMedNyBegrunnelse(canvas);
+    const årsak = { hendelseType: 'PSB_ANNET_TYPE', hendelseUndertype: 'ANNET_FRITEKST' };
+    await waitFor(() =>
+      expect(args.submitCallback).toHaveBeenCalledWith([
+        {
+          kode: '7003',
+          begrunnelse: 'Oppdatert begrunnelse',
+          feilutbetalingFakta: [
+            { fom: '2024-01-01', tom: '2024-01-31', årsak },
+            { fom: '2024-02-01', tom: '2024-02-29', årsak },
+          ],
+        },
+      ]),
+    );
+    await expect(bekreftKnapp).toBeDisabled();
+    await userEvent.click(bekreftKnapp);
+    await expect(args.submitCallback).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const BytterTilHendelseUtenUnderårsaker: Story = {
+  decorators: [withK9Kodeverkoppslag(), withFakeApi(faktaMedMedlemskap, årsakerMedHendelseUtenUndertyper)],
+  play: async ({ canvas, args }) => {
+    await userEvent.selectOptions(
+      await canvas.findByRole('combobox', { name: 'Hendelse for perioden 01.01.2024 - 31.01.2024' }),
+      'PSB_ANNET_TYPE',
+    );
+    await expect(canvas.queryByRole('combobox', { name: /Underårsak for perioden/ })).not.toBeInTheDocument();
+    await bekreftMedNyBegrunnelse(canvas);
+    await waitFor(() =>
+      expect(args.submitCallback).toHaveBeenCalledWith([
+        {
+          kode: '7003',
+          begrunnelse: 'Oppdatert begrunnelse',
+          feilutbetalingFakta: [
+            {
+              fom: '2024-01-01',
+              tom: '2024-01-31',
+              årsak: { hendelseType: 'PSB_ANNET_TYPE', hendelseUndertype: undefined },
+            },
+          ],
+        },
+      ]),
+    );
+  },
+};
+
+export const UtilgjengeligeÅrsaker: Story = {
+  decorators: [withK9Kodeverkoppslag(), withFakeApi(faktaMedUtilgjengeligeÅrsaker, årsaker)],
+  play: async ({ canvas, args }) => {
+    await bekreftMedNyBegrunnelse(canvas);
+    await expect(await canvas.findByText('Valgt hendelse er ikke tilgjengelig for denne ytelsen')).toBeInTheDocument();
+    await expect(await canvas.findByText('Valgt underårsak er ikke tilgjengelig for hendelsen')).toBeInTheDocument();
+    await expect(args.submitCallback).not.toHaveBeenCalled();
+  },
+};
+
+export const UkjenteKoder: Story = {
+  decorators: [withK9Kodeverkoppslag(), withFakeApi(faktaMedUkjenteKoder, årsakerMedUkjenteKoder)],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('option', { name: 'UKJENT_HENDELSE' })).toBeInTheDocument();
+    await expect(canvas.getByRole('option', { name: 'UKJENT_UNDERAARSAK' })).toBeInTheDocument();
+    await expect(canvas.getByText('UKJENT_VIDERE_BEHANDLING')).toBeInTheDocument();
+  },
 };
 
 export const UtenPerioder: Story = {
