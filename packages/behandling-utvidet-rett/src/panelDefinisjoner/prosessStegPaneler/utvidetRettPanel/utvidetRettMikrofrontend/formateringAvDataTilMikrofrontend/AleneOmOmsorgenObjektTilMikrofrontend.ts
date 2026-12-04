@@ -23,6 +23,7 @@ interface OwnProps {
   skalVilkarsUtfallVises: boolean;
   submitCallback;
   soknad: UtvidetRettSoknad;
+  kanRedigereFraDato?: boolean;
 }
 
 const finnRelevantVilkarperiode = (vilkar: Vilkar): Vilkarperiode | undefined => {
@@ -91,6 +92,7 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
   skalVilkarsUtfallVises,
   submitCallback,
   soknad,
+  kanRedigereFraDato = false,
 }: OwnProps): {
   visKomponent: KomponenterEnum.ALENE_OM_OMSORGEN;
   props: AleneOmOmsorgenProps;
@@ -121,6 +123,7 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
         fraDatoFraSoknad: soknad.søknadsperiode?.fom,
         vedtakFattetVilkarOppfylt: skalVilkarsUtfallVises,
         erBehandlingstypeRevurdering: erBehandlingRevurdering,
+        kanRedigereFraDato,
         informasjonOmVilkar: generereInfoForVurdertVilkar(
           skalVilkarsUtfallVises,
           vilkar,

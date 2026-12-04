@@ -11,6 +11,7 @@ export interface AleneOmOmsorgenProps {
   informasjonTilLesemodus?: AleneOmOmsorgenAksjonspunktObjekt;
   vedtakFattetVilkarOppfylt: boolean;
   erBehandlingstypeRevurdering: boolean;
+  kanRedigereFraDato?: boolean;
   informasjonOmVilkar?: InformasjonOmVurdertVilkar;
   losAksjonspunkt?: (AleneOmOmsorgenAksjonspunktObjekt) => void;
   formState: FormStateType;
