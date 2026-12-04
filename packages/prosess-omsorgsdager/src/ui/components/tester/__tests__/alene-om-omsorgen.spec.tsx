@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { AleneOmOmsorgenProps } from '../../../../types/AleneOmOmsorgenProps';
 import AleneOmOmsorgen from '../../alene-om-omsorgen/AleneOmOmsorgen';
