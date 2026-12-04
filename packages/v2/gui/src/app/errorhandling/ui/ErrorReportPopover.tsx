@@ -30,6 +30,7 @@ export const ErrorReportPopover: FC<ErrorReportPopoverProps> = ({ errors }) => {
       </Popover>
       <Tooltip content="Vis teknisk info om feil">
         <Button
+          type="button"
           variant="tertiary"
           size="small"
           data-color="neutral"
