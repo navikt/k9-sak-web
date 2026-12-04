@@ -1706,9 +1706,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hookform/resolvers@npm:7.0.9":
-  version: 7.0.9
-  resolution: "@hookform/resolvers@npm:7.0.9"
+"@hookform/resolvers@npm:7.0.10":
+  version: 7.0.10
+  resolution: "@hookform/resolvers@npm:7.0.10"
   dependencies:
     "@standard-schema/utils": "npm:^0.3.0"
   peerDependencies:
@@ -1783,7 +1783,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10/d56dc4f92aaea9ad208ab83653abb226d127b29fa09a878429a65a57090650eb540afb70278c67d1b444e8cf8f23e6e8e8e02246d1f604d7f05ee45fe19a53e2
+  checksum: 10/362a7bbdf04e784b5913264d1d3521ceda4ea0074ac3add15f04e98ef0f5e76e55b55da1b17f8ee69c186988ed161e1b9b163f7cdc39626d848c224e619847b1
   languageName: node
   linkType: hard
 
@@ -2892,10 +2892,10 @@ __metadata:
     "@editorjs/list": "npm:2.0.9"
     "@editorjs/paragraph": "npm:2.11.8"
     "@hookform/error-message": "npm:2.0.1"
-    "@hookform/resolvers": "npm:7.0.9"
+    "@hookform/resolvers": "npm:7.0.10"
     "@k9-sak-web/backend": "workspace:^"
     "@k9-sak-web/lib": "workspace:^"
-    "@nais/apm": "npm:0.7.3"
+    "@nais/apm": "npm:0.7.5"
     "@navikt/aksel-icons": "npm:8.23.2"
     "@navikt/diagnosekoder": "npm:1.2026.0"
     "@navikt/ds-react": "npm:8.23.2"
@@ -3101,7 +3101,7 @@ __metadata:
     "@k9-sak-web/rest-api": "npm:1.0.0"
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@nais/apm": "npm:0.7.3"
+    "@nais/apm": "npm:0.7.5"
     "@navikt/aksel-icons": "npm:8.23.2"
     "@navikt/ds-css": "npm:8.23.2"
     "@navikt/ds-react": "npm:8.23.2"
@@ -3151,7 +3151,7 @@ __metadata:
     "@k9-sak-web/rest-api": "npm:1.0.0"
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@nais/apm": "npm:0.7.3"
+    "@nais/apm": "npm:0.7.5"
     "@navikt/aksel-icons": "npm:8.23.2"
     "@navikt/ds-react": "npm:8.23.2"
     "@navikt/ft-form-hooks": "npm:14.1.5"
@@ -3225,9 +3225,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nais/apm@npm:0.7.3":
-  version: 0.7.3
-  resolution: "@nais/apm@npm:0.7.3::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40nais%2Fapm%2F0.7.3%2F6333b6f8072b937bde0dbfe4e35c6b816e129b3e"
+"@nais/apm@npm:0.7.5":
+  version: 0.7.5
+  resolution: "@nais/apm@npm:0.7.5::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40nais%2Fapm%2F0.7.5%2F8428bee9feb78c3f946cfa6f5bcd2530af0594f5"
   dependencies:
     "@grafana/faro-web-sdk": "npm:2.12.1"
     "@grafana/faro-web-tracing": "npm:2.12.1"
@@ -3240,7 +3240,7 @@ __metadata:
     react-dom: ">=17.0.0"
     react-router: ">=6.0.0"
     react-router-dom: ">=6.0.0"
-  checksum: 10/b4528ac95edd9b32afb0572d29424eed083a7c079d24062c1cd4d34108341e214d3605e64da4fd65f060ab75b6bcba4ff93034403d3b2f68fdbbef2a7362545e
+  checksum: 10/f301c71f969e8594becd62083c996ade8b0023d423836045e0e7488d903ba2dc1183e9e13333594b66d0d541a6a9aa8f2eeaa5a2278ee9cd1ae8b51d604475e3
   languageName: node
   linkType: hard
 

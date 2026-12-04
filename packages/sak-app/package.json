@@ -22,7 +22,7 @@
     "@k9-sak-web/rest-api": "1.0.0",
     "@k9-sak-web/rest-api-hooks": "1.0.0",
     "@k9-sak-web/types": "1.0.0",
-    "@nais/apm": "0.7.3",
+    "@nais/apm": "0.7.5",
     "@navikt/aksel-icons": "8.23.2",
     "@navikt/ds-css": "8.23.2",
     "@navikt/ds-react": "8.23.2",
