@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 
 import aksjonspunktCodes from '@fpsak-frontend/kodeverk/src/aksjonspunktCodes';
 import behandlingStatus from '@fpsak-frontend/kodeverk/src/behandlingStatus';
-import { bestemAvsenderApp, forhandsvis, getForhandsvisCallback } from '@fpsak-frontend/utils/src/formidlingUtils';
+import { bestemAvsenderApp, getForhandsvisCallback } from '@fpsak-frontend/utils/src/formidlingUtils';
 import {
   FatterVedtakStatusModal,
   IverksetterVedtakStatusModal,
@@ -37,21 +37,6 @@ interface OwnProps {
   featureToggles: FeatureToggles;
   apentFaktaPanelInfo?: { urlCode: string; textCode: string };
 }
-
-const getForhandsvisFptilbakeCallback =
-  (forhandsvisTilbakekrevingMelding: (data: any) => Promise<any>, fagsak: Fagsak, behandling: Behandling) =>
-  (mottaker: string, brevmalkode: string, fritekst: string, saksnummer: string) => {
-    const data = {
-      behandlingUuid: behandling.uuid,
-      ytelsesbehandlingUuid: behandling.uuid,
-      fagsakYtelseType: fagsak.sakstype,
-      varseltekst: fritekst || '',
-      mottaker,
-      brevmalkode,
-      saksnummer,
-    };
-    return forhandsvisTilbakekrevingMelding(data).then(response => forhandsvis(response));
-  };
 
 const getLagringSideeffekter =
   (toggleIverksetterVedtakModal, toggleFatterVedtakModal, oppdaterProsessStegOgFaktaPanelIUrl, opneSokeside) =>
@@ -135,9 +120,6 @@ const UngdomsytelseProsess = ({
   const { startRequest: forhandsvisMelding } = restApiUngdomsytelseHooks.useRestApiRunner(
     UngdomsytelseBehandlingApiKeys.PREVIEW_MESSAGE,
   );
-  const { startRequest: forhandsvisTilbakekrevingMelding } = restApiUngdomsytelseHooks.useRestApiRunner<Behandling>(
-    UngdomsytelseBehandlingApiKeys.PREVIEW_TILBAKEKREVING_MESSAGE,
-  );
   const { startRequest: hentFriteksbrevHtml } = restApiUngdomsytelseHooks.useRestApiRunner(
     UngdomsytelseBehandlingApiKeys.HENT_FRITEKSTBREV_HTML,
   );
@@ -150,10 +132,6 @@ const UngdomsytelseProsess = ({
     previewCallback: useCallback(getForhandsvisCallback(forhandsvisMelding, fagsak, fagsakPerson, behandling), [
       behandling.versjon,
     ]),
-    previewFptilbakeCallback: useCallback(
-      getForhandsvisFptilbakeCallback(forhandsvisTilbakekrevingMelding, fagsak, behandling),
-      [behandling.versjon],
-    ),
     hentFritekstbrevHtmlCallback: useCallback(
       getHentFritekstbrevHtmlCallback(hentFriteksbrevHtml, behandling, fagsak, fagsakPerson),
       [behandling.versjon],
