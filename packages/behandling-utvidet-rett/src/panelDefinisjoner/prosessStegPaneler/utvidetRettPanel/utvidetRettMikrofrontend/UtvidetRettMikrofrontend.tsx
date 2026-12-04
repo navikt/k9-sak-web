@@ -11,6 +11,7 @@ export const UtvidetRettMikrofrontend = props => {
     behandling,
     status,
     vilkar,
+    featureToggles,
   } = props;
   const containerData = KartleggePropertyTilUtvidetRettMikrofrontendKomponent(
     saksInformasjon,
@@ -19,6 +20,7 @@ export const UtvidetRettMikrofrontend = props => {
     behandling,
     { aksjonspunkter, isAksjonspunktOpen },
     { vilkar, status },
+    featureToggles?.ALENEOMSORG_REDIGER_FOM_REVURDERING ?? false,
   );
   if (!containerData) {
     return null;

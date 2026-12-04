@@ -34,6 +34,7 @@ export const qFeatureToggles = initQFeatureToggles(k9SpecificFeatureToggles)({
   BRUK_V2_PROSESS_UNNTAK: true,
   BRUK_V2_OM_BARNET: true,
   BRUK_V2_BARN_OMS: true,
+  ALENEOMSORG_REDIGER_FOM_REVURDERING: true,
   NATTEVAAK_BEREDSKAP_OVERSTYRING: true,
   VIS_ENDRINGSMELDING_PSB_TILGANG: true,
 });
