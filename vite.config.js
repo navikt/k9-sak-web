@@ -1,10 +1,12 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
+import { playwright } from '@vitest/browser-playwright';
 import fs from 'fs';
 import path from 'path';
 import { loadEnv } from 'vite';
 import svgr from 'vite-plugin-svgr';
-import { defineConfig } from 'vitest/config';
+import { defaultExclude, defineConfig } from 'vitest/config';
 
 // Behold Host-header mot lokale backends (som preserveHostHdr i server/), slik at absolutte URL-er backend lager
 // (feks. location i polling-respons) peikar til dev server og ikkje direkte til backend (CORS-feil).
@@ -185,6 +187,30 @@ export default ({ mode }) => {
             name: 'test',
             exclude: ['**/node_modules/**', '**/.git/**', 'packages/v2/**'],
             setupFiles: ['./vitest-setup.ts'],
+          },
+        },
+        {
+          extends: true,
+          plugins: [
+            storybookTest({
+              configDir: path.resolve('.storybook'),
+              storybookScript: 'yarn storybook',
+              storybookUrl: 'http://127.0.0.1:9001',
+            }),
+          ],
+          test: {
+            name: 'storybook',
+            exclude: defaultExclude,
+            testTimeout: 30000,
+            browser: {
+              enabled: true,
+              headless: true,
+              provider: playwright({}),
+              instances: [{ browser: 'chromium' }],
+            },
+            env: {
+              VITE_LOCAL_STORYBOOK: 'true',
+            },
           },
         },
       ],
