@@ -204,7 +204,16 @@ const fakeFeriepengerApi = {
 export default {
   title: 'prosess/prosess-tilkjent-ytelse',
   component: TilkjentYtelseProsessIndex,
-  decorators: [withQueryClientProvider({ queries: { throwOnError: false } })],
+  decorators: [
+    withQueryClientProvider({ queries: { throwOnError: false } }),
+    Story => (
+      <TilkjentYtelseV1ApiContext.Provider
+        value={{ hentFeriepengegrunnlagPrÅr: async (): Promise<FeriepengerPrÅr> => new Map() }}
+      >
+        <Story />
+      </TilkjentYtelseV1ApiContext.Provider>
+    ),
+  ],
 };
 
 export const VisUtenAksjonspunkt = args => (

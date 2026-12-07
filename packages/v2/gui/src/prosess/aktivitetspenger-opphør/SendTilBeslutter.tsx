@@ -1,5 +1,5 @@
 import type { BehandlingDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingDto.js';
-import { Alert, Button, HStack, VStack } from '@navikt/ds-react';
+import { Button, HStack, VStack } from '@navikt/ds-react';
 import { ForhåndsvisVedtaksbrev } from '../aktivitetspenger-felles/ForhåndsvisVedtaksbrev.js';
 import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/AktivitetspengerApi.js';
 
@@ -25,9 +25,6 @@ export const SendTilBeslutter = ({
   if (kanSendeTilBeslutter) {
     return (
       <VStack gap="space-20">
-        <Alert variant="success" size="small">
-          Alle inngangsvilkår for Nav-kontor er ferdig vurdert.
-        </Alert>
         <HStack gap="space-8" align="start">
           <Button
             variant="primary"

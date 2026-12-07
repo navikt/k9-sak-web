@@ -76,7 +76,7 @@ const meta = {
     readOnly: false,
     submittable: true,
     harAksjonspunkt: true,
-    submitCallback: fn(async () => {}),
+    submitCallback: fn<ComponentProps<typeof OmBarnetFaktaIndex>['submitCallback']>(async () => {}),
   },
 } satisfies Meta<typeof OmBarnetFaktaIndex>;
 
