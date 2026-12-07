@@ -16,7 +16,7 @@
     "test:watch": "vitest --watch --silent=false --project v2 --project test",
     "test:watch:all": "vitest --watch",
     "test:coverage": "vitest --coverage --project test",
-    "test-storybook": "VITE_LOCAL_STORYBOOK=true vitest run --project storybook",
+    "test-storybook": "VITE_LOCAL_STORYBOOK=true vitest run --project storybook --silent=passed-only",
     "ts-check": "tsc | loose-ts-check && tsc --pretty --project packages/v2/tsconfig.json",
     "ts-check:update-ignored": "tsc | loose-ts-check --auto-update && tsc --pretty --project packages/v2/tsconfig.json",
     "ts-check:v2": "tsc --pretty --project packages/v2/tsconfig.json",
