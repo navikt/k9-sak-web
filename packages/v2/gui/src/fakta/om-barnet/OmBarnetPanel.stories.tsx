@@ -257,6 +257,11 @@ export const InnsendingIkkeTillatt: Story = {
 };
 
 export const InnsendingSomFeilerOgForsøkesPåNytt: Story = {
+  parameters: {
+    test: {
+      dangerouslyIgnoreUnhandledErrors: true,
+    },
+  },
   play: async ({ canvas, args, step }) => {
     let avvis: (feil: Error) => void = () => {};
     args.bekreftRettVedDød.mockImplementationOnce(

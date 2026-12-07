@@ -202,6 +202,11 @@ export default ({ mode }) => {
             name: 'storybook',
             exclude: defaultExclude,
             testTimeout: 30000,
+            api: {
+              host: '127.0.0.1',
+              port: 23315,
+              strictPort: true,
+            },
             browser: {
               enabled: true,
               headless: true,
