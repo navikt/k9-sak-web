@@ -66,44 +66,74 @@ const VisittkortPanel = ({
   sakstype,
 }: VisittkortPanelProps) => {
   const featureToggles = useContext(FeatureTogglesContext);
+  const erDirekteOvergangFraInfotrygd =
+    direkteOvergangFraInfotrygd && direkteOvergangFraInfotrygd?.skjæringstidspunkter?.length > 0;
+
+  const merknadTags = (
+    <HStack gap="space-8">
+      {erDirekteOvergangFraInfotrygd && <TagContainer tagVariant="info">Fra Infotrygd</TagContainer>}
+      {erPbSak && <TagContainer tagVariant="warning">PB-sak</TagContainer>}
+      {erUtenlandssak && <TagContainer tagVariant="success">Utenlandssak</TagContainer>}
+      {erHastesak && <TagContainer tagVariant="error">Hastesak</TagContainer>}
+      {erIkkeDigitalBruker && <TagContainer tagVariant="warning">Ikke-digital bruker</TagContainer>}
+    </HStack>
+  );
 
   if (!personopplysninger && !harTilbakekrevingVerge) {
     return (
       <div className={styles.container}>
-        <PersonCard
-          name={fagsakPerson.navn}
-          fodselsnummer={fagsakPerson.personnummer}
-          gender={fagsakPerson.erKvinne ? Gender.female : Gender.male}
-          showPersonAge={isUngdomsprogramytelsen()}
-          age={fagsakPerson.alder}
-        />
+        <HStack gap="space-16">
+          <PersonCard
+            name={fagsakPerson.navn}
+            fodselsnummer={fagsakPerson.personnummer}
+            gender={fagsakPerson.erKvinne ? Gender.female : Gender.male}
+            showPersonAge={isUngdomsprogramytelsen()}
+            age={fagsakPerson.alder}
+          />
+          <div className={styles.pushRight}>
+            <div>{merknadTags}</div>
+          </div>
+        </HStack>
       </div>
     );
   }
   if (harTilbakekrevingVerge) {
     return (
       <div className={styles.container}>
-        <PersonCard
-          name={fagsakPerson.navn}
-          fodselsnummer={fagsakPerson.personnummer}
-          gender={fagsakPerson.erKvinne ? Gender.female : Gender.male}
-          showPersonAge={isUngdomsprogramytelsen()}
-          age={fagsakPerson.alder}
-          renderLabelContent={() => (
-            <VisittkortLabels personopplysninger={personopplysninger} harTilbakekrevingVerge={harTilbakekrevingVerge} />
-          )}
-        />
+        <HStack gap="space-16">
+          <PersonCard
+            name={fagsakPerson.navn}
+            fodselsnummer={fagsakPerson.personnummer}
+            gender={fagsakPerson.erKvinne ? Gender.female : Gender.male}
+            showPersonAge={isUngdomsprogramytelsen()}
+            age={fagsakPerson.alder}
+            renderLabelContent={() => (
+              <VisittkortLabels
+                personopplysninger={personopplysninger}
+                harTilbakekrevingVerge={harTilbakekrevingVerge}
+              />
+            )}
+          />
+          <div className={styles.pushRight}>
+            <div>{merknadTags}</div>
+          </div>
+        </HStack>
       </div>
     );
   }
   if (!personopplysninger) {
     return (
       <div className={styles.container}>
-        <PersonCard
-          name={fagsakPerson.navn}
-          fodselsnummer={fagsakPerson.personnummer}
-          gender={fagsakPerson.erKvinne ? Gender.female : Gender.male}
-        />
+        <HStack gap="space-16">
+          <PersonCard
+            name={fagsakPerson.navn}
+            fodselsnummer={fagsakPerson.personnummer}
+            gender={fagsakPerson.erKvinne ? Gender.female : Gender.male}
+          />
+          <div className={styles.pushRight}>
+            <div>{merknadTags}</div>
+          </div>
+        </HStack>
       </div>
     );
   }
@@ -114,8 +144,6 @@ const VisittkortPanel = ({
     personopplysninger?.barnSoktFor && personopplysninger.barnSoktFor?.length > 0
       ? personopplysninger.barnSoktFor
       : null;
-  const erDirekteOvergangFraInfotrygd =
-    direkteOvergangFraInfotrygd && direkteOvergangFraInfotrygd?.skjæringstidspunkter?.length > 0;
   const endringsmeldingPsbSaksnummer =
     featureToggles.VIS_ENDRINGSMELDING_PSB_TILGANG && sakstype === fagsakYtelsesType.PLEIEPENGER_SYKT_BARN
       ? saksnummer
@@ -186,15 +214,7 @@ const VisittkortPanel = ({
               </div>
             ))}
           </HStack>
-          <div>
-            <HStack gap="space-8">
-              {erDirekteOvergangFraInfotrygd && <TagContainer tagVariant="info">Fra Infotrygd</TagContainer>}
-              {erPbSak && <TagContainer tagVariant="warning">PB-sak</TagContainer>}
-              {erUtenlandssak && <TagContainer tagVariant="success">Utenlandssak</TagContainer>}
-              {erHastesak && <TagContainer tagVariant="error">Hastesak</TagContainer>}
-              {erIkkeDigitalBruker && <TagContainer tagVariant="warning">Ikke-digital bruker</TagContainer>}
-            </HStack>
-          </div>
+          <div>{merknadTags}</div>
         </div>
       </HStack>
     </div>

@@ -3,7 +3,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 
 import { expect } from 'storybook/test';
 import { delay } from '../../../utils/delay';
-import type { K9StatusBackendApi } from '../K9StatusBackendApi';
+import type { GosysoppgaverBackendApi } from './Gosysstripe.js';
 import Gosysstripe from './Gosysstripe';
 
 const meta = {
@@ -14,15 +14,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const createMockApi = (oppgavetyper: OppgaveÅrsak[] = [], shouldFail = false): K9StatusBackendApi => ({
-  getAndreSakerPåSøker: () => Promise.resolve([]),
-  getUferdigePunsjoppgaver: () => Promise.resolve({}),
-  getMerknader: () =>
-    Promise.resolve({
-      hastesak: { aktiv: false },
-      utenlandssak: { aktiv: false },
-      direkteutbetaling: { aktiv: false },
-    }),
+const createMockApi = (oppgavetyper: OppgaveÅrsak[] = [], shouldFail = false): GosysoppgaverBackendApi => ({
   getÅpneGosysOppgaver: () => {
     if (shouldFail) {
       return Promise.reject(new Error('Feil ved henting av Gosys-oppgaver'));

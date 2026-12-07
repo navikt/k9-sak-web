@@ -2,14 +2,17 @@ import { OppgaveÅrsak } from '@k9-sak-web/backend/k9sak/kontrakt/oppgave/Oppgav
 import { BodyShort, InfoCard, Label, Link, VStack } from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import type { K9StatusBackendApi } from '../K9StatusBackendApi';
 import { getGosysUrl } from '@k9-sak-web/lib/paths/paths.js';
 import styles from './gosysstripe.module.css';
 import { ExclamationmarkTriangleIcon, InformationSquareFillIcon } from '@navikt/aksel-icons';
 
+export interface GosysoppgaverBackendApi {
+  getÅpneGosysOppgaver(saksnummer: string): Promise<OppgaveÅrsak[]>;
+}
+
 interface GosysstripeProps {
   saksnummer: string;
-  api: K9StatusBackendApi;
+  api: GosysoppgaverBackendApi;
 }
 
 // Endepunktet (k9-sak OppgaveRestTjeneste) filtrerer til kun disse fire oppgavetypene,

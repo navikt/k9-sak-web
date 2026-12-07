@@ -44,7 +44,15 @@ import { FagsakProfileIndex } from '../fagsakprofile/FagsakProfileIndex';
 import FagsakGrid from './components/FagsakGrid';
 import useHentAlleBehandlinger from './useHentAlleBehandlinger';
 import useHentFagsakRettigheter from './useHentFagsakRettigheter';
-import { ignore404Errors } from '@k9-sak-web/gui/app/errorhandling/ignore404Errors.js';
+
+const k9SakBehandlingTyper: string[] = [
+  BehandlingType.FORSTEGANGSSOKNAD,
+  BehandlingType.REVURDERING,
+  BehandlingType.UNNTAK,
+];
+
+const erK9SakBehandlingType = (behandlingType: Kodeverk | undefined): boolean =>
+  !!behandlingType && k9SakBehandlingTyper.includes(behandlingType.kode);
 
 const erTilbakekreving = (behandlingType: Kodeverk): boolean =>
   behandlingType &&
@@ -186,18 +194,31 @@ const FagsakIndex = () => {
   const featureToggles = useContext(FeatureTogglesContext);
 
   const navAnsatt = restApiHooks.useGlobalStateRestApiData<NavAnsatt>(K9sakApiKeys.NAV_ANSATT);
+  const erK9SakBehandling = erK9SakBehandlingType(behandling?.type);
   const { data: merknaderFraLos } = useQuery({
     queryKey: ['merknader', behandling?.uuid],
     queryFn: async () => {
       const data = await k9StatusBackendClient.getMerknader(behandling?.uuid);
       return data ?? null;
     },
-    throwOnError: ignore404Errors, // Denne feiler med 404 for klage/tilbake behandlinger
-    enabled: !!behandling?.uuid,
+    enabled: !!behandling?.uuid && erK9SakBehandling,
+  });
+
+  const fagsakSaksnummer = fagsak?.saksnummer;
+  const { data: fagsakMerknaderFraLos } = useQuery({
+    queryKey: ['merknader', 'fagsak', fagsakSaksnummer],
+    queryFn: async () => {
+      if (!fagsakSaksnummer) {
+        return null;
+      }
+      const data = await k9StatusBackendClient.getFagsakMerknader(fagsakSaksnummer);
+      return data ?? null;
+    },
+    enabled: !!fagsakSaksnummer,
   });
 
   const erHastesak = merknaderFraLos?.hastesak?.aktiv;
-  const erUtenlandssak = merknaderFraLos?.utenlandssak?.aktiv;
+  const erUtenlandssak = fagsakMerknaderFraLos?.utenlandssak?.aktiv;
 
   if (fagsak == null) {
     if (isRequestNotDone(fagsakState)) {

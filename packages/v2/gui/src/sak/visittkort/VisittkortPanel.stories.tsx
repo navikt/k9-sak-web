@@ -79,6 +79,19 @@ export const ManglerPersonOpplysninger: StoryObj<typeof VisittkortPanel> = {
   },
 };
 
+export const ManglerPersonopplysningerMedMerknader: StoryObj<typeof VisittkortPanel> = {
+  args: {
+    ...Default.args,
+    personopplysninger: undefined,
+    erUtenlandssak: true,
+    erPbSak: true,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Utenlandssak')).toBeInTheDocument();
+    await expect(canvas.getByText('PB-sak')).toBeInTheDocument();
+  },
+};
+
 export const HarTilbakekrevingVerge: StoryObj<typeof VisittkortPanel> = {
   args: {
     ...Default.args,
