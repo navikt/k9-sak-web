@@ -12,6 +12,7 @@ import MenyNyBehandlingIndexV2 from '@k9-sak-web/gui/sak/meny/ny-behandling/Meny
 import MenySettPaVentIndexV2 from '@k9-sak-web/gui/sak/meny/sett-paa-vent/MenySettPaVentIndex.js';
 import MenyTaAvVentIndexV2 from '@k9-sak-web/gui/sak/meny/ta-av-vent/MenyTaAvVentIndex.js';
 import MenyVergeIndexV2 from '@k9-sak-web/gui/sak/meny/verge/MenyVergeIndex.js';
+import { erK9SakBehandlingType, erKlage, erTilbakekreving } from '@k9-sak-web/gui/utils/behandlingUtils.js';
 import { goToLos } from '@k9-sak-web/lib/paths/paths.js';
 import {
   ArbeidsgiverOpplysningerPerId,
@@ -177,7 +178,7 @@ export const BehandlingMenuIndex = ({
 
   const lagNyBehandling = useCallback(async (bTypeKode: string, params: any) => {
     let lagNy = lagNyBehandlingK9Sak;
-    if (bTypeKode === BehandlingType.TILBAKEKREVING_REVURDERING || bTypeKode === BehandlingType.TILBAKEKREVING) {
+    if (erTilbakekreving(bTypeKode)) {
       lagNy = lagNyBehandlingTilbake;
     }
     const erRevurderingFraStegPayload =
@@ -191,7 +192,7 @@ export const BehandlingMenuIndex = ({
           ? lagRevurderingFlerePerioderFraStegK9Sak
           : lagRevurderingFraStegK9Sak;
     }
-    if (bTypeKode === BehandlingType.KLAGE) {
+    if (erKlage(bTypeKode)) {
       lagNy = lagNyBehandlingKlage;
     }
     if (bTypeKode === BehandlingType.UNNTAK) {
@@ -207,8 +208,10 @@ export const BehandlingMenuIndex = ({
   );
   const previewHenleggBehandling = useVisForhandsvisningAvMelding(behandling, fagsak);
 
+  const erK9SakBehandling = erK9SakBehandlingType(behandling?.type.kode);
+
   if (navAnsatt.kanVeilede) {
-    return <BehandlingMenuVeiledervisning behandlingUuid={behandling?.uuid ?? ''} />;
+    return erK9SakBehandling ? <BehandlingMenuVeiledervisning behandlingUuid={behandling?.uuid ?? ''} /> : null;
   }
 
   const erPaVent = behandling ? behandling.behandlingPåVent : false;
@@ -242,15 +245,12 @@ export const BehandlingMenuIndex = ({
               behandlingVersjon={behandlingVersjon}
               settBehandlingPaVent={setBehandlingOnHold}
               lukkModal={lukkModal}
-              erTilbakekreving={
-                behandlingTypeKode === BehandlingType.TILBAKEKREVING ||
-                behandlingTypeKode === BehandlingType.TILBAKEKREVING_REVURDERING
-              }
+              erTilbakekreving={erTilbakekreving(behandlingTypeKode)}
               navigerEtterSattPåVent={goToLos}
             />
           ),
         ),
-        new MenyData(true, 'Marker behandling').medModal(lukkModal => (
+        new MenyData(erK9SakBehandling, 'Marker behandling').medModal(lukkModal => (
           <MenyMarkerBehandlingV2 behandlingUuid={behandling?.uuid ?? ''} lukkModal={lukkModal} />
         )),
         new MenyData(behandlingRettigheter?.behandlingKanHenlegges, 'Henlegg behandlingen og avslutt').medModal(

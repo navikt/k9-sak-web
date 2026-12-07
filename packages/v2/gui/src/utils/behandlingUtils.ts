@@ -1,6 +1,7 @@
 import { BehandlingType } from '@k9-sak-web/backend/combined/kodeverk/behandling/BehandlingType.js';
 import type { BehandlingDto } from '@k9-sak-web/backend/combined/kontrakt/behandling/BehandlingDto.js';
 import { behandlingType as BehandlingTypeK9Klage } from '@k9-sak-web/backend/k9klage/kodeverk/behandling/BehandlingType.js';
+import { behandlingType as BehandlingTypeK9Sak } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingType.js';
 import { BehandlingÅrsakType } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/BehandlingÅrsakType.js';
 
 export const erTilbakekreving = (behandlingType?: string): boolean =>
@@ -10,6 +11,16 @@ export const erTilbakekreving = (behandlingType?: string): boolean =>
 
 export const erKlage = (behandlingType?: string): boolean =>
   !!behandlingType && behandlingType === BehandlingTypeK9Klage.KLAGE;
+
+const k9SakBehandlingTyper: string[] = [
+  BehandlingTypeK9Sak.FØRSTEGANGSSØKNAD,
+  BehandlingTypeK9Sak.REVURDERING,
+  BehandlingTypeK9Sak.UNNTAKSBEHANDLING,
+];
+
+// Klage- og tilbakekrevingsbehandlinger ligger i egne backends og finnes ikke i k9-sak
+export const erK9SakBehandlingType = (behandlingType?: string): boolean =>
+  !!behandlingType && k9SakBehandlingTyper.includes(behandlingType);
 
 export const erAktivitetspengerOpphørsbehandling = (behandling: {
   type?: BehandlingDto['type'];
