@@ -294,25 +294,36 @@ export const UtførtHøyEtterbetaling8086ReadOnly: Story = {
 
 export const FeilVedLagringAvFeilutbetaling: Story = {
   args: { ...vurderFeilutbetalingMock },
-  parameters: { test: { dangerouslyIgnoreUnhandledErrors: true } },
   play: async ({ canvas }) => {
-    fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling.mockRejectedValueOnce(
-      new Error('Lagring feilet'),
-    );
+    const lagringsfeil = new Error('Lagring feilet');
+    fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling.mockRejectedValueOnce(lagringsfeil);
     const begrunnelse = canvas.getByRole('textbox', {
       name: 'Forklar hva feilutbetalingen skyldes og valget av videre behandling',
     });
     await userEvent.type(begrunnelse, 'Arbeidsgiver har oppgitt for lav inntekt');
     await userEvent.click(canvas.getByRole('radio', { name: 'Opprett tilbakekreving, ikke send varsel' }));
     const bekreftKnapp = canvas.getByRole('button', { name: 'Bekreft og fortsett' });
-    await userEvent.click(bekreftKnapp);
-    await waitFor(() =>
-      expect(fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling).toHaveBeenCalledOnce(),
-    );
-    await waitFor(() => expect(bekreftKnapp).toBeEnabled());
-    await expect(begrunnelse).toHaveValue('Arbeidsgiver har oppgitt for lav inntekt');
-    await expect(refetchBehandling).not.toHaveBeenCalled();
-    await expect(oppdaterProsessStegOgFaktaPanelIUrl).not.toHaveBeenCalled();
+    const avvisninger: unknown[] = [];
+    const fangAvvisning = (event: PromiseRejectionEvent) => {
+      if (event.reason === lagringsfeil) {
+        event.preventDefault();
+        avvisninger.push(event.reason);
+      }
+    };
+    window.addEventListener('unhandledrejection', fangAvvisning);
+    try {
+      await userEvent.click(bekreftKnapp);
+      await waitFor(() =>
+        expect(fakeAvregningBackendClient.bekreftAksjonspunktVurderFeilutbetaling).toHaveBeenCalledOnce(),
+      );
+      await waitFor(() => expect(avvisninger).toEqual([lagringsfeil, lagringsfeil]));
+      await waitFor(() => expect(bekreftKnapp).toBeEnabled());
+      await expect(begrunnelse).toHaveValue('Arbeidsgiver har oppgitt for lav inntekt');
+      await expect(refetchBehandling).not.toHaveBeenCalled();
+      await expect(oppdaterProsessStegOgFaktaPanelIUrl).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener('unhandledrejection', fangAvvisning);
+    }
   },
 };
 
