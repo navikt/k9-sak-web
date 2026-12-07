@@ -25,9 +25,9 @@
     "@k9-sak-web/rest-api-hooks": "1.0.0",
     "@k9-sak-web/sak-app": "1.0.0",
     "@k9-sak-web/types": "1.0.0",
-    "@navikt/aksel-icons": "8.23.2",
-    "@navikt/ds-css": "8.23.2",
-    "@navikt/ds-react": "8.23.2",
+    "@navikt/aksel-icons": "8.24.0",
+    "@navikt/ds-css": "8.24.0",
+    "@navikt/ds-react": "8.24.0",
     "@navikt/ft-fakta-beregning": "16.1.5",
     "@navikt/ft-fakta-fordel-beregningsgrunnlag": "18.1.5",
     "@navikt/ft-form-hooks": "14.1.5",
@@ -41,7 +41,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.92.0",
-    "react-intl": "12.2.2"
+    "react-intl": "12.2.3"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
