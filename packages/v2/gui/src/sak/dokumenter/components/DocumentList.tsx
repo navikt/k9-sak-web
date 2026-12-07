@@ -20,14 +20,16 @@ import {
   Tooltip,
   UNSAFE_Combobox,
 } from '@navikt/ds-react';
-import { useQuery } from '@tanstack/react-query';
-import { useContext, useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useContext, useRef, useState } from 'react';
 import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9KodeverkoppslagContext';
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
+import type { DokumenterApi } from '../api/DokumenterApi.js';
 import { DokumenterApiContext } from '../api/DokumenterApiContext.js';
 import { inntektsmeldingerIBrukQueryOptions } from '../api/dokumenterQueryOptions.js';
 import type { FagsakPerson } from '../types/FagsakPerson';
 import styles from './documentList.module.css';
+import { type ModiaFane, type ÅpneModiaFane, åpneNyFane } from './modiaFane.js';
 import arrowLeftPurpleImageUrl from './icons/arrow_left_purple.svg';
 import eksternLinkImageUrl from './icons/ekstern_link_pil_boks.svg';
 import internDokumentImageUrl from './icons/intern_dokument.svg';
@@ -76,58 +78,118 @@ const modiaDevHosts = new Set(['k9.intern.dev.nav.no', 'ung.intern.dev.nav.no', 
 
 const modiaProdHosts = new Set(['k9.intern.nav.no', 'ung.intern.nav.no', 'aktivitetspenger.intern.nav.no']);
 
-const getModiaPath = (fødselsnummer?: string) => {
+const getModiaPath = () => {
   const { host } = window.location;
   if (modiaDevHosts.has(host)) {
-    return `https://app-q1.adeo.no/modiapersonoversikt/person/${fødselsnummer}/meldinger/`;
+    return `https://modiapersonoversikt.intern.dev.nav.no/new`;
   }
   if (modiaProdHosts.has(host)) {
-    return `https://app.adeo.no/modiapersonoversikt/person/${fødselsnummer}/meldinger/`;
+    return `https://modiapersonoversikt.intern.nav.no/`;
   }
   return '#';
 };
 
-// Midlertidig: Modia ignorerer fnr i URL-en (navikt/modiapersonoversikt#3756) og åpner aktiv bruker fra contextholder.
-const ModiaLenke = ({ fødselsnummer }: { fødselsnummer?: string }) => {
-  const [open, setOpen] = useState(false);
+const erHttpsUrl = (url: string) => {
+  try {
+    return new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+// Backend lager lenke med en kortlevd kode i stedet for fnr. Feiler det, viser vi advarselen, siden lenken uten kode
+// åpner personen som allerede er aktiv i Modia.
+const ModiaLenke = ({
+  saksnummer,
+  fødselsnummer,
+  åpneFane,
+}: {
+  saksnummer: number;
+  fødselsnummer?: string;
+  åpneFane: ÅpneModiaFane;
+}) => {
+  const api = useContext(DokumenterApiContext);
+  const lenkeRef = useRef<HTMLButtonElement>(null);
+  const [visAdvarsel, setVisAdvarsel] = useState(false);
+
+  const { mutate: sendFanenTilModia, isPending } = useMutation({
+    // Returnerer ingenting, så lenken med koden ikke blir liggende i mutation-cachen
+    mutationFn: async ({
+      dokumenterApi,
+      saksnummerVedKlikk,
+      fane,
+    }: {
+      dokumenterApi: DokumenterApi;
+      saksnummerVedKlikk: number;
+      fane: ModiaFane;
+    }) => {
+      const url = await dokumenterApi.hentModiaLenke(String(saksnummerVedKlikk));
+      if (!erHttpsUrl(url)) {
+        throw new Error('Ugyldig Modia-lenke');
+      }
+      fane.location.replace(url);
+    },
+    onError: (_feil, { fane }) => {
+      fane.close();
+      setVisAdvarsel(true);
+    },
+  });
+
+  const åpneModia = () => {
+    if (isPending) {
+      return;
+    }
+    if (!api) {
+      setVisAdvarsel(true);
+      return;
+    }
+    // Fanen må åpnes synkront i klikket, ellers blokkeres den av nettleseren
+    const fane = åpneFane();
+    if (!fane) {
+      setVisAdvarsel(true);
+      return;
+    }
+    fane.opener = null;
+    sendFanenTilModia({ dokumenterApi: api, saksnummerVedKlikk: saksnummer, fane });
+  };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger>
-        <Link as="button" className={styles.modiaLink}>
-          <span>Se Modia</span>
-          <img alt="Ekstern lenke" className="ml-2 mb-1" src={eksternLinkImageUrl} />
-        </Link>
-      </Dialog.Trigger>
-      <Dialog.Popup width="small">
-        <Dialog.Header>
-          <Dialog.Title>Modia kan vise feil person</Dialog.Title>
-        </Dialog.Header>
-        <Dialog.Body>
-          <BodyLong spacing>
-            Modia åpner personen som allerede er valgt der, ikke nødvendigvis personen i denne saken. Søk opp personen
-            på nytt i Modia før du går videre.
-          </BodyLong>
-          {fødselsnummer && <CopyButton copyText={fødselsnummer} text="Kopier søkers ID" size="small" />}
-        </Dialog.Body>
-        <Dialog.Footer>
-          <Dialog.CloseTrigger>
-            <Button variant="secondary">Avbryt</Button>
-          </Dialog.CloseTrigger>
-          <Button
-            as="a"
-            href={getModiaPath(fødselsnummer)}
-            target="_blank"
-            rel="noopener noreferrer"
-            icon={<ExternalLinkIcon title="åpnes i ny fane" />}
-            iconPosition="right"
-            onClick={() => setOpen(false)}
-          >
-            Gå til Modia
-          </Button>
-        </Dialog.Footer>
-      </Dialog.Popup>
-    </Dialog>
+    <>
+      <Link ref={lenkeRef} as="button" className={styles.modiaLink} onClick={åpneModia} aria-busy={isPending}>
+        <span>Se Modia</span>
+        <img alt="Ekstern lenke" className="ml-2 mb-1" src={eksternLinkImageUrl} />
+      </Link>
+      <Dialog open={visAdvarsel} onOpenChange={setVisAdvarsel}>
+        <Dialog.Popup width="small" returnFocusTo={lenkeRef}>
+          <Dialog.Header>
+            <Dialog.Title>Modia kan vise feil person</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body>
+            <BodyLong spacing>
+              Vi klarte ikke å åpne personen direkte. Modia åpner personen som allerede er valgt der, ikke nødvendigvis
+              personen i denne saken. Søk opp personen på nytt i Modia før du går videre.
+            </BodyLong>
+            {fødselsnummer && <CopyButton copyText={fødselsnummer} text="Kopier søkers ID" size="small" />}
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Dialog.CloseTrigger>
+              <Button variant="secondary">Avbryt</Button>
+            </Dialog.CloseTrigger>
+            <Button
+              as="a"
+              href={getModiaPath()}
+              target="_blank"
+              rel="noopener noreferrer"
+              icon={<ExternalLinkIcon title="åpnes i ny fane" />}
+              iconPosition="right"
+              onClick={() => setVisAdvarsel(false)}
+            >
+              Gå til Modia
+            </Button>
+          </Dialog.Footer>
+        </Dialog.Popup>
+      </Dialog>
+    </>
   );
 };
 
@@ -140,6 +202,8 @@ interface OwnProps {
   sakstype: FagsakYtelsesType;
   // Ung har ikke tilgang til k9-sak-kodeverket, og dokumentene har ikke dokumentgruppe
   visDokumentgrupper?: boolean;
+  // Brukes av stories, så de slipper å mocke window.open
+  åpneModiaFane?: ÅpneModiaFane;
 }
 
 interface DokumentTypeOption {
@@ -157,11 +221,12 @@ interface DokumentTypeOption {
 const DocumentList = ({
   documents,
   behandlingId,
-  fagsakPerson,
   saksnummer,
   behandlingUuid,
   sakstype,
   visDokumentgrupper = true,
+  fagsakPerson,
+  åpneModiaFane = åpneNyFane,
 }: OwnProps) => {
   const kv = useContext(K9KodeverkoppslagContext);
   const api = useContext(DokumenterApiContext);
@@ -246,7 +311,7 @@ const DocumentList = ({
     return (
       <>
         <div className={styles.controlsContainer}>
-          <ModiaLenke fødselsnummer={fagsakPerson?.personnummer} />
+          <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
         </div>
         <BodyShort size="small" className={styles.noDocuments} data-testid="no-documents">
           Det finnes ingen dokumenter på saken
@@ -289,7 +354,7 @@ const DocumentList = ({
             placeholder="Alle dokumenttyper"
           />
         </HStack>
-        <ModiaLenke fødselsnummer={fagsakPerson?.personnummer} />
+        <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
       </div>
       <Table className="w-full">
         <Table.Header>

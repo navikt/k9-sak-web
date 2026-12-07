@@ -50,7 +50,7 @@ const fakeAndreLivsoppholdytelserVilkårArgsBase = {
   ...fakeArgsBase,
   behandling: fakeAndreLivsoppholdytelserBehandling,
   vilkår: [fakeAndreLivsoppholdytelserVilkår],
-  aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_ANDRE_LIVSOPPHOLDSYTELSER)],
+  aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER_OPPHØR)],
   api: Object.assign(Object.create(fakeAktivitetspengerApi), {
     bekreftAksjonspunkt: fn(),
     hentVilkårsavklaringVurderinger: fn(async (): Promise<VilkårsavklaringVurderingerDto> => ({
@@ -108,7 +108,7 @@ const fakeVilkårsavklaringer = {
         begrunnelseIkkeVarsel: 'Bruker varslet om endringen selv.',
         fritekstTilVarsel: 'Arbeidsavklaringspenger',
         ikkeOppfyltÅrsak: AndreLivsoppholdsytelserIkkeOppfyltÅrsak.MOTTAR_ANNEN_YTELSE,
-        kilde: 'NAV',
+        kilde: 'BRUKER',
         periode: { fom: '2026-01-29', tom: '2026-12-31' },
         referanse: 'andre-livsoppholdsytelser-ref',
         skalSendeVarsel: false,
@@ -134,8 +134,9 @@ export const AndreLivsoppholdytelserPreutfylt: Story = {
       await userEvent.click(canvas.getByRole('row', { name: /29\.01\.2026/i }));
     });
 
-    await step('Vurderte perioder starter i lesevisning og kan redigeres', async () => {
-      await userEvent.click(await canvas.findByRole('button', { name: /rediger vurdering/i }));
+    await step('Åpent aksjonspunkt viser det forhåndsutfylte skjemaet direkte', async () => {
+      await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
     });
 
     await step('Perioden og feltene er forhåndsutfylt', async () => {
@@ -146,7 +147,7 @@ export const AndreLivsoppholdytelserPreutfylt: Story = {
       await expect(canvas.getByRole('textbox', { name: /skriv inn hvilken ytelse/i })).toHaveValue(
         'Arbeidsavklaringspenger',
       );
-      await expect(canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i })).toHaveValue('NAV');
+      await expect(canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i })).toHaveValue('BRUKER');
       await expect(canvas.getByRole('radio', { name: 'Nei' })).toBeChecked();
       await expect(
         canvas.getByRole('textbox', { name: /begrunnelse for hvorfor det ikke er behov for varsel/i }),
@@ -185,7 +186,7 @@ export const AndreLivsoppholdytelserMedForhåndsvarsel: Story = {
     await step('Velg kilde og svar at bruker skal varsles', async () => {
       await userEvent.selectOptions(
         canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i }),
-        'NAV',
+        'BRUKER',
       );
       const varsleGroup = findVarselRadiogroup(canvas);
       await userEvent.click(within(varsleGroup).getByRole('radio', { name: 'Ja' }));
@@ -326,12 +327,21 @@ export const AndreLivsoppholdytelserVilkårsvurderingByttTilNeiFjernerFritekst: 
       await userEvent.type(canvas.getByRole('textbox', { name: 'Fritekst opphørsbrev' }), 'Tidligere fritekst.');
     });
 
-    await step('Bytt til nei og skjul fritekstfeltet', async () => {
+    await step('Bytt til nei og behold friteksten når vedtaksbrev skal sendes', async () => {
       await userEvent.click(canvas.getByRole('radio', { name: 'Nei' }));
-      await expect(canvas.queryByRole('textbox', { name: 'Fritekst opphørsbrev' })).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('textbox', { name: 'Fritekst' })).not.toBeInTheDocument();
+      const brukerInformertGroup = canvas.getByRole('radiogroup', {
+        name: 'Er brukeren kjent med at saken vurderes på nytt?',
+      });
+      await expect(brukerInformertGroup).toBeInTheDocument();
+      await expect(
+        within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
+      ).not.toBeChecked();
+      await userEvent.click(within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }));
+      await expect(canvas.getByRole('textbox', { name: 'Fritekst' })).toHaveValue('Tidligere fritekst.');
     });
 
-    await step('Bekreft vurderingen uten fritekst i payloaden', async () => {
+    await step('Bekreft vurderingen med fritekst i payloaden', async () => {
       await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
       await waitFor(async () => {
         await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(
@@ -342,7 +352,7 @@ export const AndreLivsoppholdytelserVilkårsvurderingByttTilNeiFjernerFritekst: 
               vurdertePerioder: [
                 expect.objectContaining({
                   erVilkårOppfylt: true,
-                  fritekstVurderingBrev: undefined,
+                  fritekstVurderingBrev: 'Tidligere fritekst.',
                 }),
               ],
             }),
@@ -405,7 +415,7 @@ export const AndreLivsoppholdytelserVilkårsvurderingRedigerVurdering: Story = {
                   fritekstVurderingBrev: 'Du mottar dagpenger.',
                   erManuellVurdering: true,
                   erVilkårOppfylt: false,
-                  ...{ skalSendeVarsel: false },
+                  skalSendeVarsel: false,
                   vurdertAv: 'Z123456',
                   vurdertTidspunkt: '2026-02-12T10:00:00',
                 },
@@ -415,7 +425,7 @@ export const AndreLivsoppholdytelserVilkårsvurderingRedigerVurdering: Story = {
         }) satisfies VilkårsavklaringVurderingerDto,
     }) as AktivitetspengerApi,
   },
-  play: async ({ canvas, step }) => {
+  play: async ({ canvas, step, args }) => {
     await step('Vurderingen vises i lesevisning', async () => {
       await userEvent.click(await canvas.findByRole('tab', { name: 'Vilkårsvurdering' }));
       await expect(await canvas.findByText('Vurdering av andre livsoppholdsytelser')).toBeInTheDocument();
@@ -431,6 +441,26 @@ export const AndreLivsoppholdytelserVilkårsvurderingRedigerVurdering: Story = {
       await expect(canvas.getByLabelText('Legg til fritekstbeskrivelse i avslagsbrev')).toBeChecked();
       await expect(canvas.getByRole('textbox', { name: 'Fritekst opphørsbrev' })).toHaveValue('Du mottar dagpenger.');
       await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
+    });
+
+    await step('Ny bekreftelse beholder friteksten selv om lagret skalSendeVarsel er false', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
+      await waitFor(() =>
+        expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(
+          fakeAndreLivsoppholdytelserBehandling.uuid,
+          fakeAndreLivsoppholdytelserBehandling.versjon,
+          [
+            expect.objectContaining({
+              vurdertePerioder: [
+                expect.objectContaining({
+                  erVilkårOppfylt: false,
+                  fritekstVurderingBrev: 'Du mottar dagpenger.',
+                }),
+              ],
+            }),
+          ],
+        ),
+      );
     });
   },
 };

@@ -71,6 +71,15 @@ export const ÅrsakOgVarselOpphoreUtenVarsel: Story = {
     });
 
     await step('Callback er kalt etter innsending', async () => {
+      await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(fakeBehandling.uuid, fakeBehandling.versjon, [
+        expect.objectContaining({
+          avklaringer: [
+            expect.objectContaining({
+              vurdering: expect.objectContaining({ skalSendeVarsel: false }),
+            }),
+          ],
+        }),
+      ]);
       await expect(args.onAksjonspunktBekreftet).toHaveBeenCalled();
     });
   },
@@ -128,6 +137,15 @@ export const ÅrsakOgVarselOpphøreMedForhåndsvarsel: Story = {
     });
 
     await step('Callback er kalt etter bekreftelse', async () => {
+      await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(fakeBehandling.uuid, fakeBehandling.versjon, [
+        expect.objectContaining({
+          avklaringer: [
+            expect.objectContaining({
+              vurdering: expect.objectContaining({ skalSendeVarsel: true }),
+            }),
+          ],
+        }),
+      ]);
       await expect(args.onAksjonspunktBekreftet).toHaveBeenCalled();
     });
   },
@@ -155,14 +173,14 @@ export const ÅrsakOgVarselKildeAnnetKreverFritekst: Story = {
       );
     });
 
-    await step('Fritekstfeltet er skjult før "Annet" er valgt', async () => {
+    await step('Fritekstfeltet er skjult før "Andre" er valgt', async () => {
       await expect(canvas.queryByRole('textbox', { name: /skriv inn hvor du har fått opplysningene fra/i })).toBeNull();
     });
 
-    await step('Velg kilde "Annet"', async () => {
+    await step('Velg kilde "Andre"', async () => {
       await userEvent.selectOptions(
         canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i }),
-        'Annet',
+        'Andre',
       );
     });
 
@@ -212,6 +230,14 @@ export const VilkårsvurderingFyllUtOgSend: Story = {
 
     await step('Velg at bruker ikke bor i Trondheim', async () => {
       await userEvent.click(canvas.getByRole('radio', { name: /nei, bruker bor fortsatt/i }));
+      const brukerInformertGroup = canvas.getByRole('radiogroup', {
+        name: 'Er brukeren kjent med at saken vurderes på nytt?',
+      });
+      await expect(brukerInformertGroup).toBeInTheDocument();
+      await expect(
+        within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
+      ).not.toBeChecked();
+      await userEvent.click(within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }));
     });
 
     await step('Bekreft og fortsett', async () => {
@@ -233,6 +259,17 @@ export const VilkårsvurderingFyllUtOgSend: Story = {
           ],
         }),
       ]);
+      await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        expect.arrayContaining([
+          expect.objectContaining({
+            vurdertePerioder: expect.arrayContaining([
+              expect.objectContaining({ erBrukerInformert: expect.anything() }),
+            ]),
+          }),
+        ]),
+      );
     });
   },
 };
@@ -349,7 +386,7 @@ export const ÅrsakOgVarselAvslå: Story = {
     await step('Velg kilde til opplysningene', async () => {
       await userEvent.selectOptions(
         canvas.getByRole('combobox', { name: /hvor har du fått opplysningene fra/i }),
-        'Register',
+        'Bruker',
       );
     });
 
@@ -381,15 +418,17 @@ export const HistoriskBostedsperiodeKanIkkeRedigeres: Story = {
     behandling: fakeBehandlingMedId,
     api: fakeBostedApiMedHistoriskePerioder,
     vilkår: [fakeBostedVilkårMedHistoriskePerioder],
-    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED)],
+    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR)],
     onAksjonspunktBekreftet: fn(),
   },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole('tab', { name: 'Vilkårsvurdering' }));
     await userEvent.click(await canvas.findByRole('row', { name: /01\.01\.2025/i }));
     await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /bekreft og fortsett/i })).not.toBeInTheDocument();
 
     await userEvent.click(await canvas.findByRole('row', { name: /01\.01\.2026/i }));
-    await canvas.findByRole('button', { name: /rediger vurdering/i });
+    await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
   },
 };

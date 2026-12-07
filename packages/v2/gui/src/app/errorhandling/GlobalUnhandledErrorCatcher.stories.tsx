@@ -152,6 +152,25 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+const expectWindowError = async (message: string, trigger: () => Promise<void>) => {
+  let errorListener: (event: ErrorEvent) => void = () => {};
+  const error = new Promise<unknown>(resolve => {
+    errorListener = event => {
+      if (event.error instanceof Error && event.error.message === message) {
+        event.preventDefault();
+      }
+      resolve(event.error);
+    };
+    window.addEventListener('error', errorListener, { once: true });
+  });
+  try {
+    await trigger();
+    await expect(error).resolves.toMatchObject({ message });
+  } finally {
+    window.removeEventListener('error', errorListener);
+  }
+};
+
 export const NoError: Story = {};
 
 export const RenderingError: Story = {
@@ -178,9 +197,13 @@ export const TooManyErrors: Story = {
     };
 
     // To vanlege feil via global error-listener
-    await userEvent.click(await canvas.findByRole('button', { name: 'Throw error' }));
+    await expectWindowError('Normal error', async () => {
+      await userEvent.click(await canvas.findByRole('button', { name: 'Throw error' }));
+    });
     await closeModal();
-    await userEvent.click(await canvas.findByRole('button', { name: 'Throw error' }));
+    await expectWindowError('Normal error', async () => {
+      await userEvent.click(await canvas.findByRole('button', { name: 'Throw error' }));
+    });
     await closeModal();
 
     await userEvent.click(await canvas.findByRole('button', { name: 'Throw render error' }));
@@ -220,7 +243,9 @@ export const ErrorWhileDialogOpen: Story = {
       await userEvent.type(dialogInput, 'Skjemadata');
       await expect(dialogInput).toHaveValue('Skjemadata');
     });
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Utløys feil' }));
+    await expectWindowError('Error from dialog', async () => {
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Utløys feil' }));
+    });
     const alertDialog = await within(document.body).findByRole('alertdialog');
     await expect(alertDialog).toBeInTheDocument();
     await expect(alertDialog).toBeVisible();

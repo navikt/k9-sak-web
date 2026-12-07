@@ -1,11 +1,12 @@
 import type { BehandlingDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingDto.js';
-import { Alert, Button, HStack, VStack } from '@navikt/ds-react';
+import { Button, HStack, VStack } from '@navikt/ds-react';
 import { ForhåndsvisVedtaksbrev } from '../aktivitetspenger-felles/ForhåndsvisVedtaksbrev.js';
 import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/AktivitetspengerApi.js';
 
 interface Props {
   kanSendeTilBeslutter: boolean;
   erSendtTilBeslutter: boolean;
+  visForhåndsvisning: boolean;
   isSendingTilBeslutter: boolean;
   onSendTilBeslutter: () => void;
   api: AktivitetspengerApi;
@@ -15,6 +16,7 @@ interface Props {
 export const SendTilBeslutter = ({
   kanSendeTilBeslutter,
   erSendtTilBeslutter,
+  visForhåndsvisning,
   isSendingTilBeslutter,
   onSendTilBeslutter,
   api,
@@ -23,9 +25,6 @@ export const SendTilBeslutter = ({
   if (kanSendeTilBeslutter) {
     return (
       <VStack gap="space-20">
-        <Alert variant="success" size="small">
-          Alle inngangsvilkår for Nav-kontor er ferdig vurdert.
-        </Alert>
         <HStack gap="space-8" align="start">
           <Button
             variant="primary"
@@ -37,13 +36,13 @@ export const SendTilBeslutter = ({
           >
             Send til beslutter
           </Button>
-          <ForhåndsvisVedtaksbrev api={api} behandling={behandling} />
+          {visForhåndsvisning && <ForhåndsvisVedtaksbrev api={api} behandling={behandling} />}
         </HStack>
       </VStack>
     );
   }
 
-  if (erSendtTilBeslutter) {
+  if (erSendtTilBeslutter && visForhåndsvisning) {
     return <ForhåndsvisVedtaksbrev api={api} behandling={behandling} />;
   }
 

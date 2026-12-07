@@ -59,7 +59,9 @@ export const SimuleringProsessStegInitPanel = ({ api, behandling, saksnummer }: 
     const tilgang = innloggetBruker.aktivitetspengerDel2SaksbehandlerTilgang;
     const manglerTilgang = !tilgang?.kanBeslutte && !tilgang?.kanSaksbehandle;
     const behandlingErLåst =
-      behandling.status === BehandlingStatus.AVSLUTTET || behandling.status === BehandlingStatus.FATTER_VEDTAK;
+      behandling.status === BehandlingStatus.AVSLUTTET ||
+      behandling.status === BehandlingStatus.FATTER_VEDTAK ||
+      !!behandling.behandlingPåVent;
     const aksjonspunktErIkkeLøsbart = aksjonspunkt == undefined || aksjonspunkt.kanLoses === false;
 
     return manglerTilgang || behandlingErLåst || aksjonspunktErIkkeLøsbart;

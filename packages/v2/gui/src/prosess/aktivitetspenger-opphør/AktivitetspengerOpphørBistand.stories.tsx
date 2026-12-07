@@ -137,7 +137,7 @@ export const Bistand: Story = {
                   avklaring: expect.objectContaining({
                     ikkeOppfyltÅrsak: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
                     kilde: 'BRUKER',
-                    skalIkkeSendeVarsel: false,
+                    skalSendeVarsel: true,
                     fritekstTilVarsel: undefined,
                   }),
                 },
@@ -219,8 +219,9 @@ export const BistandPreutfylt: Story = {
       await userEvent.click(await canvas.findByRole('row', { name: /29\.01\.2026/i }));
     });
 
-    await step('Vurderte perioder starter i lesevisning og kan redigeres', async () => {
-      await userEvent.click(await canvas.findByRole('button', { name: /rediger vurdering/i }));
+    await step('Åpent aksjonspunkt viser det forhåndsutfylte skjemaet direkte', async () => {
+      await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
     });
 
     await step('Feltene er forhåndsutfylt', async () => {
@@ -315,6 +316,7 @@ export const BistandVilkårsvurderingOpphørMedFritekst: Story = {
                 erVilkårOppfylt: false,
                 periode: { fom: '2026-01-29', tom: '2027-01-28' },
                 fritekstVurderingBrev: 'Du har kommet i arbeid og har ikke lenger behov for bistand.',
+                skalSendeVarsel: true,
               },
             ],
           },
@@ -334,7 +336,16 @@ export const BistandVilkårsvurderingIkkeOpphør: Story = {
         'Bruker har fortsatt behov for bistand.',
       );
       await userEvent.click(canvas.getByRole('radio', { name: 'Nei' }));
-      await expect(canvas.queryByLabelText('Legg til fritekstbeskrivelse i avslagsbrev')).not.toBeInTheDocument();
+      await expect(canvas.queryByLabelText('Legg til fritekstbeskrivelse i brevet')).not.toBeInTheDocument();
+      const brukerInformertGroup = canvas.getByRole('radiogroup', {
+        name: 'Er brukeren kjent med at saken vurderes på nytt?',
+      });
+      await expect(brukerInformertGroup).toBeInTheDocument();
+      await expect(
+        within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
+      ).not.toBeChecked();
+      await userEvent.click(within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }));
+      await expect(canvas.getByLabelText('Legg til fritekstbeskrivelse i brevet')).toBeInTheDocument();
       await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
     });
 

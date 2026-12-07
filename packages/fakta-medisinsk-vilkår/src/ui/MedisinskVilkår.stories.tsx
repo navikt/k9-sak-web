@@ -6,13 +6,16 @@ import withStoryReload from '@k9-sak-web/gui/storybook/decorators/withStoryReloa
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { mockUrlPrepend } from '../../mock/constants';
-import { handlers } from '../../mock/handlers';
+import { handlers, resetMockData } from '../../mock/handlers';
 import BehandlingType from '../constants/BehandlingType';
 import MedisinskVilkårContainer from './MedisinskVilkårContainer';
 
 const meta: Meta<typeof MedisinskVilkårContainer> = {
   title: 'fakta/fakta-medisinsk-vilkår',
   component: MedisinskVilkårContainer,
+  beforeEach: () => {
+    resetMockData();
+  },
   args: {
     data: {
       endpoints: {

@@ -288,6 +288,37 @@ export const LøsAksjonspunktMedSplitt: Story = {
   },
 };
 
+const periodeOverÅrsskiftetFom = dayjs().endOf('year').subtract(14, 'day').startOf('day');
+const periodeOverÅrsskiftetTom = dayjs().endOf('year').add(14, 'day').startOf('day');
+
+export const SplittPeriodeOverÅrsskiftet: Story = {
+  decorators: [
+    withFakeUttakBackend({
+      uttak: lagUttak([lagOppfyltPeriode('2024-01-01/2024-01-31')]),
+      egneOverlappendeSaker: {
+        perioderMedOverlapp: [
+          lagOverlappendePeriode(tilIsoDato(periodeOverÅrsskiftetFom), tilIsoDato(periodeOverÅrsskiftetTom), ['ABCDE']),
+        ],
+      },
+    }),
+  ],
+  args: {
+    behandling: lagUtredBehandling(),
+    kanOverstyreNå: false,
+    aksjonspunkter: [lagOverlappendeSakerAksjonspunkt()],
+    readOnly: false,
+  },
+  play: async ({ canvas, step }) => {
+    const user = userEvent.setup();
+
+    await step('Kan velge neste år i kalenderen', async () => {
+      await user.click(await canvas.findByRole('button', { name: 'Splitt periode' }));
+      const nesteÅr = `${periodeOverÅrsskiftetTom.year()}`;
+      await expect(canvas.findByRole('option', { name: nesteÅr })).resolves.toBeInTheDocument();
+    });
+  },
+};
+
 export const LøstAksjonspunkt: Story = {
   decorators: [
     withFakeUttakBackend({

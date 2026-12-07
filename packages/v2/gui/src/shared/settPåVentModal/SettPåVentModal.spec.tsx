@@ -1,4 +1,6 @@
 import { render, screen } from '@testing-library/react';
+import { KodeverkProvider } from '@k9-sak-web/gui/kodeverk/index.js';
+import alleKodeverkV2 from '@k9-sak-web/lib/kodeverk/mocks/alleKodeverkV2.json';
 import { SettPåVentModal } from './SettPåVentModal';
 
 describe('<SettPaVentModal>', () => {
@@ -97,6 +99,56 @@ describe('<SettPaVentModal>', () => {
     );
 
     expect(screen.getByRole('combobox')).toBeInTheDocument();
+  });
+
+  it('skal bare vise venteårsaker som gjelder fagsakens ytelse', () => {
+    const medlemskapÅrsak = 'Venter på opplysninger om medlemskap/arbeid utenfor Norge';
+    const kodeverk = {
+      ...alleKodeverkV2,
+      Venteårsak: [
+        ...alleKodeverkV2.Venteårsak,
+        {
+          kode: 'VENT_OPPL_MEDLEMSKAP_UTLAND',
+          kodeverk: 'VENT_AARSAK',
+          navn: medlemskapÅrsak,
+          kanVelges: 'true',
+          ytelseTyper: ['AVP'],
+        },
+        {
+          kode: 'VENTER_ANNEN_TEST',
+          kodeverk: 'VENT_AARSAK',
+          navn: 'Annen tilgjengelig venteårsak',
+          kanVelges: 'true',
+          ytelseTyper: ['UNG', 'AVP'],
+        },
+      ],
+    };
+    const modalProps = {
+      cancelEvent: vi.fn(),
+      frist: '2099-10-10',
+      submitCallback: vi.fn(),
+      hasManualPaVent: true,
+      erTilbakekreving: false,
+      erKlage: false,
+      showModal: true,
+      navigerEtterEndreFrist: vi.fn,
+    };
+    const { rerender } = render(
+      <KodeverkProvider behandlingType={undefined} kodeverk={kodeverk} klageKodeverk={{}} tilbakeKodeverk={{}}>
+        <SettPåVentModal {...modalProps} fagsakYtelseType="UNG" />
+      </KodeverkProvider>,
+    );
+
+    expect(screen.queryByRole('option', { name: medlemskapÅrsak })).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Annen tilgjengelig venteårsak' })).toBeInTheDocument();
+
+    rerender(
+      <KodeverkProvider behandlingType={undefined} kodeverk={kodeverk} klageKodeverk={{}} tilbakeKodeverk={{}}>
+        <SettPåVentModal {...modalProps} fagsakYtelseType="AVP" />
+      </KodeverkProvider>,
+    );
+
+    expect(screen.getByRole('option', { name: medlemskapÅrsak })).toBeInTheDocument();
   });
 
   it('skal ikke vise frist-input når behandling automatisk er satt på vent uten frist', () => {
