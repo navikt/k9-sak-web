@@ -11,10 +11,10 @@ import { AktivitetspengerOpphør } from './AktivitetspengerOpphør.js';
 import {
   fakeArgsBase,
   fakeBehandling,
-  fakeInnloggetBruker,
   fakeBostedVilkårMedHistoriskePerioder,
-  lagFakeBostedVilkårsavklaringVurderinger,
+  fakeInnloggetBruker,
   lagAksjonspunkt,
+  lagFakeBostedVilkårsavklaringVurderinger,
 } from './AktivitetspengerOpphør.storyUtils.js';
 
 const meta = {
@@ -181,12 +181,6 @@ export const LokalkontorForeslårVilkår: Story = {
   play: async ({ canvas, step, args }) => {
     await step('Vilkårsvurdering-fanen er aktiv', async () => {
       await expect(canvas.findByRole('tab', { name: 'Vilkårsvurdering', selected: true })).resolves.toBeInTheDocument();
-    });
-
-    await step('Alert om at inngangsvilkår er ferdig vurdert vises', async () => {
-      await expect(
-        canvas.findByText(/Alle inngangsvilkår for Nav-kontor er ferdig vurdert/i),
-      ).resolves.toBeInTheDocument();
     });
 
     await step('Klikk "Send til beslutter"', async () => {
