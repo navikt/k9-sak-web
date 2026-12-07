@@ -45,7 +45,7 @@ const aktivitetOpphørsårsaker = [
   },
   {
     value: AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET,
-    label: 'Annet',
+    label: 'Annen årsak',
   },
 ] satisfies { value: AktivitetsvilkåretIkkeOppfyltÅrsak; label: string }[];
 
