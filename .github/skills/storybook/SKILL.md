@@ -39,5 +39,7 @@ Type mock data with the generated DTO types (flat string codes), never old kodev
 
 ## Running
 
-- `play` tests: start `yarn storybook`, then run `yarn test-storybook` (add a path or filter to limit it to the affected stories)
-- Vitest: `yarn test`
+- Story tests: run `yarn test-storybook` (add a path or filter to limit it to the affected stories). The Vitest addon tests rendering and `play` functions in Chromium without building or starting Storybook.
+- Install Chromium once with `yarn playwright install chromium`. CI uses the matching Playwright container image.
+- Watch story tests: `yarn test-storybook --watch`. Run `yarn storybook` to use the test widget in Storybook.
+- Unit tests: `yarn test`
