@@ -52,6 +52,7 @@ export const UtsettelseErPå: Story = {
   },
   decorators: [withFakeStoppUtsettelseApi(utsettelsePå.api)],
   play: async ({ canvas, args, step }) => {
+    await canvas.findByRole('checkbox', { name: bryterNavn });
     const dialog = within(await canvas.findByRole('dialog', { name: 'Utsettelse av søknader' }));
     const bryter = await dialog.findByRole('checkbox', { name: bryterNavn });
 
@@ -109,6 +110,7 @@ export const UtsettelseErStoppet: Story = {
   },
   decorators: [withFakeStoppUtsettelseApi(utsettelseStoppet.api)],
   play: async ({ canvas, args, step }) => {
+    await canvas.findByRole('checkbox', { name: bryterNavn });
     const dialog = within(await canvas.findByRole('dialog', { name: 'Utsettelse av søknader' }));
     const bryter = await dialog.findByRole('checkbox', { name: bryterNavn });
 
@@ -173,6 +175,7 @@ export const LagringFeiler: Story = {
   },
   decorators: [withFakeStoppUtsettelseApi(lagringFeiler.api)],
   play: async ({ canvas, args, step }) => {
+    await canvas.findByRole('checkbox', { name: bryterNavn });
     const skjema = within(await canvas.findByRole('dialog', { name: 'Utsettelse av søknader' }));
 
     await step('Lagrer', async () => {
