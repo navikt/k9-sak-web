@@ -18,6 +18,8 @@ import {
   VilkårSplittPanel,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv.js';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
+import { erVurderingReadOnly } from '../../aktivitetspenger-felles/utils/utils.js';
 import { vilkårsavklaringerQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
 import { getDateRangeFromVilkår, OpphørAvslagValg } from '../formfields/OpphørAvslagValg.js';
 import { OpphørForhåndsvarselModal } from '../formfields/OpphørForhåndsvarselModal.js';
@@ -139,7 +141,6 @@ export const AktivitetÅrsakOgVarsel = ({
   behandling,
   onAksjonspunktBekreftet,
   readOnly,
-  isPermanentlyReadOnly,
 }: OpphørÅrsakOgVarselProps) => {
   const queryClient = useQueryClient();
   const vilkårsavklaringerOptions = vilkårsavklaringerQueryOptions(api, behandling, vilkarType.AKTIVITETSVILKÅR);
@@ -168,6 +169,11 @@ export const AktivitetÅrsakOgVarsel = ({
   const isSolved = vurderFaktaAP?.status === AksjonspunktStatus.UTFØRT;
   const erValgtPeriodeInnvilgetUtenAvklaring =
     valgtOpphørPeriode?.status === 'success' && !valgtVilkårsavklaringPeriode?.avklaring;
+  const isReadOnly = erVurderingReadOnly({
+    readOnly,
+    aksjonspunkt: vurderFaktaAP,
+    periodeErReadOnly: erValgtPeriodeInnvilgetUtenAvklaring,
+  });
 
   const { mutateAsync: bekreftAksjonspunktMutation, isPending } = useMutation({
     mutationFn: async (submitArgs: SubmitArgs) => {
@@ -222,8 +228,7 @@ export const AktivitetÅrsakOgVarsel = ({
         periodColumnHeader="Dato/periode"
         lovreferanse="§ 8"
         defaultIsLocked={isSolved}
-        readOnly={readOnly}
-        isPermanentlyReadOnly={isPermanentlyReadOnly || erValgtPeriodeInnvilgetUtenAvklaring}
+        readOnly={isReadOnly}
         beforeDetailContent={
           erValgtPeriodeInnvilgetUtenAvklaring ? (
             <InfoCard data-color="info" size="small">
@@ -235,55 +240,74 @@ export const AktivitetÅrsakOgVarsel = ({
         }
         lockedContent={isSolved ? <VurdertAv ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
       >
-        {(isFormLocked, setIsFormLocked) => (
+        {(isFormLocked, setIsFormLocked, isDefaultLocked) => (
           <>
-            <RhfForm formMethods={formHook} onSubmit={data => handleSubmit(data, setIsFormLocked)}>
-              <VStack gap="space-24" maxWidth="70ch" width="100%">
-                <OpphørAvslagValg
-                  control={formHook.control}
-                  selectedId={selectedId}
-                  isFormLocked={isFormLocked || isPending}
-                  opphøreEllerAvslå={opphøreEllerAvslå}
-                  avslagFom={valgtFormPeriode?.avslagFom ?? ''}
-                  dateRange={getDateRangeFromVilkår(vilkår.perioder)}
-                />
-                <RhfSelect
-                  control={formHook.control}
-                  name={`perioder.${selectedId}.årsak`}
-                  label="Velg årsak"
-                  readOnly={isFormLocked || isPending}
-                  validate={[required]}
-                  selectValues={aktivitetOpphørsårsaker.map(årsak => (
-                    <option key={årsak.value} value={årsak.value}>
-                      {årsak.label}
-                    </option>
-                  ))}
-                />
-                <OpphørKilde
-                  control={formHook.control}
-                  selectedId={selectedId}
-                  isFormLocked={isFormLocked || isPending}
-                  valgtKilde={valgtKilde}
-                  kildeOptions={kildeOptions}
-                  kildeAnnetValue={AktivitetsavklaringKildeType.ANNET}
-                />
-                <OpphørVarsel
-                  control={formHook.control}
-                  selectedId={selectedId}
-                  isFormLocked={isFormLocked || isPending}
-                  skalSendeForhåndsvarsel={skalSendeVarselOmOpphør}
-                  skalViseForhåndsvarselTekst={valgtÅrsak === AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET}
-                  forhåndsvarselBeskrivelse="Forklar hvorfor du har satt dato for opphør med årsak at bruker ikke er i aktivitet."
-                />
-                {!isFormLocked && (
-                  <HStack gap="space-24">
-                    <Button type="submit" size="small" loading={isPending}>
-                      Bekreft og fortsett
-                    </Button>
-                  </HStack>
-                )}
-              </VStack>
-            </RhfForm>
+            {isFormLocked && !valgtVilkårsavklaringPeriode?.avklaring ? (
+              <IkkeVurdert />
+            ) : (
+              <RhfForm formMethods={formHook} onSubmit={data => handleSubmit(data, setIsFormLocked)}>
+                <VStack gap="space-24" maxWidth="70ch" width="100%">
+                  <OpphørAvslagValg
+                    key={`${selectedId}-${isFormLocked}`}
+                    control={formHook.control}
+                    selectedId={selectedId}
+                    isFormLocked={isFormLocked || isPending}
+                    opphøreEllerAvslå={opphøreEllerAvslå}
+                    avslagFom={valgtFormPeriode?.avslagFom ?? ''}
+                    dateRange={getDateRangeFromVilkår(vilkår.perioder)}
+                  />
+                  <RhfSelect
+                    control={formHook.control}
+                    name={`perioder.${selectedId}.årsak`}
+                    label="Velg årsak"
+                    readOnly={isFormLocked || isPending}
+                    validate={[required]}
+                    selectValues={aktivitetOpphørsårsaker.map(årsak => (
+                      <option key={årsak.value} value={årsak.value}>
+                        {årsak.label}
+                      </option>
+                    ))}
+                  />
+                  <OpphørKilde
+                    control={formHook.control}
+                    selectedId={selectedId}
+                    isFormLocked={isFormLocked || isPending}
+                    valgtKilde={valgtKilde}
+                    kildeOptions={kildeOptions}
+                    kildeAnnetValue={AktivitetsavklaringKildeType.ANNET}
+                  />
+                  <OpphørVarsel
+                    control={formHook.control}
+                    selectedId={selectedId}
+                    isFormLocked={isFormLocked || isPending}
+                    skalSendeForhåndsvarsel={skalSendeVarselOmOpphør}
+                    skalViseForhåndsvarselTekst={valgtÅrsak === AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET}
+                    forhåndsvarselBeskrivelse="Forklar hvorfor du har satt dato for opphør med årsak at bruker ikke er i aktivitet."
+                  />
+                  {!isFormLocked && (
+                    <HStack gap="space-24">
+                      <Button type="submit" size="small" loading={isPending}>
+                        Bekreft og fortsett
+                      </Button>
+                      {isDefaultLocked && (
+                        <Button
+                          type="button"
+                          size="small"
+                          variant="tertiary"
+                          disabled={isPending || pendingSubmit !== null}
+                          onClick={() => {
+                            formHook.reset(buildInitialValues(vilkårsavklaringer));
+                            setIsFormLocked(true);
+                          }}
+                        >
+                          Avbryt
+                        </Button>
+                      )}
+                    </HStack>
+                  )}
+                </VStack>
+              </RhfForm>
+            )}
             {pendingSubmit && (
               <OpphørForhåndsvarselModal
                 open

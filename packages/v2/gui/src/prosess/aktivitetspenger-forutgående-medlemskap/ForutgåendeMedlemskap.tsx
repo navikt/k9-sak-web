@@ -19,8 +19,10 @@ import { type SubmitHandler, useForm } from 'react-hook-form';
 import { ProsessStegIkkeBehandlet } from '../../behandling/prosess/ProsessStegIkkeBehandlet';
 import { SaksbehandlernavnContext } from '../../shared/SaksbehandlernavnContext/SaksbehandlernavnContext';
 import { LabelledContent } from '../../shared/labelled-content/LabelledContent';
+import { IkkeVurdert } from '../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import type { VilkårSplittPanelPeriod } from '../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { getPeriodStatus, sortPeriods, VilkårSplittPanel } from '../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
+import { erVurderingReadOnly } from '../aktivitetspenger-felles/utils/utils.js';
 import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/AktivitetspengerApi';
 
 const begrunnelseMaxLength = $BekreftErMedlemVurderingDto.properties.begrunnelse.maxLength;
@@ -33,7 +35,6 @@ interface Props {
   behandling: BehandlingDto;
   readOnly: boolean;
   perioder: MedlemskapPeriodeInfoDto[];
-  isPermanentlyReadOnly: boolean;
 }
 
 export type Vurdering = 'oppfylt' | 'ikkeOppfylt' | '';
@@ -77,7 +78,6 @@ export const ForutgåendeMedlemskap = ({
   readOnly,
   perioder,
   onAksjonspunktBekreftet,
-  isPermanentlyReadOnly,
 }: Props) => {
   const saksbehandlernavn = useContext(SaksbehandlernavnContext);
   const isAksjonspunktSolved = aksjonspunkt?.status === AksjonspunktStatus.UTFØRT;
@@ -109,7 +109,11 @@ export const ForutgåendeMedlemskap = ({
   const valgtPeriodeInfo = sortertePerioder.find(periodeInfo => periodeInfo.periode.fom === selectedItemId);
   // Perioder som ikke vurderes i denne behandlingen er allerede avgjort (f.eks. i en tidligere behandling)
   // og skal ikke kunne redigeres, selv om aksjonspunktet for øvrig er åpent.
-  const erValgtPeriodePermanentLåst = isPermanentlyReadOnly || valgtPeriodeInfo?.vurderesIBehandlingen === false;
+  const isReadOnly = erVurderingReadOnly({
+    readOnly,
+    aksjonspunkt,
+    periodeErReadOnly: valgtPeriodeInfo?.vurderesIBehandlingen === false,
+  });
   const medlemskapFraBruker = valgtPeriodeInfo?.medlemskapFraBruker;
   const utenlandsopphold = medlemskapFraBruker?.utenlandsopphold ?? [];
 
@@ -145,7 +149,7 @@ export const ForutgåendeMedlemskap = ({
   const { mutateAsync: bekreftAksjonspunktMutation, isPending } = useMutation({
     mutationFn: async (data: FormData) => {
       if (!aksjonspunkt || !valgtPeriodeInfo) {
-        return;
+        throw new Error('Kunne ikke finne aksjonspunkt eller valgt periode for medlemskap');
       }
       const erVilkårInnvilget = data.vurderinger[selectedItemId] === 'oppfylt';
       const payload: BekreftetAksjonspunktDto = {
@@ -202,8 +206,7 @@ export const ForutgåendeMedlemskap = ({
       onItemSelect={setSelectedItemId}
       detailHeading="Vurdering av forutgående medlemskap"
       defaultIsLocked={isAksjonspunktSolved}
-      readOnly={readOnly}
-      isPermanentlyReadOnly={erValgtPeriodePermanentLåst}
+      readOnly={isReadOnly}
       lovreferanse="§ 3"
       hideLockedBackground
     >
@@ -324,6 +327,7 @@ export const ForutgåendeMedlemskap = ({
                       )}
                     </InfoBoks>
                   )}
+                  {!begrunnelse && !vurdering && <IkkeVurdert />}
                 </>
               ) : (
                 <>
@@ -337,7 +341,7 @@ export const ForutgåendeMedlemskap = ({
                   />
                 </>
               )}
-              {!(isFormLocked && vurdering) && (
+              {!isFormLocked && (
                 <RhfRadioGroup
                   key={selectedItemId}
                   control={formHook.control}
@@ -366,9 +370,20 @@ export const ForutgåendeMedlemskap = ({
                   <Button type="submit" size="small" loading={isPending}>
                     Bekreft og fortsett
                   </Button>
-                  <Button size="small" variant="tertiary" type="button" onClick={() => setIsFormLocked(true)}>
-                    Avbryt
-                  </Button>
+                  {isAksjonspunktSolved && (
+                    <Button
+                      size="small"
+                      variant="tertiary"
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => {
+                        formHook.reset(buildInitialValues(sortertePerioder));
+                        setIsFormLocked(true);
+                      }}
+                    >
+                      Avbryt
+                    </Button>
+                  )}
                 </HStack>
               )}
             </VStack>

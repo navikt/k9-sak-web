@@ -18,5 +18,4 @@ export interface OpphørÅrsakOgVarselProps {
   behandling: BehandlingDto;
   onAksjonspunktBekreftet: () => void;
   readOnly: boolean;
-  isPermanentlyReadOnly: boolean;
 }

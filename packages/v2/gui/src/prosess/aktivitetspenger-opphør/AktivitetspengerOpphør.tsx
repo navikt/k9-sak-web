@@ -120,6 +120,7 @@ export const AktivitetspengerOpphør = ({
   const kanBeslutte =
     !!innloggetBruker.aktivitetspengerDel1SaksbehandlerTilgang?.kanBeslutte &&
     !!lovligeBehandlingsoperasjoner.behandlingTilGodkjenningVedNavKontor;
+  const erPåVent = !!behandling.behandlingPåVent;
 
   const opphørData = useMemo(
     () => samleOpphørData(aksjonspunkter, vilkår, behandling.behandlingÅrsaker),
@@ -137,6 +138,7 @@ export const AktivitetspengerOpphør = ({
   const harBeslutterAP = !!lokalkontorBeslutterAP;
   const visBeslutterTab = lokalkontorBeslutterAP?.status === AksjonspunktStatus.OPPRETTET;
   const behandlingErAvsluttet = behandling.status === BehandlingStatus.AVSLUTTET;
+  const readOnly = !kanSaksbehandle || erPåVent || behandlingErAvsluttet || harBeslutterAP;
   const [aktivTab, setAktivTab] = useState<OpphørTab>(utledAktivTab(opphørData));
   const vilkårForBehandlingsårsak = utledVilkårForBehandlingsårsak(opphørData);
   const vurdertVilkårsperiodeFom = vilkårForBehandlingsårsak?.perioder?.find(p => p.vurderesIBehandlingen)?.periode.fom;
@@ -182,8 +184,7 @@ export const AktivitetspengerOpphør = ({
                     api={api}
                     behandling={behandling}
                     onAksjonspunktBekreftet={onAksjonspunktBekreftet}
-                    readOnly={!kanSaksbehandle}
-                    isPermanentlyReadOnly={behandlingErAvsluttet || harBeslutterAP}
+                    readOnly={readOnly}
                   />
                 ),
             )}
@@ -199,8 +200,7 @@ export const AktivitetspengerOpphør = ({
                     api={api}
                     behandling={behandling}
                     onAksjonspunktBekreftet={onAksjonspunktBekreftet}
-                    readOnly={!kanSaksbehandle || !!behandling.behandlingPåVent}
-                    isPermanentlyReadOnly={behandlingErAvsluttet || harBeslutterAP}
+                    readOnly={readOnly}
                     lokalkontorForeslårVilkårAP={lokalkontorForeslårVilkårAP}
                     lokalkontorBeslutterAP={lokalkontorBeslutterAP}
                   />
@@ -217,6 +217,7 @@ export const AktivitetspengerOpphør = ({
                 onAksjonspunktBekreftet={onAksjonspunktBekreftet}
                 totrinnskontrollSkjermlenkeContext={totrinnskontrollSkjermlenkeContext}
                 kanBeslutte={kanBeslutte}
+                readOnly={erPåVent}
                 vilkårsperiodeFom={vurdertVilkårsperiodeFom}
               />
             </Tabs.Panel>

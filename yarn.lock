@@ -1160,22 +1160,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@fpsak-frontend/fakta-direkte-overgang@npm:1.0.0, @fpsak-frontend/fakta-direkte-overgang@workspace:packages/fakta-direkte-overgang":
-  version: 0.0.0-use.local
-  resolution: "@fpsak-frontend/fakta-direkte-overgang@workspace:packages/fakta-direkte-overgang"
-  dependencies:
-    "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/shared-components": "npm:1.0.0"
-    "@types/react": "npm:19.3.0"
-    formik: "npm:2.4.9"
-    react: "npm:19.3.1"
-    react-intl: "npm:12.2.2"
-    yup: "npm:1.7.1"
-  peerDependencies:
-    dayjs: 1.10.7
-  languageName: unknown
-  linkType: soft
-
 "@fpsak-frontend/fakta-inntekt-og-ytelser@npm:1.0.0, @fpsak-frontend/fakta-inntekt-og-ytelser@workspace:packages/fakta-inntekt-og-ytelser":
   version: 0.0.0-use.local
   resolution: "@fpsak-frontend/fakta-inntekt-og-ytelser@workspace:packages/fakta-inntekt-og-ytelser"
@@ -2319,9 +2303,9 @@ __metadata:
   resolution: "@k9-sak-web/backend@workspace:packages/v2/backend"
   dependencies:
     "@navikt/k9-klage-typescript-client": "npm:3.1.20261021094520"
-    "@navikt/k9-sak-typescript-client": "npm:^3.0.20261201073115"
+    "@navikt/k9-sak-typescript-client": "npm:^3.0.20261201160622"
     "@navikt/k9-tilbake-typescript-client": "npm:1.1.20261125153555"
-    "@navikt/ung-sak-typescript-client": "npm:2.0.20261130125033"
+    "@navikt/ung-sak-typescript-client": "npm:2.0.20261201151916"
     "@navikt/ung-tilbake-typescript-client": "npm:3.0.20261119102704"
   languageName: unknown
   linkType: soft
@@ -2518,7 +2502,6 @@ __metadata:
   resolution: "@k9-sak-web/behandling-opplaeringspenger@workspace:packages/behandling-opplaeringspenger"
   dependencies:
     "@fpsak-frontend/fakta-arbeidsforhold": "npm:1.0.0"
-    "@fpsak-frontend/fakta-direkte-overgang": "npm:1.0.0"
     "@fpsak-frontend/fakta-opptjening-oms": "npm:1.0.0"
     "@fpsak-frontend/fakta-overstyr-beregning": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
@@ -2607,7 +2590,6 @@ __metadata:
   resolution: "@k9-sak-web/behandling-pleiepenger@workspace:packages/behandling-pleiepenger"
   dependencies:
     "@fpsak-frontend/fakta-arbeidsforhold": "npm:1.0.0"
-    "@fpsak-frontend/fakta-direkte-overgang": "npm:1.0.0"
     "@fpsak-frontend/fakta-opptjening-oms": "npm:1.0.0"
     "@fpsak-frontend/fakta-overstyr-beregning": "npm:1.0.0"
     "@fpsak-frontend/kodeverk": "npm:1.0.0"
@@ -3552,10 +3534,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@navikt/k9-sak-typescript-client@npm:^3.0.20261201073115":
-  version: 3.0.20261201073115
-  resolution: "@navikt/k9-sak-typescript-client@npm:3.0.20261201073115::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fk9-sak-typescript-client%2F3.0.20261201073115%2F919913dd9f5a8ee5253f930bc4c9a3c879fc3425"
-  checksum: 10/f00504c5e2d3e1033b7f4a7964388056ded206af28f9b5b9e209a5751f8f1224cd813f463e3549bd0d6d4354bbb61ba45e2c4ae1678c41731a88bb817bb8bf47
+"@navikt/k9-sak-typescript-client@npm:^3.0.20261201160622":
+  version: 3.0.20261201160622
+  resolution: "@navikt/k9-sak-typescript-client@npm:3.0.20261201160622::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fk9-sak-typescript-client%2F3.0.20261201160622%2Fdf837d03788615d17828cf6bb46ecaff99adff4a"
+  checksum: 10/46a4db7963e621a8f2da3062ef858774b1b8fd7a8073ae3df4be42c08378a750dbe5a6ba7ecfc57acb5090f28644b9b0393fc87191c8196c0e7cdd13b0ab9ae1
   languageName: node
   linkType: hard
 
@@ -3566,10 +3548,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@navikt/ung-sak-typescript-client@npm:2.0.20261130125033":
-  version: 2.0.20261130125033
-  resolution: "@navikt/ung-sak-typescript-client@npm:2.0.20261130125033::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fung-sak-typescript-client%2F2.0.20261130125033%2F226ebf67eeca4fc3beffdb5ef94c01a0e2e78162"
-  checksum: 10/3056d4727e5d6a8c57248b31f81f703e4ee80d2744c33e408f05f2c1b0829a806451f765ce6faca62e0f951187255a99f699424270cbd742acd5636e1c789bcc
+"@navikt/ung-sak-typescript-client@npm:2.0.20261201151916":
+  version: 2.0.20261201151916
+  resolution: "@navikt/ung-sak-typescript-client@npm:2.0.20261201151916::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fung-sak-typescript-client%2F2.0.20261201151916%2F641bed426bfeaa7060c2ec940a00690bb400e146"
+  checksum: 10/f5509bcbe20d01a782af1bb64c29ff58f97ac09f83c1cdbc1e9d0a7ed2168a831776fb400d2f381406b16056043f9094aac1368c5bc36447fd95d2ba58177013
   languageName: node
   linkType: hard
 
@@ -7479,13 +7461,13 @@ __metadata:
   linkType: hard
 
 "cross-spawn@npm:^7.0.0, cross-spawn@npm:^7.0.3, cross-spawn@npm:^7.0.6":
-  version: 7.0.6
-  resolution: "cross-spawn@npm:7.0.6"
+  version: 7.1.2
+  resolution: "cross-spawn@npm:7.1.2"
   dependencies:
     path-key: "npm:^3.1.0"
     shebang-command: "npm:^2.0.0"
     which: "npm:^2.0.1"
-  checksum: 10/0d52657d7ae36eb130999dffff1168ec348687b48dd38e2ff59992ed916c88d328cf1d07ff4a4a10bc78de5e1c23f04b306d569e42f7a2293915c081e4dfee86
+  checksum: 10/04a29c96a6d2323485bc227bce1449be989bc574d53574f6edf49996b06d701c89aee8ddff58190aea30c127368e70cad11a0f1ee24f71a9debe243a354c0341
   languageName: node
   linkType: hard
 
@@ -14154,8 +14136,8 @@ __metadata:
   linkType: hard
 
 "terser@npm:^5.10.0":
-  version: 5.44.0
-  resolution: "terser@npm:5.44.0"
+  version: 5.51.4
+  resolution: "terser@npm:5.51.4"
   dependencies:
     "@jridgewell/source-map": "npm:^0.3.3"
     acorn: "npm:^8.15.0"
@@ -14163,7 +14145,7 @@ __metadata:
     source-map-support: "npm:~0.5.20"
   bin:
     terser: bin/terser
-  checksum: 10/e094a905016b00dd665a71f47311826618ea67f2d9f5aec37834114f9d27ed0de47e18a4b3bc2421b274bbf3028ac2b082e2d20f0e3b9f24d912ea126c9da4bf
+  checksum: 10/d6460ed13339687abb2eee7caac30b1b446dde984692fc5dfee7d0eeb69d15aca23e8611bd35184016c508cd5be8e566ef8da45669b35132fbef7e78a2adcab1
   languageName: node
   linkType: hard
 

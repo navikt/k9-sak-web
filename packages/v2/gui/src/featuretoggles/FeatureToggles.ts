@@ -22,7 +22,6 @@ const rootFeatureToggles = {
   VIS_INNLEGGELSE_FOR_PILS: false,
   VIS_GLOBAL_ERRORMODAL: false,
   BRUK_V2_ARBEID_OG_INNTEKT: false,
-  BRUK_V2_DIREKTE_OVERGANG: false,
   BRUK_OMSORGEN_FOR_V2: false,
   BRUK_V2_DELING_AV_DAGER: false,
   BRUK_V2_PROSESS_UNNTAK: false,
@@ -30,6 +29,7 @@ const rootFeatureToggles = {
   BRUK_V2_BARN_OMS: false,
   NATTEVAAK_BEREDSKAP_OVERSTYRING: false,
   VIS_ENDRINGSMELDING_PSB_TILGANG: false,
+  MODIA_SOK_FNR_CODE: false,
 } satisfies { [K: `${Uppercase<string>}`]: false }; // Alle toggles skal vere false i utgangspunktet
 
 /**
@@ -42,6 +42,7 @@ const baseQFeatureToggles = {
   BRUK_V2_TILKJENT_YTELSE: true,
   UNNTAKSBEHANDLING: true,
   SINGLE_AUTHFIXER: true,
+  MODIA_SOK_FNR_CODE: true,
 } satisfies FeatureTogglesOverride & FeatureTogglesFor;
 
 // Viss det trengs baseProdFeatureToggles kan det leggast til her på samme måte som baseQFeatureToggles.
