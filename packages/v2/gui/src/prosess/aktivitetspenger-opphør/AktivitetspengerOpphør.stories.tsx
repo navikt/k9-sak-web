@@ -30,11 +30,11 @@ import { AktivitetspengerOpphør } from './AktivitetspengerOpphør.js';
 import { AktivitetPreutfylt } from './AktivitetspengerOpphørAktivitet.stories.js';
 
 import {
+  fakeAndreLivsoppholdytelserVilkår,
   fakeArgsBase,
   fakeBehandling,
   fakeBostedApi,
   fakeBostedVilkår,
-  fakeAndreLivsoppholdytelserVilkår,
   fakeInnloggetBruker,
   fakeLovligeBehandlingsoperasjoner,
   lagAksjonspunkt,
@@ -624,14 +624,14 @@ export const AktivitetÅrsakOgVarselÅpentForVeileder: Story = lagÅrsakOgVarsel
   fakeAktivitetArgsBase,
   AksjonspunktStatus.OPPRETTET,
   fakeAktivitetVilkårsavklaringer,
-  ['Annet', 'Bruker selv', 'Bruker har selv meldt fra.'],
+  ['Annen årsak', 'Bruker selv', 'Bruker har selv meldt fra.'],
 );
 
 export const AktivitetÅrsakOgVarselLøstForVeileder: Story = lagÅrsakOgVarselLesevisning(
   fakeAktivitetArgsBase,
   AksjonspunktStatus.UTFØRT,
   fakeAktivitetVilkårsavklaringer,
-  ['Annet', 'Bruker selv', 'Bruker har selv meldt fra.'],
+  ['Annen årsak', 'Bruker selv', 'Bruker har selv meldt fra.'],
 );
 
 export const AndreLivsoppholdytelserÅrsakOgVarselÅpentForVeileder: Story = lagÅrsakOgVarselLesevisning(
