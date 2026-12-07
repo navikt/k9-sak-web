@@ -18,7 +18,6 @@ import { AppError } from '@k9-sak-web/gui/app/errorhandling/AppError.js';
 
 const tilbakekrevingData = [
   { key: TilbakekrevingBehandlingApiKeys.AKSJONSPUNKTER },
-  { key: TilbakekrevingBehandlingApiKeys.FEILUTBETALING_FAKTA },
   { key: TilbakekrevingBehandlingApiKeys.PERIODER_FORELDELSE },
   { key: TilbakekrevingBehandlingApiKeys.BEREGNINGSRESULTAT },
 ];
@@ -38,7 +37,6 @@ interface OwnProps {
   };
   opneSokeside: () => void;
   harApenRevurdering: boolean;
-  kodeverk: { [key: string]: KodeverkMedNavn[] };
   setRequestPendingMessage: (message: string) => void;
   featureToggles: FeatureToggles;
 }
@@ -47,7 +45,6 @@ const BehandlingTilbakekrevingIndex = ({
   behandlingEventHandler,
   behandlingId,
   oppdaterBehandlingVersjon,
-  kodeverk: fpsakKodeverk,
   fagsak,
   fagsakPerson,
   rettigheter,
@@ -170,7 +167,6 @@ const BehandlingTilbakekrevingIndex = ({
           fagsak={fagsak}
           fagsakPerson={fagsakPerson}
           kodeverk={tilbakekrevingKodeverk}
-          fpsakKodeverk={fpsakKodeverk}
           rettigheter={rettigheter}
           valgtProsessSteg={valgtProsessSteg}
           valgtFaktaSteg={valgtFaktaSteg}

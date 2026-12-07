@@ -63,7 +63,6 @@ interface VilkårSplittPanelProps {
       ) => ReactNode);
   afterEditButton?: ReactNode;
   lockedContent?: ReactNode;
-  isPermanentlyReadOnly?: boolean;
   periodListLabel?: string;
   periodColumnHeader?: string;
   beforeDetailContent?: ReactNode;
@@ -108,7 +107,6 @@ export const VilkårSplittPanel = ({
   lockedContent,
   lovreferanse,
   isAktivitetspenger = false,
-  isPermanentlyReadOnly,
   periodListLabel = 'Alle søknader',
   periodColumnHeader = 'Virkningstidspunkt',
   beforeDetailContent,
@@ -118,17 +116,14 @@ export const VilkårSplittPanel = ({
   const sortertePerioder = sortPeriods(periods);
   const selectedItem = periods.find(period => period.id === selectedItemId);
   const isRenderProp = typeof children === 'function';
-  // En periode som allerede har en vurdering (f.eks. fra tidligere behandling) skal starte i lesevisning,
-  // selv om aksjonspunktet er gjenåpnet fordi en annen periode trenger vurdering.
-  const shouldStartLocked = defaultIsLocked || selectedItem?.status !== 'warning';
-  const [isFormLocked, setIsFormLocked] = useState(shouldStartLocked);
+  const [isFormLocked, setIsFormLocked] = useState(defaultIsLocked);
 
   useEffect(() => {
-    setIsFormLocked(shouldStartLocked);
-  }, [selectedItemId, defaultIsLocked, shouldStartLocked]);
+    setIsFormLocked(defaultIsLocked);
+  }, [selectedItemId, defaultIsLocked]);
 
-  const effectiveLocked = isFormLocked || readOnly;
-  const canEdit = !readOnly && !isPermanentlyReadOnly;
+  const canEdit = !readOnly && selectedItem !== undefined;
+  const effectiveLocked = isFormLocked || !canEdit;
 
   return (
     <HGrid columns="400px 1fr" gap="space-32">
@@ -225,8 +220,8 @@ export const VilkårSplittPanel = ({
               >
                 <VStack gap={canEdit ? 'space-12' : 'space-0'}>
                   {children(effectiveLocked, setIsFormLocked, defaultIsLocked)}
-                  {isFormLocked && lockedContent}
-                  {isFormLocked && canEdit && (
+                  {selectedItem && effectiveLocked && lockedContent}
+                  {effectiveLocked && canEdit && (
                     <Bleed marginInline="space-8">
                       <Button
                         size="small"
@@ -240,7 +235,7 @@ export const VilkårSplittPanel = ({
                   )}
                 </VStack>
               </Box>
-              {isFormLocked && afterEditButton}
+              {selectedItem && effectiveLocked && afterEditButton}
             </>
           )}
           {!beforeDetailContent && !isRenderProp && children}

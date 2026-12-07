@@ -1,5 +1,5 @@
 import { Location } from 'history';
-import { lazy, Suspense, useCallback, useContext, useEffect, useMemo } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useContext, useEffect, useMemo } from 'react';
 import { NavigateFunction, useLocation, useNavigate, useParams } from 'react-router';
 
 import BehandlingStatus from '@fpsak-frontend/kodeverk/src/behandlingStatus';
@@ -223,7 +223,12 @@ const BehandlingIndex = ({
     );
   };
 
-  return <AvregningFormProvider behandlingId={behandling.id}>{renderContent()}</AvregningFormProvider>;
+  return (
+    <AvregningFormProvider behandlingId={behandling.id}>
+      {/* key sørger for at ErrorBoundary nullstilles når saksbehandler bytter behandling */}
+      <Fragment key={behandling.id}>{renderContent()}</Fragment>
+    </AvregningFormProvider>
+  );
 };
 
 export default BehandlingIndex;

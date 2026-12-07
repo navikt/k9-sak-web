@@ -14,6 +14,7 @@ import { DelingAvDagerApiContext } from '@k9-sak-web/gui/fakta/deling-av-dager/a
 import { K9SakDelingAvDagerBackendClient } from '@k9-sak-web/gui/fakta/deling-av-dager/api/K9SakDelingAvDagerBackendClient.js';
 import { FeilutbetalingFaktaApiContext } from '@k9-sak-web/gui/fakta/feilutbetaling/api/FeilutbetalingFaktaApiContext.js';
 import { K9TilbakeFeilutbetalingFaktaBackendClient } from '@k9-sak-web/gui/fakta/feilutbetaling/api/K9TilbakeFeilutbetalingFaktaBackendClient.js';
+import { FeilutbetalingFaktaApiErrorHandler } from '@k9-sak-web/gui/fakta/feilutbetaling/api/FeilutbetalingFaktaApiErrorHandler.js';
 import { InntektsmeldingApiContext } from '@k9-sak-web/gui/fakta/inntektsmelding/api/InntektsmeldingApiContext.js';
 import { K9SakInntektsmeldingBackendClient } from '@k9-sak-web/gui/fakta/inntektsmelding/api/K9SakInntektsmeldingBackendClient.js';
 import { K9SakNyInntektBackendClient } from '@k9-sak-web/gui/fakta/ny-inntekt/api/K9SakNyInntektBackendClient.js';
@@ -118,7 +119,11 @@ const AppConfigResolver = ({ children }: OwnProps) => {
                                         <OmPleietrengendeApiContext value={new K9SakOmPleietrengendeBackendClient()}>
                                           <OmBarnetApiContext value={new K9SakOmBarnetBackendClient()}>
                                             <FeilutbetalingFaktaApiContext
-                                              value={new K9TilbakeFeilutbetalingFaktaBackendClient()}
+                                              value={
+                                                new FeilutbetalingFaktaApiErrorHandler(
+                                                  new K9TilbakeFeilutbetalingFaktaBackendClient(),
+                                                )
+                                              }
                                             >
                                               <OmsorgenForApiContext value={new K9SakOmsorgenForBackendClient()}>
                                                 <EndringsmeldingPsbTilgangApiContext

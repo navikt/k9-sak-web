@@ -5,11 +5,16 @@ import { DokumenterApiContext } from '../api/DokumenterApiContext.js';
 import { backendNavn } from '@k9-sak-web/gui/utils/BackendTilhørighet.js';
 
 export const withFakeDokumenterApi =
-  (vurderingerAvMottatteInntektsmeldinger: VurderingPerPeriode = { vurderinger: [] }): Decorator =>
+  (
+    vurderingerAvMottatteInntektsmeldinger: VurderingPerPeriode = { vurderinger: [] },
+    hentModiaLenke: DokumenterApi['hentModiaLenke'] = () =>
+      Promise.resolve('https://modiapersonoversikt.intern.dev.nav.no/?sokFnrCode=fake-kode'),
+  ): Decorator =>
   Story => {
     const fakeDokumenterApi: DokumenterApi = {
       backend: backendNavn.k9sak,
       hentVurderingerAvMottatteInntektsmeldinger: () => Promise.resolve(vurderingerAvMottatteInntektsmeldinger),
+      hentModiaLenke,
     };
 
     return (

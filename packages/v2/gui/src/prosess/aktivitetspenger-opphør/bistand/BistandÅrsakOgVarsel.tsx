@@ -5,19 +5,21 @@ import { BistandsavklaringKildeType } from '@k9-sak-web/backend/ungsak/kodeverk/
 import { BistandsvilkårIkkeOppfyltÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/BistandsvilkårIkkeOppfyltÅrsak.js';
 import { vilkarType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/VilkårType.js';
 import type { VilkårsavklaringerDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VilkårsavklaringerDto.js';
-import { ExclamationmarkTriangleFillIcon, InformationSquareFillIcon } from '@navikt/aksel-icons';
+import { InformationSquareFillIcon } from '@navikt/aksel-icons';
 import { Button, HStack, InfoCard, VStack } from '@navikt/ds-react';
 import { RhfForm, RhfSelect } from '@navikt/ft-form-hooks';
 import { required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
   VilkårSplittPanel,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv.js';
+import { erVurderingReadOnly } from '../../aktivitetspenger-felles/utils/utils.js';
 import { vilkårsavklaringerQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
 import { getDateRangeFromVilkår, OpphørAvslagValg } from '../formfields/OpphørAvslagValg.js';
 import { OpphørForhåndsvarselModal } from '../formfields/OpphørForhåndsvarselModal.js';
@@ -29,14 +31,21 @@ import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
 const kildeLabels: Record<BistandsavklaringKildeType, string> = {
   [BistandsavklaringKildeType.BRUKER]: 'Bruker selv',
-  [BistandsavklaringKildeType.ANNET]: 'Annet',
+  [BistandsavklaringKildeType.ANNET]: 'Andre',
 };
 
 const bistandOpphørsårsaker = [
-  { value: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID, label: 'Har kommet i jobb' },
+  {
+    value: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
+    label: 'Har kommet i jobb, og har ikke lenger behov for bistand',
+  },
   {
     value: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_UTDANNING,
-    label: 'Har startet i utdanning som ikke er et arbeidsmarkedstiltak',
+    label: 'Har startet i utdanning, og har ikke lenger behov for bistand',
+  },
+  {
+    value: BistandsvilkårIkkeOppfyltÅrsak.ANNET,
+    label: 'Annen årsak',
   },
 ] satisfies { value: BistandsvilkårIkkeOppfyltÅrsak; label: string }[];
 
@@ -94,8 +103,8 @@ const buildInitialValues = (vilkårsavklaringer: VilkårsavklaringerDto): Bistan
       vilkårsavklaringer.perioder.map(({ periode, avklaring }) => [
         periode.fom,
         {
-          avslagFom: avklaring?.periode.fom ?? periode.fom,
-          avslagTom: avklaring ? (avklaring.periode.tom ?? '') : (periode.tom ?? ''),
+          avslagFom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? avklaring.periode.fom : '',
+          avslagTom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? (avklaring.periode.tom ?? '') : '',
           begrunnelseForIkkeVarsle: avklaring?.begrunnelseIkkeVarsel ?? '',
           fritekstTilVarsel: avklaring?.fritekstTilVarsel ?? '',
           kilde: avklaring && erBistandsavklaringKilde(avklaring.kilde) ? avklaring.kilde : '',
@@ -139,7 +148,7 @@ const buildPayload = ({ formData, selectedId }: SubmitArgs) => {
       kilde: selectedPeriod.kilde,
       kildeFritekst:
         selectedPeriod.kilde === BistandsavklaringKildeType.ANNET ? selectedPeriod.kildeFritekst : undefined,
-      skalIkkeSendeVarsel: !skalSendeVarsel,
+      skalSendeVarsel,
     },
   };
   const avklaringer: [typeof avklaring] = [avklaring];
@@ -157,7 +166,6 @@ export const BistandÅrsakOgVarsel = ({
   behandling,
   onAksjonspunktBekreftet,
   readOnly,
-  isPermanentlyReadOnly,
 }: OpphørÅrsakOgVarselProps) => {
   const queryClient = useQueryClient();
   const vilkårsavklaringerOptions = vilkårsavklaringerQueryOptions(api, behandling, vilkarType.BISTANDSVILKÅR);
@@ -186,6 +194,11 @@ export const BistandÅrsakOgVarsel = ({
   const isSolved = vurderFaktaAP?.status === AksjonspunktStatus.UTFØRT;
   const erValgtPeriodeInnvilgetUtenAvklaring =
     valgtOpphørPeriode?.status === 'success' && !valgtVilkårsavklaringPeriode?.avklaring;
+  const isReadOnly = erVurderingReadOnly({
+    readOnly,
+    aksjonspunkt: vurderFaktaAP,
+    periodeErReadOnly: erValgtPeriodeInnvilgetUtenAvklaring,
+  });
 
   const { mutateAsync: bekreftAksjonspunktMutation, isPending } = useMutation({
     mutationFn: async (submitArgs: SubmitArgs) => {
@@ -221,15 +234,6 @@ export const BistandÅrsakOgVarsel = ({
 
   return (
     <VStack gap="space-20">
-      {!isSolved && vurderFaktaAP && (
-        <InfoCard data-color="warning" size="small">
-          <InfoCard.Message
-            icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
-          >
-            Vurder årsak til opphør og om bruker skal varsles.
-          </InfoCard.Message>
-        </InfoCard>
-      )}
       <VilkårSplittPanel
         isAktivitetspenger
         periods={opphørPeriods}
@@ -240,8 +244,7 @@ export const BistandÅrsakOgVarsel = ({
         periodColumnHeader="Dato/periode"
         lovreferanse="§ 6"
         defaultIsLocked={isSolved}
-        readOnly={readOnly}
-        isPermanentlyReadOnly={isPermanentlyReadOnly || erValgtPeriodeInnvilgetUtenAvklaring}
+        readOnly={isReadOnly}
         beforeDetailContent={
           erValgtPeriodeInnvilgetUtenAvklaring ? (
             <InfoCard data-color="info" size="small">
@@ -253,58 +256,77 @@ export const BistandÅrsakOgVarsel = ({
         }
         lockedContent={isSolved ? <VurdertAv ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
       >
-        {(isFormLocked, setIsFormLocked) => (
+        {(isFormLocked, setIsFormLocked, isDefaultLocked) => (
           <>
-            <RhfForm formMethods={formHook} onSubmit={data => handleSubmit(data, setIsFormLocked)}>
-              <VStack gap="space-24" maxWidth="70ch" width="100%">
-                <OpphørAvslagValg
-                  control={formHook.control}
-                  selectedId={selectedId}
-                  isFormLocked={isFormLocked || isPending}
-                  opphøreEllerAvslå={opphøreEllerAvslå}
-                  avslagFom={valgtFormPeriode?.avslagFom ?? ''}
-                  dateRange={getDateRangeFromVilkår(vilkår.perioder)}
-                />
-                <RhfSelect
-                  control={formHook.control}
-                  name={`perioder.${selectedId}.årsak`}
-                  label="Velg årsak"
-                  readOnly={isFormLocked || isPending}
-                  validate={[required]}
-                  selectValues={bistandOpphørsårsaker.map(årsak => (
-                    <option key={årsak.value} value={årsak.value}>
-                      {årsak.label}
-                    </option>
-                  ))}
-                />
-                <OpphørKilde
-                  control={formHook.control}
-                  selectedId={selectedId}
-                  isFormLocked={isFormLocked || isPending}
-                  valgtKilde={valgtKilde}
-                  kildeOptions={Object.values(BistandsavklaringKildeType).map(kilde => ({
-                    value: kilde,
-                    label: kildeLabels[kilde],
-                  }))}
-                  kildeAnnetValue={BistandsavklaringKildeType.ANNET}
-                />
-                <OpphørVarsel
-                  control={formHook.control}
-                  selectedId={selectedId}
-                  isFormLocked={isFormLocked || isPending}
-                  skalSendeForhåndsvarsel={skalSendeVarselOmOpphør}
-                  skalViseForhåndsvarselTekst={valgtÅrsak === BistandsvilkårIkkeOppfyltÅrsak.ANNET}
-                  forhåndsvarselBeskrivelse="Forklar hvorfor du har satt dato for opphør med årsak at bruker ikke lenger har behov for bistand."
-                />
-                {!isFormLocked && (
-                  <HStack gap="space-24">
-                    <Button type="submit" size="small" loading={isPending}>
-                      Bekreft og fortsett
-                    </Button>
-                  </HStack>
-                )}
-              </VStack>
-            </RhfForm>
+            {isFormLocked && !valgtVilkårsavklaringPeriode?.avklaring ? (
+              <IkkeVurdert />
+            ) : (
+              <RhfForm formMethods={formHook} onSubmit={data => handleSubmit(data, setIsFormLocked)}>
+                <VStack gap="space-24" maxWidth="70ch" width="100%">
+                  <OpphørAvslagValg
+                    key={`${selectedId}-${isFormLocked}`}
+                    control={formHook.control}
+                    selectedId={selectedId}
+                    isFormLocked={isFormLocked || isPending}
+                    opphøreEllerAvslå={opphøreEllerAvslå}
+                    avslagFom={valgtFormPeriode?.avslagFom ?? ''}
+                    dateRange={getDateRangeFromVilkår(vilkår.perioder)}
+                  />
+                  <RhfSelect
+                    control={formHook.control}
+                    name={`perioder.${selectedId}.årsak`}
+                    label="Velg årsak"
+                    readOnly={isFormLocked || isPending}
+                    validate={[required]}
+                    selectValues={bistandOpphørsårsaker.map(årsak => (
+                      <option key={årsak.value} value={årsak.value}>
+                        {årsak.label}
+                      </option>
+                    ))}
+                  />
+                  <OpphørKilde
+                    control={formHook.control}
+                    selectedId={selectedId}
+                    isFormLocked={isFormLocked || isPending}
+                    valgtKilde={valgtKilde}
+                    kildeOptions={Object.values(BistandsavklaringKildeType).map(kilde => ({
+                      value: kilde,
+                      label: kildeLabels[kilde],
+                    }))}
+                    kildeAnnetValue={BistandsavklaringKildeType.ANNET}
+                  />
+                  <OpphørVarsel
+                    control={formHook.control}
+                    selectedId={selectedId}
+                    isFormLocked={isFormLocked || isPending}
+                    skalSendeForhåndsvarsel={skalSendeVarselOmOpphør}
+                    skalViseForhåndsvarselTekst={valgtÅrsak === BistandsvilkårIkkeOppfyltÅrsak.ANNET}
+                    forhåndsvarselBeskrivelse="Forklar hvorfor du har satt dato for opphør med årsak at bruker ikke lenger har behov for bistand."
+                  />
+                  {!isFormLocked && (
+                    <HStack gap="space-24">
+                      <Button type="submit" size="small" loading={isPending}>
+                        Bekreft og fortsett
+                      </Button>
+                      {isDefaultLocked && (
+                        <Button
+                          type="button"
+                          size="small"
+                          variant="tertiary"
+                          disabled={isPending || pendingSubmit !== null}
+                          onClick={() => {
+                            formHook.reset(buildInitialValues(vilkårsavklaringer));
+                            setIsFormLocked(true);
+                          }}
+                        >
+                          Avbryt
+                        </Button>
+                      )}
+                    </HStack>
+                  )}
+                </VStack>
+              </RhfForm>
+            )}
             {pendingSubmit && (
               <OpphørForhåndsvarselModal
                 open

@@ -52,7 +52,57 @@ const lagAksjonspunkt = (
 export const MedÅpentAktivitetsvilkår: Story = {
   args: {
     vurderAktivitetsvilkårAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR),
-    isPermanentlyReadOnly: false,
+  },
+};
+
+export const AapentMedLagretVurdering: Story = {
+  args: {
+    vurderAktivitetsvilkårAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR),
+    vurderAktivitetsvilkårVilkår: {
+      vilkarType: vilkarType.AKTIVITETSVILKÅR,
+      perioder: [
+        {
+          periode: { fom: '2024-01-01', tom: '2024-12-31' },
+          vilkarStatus: Utfall.OPPFYLT,
+          begrunnelse: 'Lagret begrunnelse.',
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('viser skjema og bekreft direkte med lagret vurdering', async () => {
+      await expect(canvas.getByRole('textbox', { name: /Vurder om søker oppfyller krav til aktivitet/ })).toHaveValue(
+        'Lagret begrunnelse.',
+      );
+      await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Rediger vurdering' })).not.toBeInTheDocument();
+    });
+  },
+};
+
+export const ApentAksjonspunktPaaVent: Story = {
+  args: {
+    readOnly: true,
+    vurderAktivitetsvilkårAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR),
+    vurderAktivitetsvilkårVilkår: {
+      vilkarType: vilkarType.AKTIVITETSVILKÅR,
+      perioder: [{ periode: { fom: '2024-01-01', tom: '2024-12-31' }, vilkarStatus: Utfall.IKKE_VURDERT }],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('viser advarselen for et åpent aksjonspunkt på vent', async () => {
+      await expect(canvas.getByText('Vurder om søker er i aktivitet på virkningstidspunktet.')).toBeInTheDocument();
+    });
+
+    await step('viser verken vurdering eller skjema', async () => {
+      await expect(canvas.getByText('Perioden er ikke vurdert.')).toBeInTheDocument();
+      await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+    });
   },
 };
 
@@ -72,7 +122,6 @@ export const MedUtførtAktivitetsvilkår: Story = {
         },
       ],
     },
-    isPermanentlyReadOnly: false,
   },
 };
 
@@ -93,14 +142,112 @@ export const ReadOnly: Story = {
         },
       ],
     },
-    isPermanentlyReadOnly: false,
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('viser lagret vurdering uten redigerings- eller bekreft-knapp', async () => {
+      await expect(canvas.getByText('Søker er i aktivitet.')).toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Rediger vurdering' })).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+    });
+  },
+};
+
+export const LøstKanRedigeresOgAvbrytes: Story = {
+  args: {
+    vurderAktivitetsvilkårAp: lagAksjonspunkt(
+      AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR,
+      AksjonspunktStatus.UTFØRT,
+    ),
+    vurderAktivitetsvilkårVilkår: {
+      vilkarType: vilkarType.AKTIVITETSVILKÅR,
+      perioder: [
+        {
+          periode: { fom: '2024-01-01', tom: '2024-12-31' },
+          vilkarStatus: Utfall.OPPFYLT,
+          begrunnelse: 'Lagret begrunnelse.',
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('gjenredigerer lagret vurdering og forkaster endringen med Avbryt', async () => {
+      await userEvent.click(canvas.getByLabelText('Rediger vurdering'));
+      const begrunnelse = canvas.getByRole('textbox', {
+        name: /Vurder om søker oppfyller krav til aktivitet/,
+      });
+      await userEvent.clear(begrunnelse);
+      await userEvent.type(begrunnelse, 'Endret begrunnelse.');
+      await userEvent.click(canvas.getByRole('button', { name: 'Avbryt' }));
+
+      await expect(canvas.getByText('Lagret begrunnelse.')).toBeInTheDocument();
+      await userEvent.click(canvas.getByLabelText('Rediger vurdering'));
+      await expect(canvas.getByRole('textbox', { name: /Vurder om søker oppfyller krav til aktivitet/ })).toHaveValue(
+        'Lagret begrunnelse.',
+      );
+    });
+  },
+};
+
+export const MedKunVilkårUtenAksjonspunkt: Story = {
+  args: {
+    vurderAktivitetsvilkårAp: undefined,
+    vurderAktivitetsvilkårVilkår: {
+      vilkarType: vilkarType.AKTIVITETSVILKÅR,
+      perioder: [
+        {
+          periode: { fom: '2024-01-01', tom: '2024-12-31' },
+          vilkarStatus: Utfall.OPPFYLT,
+          begrunnelse: 'Lagret begrunnelse.',
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('viser lagret vurdering uten redigerings- eller bekreft-knapp', async () => {
+      await expect(canvas.getByText('Lagret begrunnelse.')).toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Rediger vurdering' })).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+    });
+  },
+};
+
+export const AvbruttAksjonspunkt: Story = {
+  args: {
+    vurderAktivitetsvilkårAp: lagAksjonspunkt(
+      AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR,
+      AksjonspunktStatus.AVBRUTT,
+    ),
+    vurderAktivitetsvilkårVilkår: {
+      vilkarType: vilkarType.AKTIVITETSVILKÅR,
+      perioder: [
+        {
+          periode: { fom: '2024-01-01', tom: '2024-12-31' },
+          vilkarStatus: Utfall.OPPFYLT,
+          begrunnelse: 'Lagret begrunnelse.',
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('viser lagret vurdering uten redigerings- eller bekreft-knapp', async () => {
+      await expect(canvas.getByText('Lagret begrunnelse.')).toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Rediger vurdering' })).not.toBeInTheDocument();
+      await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+    });
   },
 };
 
 export const BytterFelterBasertPåVurdering: Story = {
   args: {
     vurderAktivitetsvilkårAp: lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR),
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -135,7 +282,6 @@ export const AvslagMedLokalkontorBeslutter: Story = {
         },
       ],
     },
-    isPermanentlyReadOnly: false,
   },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
