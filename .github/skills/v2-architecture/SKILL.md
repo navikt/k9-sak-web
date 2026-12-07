@@ -14,21 +14,22 @@ description: >-
 
 Code in `packages/v2/` follows stricter TypeScript rules and different conventions than the rest of the monorepo. The conventions are in `.github/instructions/v2.instructions.md`. This skill is the entry point; each topic is owned by one skill:
 
-| Topic | Skill |
-| --- | --- |
-| Type safety, tsconfig and `yarn ts-check` | `typescript` |
-| Stable re-exports of generated DTOs and kodeverk | `generated-types` |
-| BackendClient, BackendApiType, API context and provider | `backend-client` |
-| queryOptions, query keys, mutations, `useSuspenseQuery` | `data-fetching` |
-| Kodeverk constants and name lookups | `kodeverk` |
-| Showing and solving an aksjonspunkt: form vs read-only view | `aksjonspunkt` |
-| Validating form fields, per field type and across fields | `form-validation` |
-| What a form validates and submits when fields are hidden or changed | `form-behavior` |
-| Stories, decorators and tests | `storybook` |
-| Adding and reading feature toggles | `feature-toggles` |
-| UI design decisions, e.g. alerts | `design-*` |
-| Migrating a v1 panel behind a toggle | `v2-migration` |
-| Removing the toggle and v1 code | `v1-cleanup` |
+| Topic                                                               | Skill                  |
+| ------------------------------------------------------------------- | ---------------------- |
+| Type safety, tsconfig and `yarn ts-check`                           | `typescript`           |
+| Stable re-exports of generated DTOs and kodeverk                    | `generated-types`      |
+| BackendClient, BackendApiType, API context and provider             | `backend-client`       |
+| queryOptions, query keys, mutations, `useSuspenseQuery`             | `data-fetching`        |
+| Kodeverk constants and name lookups                                 | `kodeverk`             |
+| Showing and solving an aksjonspunkt: form vs read-only view         | `aksjonspunkt`         |
+| Validating form fields, per field type and across fields            | `form-validation`      |
+| What a form validates and submits when fields are hidden or changed | `form-behavior`        |
+| Stories, decorators and tests                                       | `storybook`            |
+| Adding and reading feature toggles                                  | `feature-toggles`      |
+| UI design decisions, e.g. alerts                                    | `design-*`             |
+| Migrating a v1 panel behind a toggle                                | `v2-migration`         |
+| Migrating an entire ytelse's prosess rig and menu                   | `v2-prosess-migration` |
+| Removing the toggle and v1 code                                     | `v1-cleanup`           |
 
 ## v2 development checklist
 

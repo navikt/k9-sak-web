@@ -1,15 +1,5 @@
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import type { AksjonspunktDto } from '@k9-sak-web/backend/k9sak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
-import ÅrskvantumIndex from '@k9-sak-web/prosess-aarskvantum-oms';
-import type ÅrskvantumForbrukteDager from '@k9-sak-web/prosess-aarskvantum-oms/src/dto/ÅrskvantumForbrukteDager';
-import type { fosterbarnDto } from '@k9-sak-web/prosess-aarskvantum-oms/src/dto/FosterbarnDto';
-import type {
-  Aksjonspunkt,
-  ArbeidsforholdV2,
-  ArbeidsgiverOpplysningerPerId,
-  Behandling,
-  KodeverkMedNavn,
-} from '@k9-sak-web/types';
 import { K9SakProsessApi } from '@k9-sak-web/gui/behandling/prosess/api/K9SakProsessApi.js';
 import {
   aksjonspunkterQueryOptions,
@@ -17,9 +7,13 @@ import {
   forbrukteDagerQueryOptions,
 } from '@k9-sak-web/gui/behandling/prosess/api/k9SakQueryOptions.js';
 import { ProsessPanelContext } from '@k9-sak-web/gui/behandling/prosess/ProsessPanelContext.js';
-import { isAksjonspunktOpen } from '@k9-sak-web/gui/utils/aksjonspunktUtils.js';
 import { ProsessStegIkkeBehandlet } from '@k9-sak-web/gui/behandling/prosess/ProsessStegIkkeBehandlet.js';
+import { isAksjonspunktOpen } from '@k9-sak-web/gui/utils/aksjonspunktUtils.js';
 import { prosessStegCodes } from '@k9-sak-web/konstanter';
+import ÅrskvantumIndex from '@k9-sak-web/prosess-aarskvantum-oms';
+import type { fosterbarnDto } from '@k9-sak-web/prosess-aarskvantum-oms/src/dto/FosterbarnDto';
+import type ÅrskvantumForbrukteDager from '@k9-sak-web/prosess-aarskvantum-oms/src/dto/ÅrskvantumForbrukteDager';
+import type { Aksjonspunkt, ArbeidsforholdV2, Behandling, KodeverkMedNavn } from '@k9-sak-web/types';
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { useContext } from 'react';
 import RestApiState from '../../../rest-api-hooks/src/RestApiState';
@@ -116,10 +110,7 @@ export function UttakProsessStegInitPanel(props: Props) {
       submitCallback={handleSubmit}
       aksjonspunkterForSteg={aksjonspunkterForSteg}
       arbeidsforhold={restApiData.data.arbeidsforhold}
-      // V2-DTO-en mangler det legacy-feltet erPrivatPerson; panelet bruker arbeidsgivernavnene.
-      arbeidsgiverOpplysningerPerId={
-        (arbeidsgiverOpplysningerPerId.arbeidsgivere || {}) as unknown as ArbeidsgiverOpplysningerPerId
-      }
+      arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId.arbeidsgivere ?? {}}
       fosterbarn={props.fosterbarn}
     />
   );

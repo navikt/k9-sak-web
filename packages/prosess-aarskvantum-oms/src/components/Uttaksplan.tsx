@@ -16,7 +16,7 @@ interface UttaksplanProps {
   aktiv: boolean;
   aktivitetsstatuser: KodeverkMedNavn[];
   arbeidsforhold: ArbeidsforholdV2[];
-  arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId;
+  arbeidsgiverOpplysningerPerId: Record<string, Partial<Pick<ArbeidsgiverOpplysningerPerId[string], 'navn'>>>;
 }
 
 const mapAktiviteterTilTabell = (
@@ -24,7 +24,7 @@ const mapAktiviteterTilTabell = (
   aktiviteter: Aktivitet[],
   aktivitetsstatuser: KodeverkMedNavn[],
   alleArbeidsforhold: ArbeidsforholdV2[],
-  arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId,
+  arbeidsgiverOpplysningerPerId: Record<string, Partial<Pick<ArbeidsgiverOpplysningerPerId[string], 'navn'>>>,
 ) => {
   if (!aktiviteter.length) {
     return <FormattedMessage id="Uttaksplan.IngenUttaksplaner" />;

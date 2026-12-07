@@ -4,7 +4,6 @@ import type { AksjonspunktDto } from '@k9-sak-web/backend/k9sak/kontrakt/aksjons
 import type { VilkårMedPerioderDto } from '@k9-sak-web/backend/k9sak/kontrakt/vilkår/VilkårMedPerioderDto.js';
 import type { ProsessBehandling } from '@k9-sak-web/gui/behandling/prosess/vilkårpaneler/types.js';
 import { TiDagerProsessIndex } from '@k9-sak-web/gui/prosess/ti-dager/TiDagerProsessIndex.js';
-import { konverterKodeverkTilKode } from '@k9-sak-web/lib/kodeverk/konverterKodeverkTilKode.js';
 import { useMemo } from 'react';
 
 const RELEVANTE_VILKÅR_KODER = [VilkårType.ARBEIDSGIVER_UTBETALT_PLIKTIGE_DAGER];
@@ -34,24 +33,15 @@ export const TiDagerProsessStegInitPanel = (props: Props) => {
     return null;
   }
 
-  const indexProps = {
-    aksjonspunkter: aksjonspunkterForSteg,
-    arbeidsgiverOpplysningerPerId: props.arbeidsgiverOpplysningerPerId,
-    vilkar: vilkårForSteg,
-    saksnummer: props.saksnummer,
-  };
-  const deepCopyProps = JSON.parse(JSON.stringify(indexProps));
-  konverterKodeverkTilKode(deepCopyProps, false);
-
   return (
     <TiDagerProsessIndex
       submitCallback={props.submitCallback}
-      aksjonspunkter={deepCopyProps.aksjonspunkter}
+      aksjonspunkter={aksjonspunkterForSteg}
       isReadOnly={props.isReadOnly}
       behandlingUUID={props.behandling.uuid}
-      arbeidsgiverOpplysningerPerId={deepCopyProps.arbeidsgiverOpplysningerPerId}
-      vilkar={deepCopyProps.vilkar}
-      saksnummer={deepCopyProps.saksnummer}
+      arbeidsgiverOpplysningerPerId={props.arbeidsgiverOpplysningerPerId}
+      vilkar={vilkårForSteg}
+      saksnummer={props.saksnummer}
     />
   );
 };

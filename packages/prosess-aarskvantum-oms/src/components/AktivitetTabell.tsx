@@ -28,7 +28,7 @@ import { durationTilTimerMed7ogEnHalvTimesDagsbasis } from './utils';
 interface AktivitetTabellProps {
   behandlingUuid: string;
   arbeidsforhold?: ArbeidsforholdV2;
-  arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId;
+  arbeidsgiverOpplysningerPerId: Record<string, Partial<Pick<ArbeidsgiverOpplysningerPerId[string], 'navn'>>>;
   arbeidsforholdtypeKode: string;
   uttaksperioder: Uttaksperiode[];
   aktivitetsstatuser: KodeverkMedNavn[];
