@@ -44,7 +44,7 @@ const StoppUtsettelse = ({ behandlingUuid, behandlingVersjon, lukkModal, onLagre
       lagretBegrunnelse={data.begrunnelse}
       lagrer={mutation.isPending}
       lagringsfeil={mutation.error ?? undefined}
-      lagre={begrunnelse => mutation.mutate({ behandlingUuid, stoppUtsettelse: !data.stoppUtsettelse, begrunnelse })}
+      lagre={verdier => mutation.mutate({ behandlingUuid, ...verdier })}
       lukkModal={lukkModal}
     />
   );
