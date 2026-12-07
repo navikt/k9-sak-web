@@ -424,11 +424,13 @@ export const HistoriskBostedsperiodeKanIkkeRedigeres: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole('tab', { name: 'Vilkårsvurdering' }));
     await userEvent.click(await canvas.findByRole('row', { name: /01\.01\.2025/i }));
+    await expect(canvas.getByText('Automatisk vurdert')).toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /bekreft og fortsett/i })).not.toBeInTheDocument();
 
     await userEvent.click(await canvas.findByRole('row', { name: /01\.01\.2026/i }));
     await expect(canvas.getByRole('button', { name: /bekreft og fortsett/i })).toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Automatisk vurdert')).not.toBeInTheDocument();
   },
 };

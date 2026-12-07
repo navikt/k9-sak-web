@@ -203,7 +203,10 @@ export const OpphørVilkårsvurdering = ({
   const valgtVurdering = valgtAvklaringOgVurdering?.vurdering;
   const harVurdertUtfall =
     valgtVilkårsperiode?.utfall === Utfall.OPPFYLT || valgtVilkårsperiode?.utfall === Utfall.IKKE_OPPFYLT;
-  const erAutomatiskVurdert = harVurdertUtfall && !valgtVurdering?.erManuellVurdering;
+  const kreverManuellVurdering =
+    aksjonspunktErÅpent(vurderVilkårAP) && valgtVilkårsperiode?.vurderesIBehandlingen !== false;
+  const erManuellVurdering = valgtVurdering?.erManuellVurdering ?? kreverManuellVurdering;
+  const erAutomatiskVurdert = harVurdertUtfall && !erManuellVurdering;
   const valgtAvklaring = valgtAvklaringOgVurdering?.avklaring;
   const uttalelse = valgtAvklaring?.uttalelse;
   const selectedPeriod = periods.find(p => p.id === selectedId);

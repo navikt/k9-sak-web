@@ -139,7 +139,7 @@ export const fakeBostedApiMedHistoriskePerioder = lagFakeBostedApi({
   vilkårType: vilkarType.BOSTEDSVILKÅR,
   perioder: [
     { periode: { fom: '2025-01-01', tom: '2025-12-31' }, utfall: Utfall.OPPFYLT, vurderesIBehandlingen: false },
-    { periode: { fom: '2026-01-01', tom: '2026-12-31' }, utfall: Utfall.IKKE_VURDERT, vurderesIBehandlingen: true },
+    { periode: { fom: '2026-01-01', tom: '2026-12-31' }, utfall: Utfall.OPPFYLT, vurderesIBehandlingen: true },
   ],
 });
 

@@ -485,6 +485,38 @@ export const AutomatiskVurdertBosted: Story = {
   },
 };
 
+export const ForhåndsutfyltIkkeOppfyltBostedMedÅpentAksjonspunkt: Story = {
+  args: {
+    ...fakeArgsBase,
+    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR)],
+    onAksjonspunktBekreftet: fn(),
+    api: lagFakeBostedApi({
+      vilkårType: vilkarType.BOSTEDSVILKÅR,
+      perioder: [
+        {
+          periode: { fom: '2026-01-29', tom: '2027-01-28' },
+          utfall: Utfall.IKKE_OPPFYLT,
+          vurderesIBehandlingen: true,
+        },
+      ],
+    }),
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Vilkårsvurdering' }));
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: /rediger vurdering/i })).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Automatisk vurdert')).not.toBeInTheDocument();
+  },
+};
+
+export const AutomatiskVurdertBostedMedLøstAksjonspunkt: Story = {
+  ...AutomatiskVurdertBosted,
+  args: {
+    ...AutomatiskVurdertBosted.args,
+    aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR, AksjonspunktStatus.UTFØRT)],
+  },
+};
+
 export const AutomatiskVurderteBistandsperioderMedLøstAksjonspunkt: Story = {
   ...AutomatiskVurderteBistandsperioder,
   args: {
@@ -847,5 +879,23 @@ export const ReturnertFraBeslutterUtenOpphør: Story = {
     await expect(canvas.getByRole('radio', { name: 'Nei' })).toBeChecked();
     await expect(canvas.getByRole('radio', { name: /ja, fra og med/i })).not.toBeChecked();
     await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
+  },
+};
+
+export const ManuellAktivitetsvurderingMedLøstAksjonspunkt: Story = {
+  args: lagFakeAktivitetVilkårsvurderingArgs(AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET, {
+    status: AksjonspunktStatus.UTFØRT,
+    utfall: Utfall.OPPFYLT,
+  }),
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Vilkårsvurdering' }));
+    const redigerVurdering = await canvas.findByRole('button', { name: /rediger vurdering/i });
+    await expect(redigerVurdering).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Automatisk vurdert')).not.toBeInTheDocument();
+    await userEvent.click(redigerVurdering);
+    await expect(canvas.getByRole('radio', { name: 'Nei' })).toBeChecked();
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeInTheDocument();
+    await expect(canvas.queryByText('Automatisk vurdert')).not.toBeInTheDocument();
   },
 };
