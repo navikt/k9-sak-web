@@ -57,7 +57,7 @@ const LeggTilArbeidsforholdFelter = ({ readOnly, formName, behandlingId, behandl
           <DatepickerField
             name="tomDato"
             label={{ id: 'PersonArbeidsforholdDetailForm.ArbeidsforholdSluttdato' }}
-            validate={[hasValidDate]}
+            validate={[required, hasValidDate]}
             readOnly={readOnly}
           />
         </FlexColumn>

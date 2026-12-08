@@ -1,6 +1,8 @@
 import { renderWithIntlAndReduxForm } from '@fpsak-frontend/utils-test/test-utils';
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
+import { InjectedFormProps, reduxForm } from 'redux-form';
 import messages from '../../../i18n/nb_NO.json';
 import { ArbeidsforholdBegrunnelse } from './ArbeidsforholdBegrunnelse';
 
@@ -112,5 +114,27 @@ describe('<ArbeidsforholdBegrunnelse>', () => {
       { messages },
     );
     expect(screen.getByRole('textbox', { name: 'Begrunn endringene' })).toBeInTheDocument();
+  });
+
+  it('skal vise valideringsfeil når begrunnelse mangler ved innsending', async () => {
+    const SkjemaMedBegrunnelse = reduxForm({ form: 'begrunnelseTest' })(({ handleSubmit }: InjectedFormProps) => (
+      <form onSubmit={handleSubmit}>
+        <ArbeidsforholdBegrunnelse
+          readOnly={false}
+          formName="begrunnelseTest"
+          isDirty
+          harBegrunnelse={false}
+          skalAvslaaYtelse={false}
+          behandlingId={1}
+          behandlingVersjon={1}
+        />
+        <button type="submit">Send</button>
+      </form>
+    ));
+    renderWithIntlAndReduxForm(<SkjemaMedBegrunnelse onSubmit={vi.fn()} />, { messages });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    expect(await screen.findByText('Feltet må fylles ut')).toBeInTheDocument();
   });
 });
