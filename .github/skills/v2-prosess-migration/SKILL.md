@@ -1,9 +1,9 @@
 ---
 name: v2-prosess-migration
-description: 'Migrate an entire ytelse-specific prosess rig to ProsessMeny, a prosessmotor and init panels while retaining the old rig behind a toggle. USE FOR: ny prosessmeny, migrere prosessrigg, prosessmotor, stegrekkefølge, init-paneler, ProsessPanelContext, useProsessMenyToggle, PROSESS_MENY_V2_OMS/PSB, preserving navigation and save side effects during migration. DO NOT USE FOR: migrating a single fakta or prosess panel (use v2-migration), implementing a new v2 component (use v2-architecture), or removing the toggle and old rig (use v1-cleanup).'
+description: 'Migrate an entire ytelse-specific prosessrigg to ProsessMeny, a prosessmotor and init panels while retaining the old rig behind a toggle. USE FOR: ny prosessmeny, migrere prosessrigg, prosessmotor, stegrekkefølge, init-paneler, ProsessPanelContext, useProsessMenyToggle, PROSESS_MENY_V2_OMS/PSB, preserving navigation and save side effects during migration. DO NOT USE FOR: migrating a single fakta or prosess panel (use v2-migration), implementing a new v2 component (use v2-architecture), or removing the toggle and old rig (use v1-cleanup).'
 ---
 
-# Migrate a prosess rig to v2
+# Migrate a prosessrigg to v2
 
 Migrate the menu and orchestration for one ytelse, not necessarily every component inside it. Use the existing `ProsessMeny`, shared prosessmotor helpers and init panels where their behaviour matches the ytelse. Keep the old rig available during rollout.
 
@@ -81,13 +81,6 @@ The hook in `packages/v2/gui/src/behandling/prosess/hooks/useProsessMenyToggle.t
 
 Removal of the menu toggle and old rig is a later task owned by `v1-cleanup`.
 
-## Reference limitations
-
-The omsorgspenger rig still uses legacy components and some legacy endpoints for uttak, simulering and vedtak. These are migration boundaries, not a pattern for new v2 data fetching.
-
-- `packages/behandling-omsorgspenger/src/prosess/UttakProsessStegInitPanel.tsx` still asserts the legacy årskvantum type. Do not copy this assertion; follow `typescript`.
-- Check `ProsessMeny`'s implementation instead of relying on comments about automatic registration or compile-time validation of children.
-
 ## 6. Verify the complete migration
 
 - [ ] Test the motor's observable output: step IDs and order, relevant aksjonspunkter, statuses, partial status and stop behaviour
@@ -98,3 +91,10 @@ The omsorgspenger rig still uses legacy components and some legacy endpoints for
 - [ ] Run `yarn ts-check` and the affected tests
 
 Follow `storybook` for test placement and fake APIs. Motor tests alone do not prove the rendered workflow works. Use `packages/behandling-omsorgspenger/src/prosess/ProsessmotorOmsorgspenger.spec.tsx` and the shared tests in `packages/v2/gui/src/behandling/prosess/prosessmotor/prosessmotorUtils.spec.ts` as references, not as a requirement to duplicate tests of shared helpers.
+
+## Appendix: Reference limitations
+
+The omsorgspenger rig still uses legacy components and some legacy endpoints for uttak, simulering and vedtak. These are migration boundaries, not a pattern for new v2 data fetching.
+
+- `packages/behandling-omsorgspenger/src/prosess/UttakProsessStegInitPanel.tsx` still asserts the legacy årskvantum type. Do not copy this assertion; follow `typescript`.
+- Check `ProsessMeny`'s implementation instead of relying on comments about automatic registration or compile-time validation of children.
