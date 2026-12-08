@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { SideMenuWrapper, faktaHooks, Rettigheter, useSetBehandlingVedEndring } from '@k9-sak-web/behandling-felles';
 import { KodeverkMedNavn, Behandling, Fagsak } from '@k9-sak-web/types';
 import { LoadingPanel } from '@k9-sak-web/gui/shared/loading-panel/LoadingPanel.js';
@@ -37,7 +37,7 @@ const TilbakekrevingFakta = ({
   setBehandling,
   featureToggles,
 }: OwnProps) => {
-  const { aksjonspunkter, perioderForeldelse, beregningsresultat, feilutbetalingFakta } = data;
+  const { aksjonspunkter, perioderForeldelse, beregningsresultat } = data;
 
   const { startRequest: lagreAksjonspunkter, data: apBehandlingRes } =
     restApiTilbakekrevingHooks.useRestApiRunner<Behandling>(TilbakekrevingBehandlingApiKeys.SAVE_AKSJONSPUNKT);
@@ -48,7 +48,6 @@ const TilbakekrevingFakta = ({
     behandling,
     perioderForeldelse,
     beregningsresultat,
-    feilutbetalingFakta,
   };
 
   const [faktaPaneler, valgtPanel, sidemenyPaneler] = faktaHooks.useFaktaPaneler(
@@ -105,22 +104,25 @@ const TilbakekrevingFakta = ({
       <SideMenuWrapper paneler={sidemenyPaneler} onClick={velgFaktaPanelCallback}>
         {valgtPanel && isLoading && <LoadingPanel />}
         {valgtPanel && !isLoading && (
-          <ErrorBoundary>
-            {valgtPanel.getPanelDef().getKomponent({
-              ...faktaData,
-              ...faktaDataUtenCaching,
-              behandling,
-              alleKodeverk,
-              submitCallback: bekreftAksjonspunktCallback,
-              featureToggles,
-              ...valgtPanel.getKomponentData(
-                rettigheter,
-                dataTilUtledingAvTilbakekrevingPaneler,
-                hasFetchError,
+          // key nullstiller feil fra forrige faktapanel når saksbehandler bytter panel
+          <Suspense fallback={<LoadingPanel />}>
+            <ErrorBoundary key={valgtPanel.getUrlKode()}>
+              {valgtPanel.getPanelDef().getKomponent({
+                ...faktaData,
+                ...faktaDataUtenCaching,
+                behandling,
+                alleKodeverk,
+                submitCallback: bekreftAksjonspunktCallback,
                 featureToggles,
-              ),
-            })}
-          </ErrorBoundary>
+                ...valgtPanel.getKomponentData(
+                  rettigheter,
+                  dataTilUtledingAvTilbakekrevingPaneler,
+                  hasFetchError,
+                  featureToggles,
+                ),
+              })}
+            </ErrorBoundary>
+          </Suspense>
         )}
       </SideMenuWrapper>
     );

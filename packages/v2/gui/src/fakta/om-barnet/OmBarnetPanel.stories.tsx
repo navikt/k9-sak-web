@@ -292,7 +292,21 @@ export const InnsendingSomFeilerOgForsøkesPåNytt: Story = {
     });
 
     await step('Beholder input når innsendingen avvises', async () => {
-      avvis(new Error('Lagring feilet'));
+      const lagringsfeil = new Error('Lagring feilet');
+      let fangAvvisning: (event: PromiseRejectionEvent) => void = () => {};
+      const avvist = new Promise<unknown>(resolve => {
+        fangAvvisning = event => {
+          event.preventDefault();
+          resolve(event.reason);
+        };
+        window.addEventListener('unhandledrejection', fangAvvisning, { once: true });
+      });
+      try {
+        avvis(lagringsfeil);
+        await expect(avvist).resolves.toBe(lagringsfeil);
+      } finally {
+        window.removeEventListener('unhandledrejection', fangAvvisning);
+      }
       await waitFor(() => expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeEnabled());
       await expect(canvas.getByRole('radio', { name: rett6UkerTekst })).toBeChecked();
       await expect(canvas.getByRole('textbox', { name: 'Vurdering' })).toHaveValue('Beholdes ved feil.');

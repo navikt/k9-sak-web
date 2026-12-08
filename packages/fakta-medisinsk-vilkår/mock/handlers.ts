@@ -21,6 +21,37 @@ import mockedVurderingsoversiktLinks from './mocked-data/mockedVurderingsoversik
 let mockedNyeDokumenter = [...mockedNyeDokumenterList];
 const mockedSluttfaseVurderinger = [];
 
+const initialMockData = structuredClone({
+  mockedDokumentoversikt,
+  mockedDiagnosekoderesponse,
+  mockedInnleggelsesperioder,
+  mockedTilsynsbehovVurderinger,
+  mockedTilsynsbehovVurderingsoversikt,
+  mockedToOmsorgspersonerVurderinger,
+  mockedToOmsorgspersonerVurderingsoversikt,
+});
+
+export const resetMockData = () => {
+  const initial = structuredClone(initialMockData);
+  Object.assign(mockedDokumentoversikt, initial.mockedDokumentoversikt);
+  Object.assign(mockedDiagnosekoderesponse, initial.mockedDiagnosekoderesponse);
+  Object.assign(mockedInnleggelsesperioder, initial.mockedInnleggelsesperioder);
+  Object.assign(mockedTilsynsbehovVurderingsoversikt, initial.mockedTilsynsbehovVurderingsoversikt);
+  Object.assign(mockedToOmsorgspersonerVurderingsoversikt, initial.mockedToOmsorgspersonerVurderingsoversikt);
+  mockedTilsynsbehovVurderinger.splice(
+    0,
+    mockedTilsynsbehovVurderinger.length,
+    ...initial.mockedTilsynsbehovVurderinger,
+  );
+  mockedToOmsorgspersonerVurderinger.splice(
+    0,
+    mockedToOmsorgspersonerVurderinger.length,
+    ...initial.mockedToOmsorgspersonerVurderinger,
+  );
+  mockedNyeDokumenter = structuredClone(mockedNyeDokumenterList);
+  mockedSluttfaseVurderinger.length = 0;
+};
+
 const søknadsperioder = [
   { fom: '2021-01-01', tom: '2021-02-05' },
   { fom: '2021-02-10', tom: '2021-02-14' },

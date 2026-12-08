@@ -5,7 +5,7 @@ import { AktivitetsvilkåretIkkeOppfyltÅrsak } from '@k9-sak-web/backend/ungsak
 import { Avklaringtype } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Avklaringtype.js';
 import { vilkarType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/VilkårType.js';
 import type { VilkårsavklaringerDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VilkårsavklaringerDto.js';
-import { ExclamationmarkTriangleFillIcon, InformationSquareFillIcon } from '@navikt/aksel-icons';
+import { InformationSquareFillIcon } from '@navikt/aksel-icons';
 import { Button, HStack, InfoCard, VStack } from '@navikt/ds-react';
 import { RhfForm, RhfSelect } from '@navikt/ft-form-hooks';
 import { required } from '@navikt/ft-form-validators';
@@ -45,7 +45,7 @@ const aktivitetOpphørsårsaker = [
   },
   {
     value: AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET,
-    label: 'Annet',
+    label: 'Annen årsak',
   },
 ] satisfies { value: AktivitetsvilkåretIkkeOppfyltÅrsak; label: string }[];
 
@@ -219,15 +219,6 @@ export const AktivitetÅrsakOgVarsel = ({
 
   return (
     <VStack gap="space-20">
-      {!isSolved && vurderFaktaAP && (
-        <InfoCard data-color="warning" size="small">
-          <InfoCard.Message
-            icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
-          >
-            Vurder årsak til opphør og om bruker skal varsles.
-          </InfoCard.Message>
-        </InfoCard>
-      )}
       <VilkårSplittPanel
         isAktivitetspenger
         periods={opphørPeriods}
@@ -248,7 +239,7 @@ export const AktivitetÅrsakOgVarsel = ({
             </InfoCard>
           ) : undefined
         }
-        lockedContent={isSolved ? <VurdertAv ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
+        lockedContent={isSolved ? <VurdertAv size="medium" ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
       >
         {(isFormLocked, setIsFormLocked, isDefaultLocked) => (
           <>

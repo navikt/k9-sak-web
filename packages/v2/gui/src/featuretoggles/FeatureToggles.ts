@@ -13,7 +13,6 @@ const rootFeatureToggles = {
   UNG_KLAGE: false,
   UNNTAKSBEHANDLING: false,
   UTVIDET_VARSELFELT: false, // Brukt i jsx
-  BRUK_V2_AVREGNING: false,
   PROSESS_MENY_V2: false,
   SKJUL_PROSESS_MENY_V2_VELGER: false,
   ENDRE_FRIST: false,
@@ -27,6 +26,7 @@ const rootFeatureToggles = {
   BRUK_V2_PROSESS_UNNTAK: false,
   BRUK_V2_OM_BARNET: false,
   BRUK_V2_BARN_OMS: false,
+  BRUK_V2_VERGE: false,
   NATTEVAAK_BEREDSKAP_OVERSTYRING: false,
   VIS_ENDRINGSMELDING_PSB_TILGANG: false,
 } satisfies { [K: `${Uppercase<string>}`]: false }; // Alle toggles skal vere false i utgangspunktet
@@ -38,6 +38,7 @@ const rootFeatureToggles = {
  */
 const baseQFeatureToggles = {
   isFor: 'Q',
+  BRUK_V2_VERGE: true,
   BRUK_V2_TILKJENT_YTELSE: true,
   UNNTAKSBEHANDLING: true,
   SINGLE_AUTHFIXER: true,

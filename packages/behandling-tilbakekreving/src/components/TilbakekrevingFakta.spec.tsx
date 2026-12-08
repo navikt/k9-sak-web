@@ -75,37 +75,6 @@ describe('<TilbakekrevingFakta>', () => {
       kodeverk: 'VEDTAK_RESULTAT_TYPE',
     },
   };
-  const feilutbetalingFakta = {
-    behandlingFakta: {
-      aktuellFeilUtbetaltBeløp: 122,
-      datoForRevurderingsvedtak: '2020-01-01',
-      totalPeriodeFom: '2020-01-01',
-      totalPeriodeTom: '2020-02-01',
-      perioder: [
-        {
-          fom: '2020-01-01',
-          tom: '2020-02-01',
-          belop: 1212,
-        },
-      ],
-      behandlingsresultat: {
-        type: {
-          kode: 'TEST',
-          kodeverk: 'BEHANDLINGSRESULTAT',
-        },
-        konsekvenserForYtelsen: [],
-      },
-      behandlingÅrsaker: [
-        {
-          behandlingArsakType: {
-            kode: 'test',
-            kodeverk: 'test',
-          },
-        },
-      ],
-    },
-  };
-
   afterEach(() => {
     requestTilbakekrevingApi.clearAllMockData();
   });
@@ -118,7 +87,6 @@ describe('<TilbakekrevingFakta>', () => {
             aksjonspunkter,
             perioderForeldelse,
             beregningsresultat,
-            feilutbetalingFakta,
           }}
           behandling={behandling as Behandling}
           fagsak={fagsak}
@@ -144,7 +112,6 @@ describe('<TilbakekrevingFakta>', () => {
             aksjonspunkter,
             perioderForeldelse,
             beregningsresultat,
-            feilutbetalingFakta,
           }}
           behandling={behandling as Behandling}
           fagsak={fagsak}

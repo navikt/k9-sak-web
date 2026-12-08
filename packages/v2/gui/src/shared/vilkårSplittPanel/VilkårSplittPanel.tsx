@@ -220,7 +220,9 @@ export const VilkårSplittPanel = ({
               >
                 <VStack gap={canEdit ? 'space-12' : 'space-0'}>
                   {children(effectiveLocked, setIsFormLocked, defaultIsLocked)}
-                  {selectedItem && effectiveLocked && lockedContent}
+                  {selectedItem && effectiveLocked && lockedContent && (
+                    <VStack marginBlock={canEdit ? 'space-4 space-0' : 'space-16 space-0'}>{lockedContent}</VStack>
+                  )}
                   {effectiveLocked && canEdit && (
                     <Bleed marginInline="space-8">
                       <Button

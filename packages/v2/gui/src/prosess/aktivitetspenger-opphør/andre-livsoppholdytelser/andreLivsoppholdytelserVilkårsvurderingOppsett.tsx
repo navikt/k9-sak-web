@@ -22,5 +22,9 @@ export const andreLivsoppholdytelserVilkårsvurderingOppsett: OpphørVilkårsvur
     ),
     spørsmål: 'Mottar bruker annen livsoppholdsytelse?',
     nei: 'Nei',
+    automatiskVurdering: {
+      oppfylt: 'Bruker mottar ikke andre livsoppholdsytelser',
+      ikkeOppfylt: 'Bruker mottar annen livsoppholdsytelse',
+    },
   },
 };
