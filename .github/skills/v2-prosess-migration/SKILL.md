@@ -29,6 +29,7 @@ Include the ytelse in motor and test filenames, e.g. `ProsessmotorOmsorgspenger.
 - [ ] Reuse `byggVilkårSteg`, `byggStegMedOverstyrtStatus`, `byggMenysteg` and the vedtak helpers from `packages/v2/gui/src/behandling/prosess/prosessmotor/prosessmotorUtils.ts` where their rules match
 - [ ] Check step order against the old rig: `byggMenysteg` uses preceding steps and stop state, so moving a step changes later statuses
 - [ ] Keep ytelse-specific status derivation in the ytelse's motor, rather than changing shared helpers to fit one rig
+- [ ] Derive partial status separately for steps without vilkår: [`byggMenysteg`](../../../packages/v2/gui/src/behandling/prosess/prosessmotor/prosessmotorUtils.ts) only checks vilkår. [`useOmsorgspengerProsessmotor`](../../../packages/behandling-omsorgspenger/src/prosess/ProsessmotorOmsorgspenger.ts) derives Uttak's indicator from uttaksperioder across activities and sets `usePartialStatus` only when the final menu type is `success`
 - [ ] Use the same queryOptions in the motor and init panels so they share cached data
 
 Data fetching, query keys and Suspense/error handling belong to the `data-fetching` skill. API methods and expected empty responses belong to `backend-client`; generated DTOs and kodeverk re-exports belong to `generated-types`.
@@ -53,6 +54,8 @@ Reference: `packages/behandling-omsorgspenger/src/components/OmsorgspengerProses
 - [ ] Match each init panel's `PANEL_ID` to the motor's step ID
 - [ ] In each init panel, read `ProsessPanelContext`: a panel that is not selected renders nothing; a selected step that is not til behandling eller behandlet shows `ProsessStegIkkeBehandlet`
 - [ ] Keep motor and panel filtering consistent: an aksjonspunkt for a missing delpanel must not make another delpanel actionable
+- [ ] Preserve treatment-level editing locks by combining them with OR: missing write access, `behandlingPåVent` or `taskStatus.readOnly` each independently locks editing. There is no priority or exception between these signals; write access cannot override a treatment lock.
+  [OmsorgspengerProsessV2](../../../packages/behandling-omsorgspenger/src/components/OmsorgspengerProsessV2.tsx) uses `isReadOnly = !rettigheter.writeAccess.isEnabled || behandling.behandlingPåVent || readOnlyUtils.harBehandlingReadOnlyStatus(behandling)`. The helper checks `taskStatus.readOnly`. Apply the combined lock to all editing controls, including `kanEndrePåSøknadsopplysninger`; that flag also retains its existing restriction for avsluttet behandling.
 - [ ] Reuse shared init panels and add ytelse-specific adapters only where needed
 
 `packages/behandling-omsorgspenger/src/prosess/InngangsvilkarProsessStegInitPanel.tsx` shows the context checks and composition of vilkår panels. `packages/v2/gui/src/behandling/prosess/ProsessMeny.tsx` provides the context and handles selection through the URL parameter `punkt`; do not build another navigation mechanism in the ytelse's shell.
@@ -63,6 +66,8 @@ Follow `v2-migration` for explicit props and legacy kodeverk conversion. Follow 
 
 - [ ] Set `erKlar` from the relevant fetching and outdated-behandling state, so the menu does not select a step from stale data
 - [ ] Check explicit URL selection, `punkt=default`, browser navigation and navigation after saving
+- [ ] Clear rig-owned overstyring selections when the behandling version changes, also while another step is selected. Check existing keys before adding a reset effect: [OmsorgspengerProsessV2](../../../packages/behandling-omsorgspenger/src/components/OmsorgspengerProsessV2.tsx) keys the inngangsvilkår init panel with `${steg.id}-${behandling.uuid}-${behandling.versjon}`, so remounting already clears its local state
+  Remounting clears React-local state in the keyed component and its remounted descendants, including `overstyrteAksjonspunktKoder`; it does not clear state held by a parent, an external shared store or the URL. Explicitly reset overstyring selections on version changes when stored outside that subtree, or when the component is not remounted. Reset only the editing selection, not unrelated shared state or navigation.
 - [ ] Decide whether the ytelse needs `defaultPanelId` for completed behandlinger. Omsorgspenger uses Vedtak when the behandling is avsluttet; a valid explicit URL selection still takes precedence
 - [ ] Reuse `packages/behandling-felles/src/prosessV2/useBekreftAksjonspunkt.ts` where its save contract fits. Pass the panel's relevant aksjonspunkter so the callback can choose the correct save operation
 - [ ] Preserve document saving before vedtak submission, preview callbacks and modal behaviour. Verify the sequence and keep save errors visible
@@ -86,6 +91,8 @@ Removal of the menu toggle and old rig is a later task owned by `v1-cleanup`.
 - [ ] Test the motor's observable output: step IDs and order, relevant aksjonspunkter, statuses, partial status and stop behaviour
 - [ ] Cover missing and empty data, previous periods, open and solved aksjonspunkter and absent behandlingsresultat where relevant
 - [ ] Check the mapping between the motor and rendered panels, including a missing vilkår with an otherwise open aksjonspunkt
+- [ ] Verify legacy adapters' expected fields against the actual API contract before adding queries. For example, `MedlemV2Dto` has no top-level `fom`, whereas [VedtakProsessIndex](../../../packages/prosess-vedtak/src/VedtakProsessIndex.tsx) expects `medlemskap.fom` and forwards it as `medlemskapFom`. [VedtakOpphorRevurderingPanel](../../../packages/prosess-vedtak/src/components/revurdering/VedtakOpphorRevurderingPanel.tsx) derives `opphoersdato` from that value, or from `vedtakVarsel.skjæringstidspunkt.dato` when it is absent. Fetching `MedlemV2Dto` alone cannot supply the expected date, and a membership period must not be assumed to be that date
+- [ ] Test missing optional data through the connected legacy component when selectors derive its props, not only its named presentation export. [VedtakOpphorRevurderingPanel.spec.tsx](../../../packages/prosess-vedtak/src/components/revurdering/VedtakOpphorRevurderingPanel.spec.tsx) covers missing medlemskapsdato and vedtakVarsel, the agreed text without a date, and precedence when dates exist
 - [ ] Exercise the rendered workflow: selection, unavailable steps, read-only states, loading/errors, saving, navigation, previews and vedtak modals
 - [ ] Compare old and new rigs, and record intentional differences separately from regressions
 - [ ] Run `yarn ts-check` and the affected tests
