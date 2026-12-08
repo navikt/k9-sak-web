@@ -58,7 +58,7 @@ Paneler der v1 og v2 eksisterer parallelt, styrt av feature toggle.
 - [ ] `fakta-barn-oms` → `BRUK_V2_BARN_OMS`
       V2 (`fakta/barn-oms`) er koblet til i omsorgspenger, unntak og utvidet rett og slått på i Q. Prod bruker fortsatt v1. Ikke verifisert i Q ennå.
 - [ ] `fakta-verge` → `BRUK_V2_VERGE`
-      Alle sju konsumenter er koblet til v2: bekreftelse (`fakta/verge/BekreftVergeFakta`) i omsorgspenger, pleiepenger, pleiepenger sluttfase, opplæringspenger og unntak, og registrering av verge (`fakta/verge/RegistrerVergeFaktaIndex`) i tilbakekreving for k9 og ung. V2 er konfigurert på i Q; prod bruker fortsatt v1. Ikke verifisert mot reelle behandlinger ennå.
+      V2 er ferdig implementert og konfigurert på i Q for k9 og ung. Prod bruker fortsatt v1. Verifisering i Q og manuell verifisering av ung-tilbake gjenstår.
 
 #### Under arbeid
 
