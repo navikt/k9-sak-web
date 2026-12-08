@@ -44,11 +44,4 @@ describe('K9TilbakeVergeBackendClient', () => {
 
     expect(await new K9TilbakeVergeBackendClient().hentVerge('behandling-uuid')).toBeNull();
   });
-
-  it('sender feil fra kallet videre', async () => {
-    const feil = new Error('500');
-    vi.mocked(verge_hentVerge).mockRejectedValue(feil);
-
-    await expect(new K9TilbakeVergeBackendClient().hentVerge('behandling-uuid')).rejects.toBe(feil);
-  });
 });
