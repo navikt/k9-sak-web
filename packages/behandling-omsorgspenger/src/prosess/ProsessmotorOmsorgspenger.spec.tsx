@@ -16,7 +16,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, test } from 'vitest';
-import { finnTilkjentYtelseStatus, finnÅrskvantumUttakStatus, useOmsorgspengerProsessmotor } from './Prosessmotor';
+import {
+  finnTilkjentYtelseStatus,
+  finnÅrskvantumUttakStatus,
+  useOmsorgspengerProsessmotor,
+} from './ProsessmotorOmsorgspenger';
 import type { ProsessmotorSteg } from '@k9-sak-web/gui/behandling/prosess/prosessmotor/prosessmotorUtils.js';
 
 const createWrapper =

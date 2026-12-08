@@ -23,7 +23,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { OmsorgspengerBehandlingApiKeys, restApiOmsorgHooks } from '../data/omsorgspengerBehandlingApi';
 import { InngangsvilkarProsessStegInitPanel } from '../prosess/InngangsvilkarProsessStegInitPanel';
-import { useOmsorgspengerProsessmotor } from '../prosess/Prosessmotor';
+import { useOmsorgspengerProsessmotor } from '../prosess/ProsessmotorOmsorgspenger';
 import { UttakProsessStegInitPanel } from '../prosess/UttakProsessStegInitPanel';
 import { VedtakProsessStegInitPanel } from '../prosess/VedtakProsessStegInitPanel';
 import FetchedData from '../types/fetchedDataTsType';

@@ -17,7 +17,7 @@ import { InngangsvilkårInitPanel } from './prosess/InngangsvilkårInitPanel';
 import { OpphørInitPanel } from './prosess/OpphørInitPanel';
 import { SimuleringProsessStegInitPanel } from './prosess/SimuleringProsessStegInitPanel';
 import { VedtakProsessStegInitPanel } from './prosess/VedtakProsessStegInitPanel';
-import { useProsessmotor } from './Prosessmotor';
+import { useProsessmotor } from './ProsessmotorAktivitetspenger';
 
 interface OwnProps {
   api: AktivitetspengerApi;

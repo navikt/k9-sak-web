@@ -21,7 +21,9 @@ Read `packages/behandling-pleiepenger/README.md` for the existing rig's explanat
 
 ## 2. Build the ytelse's motor
 
-Reference: `packages/behandling-omsorgspenger/src/prosess/Prosessmotor.ts`.
+Reference: `packages/behandling-omsorgspenger/src/prosess/ProsessmotorOmsorgspenger.ts`.
+
+Include the ytelse in motor and test filenames, e.g. `ProsessmotorOmsorgspenger.ts` and `ProsessmotorOmsorgspenger.spec.tsx`. Keep shared helpers ytelse-neutral.
 
 - [ ] Configure the ytelse's steps and delpaneler, and match their vilkår and aksjonspunkt definitions to the init panels
 - [ ] Reuse `byggVilkårSteg`, `byggStegMedOverstyrtStatus`, `byggMenysteg` and the vedtak helpers from `packages/v2/gui/src/behandling/prosess/prosessmotor/prosessmotorUtils.ts` where their rules match
@@ -41,7 +43,7 @@ Data fetching, query keys and Suspense/error handling belong to the `data-fetchi
 | `finnTilkjentYtelseStatus` gives `IKKE_VURDERT` for an empty period list                | Pleiepenger instead gives `IKKE_OPPFYLT` for that case          |
 | Opptjening uses its overstyringsaksjonspunkt when the assessment aksjonspunkt is absent | Match both the motor's mapping and the panel that handles it    |
 
-The omsorgspenger examples are covered in `packages/behandling-omsorgspenger/src/prosess/Prosessmotor.spec.tsx`.
+The omsorgspenger examples are covered in `packages/behandling-omsorgspenger/src/prosess/ProsessmotorOmsorgspenger.spec.tsx`.
 
 ## 3. Connect the shell, menu and init panels
 
@@ -95,4 +97,4 @@ The omsorgspenger rig still uses legacy components and some legacy endpoints for
 - [ ] Compare old and new rigs, and record intentional differences separately from regressions
 - [ ] Run `yarn ts-check` and the affected tests
 
-Follow `storybook` for test placement and fake APIs. Motor tests alone do not prove the rendered workflow works. Use `packages/behandling-omsorgspenger/src/prosess/Prosessmotor.spec.tsx` and the shared tests in `packages/v2/gui/src/behandling/prosess/prosessmotor/prosessmotorUtils.spec.ts` as references, not as a requirement to duplicate tests of shared helpers.
+Follow `storybook` for test placement and fake APIs. Motor tests alone do not prove the rendered workflow works. Use `packages/behandling-omsorgspenger/src/prosess/ProsessmotorOmsorgspenger.spec.tsx` and the shared tests in `packages/v2/gui/src/behandling/prosess/prosessmotor/prosessmotorUtils.spec.ts` as references, not as a requirement to duplicate tests of shared helpers.

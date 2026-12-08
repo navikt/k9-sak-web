@@ -17,7 +17,7 @@ flowchart TD
 ```
 
 1. [PleiepengerProsessV2.tsx](src/components/PleiepengerProsessV2.tsx) kaller `useProsessmotor` og sender stegene til `ProsessMeny`. Den rendrer ett init-panel per steg.
-2. [Prosessmotor.ts](src/prosess/api/Prosessmotor.ts) henter data og regner ut status og farge for hvert steg.
+2. [ProsessmotorPleiepenger.ts](src/prosess/api/ProsessmotorPleiepenger.ts) henter data og regner ut status og farge for hvert steg.
 3. [ProsessMeny.tsx](../v2/gui/src/behandling/prosess/ProsessMeny.tsx) viser menyen, velger steg og legger `ProsessPanelContext` rundt init-panelene.
 4. Init-panelene i [src/prosess](src/prosess) leser konteksten og bestemmer hva de viser.
 
@@ -60,7 +60,7 @@ Vilkårsstegene består av delpaneler, slik som i gammel rigg. Et delpanel tas b
 | Inngangsvilkår Fortsettelse | Opptjening   | `OPPTJENINGSVILKÅRET`                                    | `VURDER_OPPTJENINGSVILKÅRET`, eller `OVERSTYRING_AV_OPPTJENINGSVILKÅRET` uten den |
 | Inngangsvilkår Fortsettelse | Medlemskap   | `MEDLEMSKAPSVILKÅRET`                                    | `OVERSTYRING_AV_MEDLEMSKAPSVILKÅRET`                                              |
 
-Aksjonspunktene for de andre stegene står i `PANEL_KONFIG` i [Prosessmotor.ts](src/prosess/api/Prosessmotor.ts).
+Aksjonspunktene for de andre stegene står i `PANEL_KONFIG` i [ProsessmotorPleiepenger.ts](src/prosess/api/ProsessmotorPleiepenger.ts).
 
 ## Data og cache
 
@@ -199,4 +199,4 @@ Prosessmotoren går gjennom stegene i rekkefølge. Er forrige steg rødt eller g
 
 ## Tester
 
-[Prosessmotor.spec.tsx](src/prosess/api/Prosessmotor.spec.tsx) dekker hvilke steg som vises, statusreglene, farger, delvis vurdert, stopp etter avslag med unntaket for søknadsfrist, og vedtak.
+[ProsessmotorPleiepenger.spec.tsx](src/prosess/api/ProsessmotorPleiepenger.spec.tsx) dekker hvilke steg som vises, statusreglene, farger, delvis vurdert, stopp etter avslag med unntaket for søknadsfrist, og vedtak.
