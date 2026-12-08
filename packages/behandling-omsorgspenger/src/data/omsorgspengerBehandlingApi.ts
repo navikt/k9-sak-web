@@ -9,7 +9,6 @@ export enum OmsorgspengerBehandlingApiKeys {
   SAVE_AKSJONSPUNKT = 'SAVE_AKSJONSPUNKT',
   SAVE_OVERSTYRT_AKSJONSPUNKT = 'SAVE_OVERSTYRT_AKSJONSPUNKT',
   PREVIEW_MESSAGE = 'PREVIEW_MESSAGE',
-  PREVIEW_TILBAKEKREVING_MESSAGE = 'PREVIEW_TILBAKEKREVING_MESSAGE',
   STONADSKONTOER_GITT_UTTAKSPERIODER = 'STONADSKONTOER_GITT_UTTAKSPERIODER',
   AKSJONSPUNKTER = 'AKSJONSPUNKTER',
   VILKAR = 'VILKAR',
@@ -98,13 +97,6 @@ const endpoints = new RestApiConfigBuilder()
   .withPost('/k9/sak/api/behandlinger/sett-pa-vent', OmsorgspengerBehandlingApiKeys.BEHANDLING_ON_HOLD)
   .withPost('/k9/sak/api/verge/opprett', OmsorgspengerBehandlingApiKeys.VERGE_OPPRETT)
   .withPost('/k9/sak/api/verge/fjern', OmsorgspengerBehandlingApiKeys.VERGE_FJERN)
-
-  /* FPTILBAKE */
-  .withPost(
-    '/k9/tilbake/api/dokument/forhandsvis-varselbrev',
-    OmsorgspengerBehandlingApiKeys.PREVIEW_TILBAKEKREVING_MESSAGE,
-    { isResponseBlob: true },
-  )
 
   /* K9FORMIDLING */
   .withPost('/k9/formidling/api/brev/forhaandsvis', OmsorgspengerBehandlingApiKeys.PREVIEW_MESSAGE, {

@@ -10,7 +10,12 @@ import { BehandlingProvider } from '../../context/BehandlingContext';
  */
 
 const withStoryReload = (): Decorator => Story => {
-  useEffect(() => () => window.location.reload(), []);
+  useEffect(() => {
+    if (import.meta.env.MODE === 'test') {
+      return undefined;
+    }
+    return () => window.location.reload();
+  }, []);
   return (
     <BehandlingProvider
       refetchBehandling={() => Promise.resolve()}

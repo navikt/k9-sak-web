@@ -52,6 +52,15 @@ describe('getOpphørPeriods', () => {
     expect(result[0]?.id).toBe('2027-01-01');
   });
 
+  it('utelater Ikke satt når aksjonspunktet er avbrutt', () => {
+    const result = getOpphørPeriods({
+      aksjonspunkt: lagAksjonspunkt(AksjonspunktStatus.AVBRUTT),
+      perioder,
+    });
+
+    expect(result.map(period => period.id)).toEqual(['2027-01-01', '2026-01-01']);
+  });
+
   it('utelater Ikke satt når saken er sendt tilbake fra beslutter', () => {
     const result = getOpphørPeriods({
       aksjonspunkt: lagAksjonspunkt(AksjonspunktStatus.OPPRETTET, false),

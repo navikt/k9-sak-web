@@ -63,12 +63,12 @@ interface VilkårSplittPanelProps {
       ) => ReactNode);
   afterEditButton?: ReactNode;
   lockedContent?: ReactNode;
-  isPermanentlyReadOnly?: boolean;
   periodListLabel?: string;
   periodColumnHeader?: string;
   beforeDetailContent?: ReactNode;
   /** Sett til true når innholdet selv styrer egen boks-styling (f.eks. flere separate bokser) i stedet for panelets automatiske blå bakgrunn i låst visning. */
   hideLockedBackground?: boolean;
+  selectedPeriodDescription?: string;
 }
 
 const StatusIcon = ({ status }: { status: VilkårSplittPanelPeriod['status'] }) => {
@@ -107,26 +107,23 @@ export const VilkårSplittPanel = ({
   lockedContent,
   lovreferanse,
   isAktivitetspenger = false,
-  isPermanentlyReadOnly,
   periodListLabel = 'Alle søknader',
   periodColumnHeader = 'Virkningstidspunkt',
   beforeDetailContent,
   hideLockedBackground = false,
+  selectedPeriodDescription,
 }: VilkårSplittPanelProps) => {
   const sortertePerioder = sortPeriods(periods);
   const selectedItem = periods.find(period => period.id === selectedItemId);
   const isRenderProp = typeof children === 'function';
-  // En periode som allerede har en vurdering (f.eks. fra tidligere behandling) skal starte i lesevisning,
-  // selv om aksjonspunktet er gjenåpnet fordi en annen periode trenger vurdering.
-  const shouldStartLocked = defaultIsLocked || selectedItem?.status !== 'warning';
-  const [isFormLocked, setIsFormLocked] = useState(shouldStartLocked);
+  const [isFormLocked, setIsFormLocked] = useState(defaultIsLocked);
 
   useEffect(() => {
-    setIsFormLocked(shouldStartLocked);
-  }, [selectedItemId, defaultIsLocked, shouldStartLocked]);
+    setIsFormLocked(defaultIsLocked);
+  }, [selectedItemId, defaultIsLocked]);
 
-  const effectiveLocked = isFormLocked || readOnly;
-  const canEdit = !readOnly && !isPermanentlyReadOnly;
+  const canEdit = !readOnly && selectedItem !== undefined;
+  const effectiveLocked = isFormLocked || !canEdit;
 
   return (
     <HGrid columns="400px 1fr" gap="space-32">
@@ -198,11 +195,18 @@ export const VilkårSplittPanel = ({
         </HStack>
         <VStack gap="space-16">
           {selectedItem && (
-            <HStack gap="space-12" align="center">
+            <HStack gap="space-12" align={selectedPeriodDescription ? 'start' : 'center'}>
               <CalendarIcon fontSize="1.5rem" />
-              <BodyShort size="small" weight="semibold">
-                {selectedItem.label}
-              </BodyShort>
+              <VStack gap="space-2" marginBlock={selectedPeriodDescription ? 'space-2 space-0' : 'space-0'}>
+                <BodyShort size="small" weight="semibold">
+                  {selectedItem.label}
+                </BodyShort>
+                {selectedPeriodDescription && (
+                  <BodyShort size="small" textColor="subtle">
+                    {selectedPeriodDescription}
+                  </BodyShort>
+                )}
+              </VStack>
             </HStack>
           )}
           <Box borderWidth="1 0 0 0" borderColor="neutral-subtle" />
@@ -216,8 +220,8 @@ export const VilkårSplittPanel = ({
               >
                 <VStack gap={canEdit ? 'space-12' : 'space-0'}>
                   {children(effectiveLocked, setIsFormLocked, defaultIsLocked)}
-                  {isFormLocked && lockedContent}
-                  {isFormLocked && canEdit && (
+                  {selectedItem && effectiveLocked && lockedContent}
+                  {effectiveLocked && canEdit && (
                     <Bleed marginInline="space-8">
                       <Button
                         size="small"
@@ -231,7 +235,7 @@ export const VilkårSplittPanel = ({
                   )}
                 </VStack>
               </Box>
-              {isFormLocked && afterEditButton}
+              {selectedItem && effectiveLocked && afterEditButton}
             </>
           )}
           {!beforeDetailContent && !isRenderProp && children}

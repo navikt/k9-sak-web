@@ -1,4 +1,5 @@
 import { aksjonspunktCodes } from '@k9-sak-web/backend/ungtilbake/kodeverk/AksjonspunktCodes.js';
+import { fagsakYtelsesType } from '@k9-sak-web/backend/ungsak/kodeverk/FagsakYtelsesType.js';
 import SettPåVentModal from '@k9-sak-web/gui/shared/settPåVentModal/SettPåVentModal.js';
 import { isAksjonspunktOpen } from '@k9-sak-web/gui/utils/aksjonspunktUtils.js';
 import { goToSearch } from '@k9-sak-web/lib/paths/paths.js';
@@ -58,6 +59,7 @@ export const BehandlingPåVent = ({ behandling, aksjonspunkter, settPaVent }: Be
       erKlage={false}
       showModal
       navigerEtterEndreFrist={goToSearch}
+      fagsakYtelseType={fagsakYtelsesType.UNGDOMSYTELSE}
     />
   );
 };

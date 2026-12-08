@@ -10,23 +10,21 @@ import { prosessStegCodes } from '@k9-sak-web/gui/utils/skjermlenke/prosessStegC
 import { Behandling, Fagsak, FagsakPerson } from '@k9-sak-web/types';
 import { Bleed, Box } from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
-import { useBekreftAksjonspunkt } from '../hooks/useBekreftAksjonspunkt';
-import { K9SakProsessBackendClient } from '../prosess/api/K9SakProsessBackendClient';
-import { aksjonspunkterQueryOptions } from '../prosess/api/k9SakQueryOptions';
+import { useBekreftAksjonspunkt } from '@k9-sak-web/behandling-felles/src/prosessV2/useBekreftAksjonspunkt';
+import { K9SakProsessBackendClient } from '@k9-sak-web/gui/behandling/prosess/api/K9SakProsessBackendClient.js';
+import { aksjonspunkterQueryOptions } from '@k9-sak-web/gui/behandling/prosess/api/k9SakQueryOptions.js';
 import { useProsessmotor } from '../prosess/api/Prosessmotor';
 import {
   BeregningsgrunnlagProsessStegInitPanel,
   type BeregningsgrunnlagProsessStegInitPanelProps,
-} from '../prosess/BeregningsgrunnlagProsessStegInitPanel';
+} from '@k9-sak-web/behandling-felles/src/prosessV2/BeregningsgrunnlagProsessStegInitPanel';
 import { InngangsvilkarFortsProsessStegInitPanel } from '../prosess/inngangsvilkårFortsetterPaneler/InngangsvilkarFortsProsessStegInitPanel';
 import { InngangsvilkarProsessStegInitPanel } from '../prosess/inngangsvilkårPaneler/InngangsvilkarProsessStegInitPanel';
 import { MedisinskVilkarProsessStegInitPanel } from '../prosess/MedisinskVilkarProsessStegInitPanel';
-import { SimuleringProsessStegInitPanel } from '../prosess/SimuleringProsessStegInitPanel';
-import { TilkjentYtelseProsessStegInitPanel } from '../prosess/TilkjentYtelseProsessStegInitPanel';
+import { SimuleringProsessStegInitPanel } from '@k9-sak-web/behandling-felles/src/prosessV2/SimuleringProsessStegInitPanel';
+import { TilkjentYtelseProsessStegInitPanel } from '@k9-sak-web/behandling-felles/src/prosessV2/TilkjentYtelseProsessStegInitPanel';
 import { UttakProsessStegInitPanel } from '../prosess/UttakProsessStegInitPanel';
 import { VedtakProsessStegInitPanel } from '../prosess/VedtakProsessStegInitPanel';
-import FetchedData from '../types/FetchedData';
-import { getForhandsvisFptilbakeCallback } from './PleiepengerProsess';
 import styles from './pleiepengerProsessV2.module.css';
 
 export interface PleiepengerProsessV2Props {
@@ -34,7 +32,6 @@ export interface PleiepengerProsessV2Props {
   fagsakPerson: FagsakPerson;
   behandling: Behandling;
   rettigheter: Rettigheter;
-  data: FetchedData;
   oppdaterProsessStegOgFaktaPanelIUrl: (punktnavn?: string, faktanavn?: string) => void;
   visIverksetterVedtakModal: boolean;
   toggleIverksetterVedtakModal: Dispatch<SetStateAction<boolean>>;
@@ -45,7 +42,6 @@ export interface PleiepengerProsessV2Props {
   lagreAksjonspunkter: (data?: any) => Promise<any>;
   lagreOverstyrteAksjonspunkter: (data?: any) => Promise<any>;
   forhandsvisMelding: (data?: any) => Promise<any>;
-  forhandsvisTilbakekrevingMelding: (data?: any) => Promise<any>;
   lagreDokumentdata: (data?: any) => Promise<any>;
   hentFritekstbrevHtmlCallback: (parameters: any) => Promise<any>;
 }
@@ -55,7 +51,6 @@ export const PleiepengerProsessV2 = ({
   fagsakPerson,
   behandling,
   rettigheter,
-  data,
   oppdaterProsessStegOgFaktaPanelIUrl,
   visIverksetterVedtakModal,
   toggleIverksetterVedtakModal,
@@ -66,18 +61,11 @@ export const PleiepengerProsessV2 = ({
   lagreAksjonspunkter,
   lagreOverstyrteAksjonspunkter,
   forhandsvisMelding,
-  forhandsvisTilbakekrevingMelding,
   lagreDokumentdata,
   hentFritekstbrevHtmlCallback,
 }: PleiepengerProsessV2Props) => {
   const { erBehandlingsdataUtdatert = false } = useBehandlingContext();
   const previewCallback = getForhandsvisCallback(forhandsvisMelding, fagsak, fagsakPerson, behandling);
-
-  const previewFptilbakeCallback = getForhandsvisFptilbakeCallback(
-    forhandsvisTilbakekrevingMelding,
-    fagsak,
-    behandling,
-  );
 
   const [formData, setFormData] = useState<BeregningsgrunnlagProsessStegInitPanelProps['formData']>();
   useEffect(() => {
@@ -200,11 +188,8 @@ export const PleiepengerProsessV2 = ({
                     api={k9SakProsessApi}
                     key={steg.id}
                     behandling={behandling}
-                    aksjonspunkterMedKodeverk={data.aksjonspunkter}
                     fagsak={fagsak}
                     isReadOnly={isReadOnly}
-                    submitCallback={bekreftAksjonspunktCallback}
-                    previewFptilbakeCallback={previewFptilbakeCallback}
                   />
                 );
               }

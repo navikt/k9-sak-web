@@ -114,19 +114,30 @@ export const ÅpentAksjonspunkt: Story = {
 
 export const LagringFeilerOgPrøvesPåNytt: Story = {
   render: args => <MedSimulertLagring {...args} />,
-  // Feilen fra submitCallback sendes videre fra skjemaet, slik at skallet kan vise den. Det gir en uhåndtert
-  // rejection i nettleseren, som ellers ville stoppet testen. Gjelder bare denne historien.
-  parameters: { test: { dangerouslyIgnoreUnhandledErrors: true } },
   play: async ({ canvas, args, step }) => {
     const begrunnelse = () => canvas.getByRole('textbox', { name: 'Begrunnelse' });
 
     await step('Beholder teksten når lagring feiler', async () => {
-      args.submitCallback.mockRejectedValueOnce(new Error('Lagring feilet'));
+      const lagringsfeil = new Error('Lagring feilet');
+      args.submitCallback.mockRejectedValueOnce(lagringsfeil);
       await userEvent.type(begrunnelse(), 'Signatur er mottatt.');
-      await userEvent.click(canvas.getByRole('button', { name: bekreftKnapp }));
-      await waitFor(() => expect(args.submitCallback).toHaveBeenCalledTimes(1));
-      await waitFor(() => expect(canvas.getByRole('button', { name: bekreftKnapp })).toBeEnabled());
-      await expect(begrunnelse()).toHaveValue('Signatur er mottatt.');
+      const avvisninger: unknown[] = [];
+      const fangAvvisning = (event: PromiseRejectionEvent) => {
+        if (event.reason === lagringsfeil) {
+          event.preventDefault();
+          avvisninger.push(event.reason);
+        }
+      };
+      window.addEventListener('unhandledrejection', fangAvvisning);
+      try {
+        await userEvent.click(canvas.getByRole('button', { name: bekreftKnapp }));
+        await waitFor(() => expect(args.submitCallback).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(avvisninger).toEqual([lagringsfeil]));
+        await waitFor(() => expect(canvas.getByRole('button', { name: bekreftKnapp })).toBeEnabled());
+        await expect(begrunnelse()).toHaveValue('Signatur er mottatt.');
+      } finally {
+        window.removeEventListener('unhandledrejection', fangAvvisning);
+      }
     });
 
     await step('Sender samme begrunnelse på nytt og viser den etter lagring', async () => {

@@ -1,6 +1,7 @@
 import { k9_kodeverk_behandling_aksjonspunkt_Venteårsak } from '@k9-sak-web/backend/k9sak/generated/types.js';
 import { VenteÅrsakType } from '@k9-sak-web/backend/k9sak/kodeverk/VenteÅrsakType.js';
 import { ung_kodeverk_behandling_aksjonspunkt_Venteårsak } from '@k9-sak-web/backend/ungsak/generated/types.js';
+import type { FagsakYtelsesType } from '@k9-sak-web/backend/ungsak/kodeverk/FagsakYtelsesType.js';
 import { useKodeverkContext } from '@k9-sak-web/gui/kodeverk/index.js';
 import { formatDate } from '@k9-sak-web/gui/utils/formatters.js';
 import { type KodeverkObject, KodeverkType } from '@k9-sak-web/lib/kodeverk/types.js';
@@ -106,6 +107,7 @@ interface PureOwnProps {
   visBrevErBestilt?: boolean;
   hasManualPaVent: boolean;
   frist?: string;
+  fagsakYtelseType?: FagsakYtelsesType;
   ventearsak?: string;
   ventearsakVariant?: string;
   navigerEtterEndreFrist: () => void;
@@ -117,8 +119,10 @@ export interface FormState {
   ventearsakVariant: string | undefined;
 }
 
+// Data fra det gamle /kodeverk-endepunktet: kanVelges kommer som streng, og bare ung-sak sender ytelseTyper.
 interface UtvidetKodeverkObject extends KodeverkObject {
   kanVelges: string;
+  ytelseTyper?: FagsakYtelsesType[];
 }
 
 const maxLength200 = maxLength(200);
@@ -128,6 +132,7 @@ export const SettPåVentModal = ({
   showModal,
   erTilbakekreving,
   erKlage,
+  fagsakYtelseType,
   frist: originalFrist,
   ventearsak: originalVentearsak,
   visBrevErBestilt = false,
@@ -262,7 +267,10 @@ export const SettPåVentModal = ({
                             .filter(va =>
                               erTilbakekreving
                                 ? inkluderVentearsak(va, ventearsak)
-                                : venteArsakerSomKanVelges.includes(va.kode),
+                                : venteArsakerSomKanVelges.includes(va.kode) &&
+                                  // Modalen brukes av både k9 og ung. k9 sender ikke fagsakYtelseType, og
+                                  // venteårsakene fra k9-sak og klage har ikke ytelseTyper. Da vises alle.
+                                  (!fagsakYtelseType || !va.ytelseTyper || va.ytelseTyper.includes(fagsakYtelseType)),
                             )
                             .sort((v1, v2) => v1.navn.localeCompare(v2.navn))
                             .map(va => (

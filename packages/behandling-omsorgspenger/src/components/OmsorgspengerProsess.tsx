@@ -15,7 +15,7 @@ import { ArbeidsgiverOpplysningerPerId, Behandling, Fagsak, FagsakPerson, Kodeve
 import type { FeatureToggles } from '@k9-sak-web/gui/featuretoggles/FeatureToggles.js';
 import { useCallback, useMemo, useState } from 'react';
 
-import { bestemAvsenderApp, forhandsvis, getForhandsvisCallback } from '@fpsak-frontend/utils/src/formidlingUtils';
+import { bestemAvsenderApp, getForhandsvisCallback } from '@fpsak-frontend/utils/src/formidlingUtils';
 import { OmsorgspengerBehandlingApiKeys, restApiOmsorgHooks } from '../data/omsorgspengerBehandlingApi';
 import prosessStegPanelDefinisjoner from '../panelDefinisjoner/prosessStegOmsorgspengerPanelDefinisjoner';
 import FetchedData from '../types/fetchedDataTsType';
@@ -38,20 +38,6 @@ interface OwnProps {
   arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId;
   featureToggles: FeatureToggles;
 }
-
-const getForhandsvisTilbakeCallback =
-  (forhandsvisTilbakekrevingMelding: (data: any) => Promise<any>, fagsak: Fagsak, behandling: Behandling) =>
-  (mottaker: string, brevmalkode: string, fritekst: string, saksnummer: string) => {
-    const data = {
-      behandlingUuid: behandling.uuid,
-      fagsakYtelseType: fagsak.sakstype,
-      varseltekst: fritekst || '',
-      mottaker,
-      brevmalkode,
-      saksnummer,
-    };
-    return forhandsvisTilbakekrevingMelding(data).then(response => forhandsvis(response));
-  };
 
 const getHentFritekstbrevHtmlCallback =
   (
@@ -150,9 +136,6 @@ const OmsorgspengerProsess = ({
   const { startRequest: forhandsvisMelding } = restApiOmsorgHooks.useRestApiRunner(
     OmsorgspengerBehandlingApiKeys.PREVIEW_MESSAGE,
   );
-  const { startRequest: forhandsvisTilbakekrevingMelding } = restApiOmsorgHooks.useRestApiRunner<Behandling>(
-    OmsorgspengerBehandlingApiKeys.PREVIEW_TILBAKEKREVING_MESSAGE,
-  );
   const { startRequest: lagreDokumentdata } = restApiOmsorgHooks.useRestApiRunner<Behandling>(
     OmsorgspengerBehandlingApiKeys.DOKUMENTDATA_LAGRE,
   );
@@ -167,10 +150,6 @@ const OmsorgspengerProsess = ({
     previewCallback: useCallback(getForhandsvisCallback(forhandsvisMelding, fagsak, fagsakPerson, behandling), [
       behandling.versjon,
     ]),
-    previewFptilbakeCallback: useCallback(
-      getForhandsvisTilbakeCallback(forhandsvisTilbakekrevingMelding, fagsak, behandling),
-      [behandling.versjon],
-    ),
     hentFritekstbrevHtmlCallback: useCallback(
       getHentFritekstbrevHtmlCallback(hentFriteksbrevHtml, behandling, fagsak, fagsakPerson),
       [behandling.versjon],

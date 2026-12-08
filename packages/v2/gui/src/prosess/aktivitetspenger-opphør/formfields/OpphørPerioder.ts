@@ -1,8 +1,8 @@
 import { Avklaringtype } from '@k9-sak-web/backend/ungsak/kodeverk/bosatt/Avklaringtype.js';
-import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
 import type { AksjonspunktDto } from '@k9-sak-web/backend/ungsak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 import { formatDate, formatPeriod } from '@k9-sak-web/gui/utils/formatters.js';
 import type { VilkårSplittPanelPeriod } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
+import { aksjonspunktErÅpent } from '../../aktivitetspenger-felles/utils/utils.js';
 
 export const IKKE_SATT_PERIODE_ID = 'ikke-satt';
 
@@ -22,7 +22,7 @@ interface GetOpphørPeriodsProps {
 }
 
 export const getOpphørPeriods = ({ aksjonspunkt, perioder }: GetOpphørPeriodsProps): VilkårSplittPanelPeriod[] => {
-  const isAksjonspunktOpen = aksjonspunkt !== undefined && aksjonspunkt.status !== AksjonspunktStatus.UTFØRT;
+  const isAksjonspunktOpen = aksjonspunktErÅpent(aksjonspunkt);
   const erSendtTilbakeFraBeslutter = aksjonspunkt?.toTrinnsBehandlingGodkjent === false;
   const mappedPeriods: VilkårSplittPanelPeriod[] = perioder
     .toSorted((firstPeriod, secondPeriod) => secondPeriod.fom.localeCompare(firstPeriod.fom))

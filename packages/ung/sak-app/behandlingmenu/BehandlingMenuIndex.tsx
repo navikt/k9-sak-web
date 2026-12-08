@@ -253,6 +253,7 @@ export const BehandlingMenuIndex = ({
               erTilbakekreving={erTilbakekrevingType(behandlingTypeKode)}
               erKlage={behandlingTypeKode === BehandlingType.KLAGE}
               navigerEtterSattPåVent={gaaTilSokeside}
+              fagsakYtelseType={fagsak.sakstype}
             />
           ),
         ),

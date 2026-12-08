@@ -1,6 +1,5 @@
 import { aksjonspunktCodes } from '@k9-sak-web/backend/ungsak/kodeverk/AksjonspunktCodes.js';
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
-import { Kilde } from '@k9-sak-web/backend/ungsak/kodeverk/bosatt/Kilde.js';
 import { BostedsvilkårIkkeOppfyltÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/BostedsvilkårIkkeOppfyltÅrsak.js';
 import { Utfall } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Utfall.js';
 import { vilkarType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/VilkårType.js';
@@ -26,10 +25,15 @@ import {
   VilkårSplittPanel,
   type VilkårSplittPanelPeriod,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv';
 import { ForhåndsvisVedtaksbrev } from '../../aktivitetspenger-felles/ForhåndsvisVedtaksbrev.js';
 import { sendTilBeslutter } from '../../aktivitetspenger-felles/utils/sendTilBeslutter.js';
-import { aksjonspunktErLøst, aksjonspunktErÅpent } from '../../aktivitetspenger-felles/utils/utils.js';
+import {
+  aksjonspunktErLøst,
+  aksjonspunktErÅpent,
+  erVurderingReadOnly,
+} from '../../aktivitetspenger-felles/utils/utils.js';
 import { byggVisningsperioder } from '../../aktivitetspenger-felles/utils/visningsperioder.js';
 import type { AktivitetspengerApi } from '../../aktivitetspenger-prosess/AktivitetspengerApi';
 import { perioderSomKanAvkortesQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions';
@@ -46,7 +50,6 @@ interface Props {
   behandling: BehandlingDto;
   api: AktivitetspengerApi;
   onAksjonspunktBekreftet: () => Promise<void>;
-  isPermanentlyReadOnly: boolean;
   bostedGrunnlag: BostedGrunnlagResponseDto;
 }
 
@@ -108,7 +111,6 @@ export const Bosted = ({
   bostedAp,
   lokalkontorForeslårVilkårAp,
   lokalkontorBeslutterAp,
-  isPermanentlyReadOnly,
   bostedGrunnlag,
 }: Props) => {
   const { data: avkortingsperioder } = useQuery(perioderSomKanAvkortesQueryOptions(api, behandling));
@@ -200,6 +202,11 @@ export const Bosted = ({
   });
 
   const isBostedApSolved = aksjonspunktErLøst(bostedAp);
+  const isReadOnly = erVurderingReadOnly({
+    readOnly,
+    aksjonspunkt: bostedAp,
+    periodeErReadOnly: selectedPeriode?.vurderesIBehandlingen === false,
+  });
   const selectedBostedGrunnlagPeriode = bostedGrunnlag.perioder.find(p => p.fom === selectedId);
   const vurdering = formHook.watch(`vurderinger.${selectedId}`);
   const begrunnelseLabel = (
@@ -241,7 +248,7 @@ export const Bosted = ({
         detailHeading="Vurdering av bosatt i Trondheim kommune"
         lovreferanse="§ 2"
         defaultIsLocked={isBostedApSolved}
-        readOnly={readOnly}
+        readOnly={isReadOnly}
         lockedContent={isBostedApSolved ? <VurdertAv ident={bostedAp?.ansvarligSaksbehandler} /> : undefined}
         afterEditButton={
           <SendTilBeslutter
@@ -254,7 +261,6 @@ export const Bosted = ({
             behandling={behandling}
           />
         }
-        isPermanentlyReadOnly={isPermanentlyReadOnly || selectedPeriode?.vurderesIBehandlingen === false}
       >
         {(isFormLocked, setIsFormLocked, isDefaultLocked) => (
           <VStack gap="space-24">
@@ -264,15 +270,21 @@ export const Bosted = ({
               </Label>
               {selectedBostedGrunnlagPeriode && (
                 <HStack gap="space-8" align="center">
-                  <BodyShort size="small">{selectedBostedGrunnlagPeriode.erBosattITrondheim ? 'Ja' : 'Nei'}</BodyShort>
+                  <BodyShort size="small">
+                    {selectedBostedGrunnlagPeriode.søknadOppgittErBosattITrondheim ? 'Ja' : 'Nei'}
+                  </BodyShort>
                   <Tag variant="outline" size="small" data-color={!isFormLocked ? 'info' : undefined}>
-                    {selectedBostedGrunnlagPeriode.kilde === Kilde.SØKNAD ? 'Fra søknad' : 'Saksbehandler'}
+                    Fra søknad
                   </Tag>
                 </HStack>
               )}
             </VStack>
-            {isFormLocked && vurdering ? (
-              <BostedLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
+            {isFormLocked ? (
+              vurdering?.bosatt ? (
+                <BostedLesevisning begrunnelseLabel={begrunnelseLabel} vurdering={vurdering} />
+              ) : (
+                <IkkeVurdert />
+              )
             ) : (
               <BostedSkjema
                 formHook={formHook}

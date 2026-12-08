@@ -385,25 +385,36 @@ export const LagringFeilerOgPrøvesPåNytt: Story = {
   beforeEach: ({ args }) => lagringFeiler.endre(args.behandlingUuid, lagretAdvokat),
   decorators: [withK9Kodeverkoppslag(), withFakeVergeApi({ backend: 'k9tilbake', hentVerge: lagringFeiler.hentVerge })],
   render: args => <MedSimulertBehandling {...args} lagre={lagringFeiler.lagre} />,
-  // Feilen fra submitCallback sendes videre fra skjemaet, slik at skallet kan vise den. Det gir en uhåndtert
-  // rejection i nettleseren, som ellers ville stoppet testen. Gjelder bare denne historien.
-  parameters: { test: { dangerouslyIgnoreUnhandledErrors: true } },
   play: async ({ canvas, args, step }) => {
     const navn = () => canvas.getByRole('textbox', { name: 'Navn' });
 
     await step('Beholder verdiene når lagring feiler', async () => {
-      args.submitCallback.mockRejectedValueOnce(new Error('Lagring feilet'));
+      const lagringsfeil = new Error('Lagring feilet');
+      args.submitCallback.mockRejectedValueOnce(lagringsfeil);
       await userEvent.clear(await canvas.findByRole('textbox', { name: 'Navn' }));
       await userEvent.type(navn(), 'Advokat Hansen');
       const fraDato = canvas.getByRole('textbox', { name: 'Gyldig fra' });
       await userEvent.clear(fraDato);
       await userEvent.type(fraDato, '02.01.2025');
-      await userEvent.click(canvas.getByRole('button', { name: bekreftKnapp }));
-      await waitFor(() => expect(args.submitCallback).toHaveBeenCalledTimes(1));
-      await waitFor(() => expect(canvas.getByRole('button', { name: bekreftKnapp })).toBeEnabled());
-      await expect(navn()).toHaveValue('Advokat Hansen');
-      await expect(canvas.getByRole('textbox', { name: 'Gyldig fra' })).toHaveValue('02.01.2025');
-      await expect(canvas.getByRole('textbox', { name: 'Organisasjonsnummer' })).toHaveValue('999999999');
+      const avvisninger: unknown[] = [];
+      const fangAvvisning = (event: PromiseRejectionEvent) => {
+        if (event.reason === lagringsfeil) {
+          event.preventDefault();
+          avvisninger.push(event.reason);
+        }
+      };
+      window.addEventListener('unhandledrejection', fangAvvisning);
+      try {
+        await userEvent.click(canvas.getByRole('button', { name: bekreftKnapp }));
+        await waitFor(() => expect(args.submitCallback).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(avvisninger).toEqual([lagringsfeil]));
+        await waitFor(() => expect(canvas.getByRole('button', { name: bekreftKnapp })).toBeEnabled());
+        await expect(navn()).toHaveValue('Advokat Hansen');
+        await expect(canvas.getByRole('textbox', { name: 'Gyldig fra' })).toHaveValue('02.01.2025');
+        await expect(canvas.getByRole('textbox', { name: 'Organisasjonsnummer' })).toHaveValue('999999999');
+      } finally {
+        window.removeEventListener('unhandledrejection', fangAvvisning);
+      }
     });
 
     await step('Sender samme registrering på nytt og viser den etter lagring', async () => {

@@ -142,6 +142,8 @@ const VurderOverlappendePeriodeForm: FC<Props> = ({ index, readOnly, fields, rep
               <DatePicker.Standalone
                 dropdownCaption
                 defaultMonth={fom.toDate()}
+                fromDate={fom.toDate()}
+                toDate={tom.toDate()}
                 mode="range"
                 disabled={[{ before: fom.toDate() }, { after: tom.toDate() }]}
                 onSelect={(val: undefined | { from: Date | undefined; to?: Date | undefined }) => {

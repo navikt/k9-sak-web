@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 60
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
     steps:
       - name: Hente kode
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -19,11 +19,5 @@ jobs:
         with:
           npmAuthToken: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Storybook
-        run: yarn build-storybook-test --quiet
-
-      - name: Serve Storybook and run tests
-        run: |
-          yarn concurrently -k -s first -n "SB,TEST" -c "magenta,blue" \
-            "yarn http-server .static_storybook --port 9001 --silent" \
-            "yarn wait-on --timeout 60000 tcp:127.0.0.1:9001 && yarn test-storybook"
+      - name: Run Storybook tests
+        run: yarn test-storybook
