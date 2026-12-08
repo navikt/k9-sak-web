@@ -159,6 +159,7 @@ export const InngangsvilkarProsessStegInitPanel = ({
           saksnummer={fagsak.saksnummer}
         />
         <FortsattMedlemskapProsessStegInitPanel
+          erMedlemskapsPanel
           aksjonspunkter={aksjonspunkter}
           submitCallback={submitCallback}
           overrideReadOnly={overrideReadOnly}

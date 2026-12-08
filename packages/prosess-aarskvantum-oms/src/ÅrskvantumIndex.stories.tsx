@@ -1,4 +1,9 @@
 import aksjonspunktStatus from '@fpsak-frontend/kodeverk/src/aksjonspunktStatus';
+import { FormState } from '@fpsak-frontend/form/index';
+import aksjonspunktCodes from '@fpsak-frontend/kodeverk/src/aksjonspunktCodes';
+import behandlingStatus from '@fpsak-frontend/kodeverk/src/behandlingStatus';
+import type { StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
 import alleKodeverk from '@k9-sak-web/gui/storybook/mocks/alleKodeverk.json';
 import {
   Aksjonspunkt,
@@ -13,6 +18,7 @@ import {
 import { Rammevedtak, RammevedtakEnum } from '@k9-sak-web/types/src/omsorgspenger/Rammevedtak';
 import { FraværÅrsakEnum } from '@k9-sak-web/types/src/omsorgspenger/Uttaksperiode';
 import { action } from 'storybook/actions';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import Aktivitet from './dto/Aktivitet';
 import ÅrskvantumForbrukteDager from './dto/ÅrskvantumForbrukteDager';
 import ÅrskvantumIndex from './ÅrskvantumIndex';
@@ -144,7 +150,15 @@ const behandling = {
   versjon: 1,
 } as Behandling;
 
-const aksjonspunkterForSteg = [{ status: { kode: '' }, definisjon: { kode: '9003' } }] as Aksjonspunkt[];
+const lagAksjonspunkt = (status: string, overrides: Partial<Aksjonspunkt> = {}): Aksjonspunkt => ({
+  status: { kode: status, kodeverk: 'AKSJONSPUNKT_STATUS' },
+  definisjon: { kode: aksjonspunktCodes.VURDER_ÅRSKVANTUM_KVOTE, kodeverk: 'AKSJONSPUNKT_DEF' },
+  kanLoses: true,
+  erAktivt: true,
+  ...overrides,
+});
+
+const aksjonspunkterForSteg = [lagAksjonspunkt(aksjonspunktStatus.OPPRETTET)];
 
 const arbeidsforhold = [
   {
@@ -188,7 +202,6 @@ export const aksjonspunktUidentifiserteRammevedtak = () => (
     }}
     alleKodeverk={alleKodeverk as any}
     behandling={behandling}
-    isAksjonspunktOpen
     submitCallback={action('bekreft')}
     aksjonspunkterForSteg={aksjonspunkterForSteg}
     arbeidsforhold={arbeidsforhold}
@@ -203,13 +216,8 @@ export const behandletAksjonspunkt = () => (
     årskvantum={årskvantumMedPerioder([innvilgetPeriode, innvilgetPeriode, nullFravær])}
     alleKodeverk={alleKodeverk as any}
     behandling={behandling}
-    isAksjonspunktOpen={false}
     submitCallback={action('bekreft')}
-    aksjonspunkterForSteg={
-      [
-        { begrunnelse: 'fordi', status: { kode: aksjonspunktStatus.UTFORT }, definisjon: { kode: '9003' } },
-      ] as Aksjonspunkt[]
-    }
+    aksjonspunkterForSteg={[lagAksjonspunkt(aksjonspunktStatus.UTFORT, { begrunnelse: 'fordi' })]}
     arbeidsforhold={arbeidsforhold}
     fullUttaksplan={{ aktiviteter: [] }}
     arbeidsgiverOpplysningerPerId={arbeidsgivere}
@@ -222,7 +230,6 @@ export const aksjonspunktAvslåttePerioder = () => (
     årskvantum={årskvantumMedPerioder([avslåttPeriode, avslåttPeriode])}
     alleKodeverk={alleKodeverk as any}
     behandling={behandling}
-    isAksjonspunktOpen
     submitCallback={action('bekreft')}
     aksjonspunkterForSteg={aksjonspunkterForSteg}
     arbeidsforhold={arbeidsforhold}
@@ -237,7 +244,6 @@ export const aksjonspunktFosterbarnUten = () => (
     årskvantum={årskvantumMedPerioder([avslåttPeriode, avslåttPeriode])}
     alleKodeverk={alleKodeverk as any}
     behandling={behandling}
-    isAksjonspunktOpen
     submitCallback={action('bekreft')}
     aksjonspunkterForSteg={aksjonspunkterForSteg}
     arbeidsforhold={arbeidsforhold}
@@ -252,7 +258,6 @@ export const aksjonspunktFosterbarnMed = () => (
     årskvantum={årskvantumMedPerioder([avslåttPeriode, avslåttPeriode])}
     alleKodeverk={alleKodeverk as any}
     behandling={behandling}
-    isAksjonspunktOpen
     submitCallback={action('bekreft')}
     aksjonspunkterForSteg={aksjonspunkterForSteg}
     arbeidsforhold={arbeidsforhold}
@@ -270,7 +275,6 @@ export const aksjonspunktOverlappendePerioderIInfotrygd = () => (
     årskvantum={årskvantumMedPerioder([uavklartPeriode(VilkårEnum.NOK_DAGER), avslåttPeriode])}
     alleKodeverk={alleKodeverk as any}
     behandling={behandling}
-    isAksjonspunktOpen
     submitCallback={action('bekreft')}
     aksjonspunkterForSteg={aksjonspunkterForSteg}
     arbeidsforhold={arbeidsforhold}
@@ -279,3 +283,226 @@ export const aksjonspunktOverlappendePerioderIInfotrygd = () => (
     fosterbarn={[]}
   />
 );
+
+type Story = StoryObj<typeof ÅrskvantumIndex>;
+
+const lagTilgangsArgs = (aksjonspunkt: Aksjonspunkt, isReadOnly = false, behandlingId = 100) =>
+  ({
+    årskvantum: årskvantumMedPerioder([innvilgetPeriode]),
+    alleKodeverk: {},
+    behandling: {
+      ...behandling,
+      id: behandlingId,
+      status: { kode: behandlingStatus.BEHANDLING_UTREDES, kodeverk: 'BEHANDLING_STATUS' },
+    },
+    isReadOnly,
+    submitCallback: fn(),
+    aksjonspunkterForSteg: [aksjonspunkt],
+    arbeidsforhold,
+    fullUttaksplan: { aktiviteter: [] },
+    arbeidsgiverOpplysningerPerId: arbeidsgivere,
+    fosterbarn: [],
+  }) satisfies ComponentProps<typeof ÅrskvantumIndex>;
+
+const kontrollerKunVarsel: Story['play'] = async ({ canvasElement, args }) => {
+  const canvas = within(canvasElement);
+  await expect(canvas.queryByRole('button', { name: /^Bekreft/ })).not.toBeInTheDocument();
+  await expect(canvas.queryByText('Rediger vurdering')).not.toBeInTheDocument();
+  await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
+  await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
+  await expect(canvas.queryByRole('button', { name: 'Legg til fosterbarn' })).not.toBeInTheDocument();
+  await expect(args.submitCallback).not.toHaveBeenCalled();
+};
+
+export const ApentAksjonspunkt: Story = {
+  name: 'Åpent aksjonspunkt',
+  args: lagTilgangsArgs(lagAksjonspunkt(aksjonspunktStatus.OPPRETTET)),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Bekreft' })).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Avbryt' })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('radio', { name: 'Fortsett uten endring' }));
+    await userEvent.type(canvas.getByRole('textbox', { name: /Begrunnelse/ }), 'Dager er kontrollert');
+    await userEvent.click(canvas.getByRole('button', { name: 'Bekreft' }));
+    await waitFor(() =>
+      expect(args.submitCallback).toHaveBeenCalledWith([
+        {
+          kode: aksjonspunktCodes.VURDER_ÅRSKVANTUM_KVOTE,
+          begrunnelse: 'Dager er kontrollert',
+          fortsettBehandling: true,
+          fosterbarn: [],
+        },
+      ]),
+    );
+  },
+};
+
+export const ApentAksjonspunktMedLagretBegrunnelse: Story = {
+  name: 'Åpent aksjonspunkt med lagret begrunnelse',
+  args: lagTilgangsArgs(lagAksjonspunkt(aksjonspunktStatus.OPPRETTET, { begrunnelse: 'Tidligere vurdering' })),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('textbox', { name: /Begrunnelse/ })).toHaveValue('Tidligere vurdering');
+    await expect(canvas.getByRole('button', { name: 'Bekreft' })).toBeVisible();
+    await expect(canvas.queryByText('Rediger vurdering')).not.toBeInTheDocument();
+  },
+};
+
+export const ApentAksjonspunktForVeileder: Story = {
+  name: 'Åpent aksjonspunkt for veileder',
+  args: lagTilgangsArgs(
+    lagAksjonspunkt(aksjonspunktStatus.OPPRETTET, {
+      definisjon: { kode: aksjonspunktCodes.ÅRSKVANTUM_FOSTERBARN, kodeverk: 'AKSJONSPUNKT_DEF' },
+      begrunnelse: 'Tidligere vurdering',
+    }),
+    true,
+  ),
+  play: async context => {
+    await expect(
+      within(context.canvasElement).getByText('Sjekk om det finnes rammemelding eller fosterbarn.'),
+    ).toBeVisible();
+    await kontrollerKunVarsel(context);
+  },
+};
+
+export const ApentAksjonspunktSomIkkeKanLøses: Story = {
+  name: 'Åpent aksjonspunkt som ikke kan løses',
+  args: lagTilgangsArgs(lagAksjonspunkt(aksjonspunktStatus.OPPRETTET, { kanLoses: false })),
+  play: kontrollerKunVarsel,
+};
+
+export const InaktivtÅpentAksjonspunkt: Story = {
+  args: lagTilgangsArgs(lagAksjonspunkt(aksjonspunktStatus.OPPRETTET, { erAktivt: false })),
+  play: kontrollerKunVarsel,
+};
+
+export const LøstAksjonspunkt: Story = {
+  args: lagTilgangsArgs(lagAksjonspunkt(aksjonspunktStatus.UTFORT, { begrunnelse: 'Lagret vurdering' })),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('button', { name: /^Bekreft/ })).not.toBeInTheDocument();
+    await expect(canvas.getByText('Lagret vurdering')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Rediger vurdering' }));
+    await expect(canvas.getByRole('button', { name: 'Bekreft' })).toBeVisible();
+    const begrunnelse = canvas.getByRole('textbox', { name: /Begrunnelse/ });
+    await userEvent.clear(begrunnelse);
+    await userEvent.type(begrunnelse, 'Endret vurdering');
+    await userEvent.click(canvas.getByRole('button', { name: 'Avbryt' }));
+    await expect(canvas.queryByRole('button', { name: /^Bekreft/ })).not.toBeInTheDocument();
+    await expect(canvas.getByText('Lagret vurdering')).toBeVisible();
+    await expect(args.submitCallback).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole('button', { name: 'Rediger vurdering' }));
+    await expect(canvas.getByRole('textbox', { name: /Begrunnelse/ })).toHaveValue('Lagret vurdering');
+  },
+};
+
+export const LøstAksjonspunktForVeileder: Story = {
+  args: lagTilgangsArgs(lagAksjonspunkt(aksjonspunktStatus.UTFORT, { begrunnelse: 'Lagret vurdering' }), true),
+  play: async context => {
+    await expect(within(context.canvasElement).getByText('Lagret vurdering')).toBeVisible();
+    await kontrollerKunVarsel(context);
+  },
+};
+
+const lagDokumentasjonsAksjonspunkt = (status: string, overrides: Partial<Aksjonspunkt> = {}) =>
+  lagAksjonspunkt(status, {
+    definisjon: { kode: aksjonspunktCodes.VURDER_ÅRSKVANTUM_DOK, kodeverk: 'AKSJONSPUNKT_DEF' },
+    ...overrides,
+  });
+
+export const ApenDokumentasjon: Story = {
+  name: 'Åpen dokumentasjonsvurdering',
+  args: lagTilgangsArgs(lagDokumentasjonsAksjonspunkt(aksjonspunktStatus.OPPRETTET), false, 101),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Avbryt' })).not.toBeInTheDocument();
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Vurdering' }), 'Dokumentasjonen er vurdert');
+    await userEvent.click(canvas.getByRole('radio', { name: 'Ja' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Bekreft og fortsett' }));
+    await waitFor(() =>
+      expect(args.submitCallback).toHaveBeenCalledWith([
+        {
+          kode: aksjonspunktCodes.VURDER_ÅRSKVANTUM_DOK,
+          begrunnelse: 'Dokumentasjonen er vurdert',
+          innvilgePeriodene: 'true',
+          fortsettBehandling: true,
+        },
+      ]),
+    );
+  },
+};
+
+export const ApenDokumentasjonMedLagretBegrunnelse: Story = {
+  name: 'Åpen dokumentasjonsvurdering med lagret begrunnelse',
+  args: lagTilgangsArgs(
+    lagDokumentasjonsAksjonspunkt(aksjonspunktStatus.OPPRETTET, { begrunnelse: 'Tidligere vurdering' }),
+    false,
+    102,
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('textbox', { name: 'Vurdering' })).toHaveValue('Tidligere vurdering');
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeVisible();
+  },
+};
+
+export const ApenDokumentasjonForVeileder: Story = {
+  name: 'Åpen dokumentasjonsvurdering for veileder',
+  args: lagTilgangsArgs(
+    lagDokumentasjonsAksjonspunkt(aksjonspunktStatus.OPPRETTET, { begrunnelse: 'Tidligere vurdering' }),
+    true,
+    103,
+  ),
+  play: async context => {
+    await expect(
+      within(context.canvasElement).getByText('Vurder om søker har rett til å få utbetalt dager.'),
+    ).toBeVisible();
+    await expect(within(context.canvasElement).queryByText('Behandlet aksjonspunkt:')).not.toBeInTheDocument();
+    await kontrollerKunVarsel(context);
+  },
+};
+
+export const DokumentasjonSomIkkeKanLøses: Story = {
+  args: lagTilgangsArgs(lagDokumentasjonsAksjonspunkt(aksjonspunktStatus.OPPRETTET, { kanLoses: false }), false, 104),
+  play: kontrollerKunVarsel,
+};
+
+export const LøstDokumentasjonsaksjonspunkt: Story = {
+  args: lagTilgangsArgs(
+    lagDokumentasjonsAksjonspunkt(aksjonspunktStatus.UTFORT, { begrunnelse: 'Lagret vurdering' }),
+    false,
+    105,
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('button', { name: /^Bekreft/ })).not.toBeInTheDocument();
+    await expect(canvas.getByText('Lagret vurdering')).toBeVisible();
+    await userEvent.click(canvas.getByRole('link', { name: 'Rediger vurdering' }));
+    await expect(canvas.getByRole('button', { name: 'Bekreft og fortsett' })).toBeVisible();
+    await userEvent.clear(canvas.getByRole('textbox', { name: 'Vurdering' }));
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Vurdering' }), 'Endret vurdering');
+    await userEvent.click(canvas.getByRole('button', { name: 'Avbryt' }));
+    await expect(canvas.queryByRole('button', { name: /^Bekreft/ })).not.toBeInTheDocument();
+    await expect(canvas.getByText('Lagret vurdering')).toBeVisible();
+    await expect(args.submitCallback).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole('link', { name: 'Rediger vurdering' }));
+    await expect(canvas.getByRole('textbox', { name: 'Vurdering' })).toHaveValue('Lagret vurdering');
+  },
+};
+
+export const LøstDokumentasjonsaksjonspunktForVeileder: Story = {
+  args: lagTilgangsArgs(
+    lagDokumentasjonsAksjonspunkt(aksjonspunktStatus.UTFORT, { begrunnelse: 'Lagret vurdering' }),
+    true,
+    106,
+  ),
+  beforeEach: () => {
+    FormState.setState('106-saerlig-smittevern', { åpenForRedigering: true });
+    return () => FormState.deleteState('106-saerlig-smittevern');
+  },
+  play: async context => {
+    await expect(within(context.canvasElement).getByText('Lagret vurdering')).toBeVisible();
+    await kontrollerKunVarsel(context);
+  },
+};

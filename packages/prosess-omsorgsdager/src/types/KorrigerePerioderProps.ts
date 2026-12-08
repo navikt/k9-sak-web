@@ -2,7 +2,8 @@ import { FormState } from './FormState';
 
 export interface KorrigerePerioderProps {
   behandlingsID: string;
-  lesemodus: boolean;
+  visSammendrag: boolean;
+  readOnly?: boolean;
   aksjonspunktLost: boolean;
   informasjonTilLesemodus?: KorrigerePerioderLesemodus;
   losAksjonspunkt: (fravaerGrunnetSmittevernhensynEllerStengt, begrunnelse, antallDagerDelvisInnvilget) => void;

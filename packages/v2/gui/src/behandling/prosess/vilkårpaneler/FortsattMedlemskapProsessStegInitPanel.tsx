@@ -20,6 +20,7 @@ interface Props {
   behandling: ProsessBehandling;
   visAllePerioder: boolean;
   overstyrteAksjonspunktKoder: string[];
+  erMedlemskapsPanel?: boolean;
 }
 
 /**
@@ -72,7 +73,7 @@ export function FortsattMedlemskapProsessStegInitPanel(props: Props) {
       vilkar={vilkårForSteg}
       erOverstyrt={erOverstyrt}
       overstyringApKode={AksjonspunktDefinisjon.OVERSTYRING_AV_MEDLEMSKAPSVILKÅRET}
-      erMedlemskapsPanel={false}
+      erMedlemskapsPanel={props.erMedlemskapsPanel ?? false}
       visPeriodisering={false}
       visAllePerioder={props.visAllePerioder}
       panelTittelKode="Medlemskap"

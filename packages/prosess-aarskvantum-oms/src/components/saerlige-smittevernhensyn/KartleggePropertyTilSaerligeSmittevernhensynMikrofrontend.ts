@@ -45,6 +45,7 @@ const KartleggePropertyTilSaerligeSmittevernhensynMikrofrontend = (
   aksjonspunkt: Aksjonspunkt,
   aktiviteter: Aktivitet[],
   FormState: FormStateType,
+  isReadOnly = false,
 ): {
   visKomponent: KomponenterEnum.KORRIGERE_PERIODER;
   props: SaerligSmittevernhensynProps;
@@ -112,19 +113,26 @@ const KartleggePropertyTilSaerligeSmittevernhensynMikrofrontend = (
 
   const behandlingsID: string = behandling.id.toString();
 
-  const årskvantumDokEllerKvote = aksjonspunkt =>
-    aksjonspunkt.definisjon.kode === aksjonspunktCodes.VURDER_ÅRSKVANTUM_DOK;
+  const erÅrskvantumDok = aksjonspunkt => aksjonspunkt.definisjon.kode === aksjonspunktCodes.VURDER_ÅRSKVANTUM_DOK;
 
-  if (typeof aksjonspunkt !== 'undefined' && årskvantumDokEllerKvote(aksjonspunkt)) {
-    const isAksjonspunktOpen = aksjonspunkt.status.kode === aksjonspunktStatus.OPPRETTET && aksjonspunkt.kanLoses;
-    const aksjonspunktLost = behandling.status.kode === behandlingStatus.BEHANDLING_UTREDES && !isAksjonspunktOpen;
+  if (typeof aksjonspunkt !== 'undefined' && erÅrskvantumDok(aksjonspunkt)) {
+    const isAksjonspunktOpen = aksjonspunkt.status.kode === aksjonspunktStatus.OPPRETTET;
+    const aksjonspunktLost = aksjonspunkt.status.kode === aksjonspunktStatus.UTFORT;
+    const readOnly =
+      isReadOnly ||
+      behandling.behandlingPåVent ||
+      behandling.taskStatus?.readOnly ||
+      behandling.status.kode !== behandlingStatus.BEHANDLING_UTREDES ||
+      !aksjonspunkt.kanLoses ||
+      !aksjonspunkt.erAktivt;
 
     objektTilMikrofrontend = {
       visKomponent: KomponenterEnum.KORRIGERE_PERIODER,
       props: {
         behandlingsID,
         aksjonspunktLost,
-        lesemodus: !isAksjonspunktOpen || behandling.behandlingPåVent,
+        visSammendrag: !isAksjonspunktOpen || readOnly,
+        readOnly,
         informasjonTilLesemodus: {
           begrunnelse: aksjonspunkt.begrunnelse ? aksjonspunkt.begrunnelse : '',
           vilkarOppfylt: eksistererInnvilgetPeriode,
@@ -132,6 +140,9 @@ const KartleggePropertyTilSaerligeSmittevernhensynMikrofrontend = (
         },
         konfliktMedArbeidsgiver: visKonfliktMedArbeidsgiverAksjonspunkt,
         losAksjonspunkt: (fravaerGrunnetSmittevernhensynEllerStengt, begrunnelse, antallDagerDelvisInnvilget) => {
+          if (readOnly) {
+            throw new Error('Kan ikke sende inn dokumentasjonsvurdering i lesemodus');
+          }
           submitCallback([
             formatereLosAksjonspunktObjekt(
               aksjonspunkt.definisjon.kode,

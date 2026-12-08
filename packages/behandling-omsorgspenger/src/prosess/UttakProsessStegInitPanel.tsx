@@ -8,7 +8,6 @@ import {
 } from '@k9-sak-web/gui/behandling/prosess/api/k9SakQueryOptions.js';
 import { ProsessPanelContext } from '@k9-sak-web/gui/behandling/prosess/ProsessPanelContext.js';
 import { ProsessStegIkkeBehandlet } from '@k9-sak-web/gui/behandling/prosess/ProsessStegIkkeBehandlet.js';
-import { isAksjonspunktOpen } from '@k9-sak-web/gui/utils/aksjonspunktUtils.js';
 import { prosessStegCodes } from '@k9-sak-web/konstanter';
 import ÅrskvantumIndex from '@k9-sak-web/prosess-aarskvantum-oms';
 import type { fosterbarnDto } from '@k9-sak-web/prosess-aarskvantum-oms/src/dto/FosterbarnDto';
@@ -42,6 +41,7 @@ const harLegacyAksjonspunktfelter = (aksjonspunkt: AksjonspunktDto): aksjonspunk
 
 interface Props {
   api: K9SakProsessApi;
+  isReadOnly: boolean;
   behandling: Behandling;
   alleKodeverk: { [key: string]: KodeverkMedNavn[] };
   fosterbarn?: fosterbarnDto[];
@@ -101,11 +101,11 @@ export function UttakProsessStegInitPanel(props: Props) {
   const handleSubmit = (aksjonspunktModels: any[]) => props.submitCallback(aksjonspunktModels, aksjonspunkter);
   return (
     <ÅrskvantumIndex
+      isReadOnly={props.isReadOnly}
       fullUttaksplan={restApiData.data.fullUttaksplan}
       // V2-spørringen leverer uttaksdataene som legacy-komponenten forventer.
       årskvantum={forbrukteDager as ÅrskvantumForbrukteDager}
       alleKodeverk={props.alleKodeverk}
-      isAksjonspunktOpen={aksjonspunkter.some(aksjonspunkt => isAksjonspunktOpen(aksjonspunkt.status))}
       behandling={props.behandling}
       submitCallback={handleSubmit}
       aksjonspunkterForSteg={aksjonspunkterForSteg}

@@ -1,6 +1,9 @@
 import { renderWithIntl, renderWithIntlAndReduxForm } from '@fpsak-frontend/utils-test/test-utils';
+import aksjonspunktCodes from '@fpsak-frontend/kodeverk/src/aksjonspunktCodes';
+import aksjonspunktStatus from '@fpsak-frontend/kodeverk/src/aksjonspunktStatus';
 import { ArbeidsforholdV2, Behandling } from '@k9-sak-web/types';
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import messages from '../i18n/nb_NO.json';
 import ÅrskvantumForbrukteDager from './dto/ÅrskvantumForbrukteDager';
 import ÅrskvantumIndex from './ÅrskvantumIndex';
@@ -50,14 +53,60 @@ const arbeidsgivere = {
 };
 
 describe('<ÅrskvantumIndex>', () => {
-  it('rendrer aksjonspunkt-form hvis det finnes aksjonspunkter', () => {
+  it('viser knapper etter feltene bare under redigering og går tilbake til sammendrag ved avbryt', async () => {
+    const user = userEvent.setup();
+    renderWithIntlAndReduxForm(
+      <ÅrskvantumIndex
+        årskvantum={årskvantum}
+        aksjonspunkterForSteg={[
+          {
+            definisjon: { kode: aksjonspunktCodes.VURDER_ÅRSKVANTUM_KVOTE, kodeverk: 'AKSJONSPUNKT_DEF' },
+            status: { kode: aksjonspunktStatus.UTFORT, kodeverk: 'AKSJONSPUNKT_STATUS' },
+            begrunnelse: 'Lagret vurdering',
+            kanLoses: true,
+            erAktivt: true,
+          },
+        ]}
+        behandling={behandling}
+        alleKodeverk={{}}
+        fullUttaksplan={{}}
+        submitCallback={vi.fn()}
+        arbeidsforhold={arbeidsforhold}
+        arbeidsgiverOpplysningerPerId={arbeidsgivere}
+        fosterbarn={[]}
+      />,
+      { messages },
+    );
+
+    expect(screen.queryByRole('button', { name: 'Bekreft' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Avbryt' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Rediger vurdering' }));
+
+    const bekreft = screen.getByRole('button', { name: 'Bekreft' });
+    const avbryt = screen.getByRole('button', { name: 'Avbryt' });
+    const sisteFeltKnapp = screen.getByRole('button', { name: 'Legg til fosterbarn' });
+    expect(sisteFeltKnapp.compareDocumentPosition(bekreft) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(bekreft.parentElement).toBe(avbryt.parentElement);
+    expect(screen.queryByRole('button', { name: 'Rediger vurdering' })).not.toBeInTheDocument();
+
+    await user.click(avbryt);
+    expect(screen.queryByRole('button', { name: 'Bekreft' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Avbryt' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rediger vurdering' })).toBeInTheDocument();
+  });
+
+  it.each([
+    [aksjonspunktCodes.ÅRSKVANTUM_FOSTERBARN, 1],
+    [aksjonspunktCodes.VURDER_ÅRSKVANTUM_KVOTE, 1],
+    ['ukjent', 0],
+  ])('rendrer skjema for aksjonspunkt %s bare når koden støttes', (kode, forventetAntallSkjema) => {
     renderWithIntlAndReduxForm(
       <ÅrskvantumIndex
         årskvantum={årskvantum}
         aksjonspunkterForSteg={[
           {
             definisjon: {
-              kode: '',
+              kode,
               kodeverk: '',
             },
             status: {
@@ -71,7 +120,6 @@ describe('<ÅrskvantumIndex>', () => {
         behandling={behandling}
         alleKodeverk={{}}
         fullUttaksplan={{}}
-        isAksjonspunktOpen={false}
         submitCallback={() => undefined}
         arbeidsforhold={arbeidsforhold}
         arbeidsgiverOpplysningerPerId={arbeidsgivere}
@@ -80,7 +128,7 @@ describe('<ÅrskvantumIndex>', () => {
       { messages },
     );
 
-    expect(screen.getByTestId('aksjonspunktform')).toBeInTheDocument();
+    expect(screen.queryAllByTestId('aksjonspunktform')).toHaveLength(forventetAntallSkjema);
   });
 
   it('rendrer ikke aksjonspunkt-form hvis det ikke finnes aksjonspunkter', () => {
@@ -91,7 +139,6 @@ describe('<ÅrskvantumIndex>', () => {
         behandling={behandling}
         alleKodeverk={{}}
         fullUttaksplan={{}}
-        isAksjonspunktOpen={false}
         submitCallback={() => undefined}
         arbeidsforhold={arbeidsforhold}
         arbeidsgiverOpplysningerPerId={arbeidsgivere}

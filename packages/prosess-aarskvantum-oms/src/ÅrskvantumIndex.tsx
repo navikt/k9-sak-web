@@ -12,7 +12,7 @@ import { RawIntlProvider, createIntl, createIntlCache } from 'react-intl';
 import aksjonspunktCodes from '@fpsak-frontend/kodeverk/src/aksjonspunktCodes';
 import aksjonspunktStatus from '@fpsak-frontend/kodeverk/src/aksjonspunktStatus';
 import messages from '../i18n/nb_NO.json';
-import AksjonspunktForm9014 from './components/AksjonspunktForm9014';
+import AksjonspunktForm9014, { finnÅrskvantumAksjonspunkt } from './components/AksjonspunktForm9014';
 import Uttaksplan from './components/Uttaksplan';
 import SaerligeSmittevernhensynMikrofrontend from './components/saerlige-smittevernhensyn/SaerligeSmittevernhensynMikrofrontend';
 import Aktivitet from './dto/Aktivitet';
@@ -35,7 +35,7 @@ interface ÅrsakvantumIndexProps {
   };
   årskvantum: ÅrskvantumForbrukteDager;
   alleKodeverk: { [key: string]: KodeverkMedNavn[] };
-  isAksjonspunktOpen: boolean;
+  isReadOnly?: boolean;
   behandling: Behandling;
   submitCallback: (values: any[]) => void;
   aksjonspunkterForSteg?: Aksjonspunkt[];
@@ -48,13 +48,13 @@ const ÅrskvantumIndex = ({
   fullUttaksplan,
   årskvantum,
   alleKodeverk,
-  isAksjonspunktOpen,
+  isReadOnly = false,
   behandling,
   submitCallback,
   aksjonspunkterForSteg = [],
   arbeidsforhold = [],
   arbeidsgiverOpplysningerPerId,
-  fosterbarn,
+  fosterbarn = [],
 }: ÅrsakvantumIndexProps) => {
   const { sisteUttaksplan } = årskvantum;
   const aktivitetsstatuser = alleKodeverk[kodeverkTyper.AKTIVITET_STATUS];
@@ -63,35 +63,46 @@ const ÅrskvantumIndex = ({
 
   const apForVurderÅrskvantum: Aksjonspunkt = aksjonspunkterForSteg.find(ap => årskvantumDok(ap));
   const aksjonspunkter: Aksjonspunkt[] = aksjonspunkterForSteg.filter(ap => !årskvantumDok(ap));
-  const åpenAksjonspunkt = aksjonspunkter.find(ap => ap.status.kode !== aksjonspunktStatus.UTFORT) !== undefined;
+  const åpenAksjonspunkt = aksjonspunkter.some(ap => ap.status.kode === aksjonspunktStatus.OPPRETTET);
 
   const visAPVurderÅrskvantumDokIOmsorgsdagerFrontend =
     apForVurderÅrskvantum !== undefined &&
     (!åpenAksjonspunkt || apForVurderÅrskvantum.status.kode === aksjonspunktStatus.UTFORT);
+
+  const skjemaAksjonspunkt = finnÅrskvantumAksjonspunkt(aksjonspunkter);
+  const erBehandlingReadOnly = isReadOnly || behandling.behandlingPåVent || behandling.taskStatus?.readOnly;
+  const skjemaReadOnly = !!erBehandlingReadOnly || !skjemaAksjonspunkt?.kanLoses || !skjemaAksjonspunkt?.erAktivt;
 
   const propsTilMikrofrontend = {
     submitCallback,
     behandling,
     saerligSmittevernAp: apForVurderÅrskvantum,
     aktiviteter: sisteUttaksplan?.aktiviteter,
+    isReadOnly: !!erBehandlingReadOnly,
   };
 
   return (
     <RawIntlProvider value={årskvantumIntl}>
-      {aksjonspunkter.length > 0 && (
+      {skjemaAksjonspunkt !== undefined && (
         <AksjonspunktForm9014
+          key={`${behandling.id}-${behandling.versjon}`}
           aktiviteter={sisteUttaksplan?.aktiviteter}
           behandlingId={behandling.id}
           behandlingVersjon={behandling.versjon}
           submitCallback={submitCallback}
           aksjonspunkterForSteg={aksjonspunkter}
-          isAksjonspunktOpen={isAksjonspunktOpen && !visAPVurderÅrskvantumDokIOmsorgsdagerFrontend}
+          aksjonspunktKode={skjemaAksjonspunkt.definisjon.kode}
+          isAksjonspunktOpen={skjemaAksjonspunkt?.status.kode === aksjonspunktStatus.OPPRETTET}
+          isReadOnly={skjemaReadOnly}
           fosterbarn={fosterbarn}
         />
       )}
 
       {visAPVurderÅrskvantumDokIOmsorgsdagerFrontend && (
-        <SaerligeSmittevernhensynMikrofrontend {...propsTilMikrofrontend} />
+        <SaerligeSmittevernhensynMikrofrontend
+          key={`${behandling.id}-${behandling.versjon}`}
+          {...propsTilMikrofrontend}
+        />
       )}
 
       <Uttaksplan

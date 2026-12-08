@@ -154,7 +154,7 @@ export const OmsorgspengerProsessV2 = ({
               if (steg.id === prosessStegCodes.INNGANGSVILKAR) {
                 return (
                   <InngangsvilkarProsessStegInitPanel
-                    key={steg.id}
+                    key={`${steg.id}-${behandling.uuid}-${behandling.versjon}`}
                     submitCallback={bekreftAksjonspunktCallback}
                     overrideReadOnly={isReadOnly}
                     kanOverstyreAccess={rettigheter.kanOverstyreAccess}
@@ -170,6 +170,7 @@ export const OmsorgspengerProsessV2 = ({
                 return (
                   <UttakProsessStegInitPanel
                     key={steg.id}
+                    isReadOnly={isReadOnly}
                     behandling={behandling}
                     api={k9SakProsessApi}
                     alleKodeverk={alleKodeverk}
