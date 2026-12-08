@@ -9,7 +9,6 @@ export enum PleiepengerBehandlingApiKeys {
   SAVE_AKSJONSPUNKT = 'SAVE_AKSJONSPUNKT',
   SAVE_OVERSTYRT_AKSJONSPUNKT = 'SAVE_OVERSTYRT_AKSJONSPUNKT',
   PREVIEW_MESSAGE = 'PREVIEW_MESSAGE',
-  PREVIEW_TILBAKEKREVING_MESSAGE = 'PREVIEW_TILBAKEKREVING_MESSAGE',
   HENT_FRITEKSTBREV_HTML = 'HENT_FRITEKSTBREV_HTML',
   STONADSKONTOER_GITT_UTTAKSPERIODER = 'STONADSKONTOER_GITT_UTTAKSPERIODER',
   AKSJONSPUNKTER = 'AKSJONSPUNKTER',
@@ -114,13 +113,6 @@ const endpoints = new RestApiConfigBuilder()
   .withPost('/k9/sak/api/behandlinger/sett-pa-vent', PleiepengerBehandlingApiKeys.BEHANDLING_ON_HOLD)
   .withPost('/k9/sak/api/verge/opprett', PleiepengerBehandlingApiKeys.VERGE_OPPRETT)
   .withPost('/k9/sak/api/verge/fjern', PleiepengerBehandlingApiKeys.VERGE_FJERN)
-
-  /* FPTILBAKE */
-  .withPost(
-    '/k9/tilbake/api/dokument/forhandsvis-varselbrev',
-    PleiepengerBehandlingApiKeys.PREVIEW_TILBAKEKREVING_MESSAGE,
-    { isResponseBlob: true },
-  )
 
   /* K9FORMIDLING */
   .withPost('/k9/formidling/api/brev/forhaandsvis', PleiepengerBehandlingApiKeys.PREVIEW_MESSAGE, {

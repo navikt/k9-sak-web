@@ -25,9 +25,6 @@ import { SimuleringProsessStegInitPanel } from '@k9-sak-web/behandling-felles/sr
 import { TilkjentYtelseProsessStegInitPanel } from '@k9-sak-web/behandling-felles/src/prosessV2/TilkjentYtelseProsessStegInitPanel';
 import { UttakProsessStegInitPanel } from '../prosess/UttakProsessStegInitPanel';
 import { VedtakProsessStegInitPanel } from '../prosess/VedtakProsessStegInitPanel';
-import FetchedData from '../types/FetchedData';
-import { PleiepengerBehandlingApiKeys, restApiPleiepengerHooks } from '../data/pleiepengerBehandlingApi';
-import { getForhandsvisFptilbakeCallback } from './PleiepengerProsess';
 import styles from './pleiepengerProsessV2.module.css';
 
 export interface PleiepengerProsessV2Props {
@@ -35,7 +32,6 @@ export interface PleiepengerProsessV2Props {
   fagsakPerson: FagsakPerson;
   behandling: Behandling;
   rettigheter: Rettigheter;
-  data: FetchedData;
   oppdaterProsessStegOgFaktaPanelIUrl: (punktnavn?: string, faktanavn?: string) => void;
   visIverksetterVedtakModal: boolean;
   toggleIverksetterVedtakModal: Dispatch<SetStateAction<boolean>>;
@@ -46,7 +42,6 @@ export interface PleiepengerProsessV2Props {
   lagreAksjonspunkter: (data?: any) => Promise<any>;
   lagreOverstyrteAksjonspunkter: (data?: any) => Promise<any>;
   forhandsvisMelding: (data?: any) => Promise<any>;
-  forhandsvisTilbakekrevingMelding: (data?: any) => Promise<any>;
   lagreDokumentdata: (data?: any) => Promise<any>;
   hentFritekstbrevHtmlCallback: (parameters: any) => Promise<any>;
 }
@@ -56,7 +51,6 @@ export const PleiepengerProsessV2 = ({
   fagsakPerson,
   behandling,
   rettigheter,
-  data,
   oppdaterProsessStegOgFaktaPanelIUrl,
   visIverksetterVedtakModal,
   toggleIverksetterVedtakModal,
@@ -67,18 +61,11 @@ export const PleiepengerProsessV2 = ({
   lagreAksjonspunkter,
   lagreOverstyrteAksjonspunkter,
   forhandsvisMelding,
-  forhandsvisTilbakekrevingMelding,
   lagreDokumentdata,
   hentFritekstbrevHtmlCallback,
 }: PleiepengerProsessV2Props) => {
   const { erBehandlingsdataUtdatert = false } = useBehandlingContext();
   const previewCallback = getForhandsvisCallback(forhandsvisMelding, fagsak, fagsakPerson, behandling);
-
-  const previewFptilbakeCallback = getForhandsvisFptilbakeCallback(
-    forhandsvisTilbakekrevingMelding,
-    fagsak,
-    behandling,
-  );
 
   const [formData, setFormData] = useState<BeregningsgrunnlagProsessStegInitPanelProps['formData']>();
   useEffect(() => {
@@ -94,17 +81,6 @@ export const PleiepengerProsessV2 = ({
   const k9SakProsessApi = useMemo(() => new K9SakProsessBackendClient(), []);
   const prosessteg = useProsessmotor({ api: k9SakProsessApi, behandling });
   const { isFetching: aksjonspunkterLaster } = useQuery(aksjonspunkterQueryOptions(k9SakProsessApi, behandling));
-
-  const legacySimuleringData = restApiPleiepengerHooks.useMultipleRestApi<{
-    simuleringResultat: any;
-    tilbakekrevingvalg: any;
-  }>(
-    [
-      { key: PleiepengerBehandlingApiKeys.SIMULERING_RESULTAT },
-      { key: PleiepengerBehandlingApiKeys.TILBAKEKREVINGVALG },
-    ],
-    { keepData: true, suspendRequest: false, updateTriggers: [behandling.versjon] },
-  );
 
   const bekreftAksjonspunktCallback = useBekreftAksjonspunkt({
     fagsak,
@@ -212,12 +188,8 @@ export const PleiepengerProsessV2 = ({
                     api={k9SakProsessApi}
                     key={steg.id}
                     behandling={behandling}
-                    aksjonspunkterMedKodeverk={data.aksjonspunkter}
                     fagsak={fagsak}
                     isReadOnly={isReadOnly}
-                    submitCallback={bekreftAksjonspunktCallback}
-                    previewFptilbakeCallback={previewFptilbakeCallback}
-                    legacyData={legacySimuleringData.data}
                   />
                 );
               }

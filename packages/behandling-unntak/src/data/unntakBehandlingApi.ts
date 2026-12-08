@@ -9,7 +9,6 @@ export enum UnntakBehandlingApiKeys {
   SAVE_AKSJONSPUNKT = 'SAVE_AKSJONSPUNKT',
   SAVE_OVERSTYRT_AKSJONSPUNKT = 'SAVE_OVERSTYRT_AKSJONSPUNKT',
   PREVIEW_MESSAGE = 'PREVIEW_MESSAGE',
-  PREVIEW_TILBAKEKREVING_MESSAGE = 'PREVIEW_TILBAKEKREVING_MESSAGE',
   STONADSKONTOER_GITT_UTTAKSPERIODER = 'STONADSKONTOER_GITT_UTTAKSPERIODER',
   AKSJONSPUNKTER = 'AKSJONSPUNKTER',
   VILKAR = 'VILKAR',
@@ -81,11 +80,6 @@ const endpoints = new RestApiConfigBuilder()
   .withPost('/k9/sak/api/behandlinger/sett-pa-vent', UnntakBehandlingApiKeys.BEHANDLING_ON_HOLD)
   .withPost('/k9/sak/api/verge/opprett', UnntakBehandlingApiKeys.VERGE_OPPRETT)
   .withPost('/k9/sak/api/verge/fjern', UnntakBehandlingApiKeys.VERGE_FJERN)
-
-  /* FPTILBAKE */
-  .withPost('/k9/tilbake/api/dokument/forhandsvis-varselbrev', UnntakBehandlingApiKeys.PREVIEW_TILBAKEKREVING_MESSAGE, {
-    isResponseBlob: true,
-  })
 
   /* K9FORMIDLING */
   .withPost('/k9/formidling/api/brev/forhaandsvis', UnntakBehandlingApiKeys.PREVIEW_MESSAGE, { isResponseBlob: true })

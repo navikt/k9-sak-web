@@ -38,6 +38,7 @@ Paneler som er fullstendig migrert – bruker v2 direkte uten feature toggle.
 - [x] `fakta/om-pleietrengende`
 - [x] `fakta/direkte-overgang`
 - [x] `prosess/uttak-antall-dager-sluttfase`
+- [x] `prosess/avregning`
 - [x] `fakta/feilutbetaling`
 
 ---
@@ -50,7 +51,6 @@ Paneler der v1 og v2 eksisterer parallelt, styrt av feature toggle.
 
 - [ ] `prosess-tilkjent-ytelse` → `BRUK_V2_TILKJENT_YTELSE`
       I v1 bruker vi egen tidslinje, mens v2 bruker aksel sin. Dette måtte revertes da saksbehandlerne var misfornøyde med Aksel sin. Må avklares hva veien videre blir. Se tråd: https://nav-it.slack.com/archives/C02M0NEFHNZ/p1763718652362509
-- [ ] `prosess-avregning` → `BRUK_V2_AVREGNING`
 - [ ] `fakta-barn-og-overfoeringsdager` (Deling av dager) → `BRUK_V2_DELING_AV_DAGER`
 - [ ] `prosess-unntak` → `BRUK_V2_PROSESS_UNNTAK`
       V2 er ferdig implementert og i bruk i Q. Prod bruker fortsatt v1.
@@ -59,6 +59,8 @@ Paneler der v1 og v2 eksisterer parallelt, styrt av feature toggle.
 - [ ] `fakta-omsorgen-for` → `BRUK_OMSORGEN_FOR_V2`
 - [ ] `fakta-barn-oms` → `BRUK_V2_BARN_OMS`
       V2 (`fakta/barn-oms`) er koblet til i omsorgspenger, unntak og utvidet rett og slått på i Q. Prod bruker fortsatt v1. Ikke verifisert i Q ennå.
+- [ ] `fakta-verge` → `BRUK_V2_VERGE`
+      V2 er ferdig implementert og konfigurert på i Q for k9 og ung. Prod bruker fortsatt v1. Verifisering i Q og manuell verifisering av ung-tilbake gjenstår.
 
 #### Under arbeid
 
@@ -89,22 +91,20 @@ Ferdig
 
 ### Tier 2 — Enkelt/middels
 
-| Panel                      | ~Linjer | Konsumenter                        | Merknad                                                      |
-| -------------------------- | ------- | ---------------------------------- | ------------------------------------------------------------ |
-| `fakta-verge`              | 507     | 4 (oms, tilbakekreving ×2, unntak) | Rett frem verge-skjema, 1 API                                |
-| `fakta-overstyr-beregning` | 622     | 3 (opl, psb, psb-sluttfase)        | Overstyringsskjema, 1 API                                    |
-| `prosess-anke-merknader`   | 363     | 1 (behandling-anke)                | Gammel JSX, enkel, 0 API — migrer alle 3 anke-paneler samlet |
-| `prosess-anke-resultat`    | 620     | 1 (behandling-anke)                | Gammel JSX, vedtak-lignende resultatform                     |
-| `prosess-anke`             | 772     | 1 (behandling-anke)                | Gammel JSX, 0 API-avhengigheter                              |
+| Panel                      | ~Linjer | Konsumenter                 | Merknad                                                      |
+| -------------------------- | ------- | --------------------------- | ------------------------------------------------------------ |
+| `fakta-overstyr-beregning` | 622     | 3 (opl, psb, psb-sluttfase) | Overstyringsskjema, 1 API                                    |
+| `prosess-anke-merknader`   | 363     | 1 (behandling-anke)         | Gammel JSX, enkel, 0 API — migrer alle 3 anke-paneler samlet |
+| `prosess-anke-resultat`    | 620     | 1 (behandling-anke)         | Gammel JSX, vedtak-lignende resultatform                     |
+| `prosess-anke`             | 772     | 1 (behandling-anke)         | Gammel JSX, 0 API-avhengigheter                              |
 
 ### Tier 3 — Middels
 
-| Panel                             | ~Linjer | Konsumenter           | Merknad                                         |
-| --------------------------------- | ------- | --------------------- | ----------------------------------------------- |
-| `fakta-soknadsperioder`           | 727     | 5                     | Periodeoversikt koblet til vilkår, 1 API        |
-| `prosess-avregning` (Simulering)  | 1007    | 6                     | Simuleringsvisning + tilbakekrevingsvalg-skjema |
-| `fakta-opplysninger-fra-soknaden` | 1268    | 1 (frisinn)           | Frisinn-spesifikk, overstyringsskjema, 1 API    |
-| `prosess-vedtak-tilbakekreving`   | 1498    | 2 (tilbakekreving ×2) | Vedtak med fritekstforhåndsvisning, 1 API       |
+| Panel                             | ~Linjer | Konsumenter           | Merknad                                      |
+| --------------------------------- | ------- | --------------------- | -------------------------------------------- |
+| `fakta-soknadsperioder`           | 727     | 5                     | Periodeoversikt koblet til vilkår, 1 API     |
+| `fakta-opplysninger-fra-soknaden` | 1268    | 1 (frisinn)           | Frisinn-spesifikk, overstyringsskjema, 1 API |
+| `prosess-vedtak-tilbakekreving`   | 1498    | 2 (tilbakekreving ×2) | Vedtak med fritekstforhåndsvisning, 1 API    |
 
 ### Tier 4 — Krevende
 

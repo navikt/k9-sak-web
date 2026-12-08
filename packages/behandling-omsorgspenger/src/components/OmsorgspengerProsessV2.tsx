@@ -21,13 +21,11 @@ import { Bleed, Box } from '@navikt/ds-react';
 import { ProcessMenuStepType } from '@navikt/ft-plattform-komponenter';
 import { useQuery } from '@tanstack/react-query';
 
-import { OmsorgspengerBehandlingApiKeys, restApiOmsorgHooks } from '../data/omsorgspengerBehandlingApi';
 import { InngangsvilkarProsessStegInitPanel } from '../prosess/InngangsvilkarProsessStegInitPanel';
 import { useOmsorgspengerProsessmotor } from '../prosess/ProsessmotorOmsorgspenger';
 import { UttakProsessStegInitPanel } from '../prosess/UttakProsessStegInitPanel';
 import { VedtakProsessStegInitPanel } from '../prosess/VedtakProsessStegInitPanel';
 import FetchedData from '../types/fetchedDataTsType';
-import { getForhandsvisTilbakeCallback } from './OmsorgspengerProsess';
 import styles from './omsorgspengerProsessV2.module.css';
 
 export interface OmsorgspengerProsessV2Props {
@@ -47,7 +45,6 @@ export interface OmsorgspengerProsessV2Props {
   lagreAksjonspunkter: (data?: any) => Promise<any>;
   lagreOverstyrteAksjonspunkter: (data?: any) => Promise<any>;
   forhandsvisMelding: (data?: any) => Promise<any>;
-  forhandsvisTilbakekrevingMelding: (data?: any) => Promise<any>;
   lagreDokumentdata: (data?: any) => Promise<any>;
   hentFritekstbrevHtmlCallback: (parameters: any) => Promise<any>;
 }
@@ -69,13 +66,11 @@ export const OmsorgspengerProsessV2 = ({
   lagreAksjonspunkter,
   lagreOverstyrteAksjonspunkter,
   forhandsvisMelding,
-  forhandsvisTilbakekrevingMelding,
   lagreDokumentdata,
   hentFritekstbrevHtmlCallback,
 }: OmsorgspengerProsessV2Props) => {
   const { erBehandlingsdataUtdatert = false } = useBehandlingContext();
   const previewCallback = getForhandsvisCallback(forhandsvisMelding, fagsak, fagsakPerson, behandling);
-  const previewFptilbakeCallback = getForhandsvisTilbakeCallback(forhandsvisTilbakekrevingMelding, fagsak, behandling);
 
   const [formData, setFormData] = useState<BeregningsgrunnlagProsessStegInitPanelProps['formData']>();
   useEffect(() => {
@@ -91,17 +86,6 @@ export const OmsorgspengerProsessV2 = ({
   const k9SakProsessApi = useMemo(() => new K9SakProsessBackendClient(), []);
   const prosessteg = useOmsorgspengerProsessmotor({ api: k9SakProsessApi, behandling });
   const { isFetching: aksjonspunkterLaster } = useQuery(aksjonspunkterQueryOptions(k9SakProsessApi, behandling));
-
-  const legacySimuleringData = restApiOmsorgHooks.useMultipleRestApi<{
-    simuleringResultat: any;
-    tilbakekrevingvalg: any;
-  }>(
-    [
-      { key: OmsorgspengerBehandlingApiKeys.SIMULERING_RESULTAT },
-      { key: OmsorgspengerBehandlingApiKeys.TILBAKEKREVINGVALG },
-    ],
-    { keepData: true, suspendRequest: false, updateTriggers: [behandling.versjon] },
-  );
 
   const bekreftAksjonspunktCallback = useBekreftAksjonspunkt({
     fagsak,
@@ -210,12 +194,8 @@ export const OmsorgspengerProsessV2 = ({
                     api={k9SakProsessApi}
                     key={steg.id}
                     behandling={behandling}
-                    aksjonspunkterMedKodeverk={data.aksjonspunkter}
                     fagsak={fagsak}
                     isReadOnly={isReadOnly}
-                    submitCallback={bekreftAksjonspunktCallback}
-                    previewFptilbakeCallback={previewFptilbakeCallback}
-                    legacyData={legacySimuleringData.data}
                   />
                 );
               }

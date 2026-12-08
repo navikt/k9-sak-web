@@ -22,7 +22,6 @@ export const qFeatureToggles = initQFeatureToggles(k9SpecificFeatureToggles)({
   OVERSTYR_BEREGNING: true,
   BRUK_V2_ARBEID_OG_INNTEKT: true,
   VIS_YTELSER_PANEL: true,
-  BRUK_V2_AVREGNING: true,
   PROSESS_MENY_V2_PSB: true,
   PROSESS_MENY_V2_OMS: true,
   SKJUL_PROSESS_MENY_V2_PSB_VELGER: true,

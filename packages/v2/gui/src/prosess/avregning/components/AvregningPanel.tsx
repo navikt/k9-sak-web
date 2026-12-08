@@ -56,7 +56,9 @@ export function AvregningPanel(props: AvregningPanelProps) {
     if (!simuleringResultat) {
       return undefined;
     }
-    return simuleringResultat.simuleringResultatUtenInntrekk || simuleringResultat.simuleringResultat;
+    return simuleringResultat.slåttAvInntrekk
+      ? simuleringResultat.simuleringResultatUtenInntrekk || simuleringResultat.simuleringResultat
+      : simuleringResultat.simuleringResultat;
   };
 
   const simuleringResultatOption = getSimuleringResult();
