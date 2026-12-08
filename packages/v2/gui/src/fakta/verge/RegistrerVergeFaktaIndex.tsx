@@ -137,7 +137,14 @@ const RegistrerVerge = ({
  * Registrering av verge eller fullmektig (aksjonspunkt 5030) i k9-tilbake og ung-tilbake.
  * Bare åpent (OPPRETTET) og løst (UTFØRT) aksjonspunkt kan behandles. Andre statuser vises bare.
  */
-const RegistrerVergeFaktaIndex = ({ behandlingUuid, behandlingVersjon, ...props }: RegistrerVergeFaktaIndexProps) => {
+const RegistrerVergeFaktaIndex = ({
+  behandlingUuid,
+  behandlingVersjon,
+  aksjonspunktStatus,
+  readOnly,
+  submittable,
+  submitCallback,
+}: RegistrerVergeFaktaIndexProps) => {
   const api = useVergeApi();
   const { data: verge } = useSuspenseQuery(vergeQueryOptions(api, behandlingUuid, behandlingVersjon));
   const k9Kodeverkoppslag = useContext(K9KodeverkoppslagContext);
@@ -157,7 +164,10 @@ const RegistrerVergeFaktaIndex = ({ behandlingUuid, behandlingVersjon, ...props 
       backend={api.backend}
       verge={verge}
       vergeTyper={vergeTyper}
-      {...props}
+      aksjonspunktStatus={aksjonspunktStatus}
+      readOnly={readOnly}
+      submittable={submittable}
+      submitCallback={submitCallback}
     />
   );
 };
