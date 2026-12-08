@@ -149,6 +149,66 @@ describe('useOmsorgspengerProsessmotor', () => {
   const renderProsessmotor = (api: FakeK9SakProsessApi, behandling = createMockBehandling()) =>
     renderHook(() => useOmsorgspengerProsessmotor({ api, behandling }), { wrapper: createWrapper(queryClient) });
 
+  test.each([
+    {
+      navn: 'blandede utfall på tvers av aktiviteter',
+      aktiviteter: [
+        { uttaksperioder: [{ utfall: ÅrskvantumUtfall.INNVILGET }] },
+        { uttaksperioder: [{ utfall: ÅrskvantumUtfall.AVSLÅTT }] },
+      ],
+      type: ProcessMenuStepType.success,
+      usePartialStatus: true,
+    },
+    {
+      navn: 'bare innvilgede perioder',
+      aktiviteter: [{ uttaksperioder: [{ utfall: ÅrskvantumUtfall.INNVILGET }] }],
+      type: ProcessMenuStepType.success,
+      usePartialStatus: false,
+    },
+    {
+      navn: 'bare avslåtte perioder',
+      aktiviteter: [{ uttaksperioder: [{ utfall: ÅrskvantumUtfall.AVSLÅTT }] }],
+      type: ProcessMenuStepType.danger,
+      usePartialStatus: false,
+    },
+    {
+      navn: 'uavklart utfall, som i gammel rigg',
+      aktiviteter: [{ uttaksperioder: [{ utfall: ÅrskvantumUtfall.UAVKLART }] }],
+      type: ProcessMenuStepType.success,
+      usePartialStatus: true,
+    },
+    {
+      navn: 'ingen uttaksperioder',
+      aktiviteter: [{}],
+      type: ProcessMenuStepType.default,
+      usePartialStatus: false,
+    },
+  ])('viser riktig delvis-status for Uttak med $navn', async ({ aktiviteter, type, usePartialStatus }) => {
+    const api = new FakeK9SakProsessApi({ forbrukteDager: lagForbrukteDager(aktiviteter) });
+    const { result } = renderProsessmotor(api);
+
+    await waitFor(() => {
+      expect(finnSteg(result.current, prosessStegCodes.UTTAK)).toMatchObject({ type, usePartialStatus });
+    });
+  });
+
+  test('viser ikke delvis-status for blandet Uttak med et åpent aksjonspunkt som kan løses', async () => {
+    const api = new FakeK9SakProsessApi({
+      forbrukteDager: lagForbrukteDager([
+        { uttaksperioder: [{ utfall: ÅrskvantumUtfall.INNVILGET }, { utfall: ÅrskvantumUtfall.AVSLÅTT }] },
+      ]),
+      aksjonspunkter: [lagAksjonspunkt(AksjonspunktDefinisjon.VURDER_ÅRSKVANTUM_KVOTE)],
+    });
+    const { result } = renderProsessmotor(api);
+
+    await waitFor(() => {
+      expect(finnSteg(result.current, prosessStegCodes.UTTAK)).toMatchObject({
+        type: ProcessMenuStepType.warning,
+        usePartialStatus: false,
+      });
+    });
+  });
+
   test('viser stegene i riktig rekkefølge og bruker bare vilkår som finnes for inngangsvilkår', async () => {
     const api = new FakeK9SakProsessApi({
       vilkår: [

@@ -130,11 +130,13 @@ const PANEL_KONFIG = {
   },
 } as const;
 
+const hentÅrskvantumUttaksperioder = (forbrukteDager: ÅrskvantumForbrukteDagerDto | null | undefined) =>
+  forbrukteDager?.sisteUttaksplan?.aktiviteter?.flatMap(aktivitet => aktivitet.uttaksperioder ?? []) ?? [];
+
 export const finnÅrskvantumUttakStatus = (
   forbrukteDager: ÅrskvantumForbrukteDagerDto | null | undefined,
 ): StegStatus => {
-  const uttaksperioder =
-    forbrukteDager?.sisteUttaksplan?.aktiviteter?.flatMap(aktivitet => aktivitet.uttaksperioder ?? []) ?? [];
+  const uttaksperioder = hentÅrskvantumUttaksperioder(forbrukteDager);
   if (uttaksperioder.length === 0) {
     // Bevisst avvik fra gammel rigg, lik pleiepenger: uten data eller perioder er uttak ikke vurdert.
     return Utfall.IKKE_VURDERT;
@@ -227,6 +229,20 @@ export const useOmsorgspengerProsessmotor = ({ api, behandling }: ProsessmotorPr
       erVurdert: vedtakType === ProcessMenuStepType.success || vedtakType === ProcessMenuStepType.danger,
     };
 
-    return [...byggMenysteg(steg), vedtakPanel];
+    const uttaksperioder = hentÅrskvantumUttaksperioder(forbrukteDager);
+    const erUttakDelvisInnvilget =
+      uttaksperioder.length > 0 &&
+      !uttaksperioder.every(periode => periode.utfall === ÅrskvantumUtfall.INNVILGET) &&
+      !uttaksperioder.every(periode => periode.utfall === ÅrskvantumUtfall.AVSLÅTT);
+    const menysteg = byggMenysteg(steg).map(menysteg =>
+      menysteg.id === PANEL_KONFIG.uttak.id
+        ? {
+            ...menysteg,
+            usePartialStatus: menysteg.type === ProcessMenuStepType.success && erUttakDelvisInnvilget,
+          }
+        : menysteg,
+    );
+
+    return [...menysteg, vedtakPanel];
   }, [vilkår, aksjonspunkter, forbrukteDager, beregningsresultatUtbetaling, simuleringResultat, behandling]);
 };

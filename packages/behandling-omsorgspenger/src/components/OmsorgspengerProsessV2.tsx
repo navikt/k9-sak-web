@@ -2,7 +2,12 @@ import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useMemo,
 
 import behandlingStatus from '@fpsak-frontend/kodeverk/src/behandlingStatus';
 import { getForhandsvisCallback } from '@fpsak-frontend/utils/src/formidlingUtils';
-import { FatterVedtakStatusModal, IverksetterVedtakStatusModal, Rettigheter } from '@k9-sak-web/behandling-felles';
+import {
+  FatterVedtakStatusModal,
+  IverksetterVedtakStatusModal,
+  readOnlyUtils,
+  Rettigheter,
+} from '@k9-sak-web/behandling-felles';
 import { VedtakFormContext } from '@k9-sak-web/behandling-felles/src/components/ProsessStegContainer';
 import {
   BeregningsgrunnlagProsessStegInitPanel,
@@ -104,7 +109,10 @@ export const OmsorgspengerProsessV2 = ({
   };
 
   const behandlingenErAvsluttet = behandlingStatus.AVSLUTTET === behandling.status.kode;
-  const isReadOnly = !rettigheter.writeAccess.isEnabled;
+  const isReadOnly =
+    !rettigheter.writeAccess.isEnabled ||
+    behandling.behandlingPåVent ||
+    readOnlyUtils.harBehandlingReadOnlyStatus(behandling);
   const vedtaksstegErOppfylt =
     prosessteg.find(steg => steg.id === prosessStegCodes.VEDTAK)?.type === ProcessMenuStepType.success;
   const fosterbarn = data.fosterbarn?.fosterbarn ?? [];
@@ -142,7 +150,7 @@ export const OmsorgspengerProsessV2 = ({
                     submitCallback={bekreftAksjonspunktCallback}
                     overrideReadOnly={isReadOnly}
                     kanOverstyreAccess={rettigheter.kanOverstyreAccess}
-                    kanEndrePåSøknadsopplysninger={rettigheter.writeAccess.isEnabled && !behandlingenErAvsluttet}
+                    kanEndrePåSøknadsopplysninger={!isReadOnly && !behandlingenErAvsluttet}
                     behandling={behandling}
                     api={k9SakProsessApi}
                     isReadOnly={isReadOnly}

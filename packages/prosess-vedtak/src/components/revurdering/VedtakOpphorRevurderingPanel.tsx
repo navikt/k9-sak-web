@@ -23,7 +23,7 @@ const ytelseNavnMap = kode => {
 
 interface VedtakOpphorRevurderingPanelProps {
   ytelseTypeKode: string;
-  medlemskapFom: string;
+  medlemskapFom?: string;
   vedtakVarsel?: VedtakVarsel;
 }
 
@@ -37,42 +37,45 @@ export const VedtakOpphorRevurderingPanel = ({
 }: VedtakOpphorRevurderingPanelProps & OwnState) => {
   const intl = useIntl();
   return (
-  <div data-testid="opphorRevurdering">
-    <Label size="small" as="p">
-      {intl.formatMessage({ id: 'VedtakForm.Resultat' })}
-    </Label>
-    {opphoersdato && (
-      <BodyShort size="small">
-        {intl.formatMessage(
-          {
-            id: 'VedtakForm.Revurdering.OpphoererDato',
-          },
-          { ytelse: ytelseNavnMap(ytelseTypeKode), dato: moment(opphoersdato).format(DDMMYYYY_DATE_FORMAT) },
-        )}
-      </BodyShort>
-    )}
-    {!opphoersdato && (
-      <BodyShort size="small">
-        {intl.formatMessage(
-          {
-            id: 'VedtakForm.Revurdering.Opphoerer',
-          },
-          { ytelse: ytelseNavnMap(ytelseTypeKode) },
-        )}
-      </BodyShort>
-    )}
-    <VerticalSpacer sixteenPx />
-  </div>
+    <div data-testid="opphorRevurdering">
+      <Label size="small" as="p">
+        {intl.formatMessage({ id: 'VedtakForm.Resultat' })}
+      </Label>
+      {opphoersdato && (
+        <BodyShort size="small">
+          {intl.formatMessage(
+            {
+              id: 'VedtakForm.Revurdering.OpphoererDato',
+            },
+            { ytelse: ytelseNavnMap(ytelseTypeKode), dato: moment(opphoersdato).format(DDMMYYYY_DATE_FORMAT) },
+          )}
+        </BodyShort>
+      )}
+      {!opphoersdato && (
+        <BodyShort size="small">
+          {intl.formatMessage(
+            {
+              id: 'VedtakForm.Revurdering.Opphoerer',
+            },
+            { ytelse: ytelseNavnMap(ytelseTypeKode) },
+          )}
+        </BodyShort>
+      )}
+      <VerticalSpacer sixteenPx />
+    </div>
   );
 };
 
 const getOpphorsdato = createSelector(
-  [ownProps => ownProps.medlemskapFom, ownProps => ownProps.vedtakVarsel],
+  [
+    (ownProps: VedtakOpphorRevurderingPanelProps) => ownProps.medlemskapFom,
+    (ownProps: VedtakOpphorRevurderingPanelProps) => ownProps.vedtakVarsel,
+  ],
   (medlemskapFom, vedtakVarsel) => {
     if (medlemskapFom) {
       return medlemskapFom;
     }
-    return vedtakVarsel.skjæringstidspunkt ? vedtakVarsel.skjæringstidspunkt.dato : '';
+    return vedtakVarsel?.skjæringstidspunkt?.dato ?? '';
   },
 );
 
