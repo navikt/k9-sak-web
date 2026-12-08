@@ -5,7 +5,7 @@ import { TrashIcon } from '@navikt/aksel-icons';
 import { Bleed, BodyShort, Box, Button, Heading, HStack, List, Loader, Modal, VStack } from '@navikt/ds-react';
 import { RhfForm, RhfSelect, RhfTextarea } from '@navikt/ft-form-hooks';
 import { hasValidText, maxLength, minLength, required } from '@navikt/ft-form-validators';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { useForm, useFormState, useWatch } from 'react-hook-form';
 import type { MarkerBehandlingBackendApi } from '../MarkerBehandlingBackendApi';
@@ -68,11 +68,8 @@ const getGjeldendeMerknader = (merknader: MerknadResponse) => {
 };
 
 const MarkerBehandlingModal: React.FC<PureOwnProps> = ({ lukkModal, behandlingUuid, erVeileder, api }) => {
-  const {
-    data: merknaderFraLos,
-    refetch: hentMerknader,
-    isFetching,
-  } = useQuery({
+  const queryClient = useQueryClient();
+  const { data: merknaderFraLos, isFetching } = useQuery({
     queryKey: ['merknader', behandlingUuid],
     queryFn: async () => {
       const data = await api.getMerknader(behandlingUuid);
@@ -112,7 +109,7 @@ const MarkerBehandlingModal: React.FC<PureOwnProps> = ({ lukkModal, behandlingUu
       behandlingUuid,
       merknadKode,
     });
-    await hentMerknader();
+    await queryClient.invalidateQueries({ queryKey: ['merknader'] });
   };
 
   const gjeldendeMerknader = merknaderFraLos ? getGjeldendeMerknader(merknaderFraLos) : [];
