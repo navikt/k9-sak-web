@@ -45,9 +45,11 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
   aksjonspunktLost,
   lesemodus,
   fraDatoFraVilkar,
+  fraDatoFraSoknad,
   informasjonTilLesemodus,
   vedtakFattetVilkarOppfylt,
   erBehandlingstypeRevurdering,
+  kanRedigereFraDato = false,
   informasjonOmVilkar,
   losAksjonspunkt,
   formState,
@@ -61,7 +63,7 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
     defaultValues: {
       begrunnelse: harAksjonspunktOgVilkarLostTidligere ? informasjonTilLesemodus.begrunnelse : '',
       avslagsårsakKode: harAksjonspunktOgVilkarLostTidligere ? informasjonTilLesemodus.avslagsårsakKode : '',
-      fraDato: harAksjonspunktOgVilkarLostTidligere ? formatereDato(informasjonTilLesemodus.fraDato) : 'dd.mm.åååå',
+      fraDato: formatereDato(harAksjonspunktOgVilkarLostTidligere ? informasjonTilLesemodus.fraDato : fraDatoFraVilkar),
       tilDato: harAksjonspunktOgVilkarLostTidligere ? formatereDato(informasjonTilLesemodus.tilDato) : 'dd.mm.åååå',
       erSokerenAleneOmOmsorgen: harAksjonspunktOgVilkarLostTidligere
         ? booleanTilTekst(informasjonTilLesemodus.vilkarOppfylt)
@@ -83,10 +85,16 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
   const { erDatoFyltUt, erDatoGyldig } = valideringsFunksjoner(getValues, 'erSokerenAleneOmOmsorgen');
 
   useEffect(() => {
-    if (tekstTilBoolean(erSokerAleneOmOmsorgen)) {
+    if (tekstTilBoolean(erSokerAleneOmOmsorgen) && !(erBehandlingstypeRevurdering && kanRedigereFraDato)) {
       setValue('fraDato', formatereDato(fraDatoFraVilkar));
     }
-  }, [erSokerAleneOmOmsorgen, fraDatoFraVilkar]);
+  }, [erSokerAleneOmOmsorgen, fraDatoFraVilkar, erBehandlingstypeRevurdering, kanRedigereFraDato, setValue]);
+
+  useEffect(() => {
+    if (erBehandlingstypeRevurdering && kanRedigereFraDato) {
+      setValue('fraDato', formatereDato(fraDatoFraVilkar));
+    }
+  }, [fraDatoFraVilkar, erBehandlingstypeRevurdering, kanRedigereFraDato, setValue]);
 
   const settTilDatoFraÅr = (e: any) => {
     setValue('tilDato', e.target.value === 'false' ? 'false' : `${e.target.value}.12.31`);
@@ -157,7 +165,8 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
       {lesemodus && !åpenForRedigering && !vedtakFattetVilkarOppfylt && (
         <>
           <AleneOmOmsorgenLesemodus
-            fraDatoFraSoknad={fraDatoFraVilkar}
+            fraDatoFraVilkar={fraDatoFraVilkar}
+            fraDatoFraSoknad={fraDatoFraSoknad}
             informasjonTilLesemodus={informasjonTilLesemodus}
             harAksjonspunktBlivitLostTidligare={aksjonspunktLost}
             åpneForRedigereInformasjon={() => setValue('åpenForRedigering', true)}
@@ -182,6 +191,7 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
           <OpplysningerFraSoknad
             periodeTekst="Fra dato oppgitt"
             periode={formatereDatoTilLesemodus(fraDatoFraVilkar)}
+            fraDatoFraSoknad={fraDatoFraSoknad ? formatereDatoTilLesemodus(fraDatoFraSoknad) : 'Ikke oppgitt'}
           />
 
           <FormProvider {...methods}>
@@ -253,7 +263,7 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
                     titel="Fra"
                     navn="fraDato"
                     valideringsFunksjoner={{ erDatoFyltUt, erDatoGyldig }}
-                    disabled={erBehandlingstypeRevurdering}
+                    disabled={erBehandlingstypeRevurdering && !kanRedigereFraDato}
                   />
 
                   {erBehandlingstypeRevurdering && (

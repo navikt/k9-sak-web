@@ -6,9 +6,11 @@ export interface AleneOmOmsorgenProps {
   lesemodus?: boolean;
   aksjonspunktLost: boolean;
   fraDatoFraVilkar: string;
+  fraDatoFraSoknad?: string;
   informasjonTilLesemodus?: AleneOmOmsorgenAksjonspunktObjekt;
   vedtakFattetVilkarOppfylt: boolean;
   erBehandlingstypeRevurdering: boolean;
+  kanRedigereFraDato?: boolean;
   informasjonOmVilkar?: InformasjonOmVurdertVilkar;
   losAksjonspunkt?: (AleneOmOmsorgenAksjonspunktObjekt) => void;
   formState: FormState;

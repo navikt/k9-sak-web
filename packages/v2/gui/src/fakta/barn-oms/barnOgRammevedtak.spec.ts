@@ -43,13 +43,16 @@ describe('grupperRammevedtakPerNøkkel', () => {
     ]);
   });
 
-  it('beholder bare siste periode for andre typer med samme nøkkel', () => {
+  it('samler alle aleneomsorgsperioder per barn i rekkefølge', () => {
     const [gruppe] = grupperRammevedtakPerNøkkel([
       { type: 'AleneOmOmsorgen', aleneOmOmsorgenFor: '12345678901', gyldigFraOgMed: '2020-01-01' },
       { type: 'AleneOmOmsorgen', aleneOmOmsorgenFor: '12345678901', gyldigFraOgMed: '2021-01-01' },
     ]);
 
-    expect(gruppe?.aleneomsorg).toEqual({ fom: '2021-01-01', tom: undefined });
+    expect(gruppe?.aleneomsorg).toEqual([
+      { fom: '2020-01-01', tom: undefined },
+      { fom: '2021-01-01', tom: undefined },
+    ]);
   });
 
   it('slår sammen ulike typer med samme nøkkel', () => {
@@ -65,7 +68,7 @@ describe('grupperRammevedtakPerNøkkel', () => {
     expect(grupper).toEqual([
       {
         nøkkel: '12345678901',
-        aleneomsorg: fomTom,
+        aleneomsorg: [fomTom],
         fosterbarn: fomTom,
         utenlandskBarn: fomTom,
         deltBosted: fomTom,

@@ -16,13 +16,15 @@ interface Rammevedtaksrad {
 }
 
 const tilRader = (rammevedtak: RammevedtakForBarn): Rammevedtaksrad[] => {
-  const { kroniskSykdom = [], aleneomsorg, fosterbarn, utenlandskBarn, deltBosted } = rammevedtak;
+  const { kroniskSykdom = [], aleneomsorg = [], fosterbarn, utenlandskBarn, deltBosted } = rammevedtak;
   return [
     ...kroniskSykdom.map(periode => ({ etikett: 'Utvidet rett', periode })),
     // Tidenes ende vises ikke for aleneomsorg, som i v1
-    ...(aleneomsorg
-      ? [{ etikett: 'Alene om omsorgen', periode: aleneomsorg, skjulTom: aleneomsorg.tom?.includes('9999') }]
-      : []),
+    ...aleneomsorg.map(periode => ({
+      etikett: 'Alene om omsorgen',
+      periode,
+      skjulTom: periode.tom?.includes('9999'),
+    })),
     ...(fosterbarn ? [{ etikett: 'Fosterbarn', periode: fosterbarn }] : []),
     ...(utenlandskBarn ? [{ etikett: 'Utenlandsk barn', periode: utenlandskBarn }] : []),
     ...(deltBosted ? [{ etikett: 'Delt bosted', periode: deltBosted }] : []),
