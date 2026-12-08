@@ -3,6 +3,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { delay } from '../../../utils/delay';
 import Punsjstripe from './Punsjstripe';
+import type { PunsjoppgaverBackendApi } from './Punsjstripe.js';
 
 const meta = {
   title: 'gui/shared/statusstriper/Punsjstripe',
@@ -12,25 +13,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const createMockApi = (responseData = {}, shouldFail = false) => ({
-  getAndreSakerPåSøker: () => {
-    return Promise.resolve([]);
-  },
+const createMockApi = (responseData = {}, shouldFail = false): PunsjoppgaverBackendApi => ({
   getUferdigePunsjoppgaver: () => {
     if (shouldFail) {
       return Promise.reject(new Error('Feil ved henting av punsjoppgaver'));
     }
     return Promise.resolve(responseData);
-  },
-  getMerknader: () => {
-    return Promise.resolve({
-      hastesak: { aktiv: false },
-      utenlandssak: { aktiv: false },
-      direkteutbetaling: { aktiv: false },
-    });
-  },
-  getÅpneGosysOppgaver: () => {
-    return Promise.resolve([]);
   },
 });
 

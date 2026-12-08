@@ -71,61 +71,65 @@ vi.mock('react-router', async () => {
   };
 });
 
+const renderMeny = (behandlinger: typeof alleBehandlinger) => {
+  requestApi.mock(K9sakApiKeys.INIT_FETCH_TILBAKE, {});
+  requestApi.mock(K9sakApiKeys.INIT_FETCH_KLAGE, {});
+  requestApi.mock(K9sakApiKeys.NAV_ANSATT, navAnsatt);
+  requestApi.mock(K9sakApiKeys.BEHANDLENDE_ENHETER, []);
+
+  requestApi.mock(K9sakApiKeys.SAK_BRUKER, []);
+  requestApi.mock(K9sakApiKeys.KODEVERK, {});
+  requestApi.mock(K9sakApiKeys.KODEVERK_TILBAKE, {});
+  requestApi.mock(K9sakApiKeys.KODEVERK_KLAGE, {});
+  requestApi.mock(K9sakApiKeys.KAN_TILBAKEKREVING_OPPRETTES, false);
+  requestApi.mock(K9sakApiKeys.KAN_TILBAKEKREVING_REVURDERING_OPPRETTES, false);
+  requestApi.mock(K9sakApiKeys.LOS_HENTE_MERKNAD, false);
+
+  const sakRettigheter = {
+    sakSkalTilInfotrygd: false,
+    behandlingTypeKanOpprettes: [],
+  };
+
+  const behandlingRettigheter = {
+    behandlingFraBeslutter: false,
+    behandlingKanSendeMelding: true,
+    behandlingTilGodkjenning: false,
+    behandlingKanBytteEnhet: true,
+    behandlingKanHenlegges: true,
+    behandlingKanGjenopptas: false,
+    behandlingKanOpnesForEndringer: true,
+    behandlingKanSettesPaVent: true,
+    vergeBehandlingsmeny: VergeBehandlingmenyValg.OPPRETT,
+  };
+
+  render(
+    <MemoryRouter>
+      <BehandlingMenuIndex
+        fagsak={fagsak as Fagsak}
+        alleBehandlinger={behandlinger as BehandlingAppKontekst[]}
+        behandlingId={1}
+        behandlingVersjon={2}
+        oppfriskBehandlinger={vi.fn()}
+        behandlingRettigheter={behandlingRettigheter}
+        sakRettigheter={sakRettigheter}
+        behandlendeEnheter={[
+          {
+            enhetId: 'TEST',
+            enhetNavn: 'TEST',
+          },
+        ]}
+      />
+    </MemoryRouter>,
+  );
+};
+
 describe('BehandlingMenuIndex', () => {
   afterEach(() => {
     requestApi.clearAllMockData();
   });
 
   it('skal vise meny der alle menyhandlinger er synlige', async () => {
-    requestApi.mock(K9sakApiKeys.INIT_FETCH_TILBAKE, {});
-    requestApi.mock(K9sakApiKeys.INIT_FETCH_KLAGE, {});
-    requestApi.mock(K9sakApiKeys.NAV_ANSATT, navAnsatt);
-    requestApi.mock(K9sakApiKeys.BEHANDLENDE_ENHETER, []);
-
-    requestApi.mock(K9sakApiKeys.SAK_BRUKER, []);
-    requestApi.mock(K9sakApiKeys.KODEVERK, {});
-    requestApi.mock(K9sakApiKeys.KODEVERK_TILBAKE, {});
-    requestApi.mock(K9sakApiKeys.KODEVERK_KLAGE, {});
-    requestApi.mock(K9sakApiKeys.KAN_TILBAKEKREVING_OPPRETTES, false);
-    requestApi.mock(K9sakApiKeys.KAN_TILBAKEKREVING_REVURDERING_OPPRETTES, false);
-    requestApi.mock(K9sakApiKeys.LOS_HENTE_MERKNAD, false);
-
-    const sakRettigheter = {
-      sakSkalTilInfotrygd: false,
-      behandlingTypeKanOpprettes: [],
-    };
-
-    const behandlingRettigheter = {
-      behandlingFraBeslutter: false,
-      behandlingKanSendeMelding: true,
-      behandlingTilGodkjenning: false,
-      behandlingKanBytteEnhet: true,
-      behandlingKanHenlegges: true,
-      behandlingKanGjenopptas: false,
-      behandlingKanOpnesForEndringer: true,
-      behandlingKanSettesPaVent: true,
-      vergeBehandlingsmeny: VergeBehandlingmenyValg.OPPRETT,
-    };
-
-    render(
-      <MemoryRouter>
-        <BehandlingMenuIndex
-          fagsak={fagsak as Fagsak}
-          alleBehandlinger={alleBehandlinger as BehandlingAppKontekst[]}
-          behandlingId={1}
-          behandlingVersjon={2}
-          oppfriskBehandlinger={vi.fn()}
-          behandlingRettigheter={behandlingRettigheter}
-          sakRettigheter={sakRettigheter}
-          behandlendeEnheter={[
-            {
-              enhetId: 'TEST',
-              enhetNavn: 'TEST',
-            },
-          ]}
-        />
-      </MemoryRouter>,
-    );
+    renderMeny(alleBehandlinger);
 
     const knapp = await screen.findByRole('button', { name: 'Behandlingsmeny' });
     expect(await knapp).not.toBeNull();
@@ -152,5 +156,17 @@ describe('BehandlingMenuIndex', () => {
     // expect(screen.queryByRole('button', { name: 'Marker behandling' })).toBeVisible();
     expect(screen.getByRole('menuitem', { name: 'Opprett ny behandling' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Opprett verge/fullmektig' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Marker behandling' })).toBeInTheDocument();
+  });
+
+  it('skal ikke vise marker behandling for tilbakekrevingsbehandling', async () => {
+    renderMeny([
+      { ...alleBehandlinger[0], type: { kode: behandlingType.TILBAKEKREVING, kodeverk: 'BEHANDLING_TYPE' } },
+    ]);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Behandlingsmeny' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Sett behandlingen på vent' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Marker behandling' })).not.toBeInTheDocument();
   });
 });

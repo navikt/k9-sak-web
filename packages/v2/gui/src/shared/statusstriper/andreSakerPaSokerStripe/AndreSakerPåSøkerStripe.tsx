@@ -1,3 +1,4 @@
+import type { MatchFagsakerResponse } from '@k9-sak-web/backend/k9sak/generated/types.js';
 import { fagsakStatus } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/FagsakStatus.js';
 import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import { useKodeverkContext } from '@k9-sak-web/gui/kodeverk/index.js';
@@ -14,12 +15,15 @@ import {
 import { BodyShort, Box, Button, HelpText, HStack, InfoCard, Label, Link } from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import type { K9StatusBackendApi } from '../K9StatusBackendApi';
 import styles from './andreSakerPåSøkerStripe.module.css';
+
+export interface AndreSakerPåSøkerBackendApi {
+  getAndreSakerPåSøker(saksnummer: string): Promise<MatchFagsakerResponse>;
+}
 
 interface Props {
   saksnummer: string;
-  api: K9StatusBackendApi;
+  api: AndreSakerPåSøkerBackendApi;
 }
 
 // Kun disse ytelsestypene skal vises i linja. Omsorgsdager/omsorgspenger skal ikke vises.
