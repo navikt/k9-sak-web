@@ -24,5 +24,9 @@ export const aktivitetVilkårsvurderingOppsett: OpphørVilkårsvurderingOppsett 
     ),
     spørsmål: 'Skal ytelsen opphøre fordi bruker ikke er i aktivitet?',
     nei: 'Nei',
+    automatiskVurdering: {
+      oppfylt: 'Bruker er i aktivitet',
+      ikkeOppfylt: 'Bruker er ikke i aktivitet',
+    },
   },
 };

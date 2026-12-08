@@ -44,6 +44,15 @@ const loadMsw = mswLoader(async () => {
 const preview: Preview = {
   parameters: {
     margin: '40px',
+    options: {
+      storySort: (a, b) => {
+        if (a.title === b.title && a.type !== b.type) return a.type === 'docs' ? -1 : 1;
+        return `${a.title}/${a.name}`.localeCompare(`${b.title}/${b.name}`, 'nb', {
+          numeric: true,
+          sensitivity: 'base',
+        });
+      },
+    },
     docs: {
       autodocs: true,
     },

@@ -9,8 +9,8 @@ import type { BehandlingDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandli
 import type { VilkårsavklaringVurderingerDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VilkårsavklaringerDto.js';
 import { $VurderingAvVilkårPeriodeEtterAvklaringDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VurderingAvVilkårPeriodeEtterAvklaringDto.js';
 import { formatDate, formatPeriod } from '@k9-sak-web/gui/utils/formatters.js';
-import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
-import { Button, HStack, InfoCard, Radio, RadioGroup, VStack } from '@navikt/ds-react';
+import { CogIcon, ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
+import { BodyShort, Box, Button, HStack, InfoCard, Label, Radio, RadioGroup, VStack } from '@navikt/ds-react';
 import { RhfCheckbox, RhfForm, RhfRadioGroup, RhfTextarea } from '@navikt/ft-form-hooks';
 import { maxLength, minLength, required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
@@ -62,6 +62,10 @@ export interface OpphørVilkårsvurderingOppsett {
     begrunnelseLedetekst: ReactNode;
     spørsmål: string;
     nei: string;
+    automatiskVurdering: {
+      oppfylt: string;
+      ikkeOppfylt: string;
+    };
   };
 }
 
@@ -199,14 +203,17 @@ export const OpphørVilkårsvurdering = ({
   const valgtVurdering = valgtAvklaringOgVurdering?.vurdering;
   const harVurdertUtfall =
     valgtVilkårsperiode?.utfall === Utfall.OPPFYLT || valgtVilkårsperiode?.utfall === Utfall.IKKE_OPPFYLT;
-  const erAutomatiskVurdert = harVurdertUtfall && !valgtVurdering?.erManuellVurdering;
+  const kreverManuellVurdering =
+    aksjonspunktErÅpent(vurderVilkårAP) && valgtVilkårsperiode?.vurderesIBehandlingen !== false;
+  const erManuellVurdering = valgtVurdering?.erManuellVurdering ?? kreverManuellVurdering;
+  const erAutomatiskVurdert = harVurdertUtfall && !erManuellVurdering;
   const valgtAvklaring = valgtAvklaringOgVurdering?.avklaring;
   const uttalelse = valgtAvklaring?.uttalelse;
   const selectedPeriod = periods.find(p => p.id === selectedId);
   const isReadOnly = erVurderingReadOnly({
     readOnly,
     aksjonspunkt: vurderVilkårAP,
-    periodeErReadOnly: selectedPeriod?.vurderesIBehandlingen === false,
+    periodeErReadOnly: erAutomatiskVurdert || selectedPeriod?.vurderesIBehandlingen === false,
   });
   const kreverFritekstIBrev =
     årsakSomKreverFritekstIBrev !== undefined && valgtAvklaring?.ikkeOppfyltÅrsak === årsakSomKreverFritekstIBrev;
@@ -251,10 +258,21 @@ export const OpphørVilkårsvurdering = ({
       <Radio value="nei">{tekster.nei}</Radio>
     </>
   );
+  const automatiskSvar =
+    valgtVilkårsperiode?.utfall === Utfall.OPPFYLT
+      ? tekster.nei
+      : erAvslag
+        ? `Ja, fra ${selectedPeriod?.label ?? ''}`
+        : `Ja, fra og med ${selectedPeriod?.periode?.fom ? formatDate(selectedPeriod.periode.fom) : ''}`;
+  const automatiskVurdering = valgtVilkårsperiode
+    ? valgtVilkårsperiode.utfall === Utfall.OPPFYLT
+      ? `${tekster.automatiskVurdering.oppfylt}.`
+      : `${tekster.automatiskVurdering.ikkeOppfylt} fra og med ${formatDate(valgtVilkårsperiode.periode.fom)}.`
+    : undefined;
 
   return (
     <VStack gap="space-20">
-      {!isSolved && vurderVilkårAP && (
+      {!isSolved && vurderVilkårAP && !erAutomatiskVurdert && (
         <InfoCard data-color="warning" size="small">
           <InfoCard.Message
             icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
@@ -275,25 +293,29 @@ export const OpphørVilkårsvurdering = ({
         defaultIsLocked={isSolved}
         readOnly={isReadOnly}
         afterEditButton={
-          <SendTilBeslutter
-            kanSendeTilBeslutter={erLokalkontorForeslårAPÅpent}
-            erSendtTilBeslutter={!!lokalkontorBeslutterAP}
-            visForhåndsvisning={!erAutomatiskVurdert}
-            isSendingTilBeslutter={isSendingTilBeslutter}
-            onSendTilBeslutter={() => void sendTilBeslutterMutation()}
-            api={api}
-            behandling={behandling}
-          />
+          !erAutomatiskVurdert ? (
+            <SendTilBeslutter
+              kanSendeTilBeslutter={erLokalkontorForeslårAPÅpent}
+              erSendtTilBeslutter={!!lokalkontorBeslutterAP}
+              visForhåndsvisning
+              isSendingTilBeslutter={isSendingTilBeslutter}
+              onSendTilBeslutter={() => void sendTilBeslutterMutation()}
+              api={api}
+              behandling={behandling}
+            />
+          ) : undefined
         }
         lockedContent={
           isSolved && valgtVurdering?.erManuellVurdering ? (
-            <VurdertAv ident={vurderVilkårAP?.ansvarligSaksbehandler} />
+            <VurdertAv size="medium" ident={vurderVilkårAP?.ansvarligSaksbehandler} />
           ) : undefined
         }
         selectedPeriodDescription={
-          erAvslag
-            ? 'Dersom du skal avslå en annen periode, gå tilbake til “årsak og varsel” og endre datoene.'
-            : 'Dersom du skal opphøre fra en annen dato, gå tilbake til “årsak og varsel” og endre datoen.'
+          erAutomatiskVurdert
+            ? undefined
+            : erAvslag
+              ? 'Dersom du skal avslå en annen periode, gå tilbake til “årsak og varsel” og endre datoene.'
+              : 'Dersom du skal opphøre fra en annen dato, gå tilbake til “årsak og varsel” og endre datoen.'
         }
       >
         {(isFormLocked, setIsFormLocked) => (
@@ -315,15 +337,35 @@ export const OpphørVilkårsvurdering = ({
               <OpphørUttalelse uttalelse={uttalelse} />
               {isFormLocked && (erAutomatiskVurdert || !valgtVurdering) ? (
                 harVurdertUtfall ? (
-                  <RadioGroup
-                    legend={tekster.spørsmål}
-                    description={spørsmålsbeskrivelse}
-                    value={valgtVilkårsperiode?.utfall === Utfall.OPPFYLT ? 'nei' : 'ja'}
-                    readOnly
-                    size="small"
-                  >
-                    {radioAlternativer}
-                  </RadioGroup>
+                  erAutomatiskVurdert ? (
+                    <VStack gap="space-24">
+                      <VStack gap="space-8">
+                        <Label size="small" as="p">
+                          {tekster.spørsmål}
+                        </Label>
+                        <BodyShort size="small">{automatiskSvar}</BodyShort>
+                      </VStack>
+                      <HStack gap="space-8" align="start">
+                        <CogIcon title="Automatisk vurdering" fontSize="1.5rem" />
+                        <Box marginBlock="space-2 space-0">
+                          <BodyShort size="small" weight="semibold" spacing>
+                            Automatisk vurdert
+                          </BodyShort>
+                          <BodyShort size="small">{automatiskVurdering}</BodyShort>
+                        </Box>
+                      </HStack>
+                    </VStack>
+                  ) : (
+                    <RadioGroup
+                      legend={tekster.spørsmål}
+                      description={spørsmålsbeskrivelse}
+                      value={valgtVilkårsperiode?.utfall === Utfall.OPPFYLT ? 'nei' : 'ja'}
+                      readOnly
+                      size="small"
+                    >
+                      {radioAlternativer}
+                    </RadioGroup>
+                  )
                 ) : (
                   <IkkeVurdert />
                 )
