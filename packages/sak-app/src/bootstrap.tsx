@@ -17,6 +17,7 @@ import { sequentialAuthFixerSetup } from '@k9-sak-web/gui/app/auth/WaitsForOther
 import { resolveK9FeatureToggles } from '@k9-sak-web/gui/featuretoggles/k9/resolveK9FeatureToggles.js';
 import FeatureTogglesContext from '@k9-sak-web/gui/featuretoggles/FeatureTogglesContext.js';
 import { initApm } from '@k9-sak-web/gui/app/errorhandling/apm.js';
+import { configureHttpUtilsAuthFixer } from '@fpsak-frontend/utils';
 
 initApm({ app: 'k9-sak-web' });
 
@@ -29,6 +30,7 @@ if (featureToggles.SINGLE_AUTHFIXER) {
   configureK9SakClient(authFixer);
   configureK9KlageClient(authFixer);
   configureK9TilbakeClient(authFixer);
+  configureHttpUtilsAuthFixer(authFixer);
 } else {
   const [sakAuthFixer, klageAuthFixer, tilbakeAuthFixer] = sequentialAuthFixerSetup(
     // Vi må ha ein unik AuthFixer instans pr backend
@@ -39,6 +41,8 @@ if (featureToggles.SINGLE_AUTHFIXER) {
   configureK9SakClient(sakAuthFixer);
   configureK9KlageClient(klageAuthFixer);
   configureK9TilbakeClient(tilbakeAuthFixer);
+  // httpUtils (axios) blir brukt mot k9-sak
+  configureHttpUtilsAuthFixer(sakAuthFixer);
 }
 
 const store = configureStore();
