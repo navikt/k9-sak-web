@@ -126,6 +126,22 @@ export const MerknaderFeiler: StoryObj<typeof VisittkortPanel> = {
   },
 };
 
+export const FagsakMerknaderFeiler: StoryObj<typeof VisittkortPanel> = {
+  args: MerknaderFeiler.args,
+  decorators: [
+    withFakeK9StatusApi({
+      ...merknaderApi,
+      getFagsakMerknader: () => Promise.reject(new Error('k9-sak er utilgjengelig')),
+    }),
+  ],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Får ikke sjekket om saken er utenlandssak')).toBeInTheDocument();
+    await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
+    await expect(canvas.queryByText('Får ikke sjekket om behandlingen er hastesak')).not.toBeInTheDocument();
+    await expect(canvas.getByText(personopplysningerSoker.navn)).toBeInTheDocument();
+  },
+};
+
 export const HarTilbakekrevingVerge: StoryObj<typeof VisittkortPanel> = {
   args: {
     ...Default.args,
