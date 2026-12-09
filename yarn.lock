@@ -1163,7 +1163,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@fpsak-frontend/utils-test@workspace:packages/utils-test"
   dependencies:
-    "@tanstack/react-query": "npm:5.108.4"
+    "@tanstack/react-query": "npm:5.108.5"
     "@types/react": "npm:19.3.0"
     react: "npm:19.3.1"
     react-intl: "npm:12.2.3"
@@ -1343,9 +1343,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hookform/resolvers@npm:7.0.10":
-  version: 7.0.10
-  resolution: "@hookform/resolvers@npm:7.0.10"
+"@hookform/resolvers@npm:7.0.12":
+  version: 7.0.12
+  resolution: "@hookform/resolvers@npm:7.0.12"
   dependencies:
     "@standard-schema/utils": "npm:^0.3.0"
   peerDependencies:
@@ -1420,7 +1420,7 @@ __metadata:
       optional: true
     zod:
       optional: true
-  checksum: 10/362a7bbdf04e784b5913264d1d3521ceda4ea0074ac3add15f04e98ef0f5e76e55b55da1b17f8ee69c186988ed161e1b9b163f7cdc39626d848c224e619847b1
+  checksum: 10/0c3a1025a65b7ae442bb441c86827d62d40e89775ca03bf7c137f8b2c66682055172e923bfe8ba5259a3c79d90ba920f59c9b0823e9423d60a3d514280d96c87
   languageName: node
   linkType: hard
 
@@ -1465,36 +1465,37 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@inquirer/ansi@npm:^2.0.5":
-  version: 2.0.5
-  resolution: "@inquirer/ansi@npm:2.0.5"
-  checksum: 10/482f8a606885ee0377a60eb5e9b303ae75fcfb2c6250819be348047c89e4e01a25feef369d3646dec7ba17e38cd5cc08271db6db21c401be315b3ada749e6b53
+"@inquirer/ansi@npm:^2.1.1":
+  version: 2.1.1
+  resolution: "@inquirer/ansi@npm:2.1.1"
+  checksum: 10/7af08c9e2c36f4fc587a42f2d994086ad1ef7d3541f9727798d3f86a1f857502ac460813c0a0559377364153da986abacf5c257d255a2f84be7399f582b027b9
   languageName: node
   linkType: hard
 
-"@inquirer/confirm@npm:^6.0.11":
-  version: 6.0.11
-  resolution: "@inquirer/confirm@npm:6.0.11"
+"@inquirer/confirm@npm:^6.4.1":
+  version: 6.4.1
+  resolution: "@inquirer/confirm@npm:6.4.1"
   dependencies:
-    "@inquirer/core": "npm:^11.1.8"
-    "@inquirer/type": "npm:^4.0.5"
+    "@inquirer/core": "npm:^12.1.1"
+    "@inquirer/type": "npm:4.3.1"
   peerDependencies:
     "@types/node": ">=18"
   peerDependenciesMeta:
     "@types/node":
       optional: true
-  checksum: 10/f51ead4a6a68ac585257e66bbe8196a6b7aec1956b12038827a2d03a509b9db8e0ece97d4b92033259090de33d9aefd0cff288cd4dce6f472d927ef8fe9302f5
+  checksum: 10/2ab424939441b03b93509e8ed92dae3ec3536d273d5d368723328d636376e485ab510fd4136193fbe7782cb2185b3286eba377c3be110faeea7e255a72c5304e
   languageName: node
   linkType: hard
 
-"@inquirer/core@npm:^11.1.8":
-  version: 11.1.8
-  resolution: "@inquirer/core@npm:11.1.8"
+"@inquirer/core@npm:^12.1.1":
+  version: 12.1.1
+  resolution: "@inquirer/core@npm:12.1.1"
   dependencies:
-    "@inquirer/ansi": "npm:^2.0.5"
-    "@inquirer/figures": "npm:^2.0.5"
-    "@inquirer/type": "npm:^4.0.5"
+    "@inquirer/ansi": "npm:^2.1.1"
+    "@inquirer/figures": "npm:^2.1.1"
+    "@inquirer/type": "npm:4.3.1"
     cli-width: "npm:^4.1.0"
+    fast-string-width: "npm:^3.0.2"
     fast-wrap-ansi: "npm:^0.2.0"
     mute-stream: "npm:^3.0.0"
     signal-exit: "npm:^4.1.0"
@@ -1503,26 +1504,26 @@ __metadata:
   peerDependenciesMeta:
     "@types/node":
       optional: true
-  checksum: 10/e034f637ea9c12c2aaf8f5b128611f9d72976b50cf387f1207e0459342924c64f2de7e675e2b86616c44daf05700c4764f83e7ca1417aa41ed3d29d458062218
+  checksum: 10/56e1e0993d052013c3b75e2ecc3def675297004aa705041f08aa069e71a5aa8e212f25a0f9216e08bbe815a24c24281f88c639fee4788db19797a238f0f2495f
   languageName: node
   linkType: hard
 
-"@inquirer/figures@npm:^2.0.5":
-  version: 2.0.5
-  resolution: "@inquirer/figures@npm:2.0.5"
-  checksum: 10/e4d09c11a75206578abcfd8fc69b0f54cff7a853826696df5b3a45ed24ebc5c82e8998f1e9fa42119de848e6a0a526a6ac476053800413637bf6d21c2116cc60
+"@inquirer/figures@npm:^2.1.1":
+  version: 2.1.1
+  resolution: "@inquirer/figures@npm:2.1.1"
+  checksum: 10/20e56bc97edb0f32773d21069bbc3ed3d0890342e654d27238f91d117684584dab453e020016c866a51be6485d79a87e5157a43f3e682a5f82d682282c86c441
   languageName: node
   linkType: hard
 
-"@inquirer/type@npm:^4.0.5":
-  version: 4.0.5
-  resolution: "@inquirer/type@npm:4.0.5"
+"@inquirer/type@npm:4.3.1":
+  version: 4.3.1
+  resolution: "@inquirer/type@npm:4.3.1"
   peerDependencies:
     "@types/node": ">=18"
   peerDependenciesMeta:
     "@types/node":
       optional: true
-  checksum: 10/83d15e11cc0586373070e8c262f69b1d1e4a6c72f58b3afb3d163479309f5a9bb584320eec2d85474506fb845a114e2c50010758fcf3af56c93293d579f76333
+  checksum: 10/719d270b3d8d90f83788f534b754f42ea10f566682947607b94cef278b567a79c5cc96d194326c67bb5095f9bea497197e414cfc0f0ca6654cdc428279ec25e0
   languageName: node
   linkType: hard
 
@@ -1664,7 +1665,7 @@ __metadata:
     "@navikt/ft-plattform-komponenter": "npm:14.0.4"
     "@navikt/ft-prosess-beregningsgrunnlag": "npm:15.1.5"
     "@navikt/ft-utils": "npm:8.0.4"
-    "@tanstack/react-query": "npm:5.108.4"
+    "@tanstack/react-query": "npm:5.108.5"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -2077,7 +2078,7 @@ __metadata:
     "@fpsak-frontend/utils-test": "npm:1.0.0"
     "@k9-sak-web/fakta-barn-og-overfoeringsdager": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
-    "@tanstack/react-query": "npm:5.108.4"
+    "@tanstack/react-query": "npm:5.108.5"
     "@types/react": "npm:19.3.0"
     moment: "npm:2.31.0"
     react: "npm:19.3.1"
@@ -2117,7 +2118,7 @@ __metadata:
     "@navikt/ft-form-validators": "npm:8.0.4"
     "@navikt/ft-plattform-komponenter": "npm:14.0.4"
     "@navikt/ft-utils": "npm:8.0.4"
-    "@tanstack/react-query": "npm:5.108.4"
+    "@tanstack/react-query": "npm:5.108.5"
     "@types/react": "npm:19.3.0"
     axios: "npm:1.22.0"
     classnames: "npm:2.5.1"
@@ -2183,7 +2184,7 @@ __metadata:
     "@editorjs/list": "npm:2.0.9"
     "@editorjs/paragraph": "npm:2.11.8"
     "@hookform/error-message": "npm:2.0.1"
-    "@hookform/resolvers": "npm:7.0.10"
+    "@hookform/resolvers": "npm:7.0.12"
     "@k9-sak-web/backend": "workspace:^"
     "@k9-sak-web/lib": "workspace:^"
     "@nais/apm": "npm:0.7.5"
@@ -2195,7 +2196,7 @@ __metadata:
     "@navikt/ft-types": "npm:8.0.4"
     "@navikt/ft-ui-komponenter": "npm:10.0.5"
     "@navikt/ft-utils": "npm:8.0.4"
-    "@tanstack/react-query": "npm:5.108.4"
+    "@tanstack/react-query": "npm:5.108.5"
     "@types/css-tree": "npm:2.3.11"
     "@types/object-hash": "npm:3.0.6"
     "@types/react": "npm:19.3.0"
@@ -2404,7 +2405,7 @@ __metadata:
     "@navikt/ft-types": "npm:8.0.4"
     "@navikt/ft-ui-komponenter": "npm:10.0.5"
     "@navikt/ft-utils": "npm:8.0.4"
-    "@tanstack/react-query": "npm:5.108.4"
+    "@tanstack/react-query": "npm:5.108.5"
     "@types/react": "npm:19.3.0"
     axios: "npm:1.22.0"
     dayjs: "npm:1.11.23"
@@ -2449,7 +2450,7 @@ __metadata:
     "@navikt/ft-plattform-komponenter": "npm:14.0.4"
     "@navikt/ft-ui-komponenter": "npm:10.0.5"
     "@navikt/ft-utils": "npm:8.0.4"
-    "@tanstack/react-query": "npm:5.108.4"
+    "@tanstack/react-query": "npm:5.108.5"
     "@types/react": "npm:19.3.0"
     axios: "npm:1.22.0"
     dayjs: "npm:1.11.23"
@@ -2502,9 +2503,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mswjs/interceptors@npm:^0.45.11":
-  version: 0.45.12
-  resolution: "@mswjs/interceptors@npm:0.45.12"
+"@mswjs/interceptors@npm:^0.45.15":
+  version: 0.45.15
+  resolution: "@mswjs/interceptors@npm:0.45.15"
   dependencies:
     "@open-draft/until": "npm:^3.0.1"
     "@types/debug": "npm:^4.1.13"
@@ -2512,7 +2513,7 @@ __metadata:
     is-node-process: "npm:^1.2.0"
     outvariant: "npm:^1.4.3"
     rettime: "npm:^0.11.12"
-  checksum: 10/4f96940fd89595438902dd91ef89f00a61af23869d3e0cc023fd16229f94c422946fbffa09f421feb91ea9a3982cf9270f25f27dfa3dd9e32281350a09ce2b40
+  checksum: 10/3b6079ec06033c0f1f4b338aba3d64e7202487aa5687e4cb5403ec86bdc3a371627184e6f3950a9d5e0973b87331830dda0b6ccd402b3e1ecf8b79091b62c9cd
   languageName: node
   linkType: hard
 
@@ -4248,9 +4249,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/eslint-plugin-query@npm:5.108.4":
-  version: 5.108.4
-  resolution: "@tanstack/eslint-plugin-query@npm:5.108.4"
+"@tanstack/eslint-plugin-query@npm:5.108.5":
+  version: 5.108.5
+  resolution: "@tanstack/eslint-plugin-query@npm:5.108.5"
   dependencies:
     "@typescript-eslint/utils": "npm:^8.71.0"
   peerDependencies:
@@ -4259,29 +4260,29 @@ __metadata:
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10/a13dbd53bc354cc9113a7f181a1291fe526e20468a034f91f7c17d963964a138a9809bb4b865deb854d8ea062d6bc3ccacc7e3a0f3dc29b24bbca311de81e173
+  checksum: 10/c6b2225e0e44bec3e01654f43ec923095e8ed14e4aaefbd883293b64396ed7a888a19a523eecb7d2ba1b9a25c5eb2f927a102aea9890256b490f259e06a9a32b
   languageName: node
   linkType: hard
 
-"@tanstack/query-core@npm:5.108.4":
-  version: 5.108.4
-  resolution: "@tanstack/query-core@npm:5.108.4"
-  checksum: 10/ddfef50c999f66e39e94cc93e4308526e2f39e5e9d4827531c22b6fa2480327a3662ba62a6e824b857b88a031c3faa3024c85c76e9c325a6533d0da2f3ebcfd2
+"@tanstack/query-core@npm:5.108.5":
+  version: 5.108.5
+  resolution: "@tanstack/query-core@npm:5.108.5"
+  checksum: 10/79a3d2b4dee444759e05ff2d41717174fedbf21179ca5a08ae9be6bdae7a1a81c6346fc971a392108097490705e82673f5e5c146209c2cee36edb1639af2ed70
   languageName: node
   linkType: hard
 
-"@tanstack/react-query@npm:5.108.4":
-  version: 5.108.4
-  resolution: "@tanstack/react-query@npm:5.108.4"
+"@tanstack/react-query@npm:5.108.5":
+  version: 5.108.5
+  resolution: "@tanstack/react-query@npm:5.108.5"
   dependencies:
-    "@tanstack/query-core": "npm:5.108.4"
+    "@tanstack/query-core": "npm:5.108.5"
   peerDependencies:
     "@types/react": ^18 || ^19
     react: ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/c39d13d6159b4b8eac66afc723d5a60ea1e580ef4f15ce8d856ce8630c43702046bfc67c7cca912833acd2dc82dd0759bb32534c7c582d37525b00c833af5290
+  checksum: 10/c49812a2309b56f3dceb97568c6143d977bf60bf44e130486e97a1aebb261f4a80bf1cdc9bf297d80539d59e3f8046d1df4c27cbeee0a3199512df6606a43308
   languageName: node
   linkType: hard
 
@@ -5512,10 +5513,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cookie@npm:^2.0.1":
-  version: 2.0.1
-  resolution: "cookie@npm:2.0.1"
-  checksum: 10/9fd785e98334f78e6337f4aafd5a3558a2ff49931b92c9cd9f1f3f042819532dc7f0730d55bd1666bb1d82b86090581d690388764aab1b84dfcd47eb0b959361
+"cookie@npm:^2.0.2":
+  version: 2.0.2
+  resolution: "cookie@npm:2.0.2"
+  checksum: 10/ce650de56a06afe15bc49c89ec3332c6246942798c06d6e2267172e2b1ba482abacfd580687210378666ba27983362dfdd220b82f28310ea179ea28988e52c1f
   languageName: node
   linkType: hard
 
@@ -7650,7 +7651,7 @@ __metadata:
     "@storybook/addon-vitest": "npm:11.0.2"
     "@storybook/react-vite": "npm:11.0.2"
     "@tailwindcss/vite": "npm:4.3.5"
-    "@tanstack/eslint-plugin-query": "npm:5.108.4"
+    "@tanstack/eslint-plugin-query": "npm:5.108.5"
     "@testing-library/dom": "npm:10.4.2"
     "@testing-library/jest-dom": "npm:8.0.0"
     "@testing-library/react": "npm:16.3.3"
@@ -7681,10 +7682,10 @@ __metadata:
     history: "npm:5.3.0"
     http-server: "npm:^14.1.1"
     i18n-iso-countries: "npm:7.14.0"
-    knip: "npm:6.51.1"
-    lefthook: "npm:2.2.4"
+    knip: "npm:6.52.0"
+    lefthook: "npm:2.3.1"
     loose-ts-check: "npm:2.0.0"
-    msw: "npm:3.0.8"
+    msw: "npm:3.0.9"
     msw-storybook-addon: "npm:3.0.3"
     playwright: "npm:1.65.2"
     prettier: "npm:3.10.2"
@@ -7719,9 +7720,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"knip@npm:6.51.1":
-  version: 6.51.1
-  resolution: "knip@npm:6.51.1"
+"knip@npm:6.52.0":
+  version: 6.52.0
+  resolution: "knip@npm:6.52.0"
   dependencies:
     formatly: "npm:^0.12.3"
     get-tsconfig: "npm:4.14.3"
@@ -7737,7 +7738,7 @@ __metadata:
   bin:
     knip: bin/knip.js
     knip-bun: bin/knip-bun.js
-  checksum: 10/cf04715d423769cd60928908f2138d05f1f9d71ec71569fca97baa31207861e837d5fa64a4cdf7768708a087986ffec6dcfcd0513613c2b5aa90794cab010435
+  checksum: 10/979e8c0aa83954c3907538a4280a061d1bd51acb81c7b8644ad94d2ffe31c807370c78847270765ed10ccecbef2c0ab9440de2d5390bd6fc54a5dc4c64c35393
   languageName: node
   linkType: hard
 
@@ -7757,98 +7758,98 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lefthook-android-arm64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-android-arm64@npm:2.2.4"
+"lefthook-android-arm64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-android-arm64@npm:2.3.1"
   conditions: os=android & cpu=arm64
   languageName: node
   linkType: hard
 
-"lefthook-darwin-arm64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-darwin-arm64@npm:2.2.4"
+"lefthook-darwin-arm64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-darwin-arm64@npm:2.3.1"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"lefthook-darwin-x64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-darwin-x64@npm:2.2.4"
+"lefthook-darwin-x64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-darwin-x64@npm:2.3.1"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"lefthook-freebsd-arm64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-freebsd-arm64@npm:2.2.4"
+"lefthook-freebsd-arm64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-freebsd-arm64@npm:2.3.1"
   conditions: os=freebsd & cpu=arm64
   languageName: node
   linkType: hard
 
-"lefthook-freebsd-x64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-freebsd-x64@npm:2.2.4"
+"lefthook-freebsd-x64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-freebsd-x64@npm:2.3.1"
   conditions: os=freebsd & cpu=x64
   languageName: node
   linkType: hard
 
-"lefthook-linux-arm64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-linux-arm64@npm:2.2.4"
+"lefthook-linux-arm64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-linux-arm64@npm:2.3.1"
   conditions: os=linux & cpu=arm64
   languageName: node
   linkType: hard
 
-"lefthook-linux-x64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-linux-x64@npm:2.2.4"
+"lefthook-linux-x64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-linux-x64@npm:2.3.1"
   conditions: os=linux & cpu=x64
   languageName: node
   linkType: hard
 
-"lefthook-openbsd-arm64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-openbsd-arm64@npm:2.2.4"
+"lefthook-openbsd-arm64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-openbsd-arm64@npm:2.3.1"
   conditions: os=openbsd & cpu=arm64
   languageName: node
   linkType: hard
 
-"lefthook-openbsd-x64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-openbsd-x64@npm:2.2.4"
+"lefthook-openbsd-x64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-openbsd-x64@npm:2.3.1"
   conditions: os=openbsd & cpu=x64
   languageName: node
   linkType: hard
 
-"lefthook-windows-arm64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-windows-arm64@npm:2.2.4"
+"lefthook-windows-arm64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-windows-arm64@npm:2.3.1"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"lefthook-windows-x64@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook-windows-x64@npm:2.2.4"
+"lefthook-windows-x64@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook-windows-x64@npm:2.3.1"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
-"lefthook@npm:2.2.4":
-  version: 2.2.4
-  resolution: "lefthook@npm:2.2.4"
+"lefthook@npm:2.3.1":
+  version: 2.3.1
+  resolution: "lefthook@npm:2.3.1"
   dependencies:
-    lefthook-android-arm64: "npm:2.2.4"
-    lefthook-darwin-arm64: "npm:2.2.4"
-    lefthook-darwin-x64: "npm:2.2.4"
-    lefthook-freebsd-arm64: "npm:2.2.4"
-    lefthook-freebsd-x64: "npm:2.2.4"
-    lefthook-linux-arm64: "npm:2.2.4"
-    lefthook-linux-x64: "npm:2.2.4"
-    lefthook-openbsd-arm64: "npm:2.2.4"
-    lefthook-openbsd-x64: "npm:2.2.4"
-    lefthook-windows-arm64: "npm:2.2.4"
-    lefthook-windows-x64: "npm:2.2.4"
+    lefthook-android-arm64: "npm:2.3.1"
+    lefthook-darwin-arm64: "npm:2.3.1"
+    lefthook-darwin-x64: "npm:2.3.1"
+    lefthook-freebsd-arm64: "npm:2.3.1"
+    lefthook-freebsd-x64: "npm:2.3.1"
+    lefthook-linux-arm64: "npm:2.3.1"
+    lefthook-linux-x64: "npm:2.3.1"
+    lefthook-openbsd-arm64: "npm:2.3.1"
+    lefthook-openbsd-x64: "npm:2.3.1"
+    lefthook-windows-arm64: "npm:2.3.1"
+    lefthook-windows-x64: "npm:2.3.1"
   dependenciesMeta:
     lefthook-android-arm64:
       optional: true
@@ -7874,7 +7875,7 @@ __metadata:
       optional: true
   bin:
     lefthook: bin/index.js
-  checksum: 10/92139cc5faea2eea8a9457820dbd2cc2f3175e5b41c5d3d1d079f4e921aa5091c6767e03cf9fcf2c23ae3d6ec5eef02dda25dadb5f8518f57f799c31e9ff68c9
+  checksum: 10/09b5c6796f0b79c28a0a64a9bacfb10c0634a441654cc79817b34f880b99b19b776f991d4b4d165252a3ce5ef1731d0b6439c1eaef2e79a809af5ca6e63d42f9
   languageName: node
   linkType: hard
 
@@ -8276,21 +8277,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"msw@npm:3.0.8":
-  version: 3.0.8
-  resolution: "msw@npm:3.0.8"
+"msw@npm:3.0.9":
+  version: 3.0.9
+  resolution: "msw@npm:3.0.9"
   dependencies:
-    "@inquirer/confirm": "npm:^6.0.11"
+    "@inquirer/confirm": "npm:^6.4.1"
     "@msw/url": "npm:^0.1.3"
-    "@mswjs/interceptors": "npm:^0.45.11"
-    cookie: "npm:^2.0.1"
+    "@mswjs/interceptors": "npm:^0.45.15"
+    cookie: "npm:^2.0.2"
     headers-polyfill: "npm:^5.0.1"
     is-node-process: "npm:^1.2.0"
     outvariant: "npm:^1.4.3"
-    rettime: "npm:^0.11.12"
-    tough-cookie: "npm:^6.0.2"
+    rettime: "npm:^0.11.13"
+    tough-cookie: "npm:^6.1.0"
     type-fest: "npm:^5.5.0"
-    until-async: "npm:^3.0.2"
+    until-async: "npm:^3.0.3"
     yargs: "npm:^18.2.0"
   peerDependencies:
     graphql: ">=16"
@@ -8305,7 +8306,7 @@ __metadata:
       optional: true
   bin:
     msw: cli/index.js
-  checksum: 10/fc459330e89dc8426d4c2fa582c8f673d159f6e2c5488f914ab85988d7f906af853603c8b8a73e30f456b26f952f290a3ca69c6844d75599dbdef22a57c6f0e3
+  checksum: 10/ab0bd27ae5a1d25c09bddc67a01be3d48fc07aab8f9388062a5d2c1070856fb4c47ac83503d28c005d0148fb625bf11ec786a490fb1f8d8d601f1bceb50f71d7
   languageName: node
   linkType: hard
 
@@ -9474,6 +9475,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"rettime@npm:^0.11.13":
+  version: 0.11.13
+  resolution: "rettime@npm:0.11.13"
+  checksum: 10/e9c04fb78f278eaa6618ee340457357929bdd0d9218a7cf56ebeef44857aa6882fd204e127e93602011aeb6d9b17c7f6ac9884c4ca97819bd6d897c4724dca17
+  languageName: node
+  linkType: hard
+
 "reusify@npm:^1.0.4":
   version: 1.0.4
   resolution: "reusify@npm:1.0.4"
@@ -10246,12 +10254,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tough-cookie@npm:^6.0.2":
-  version: 6.0.2
-  resolution: "tough-cookie@npm:6.0.2"
+"tough-cookie@npm:^6.1.0":
+  version: 6.1.0
+  resolution: "tough-cookie@npm:6.1.0"
   dependencies:
     tldts: "npm:^7.0.5"
-  checksum: 10/b231eb744709ce2369ea063f7a3d3816c0c7801a22ccd30a7ab46e90a5bbc531fcbbcc26520f79cfd8516de4340eb9f3568616beb93302548fc989ccb6a974b8
+  checksum: 10/d31b67987b16b5439a995a8ee310876f73c90fa58b036089f86e35996e8b775ec6c418f0aadf91adcccaabd62ac1bffc01b8b1ff546cb570290794edb1c7bfcf
   languageName: node
   linkType: hard
 
@@ -10486,10 +10494,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"until-async@npm:^3.0.2":
-  version: 3.0.2
-  resolution: "until-async@npm:3.0.2"
-  checksum: 10/7134a00131457f03983a22deb11a726441169bfd38ac963cd9cd0b3057498c4bb94022cbb968f2d5cc60f1a75aa3c141ec403fc52ea5a4732e239aa7ce1f5e73
+"until-async@npm:^3.0.3":
+  version: 3.0.3
+  resolution: "until-async@npm:3.0.3"
+  checksum: 10/7ce43b980888b6b9bfb5039bd35e95b5ede4ab73e233deda392432ae68a9ffa43467b6ef4aa9a35f56f03cd51450aec97c9a86d17b571df577c7c6bcd14c3806
   languageName: node
   linkType: hard
 
