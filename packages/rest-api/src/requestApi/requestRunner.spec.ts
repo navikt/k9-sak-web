@@ -220,4 +220,129 @@ describe('RequestRunner', () => {
     expect(result).toStrictEqual({ payload: undefined });
     expect(notificationHelper.requestFinishedCallback.mock.calls[0][0]).toBe(null);
   });
+  describe('polling location', () => {
+    it('skal følgje absolutt polling location relativt til eigen origin', async () => {
+      const get = vi.fn().mockResolvedValue({ data: 'resultat', status: 200, headers: {} });
+      const httpClientMock = {
+        ...httpClientGeneralMock,
+        getAsync: () =>
+          Promise.resolve({
+            data: undefined,
+            status: HTTP_ACCEPTED,
+            headers: {
+              location: 'https://k9-sak.prod-fss-pub.nais.io/k9/sak/api/behandling/status?uuid=1&gruppe=2',
+            },
+          }),
+        get,
+      };
+
+      const process = new RequestRunner(httpClientMock, httpClientMock.getAsync, 'behandling', defaultConfig);
+      process.setNotificationEmitter(new NotificationHelper().mapper.getNotificationEmitter());
+
+      const result = await process.start({ behandlingId: 1 });
+
+      expect(result).toStrictEqual({ payload: 'resultat' });
+      expect(get).toHaveBeenCalledWith('/k9/sak/api/behandling/status?uuid=1&gruppe=2');
+    });
+
+    it('skal hente behandling frå relativ location i responskroppen når oppgåva er halted', async () => {
+      const haltedError = {
+        response: {
+          status: 418,
+          data: {
+            status: AsyncPollingStatus.HALTED,
+            location: 'https://k9-sak.prod-fss-pub.nais.io/k9/sak/api/behandlinger?behandlingUuid=1',
+          },
+        },
+      };
+      const get = vi
+        .fn()
+        .mockRejectedValueOnce(haltedError)
+        .mockResolvedValueOnce({ data: { taskStatus: 'HALTED' }, status: 200, headers: {} });
+      const httpClientMock = {
+        ...httpClientGeneralMock,
+        getAsync: () =>
+          Promise.resolve({
+            data: undefined,
+            status: HTTP_ACCEPTED,
+            headers: { location: '/k9/sak/api/behandling/status?uuid=1' },
+          }),
+        get,
+      };
+      const errorNotifier = vi.fn();
+
+      const process = new RequestRunner(httpClientMock, httpClientMock.getAsync, 'behandling', defaultConfig);
+      process.setNotificationEmitter(new NotificationHelper().mapper.getNotificationEmitter());
+      process.setErrorNotifier(errorNotifier);
+
+      const result = await process.start({ behandlingId: 1 });
+
+      expect(result).toStrictEqual({ payload: { taskStatus: 'HALTED' } });
+      expect(get).toHaveBeenNthCalledWith(1, '/k9/sak/api/behandling/status?uuid=1');
+      expect(get).toHaveBeenNthCalledWith(2, '/k9/sak/api/behandlinger?behandlingUuid=1');
+      expect(errorNotifier).toHaveBeenCalledWith(haltedError);
+    });
+  });
+
+  describe('401 med location', () => {
+    const openMock = vi.mocked(window.open);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      openMock.mockReset();
+      openMock.mockReturnValue({ closed: true } as Window);
+    });
+
+    afterEach(() => {
+      openMock.mockReset();
+      vi.useRealTimers();
+    });
+
+    const startMed401 = async (location: string) => {
+      const restMethod = vi
+        .fn()
+        .mockRejectedValueOnce({ response: { status: 401, headers: { location } } })
+        .mockResolvedValueOnce({ data: 'data', status: 200, headers: {} });
+      const process = new RequestRunner(httpClientGeneralMock, restMethod, 'behandling', defaultConfig);
+      process.setNotificationEmitter(new NotificationHelper().mapper.getNotificationEmitter());
+      const resultPromise = process.start({ behandlingId: 1 });
+      await vi.advanceTimersByTimeAsync(500);
+      const result = await resultPromise;
+      return { result, restMethod };
+    };
+
+    it('skal opne popup med redirectTo for innlogging via backend', async () => {
+      const { result, restMethod } = await startMed401('/k9/sak/resource/login?original=%2Fk9%2Fsak%2Fapi');
+
+      expect(openMock).toHaveBeenCalledWith(
+        '/k9/sak/resource/login?original=%2Fk9%2Fsak%2Fapi&redirectTo=/k9/web/close',
+        undefined,
+        'height=600,width=800',
+      );
+      expect(restMethod).toHaveBeenCalledTimes(2);
+      expect(result).toStrictEqual({ payload: 'data' });
+    });
+
+    it('skal opne popup med overskriven redirect for Wonderwall', async () => {
+      const { result } = await startMed401('/oauth2/login?redirect=%2Fk9%2Fweb%2Ffagsak%2F123');
+
+      expect(openMock).toHaveBeenCalledTimes(1);
+      const url = new URL(`${openMock.mock.calls[0]![0]}`);
+      expect(url.origin).toEqual(window.location.origin);
+      expect(url.pathname).toEqual('/oauth2/login');
+      expect(url.searchParams.getAll('redirect')).toEqual(['/k9/web/close']);
+      expect(url.searchParams.has('redirectTo')).toBe(false);
+      expect(result).toStrictEqual({ payload: 'data' });
+    });
+
+    it('skal gjere absolutt login location frå backend relativ', async () => {
+      await startMed401('https://k9-sak.prod-fss-pub.nais.io/k9/sak/resource/login?original=x');
+
+      expect(openMock).toHaveBeenCalledWith(
+        '/k9/sak/resource/login?original=x&redirectTo=/k9/web/close',
+        undefined,
+        'height=600,width=800',
+      );
+    });
+  });
 });

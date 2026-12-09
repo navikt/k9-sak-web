@@ -7,6 +7,12 @@ import EventType from './eventType';
 import { Response } from './ResponseTsType';
 import { NotificationEmitter } from './NotificationEmitter.js';
 import type { ErrorNotifier } from './error/ErrorNotifier.js';
+import { tilRelativUrl } from '@k9-sak-web/backend/shared/tilRelativUrl.js';
+import {
+  isWonderwallLoginURL,
+  resolveLoginURL,
+  withRedirectTo,
+} from '@k9-sak-web/backend/shared/auth/resolveLoginURL.js';
 
 const HTTP_ACCEPTED = 202;
 const MAX_POLLING_ATTEMPTS = 150;
@@ -20,6 +26,17 @@ const hasLocationAndStatusDelayedOrHalted = (responseData): boolean =>
   (responseData.status === AsyncPollingStatus.DELAYED || responseData.status === AsyncPollingStatus.HALTED);
 
 let popupWindow = null;
+
+const resolveLoginPopupUrl = (location: string): string => {
+  const loginURL = resolveLoginURL(location);
+  if (loginURL != null && isWonderwallLoginURL(loginURL)) {
+    const basePath = window.location.pathname.startsWith('/ung/web') ? '/ung/web' : '/k9/web';
+    return `${withRedirectTo(loginURL, `${basePath}/close`)}`;
+  }
+  const queryParamAddition = location.includes('?') ? '&' : '?';
+  const redirectTo = location.includes('/ung/sak/') ? '/ung/web' : '/k9/web';
+  return `${location}${queryParamAddition}redirectTo=${redirectTo}/close`;
+};
 
 /**
  * RequestRunner
@@ -108,12 +125,12 @@ class RequestRunner {
     if ('status' in response && response.status === HTTP_ACCEPTED) {
       this.isPollingRequest = true;
       try {
-        response = await this.execLongPolling(response.headers.location);
+        response = await this.execLongPolling(tilRelativUrl(response.headers.location));
       } catch (error) {
         const responseData = error.response ? error.response.data : undefined;
         if (responseData && hasLocationAndStatusDelayedOrHalted(responseData)) {
           // Oppgåva er halted/delayed. Hent behandlinga frå location likevel, slik at den kan visast
-          response = await this.httpClientApi.get(responseData.location);
+          response = await this.httpClientApi.get(tilRelativUrl(responseData.location));
           // Rapporter i tillegg 418-feilen til den nye feilhandteringa (errorNotifier ->
           // resolveErrorViewProps/resolveAxiosErrorView) slik at brukar får melding om halted/delayed.
           // Den gamle POLLING_HALTED_OR_DELAYED-notifikasjonen under har ikkje lenger nokon konsument som viser
@@ -148,11 +165,8 @@ class RequestRunner {
   retryStart = (response, params): Promise<{ payload: any }> =>
     new Promise((resolve, reject) => {
       if (popupWindow === null) {
-        const location = `${response.headers.location}`;
-        const queryParamAddition = location.includes('?') ? '&' : '?';
-        const redirectTo = location.includes('/ung/sak/') ? '/ung/web' : '/k9/web';
-        const redirectLocation = `${location}${queryParamAddition}redirectTo=${redirectTo}/close`;
-        popupWindow = window.open(redirectLocation, undefined, 'height=600,width=800');
+        const location = tilRelativUrl(`${response.headers.location}`);
+        popupWindow = window.open(resolveLoginPopupUrl(location), undefined, 'height=600,width=800');
       }
       const timer = setInterval(async () => {
         if (popupWindow && !popupWindow.closed) {
