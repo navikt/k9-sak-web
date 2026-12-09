@@ -1,4 +1,5 @@
 import kodeverkTyper from '@fpsak-frontend/kodeverk/src/kodeverkTyper';
+import type { ÅrskvantumForbrukteDagerDto } from '@k9-sak-web/backend/k9sak/kontrakt/omsorgspenger/ÅrskvantumForbrukteDagerDto.js';
 import {
   Aksjonspunkt,
   ArbeidsforholdV2,
@@ -15,9 +16,8 @@ import messages from '../i18n/nb_NO.json';
 import AksjonspunktForm9014, { finnÅrskvantumAksjonspunkt } from './components/AksjonspunktForm9014';
 import Uttaksplan from './components/Uttaksplan';
 import SaerligeSmittevernhensynMikrofrontend from './components/saerlige-smittevernhensyn/SaerligeSmittevernhensynMikrofrontend';
-import Aktivitet from './dto/Aktivitet';
+import { validerAktiviteter, type AktivitetDto } from './dto/Aktivitet';
 import { fosterbarnDto } from './dto/FosterbarnDto';
-import ÅrskvantumForbrukteDager from './dto/ÅrskvantumForbrukteDager';
 
 const cache = createIntlCache();
 
@@ -31,9 +31,9 @@ const årskvantumIntl = createIntl(
 
 interface ÅrsakvantumIndexProps {
   fullUttaksplan: {
-    aktiviteter?: Aktivitet[];
+    aktiviteter?: AktivitetDto[];
   };
-  årskvantum: ÅrskvantumForbrukteDager;
+  årskvantum: ÅrskvantumForbrukteDagerDto;
   alleKodeverk: { [key: string]: KodeverkMedNavn[] };
   isReadOnly?: boolean;
   behandling: Behandling;
@@ -57,6 +57,10 @@ const ÅrskvantumIndex = ({
   fosterbarn = [],
 }: ÅrsakvantumIndexProps) => {
   const { sisteUttaksplan } = årskvantum;
+  const aktiviteterBehandling = sisteUttaksplan?.aktiviteter;
+  const aktiviteterHittilIÅr = fullUttaksplan?.aktiviteter;
+  validerAktiviteter(aktiviteterBehandling);
+  validerAktiviteter(aktiviteterHittilIÅr);
   const aktivitetsstatuser = alleKodeverk[kodeverkTyper.AKTIVITET_STATUS];
 
   const årskvantumDok = aksjonspunkt => aksjonspunkt.definisjon.kode === aksjonspunktCodes.VURDER_ÅRSKVANTUM_DOK;
@@ -77,7 +81,7 @@ const ÅrskvantumIndex = ({
     submitCallback,
     behandling,
     saerligSmittevernAp: apForVurderÅrskvantum,
-    aktiviteter: sisteUttaksplan?.aktiviteter,
+    aktiviteter: aktiviteterBehandling,
     isReadOnly: !!erBehandlingReadOnly,
   };
 
@@ -86,7 +90,7 @@ const ÅrskvantumIndex = ({
       {skjemaAksjonspunkt !== undefined && (
         <AksjonspunktForm9014
           key={`${behandling.id}-${behandling.versjon}`}
-          aktiviteter={sisteUttaksplan?.aktiviteter}
+          aktiviteter={aktiviteterBehandling}
           behandlingId={behandling.id}
           behandlingVersjon={behandling.versjon}
           submitCallback={submitCallback}
@@ -107,8 +111,8 @@ const ÅrskvantumIndex = ({
 
       <Uttaksplan
         behandlingUuid={behandling.uuid}
-        aktiviteterBehandling={sisteUttaksplan?.aktiviteter}
-        aktiviteterHittilIÅr={fullUttaksplan?.aktiviteter}
+        aktiviteterBehandling={aktiviteterBehandling}
+        aktiviteterHittilIÅr={aktiviteterHittilIÅr}
         aktivitetsstatuser={aktivitetsstatuser}
         aktiv={sisteUttaksplan?.aktiv}
         arbeidsforhold={arbeidsforhold}

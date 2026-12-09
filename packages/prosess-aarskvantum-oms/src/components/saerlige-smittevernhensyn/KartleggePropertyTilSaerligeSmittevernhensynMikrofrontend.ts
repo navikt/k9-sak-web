@@ -3,9 +3,9 @@ import aksjonspunktCodes from '@fpsak-frontend/kodeverk/src/aksjonspunktCodes';
 import aksjonspunktStatus from '@fpsak-frontend/kodeverk/src/aksjonspunktStatus';
 import behandlingStatus from '@fpsak-frontend/kodeverk/src/behandlingStatus';
 import { KomponenterEnum } from '@k9-sak-web/prosess-omsorgsdager';
-import { Aksjonspunkt, Behandling, UtfallEnum, Uttaksperiode } from '@k9-sak-web/types';
+import { Aksjonspunkt, Behandling, UtfallEnum } from '@k9-sak-web/types';
 import { isAfter, parse } from 'date-fns';
-import Aktivitet from '../../dto/Aktivitet';
+import type { Aktivitet, Uttaksperiode } from '../../dto/Aktivitet';
 import PeriodeBekreftetStatus from '../../dto/PeriodeBekreftetStatus';
 import Soknadsårsak from '../../dto/Soknadsårsak';
 import { antallDager } from '../AktivitetTabell';
@@ -70,16 +70,16 @@ const KartleggePropertyTilSaerligeSmittevernhensynMikrofrontend = (
   );
 
   const perioderFilterFn = (period: Uttaksperiode, vilkarsUtfall: string): boolean => {
+    const { vilkår } = period.vurderteVilkår;
     if (harVilkårsPeriodeI2023EllerSenere) {
       return (
-        period.vurderteVilkår.vilkår.NOK_DAGER === vilkarsUtfall &&
+        vilkår.NOK_DAGER === vilkarsUtfall &&
         !!period.bekreftet &&
         period.bekreftet === PeriodeBekreftetStatus.MANUELTBEKREFTET
       );
     }
     return (
-      period.vurderteVilkår.vilkår[visKonfliktMedArbeidsgiverAksjonspunkt ? 'NOK_DAGER' : 'SMITTEVERN'] ===
-        vilkarsUtfall &&
+      vilkår[visKonfliktMedArbeidsgiverAksjonspunkt ? 'NOK_DAGER' : 'SMITTEVERN'] === vilkarsUtfall &&
       !!period.bekreftet &&
       period.bekreftet === PeriodeBekreftetStatus.MANUELTBEKREFTET
     );

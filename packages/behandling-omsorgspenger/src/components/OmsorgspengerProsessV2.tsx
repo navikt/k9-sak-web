@@ -144,9 +144,11 @@ export const OmsorgspengerProsessV2 = ({
           <Box padding="space-16" className={styles.prosessmenyWrapper}>
             {prosessteg.map(steg => {
               if (steg.id === prosessStegCodes.INNGANGSVILKAR) {
+                // Ny behandling eller versjon må nullstille lokal tilstand, inkludert overstyringsmodus og periodevalg.
+                const inngangsvilkårPanelKey = `${steg.id}-${behandling.uuid}-${behandling.versjon}`;
                 return (
                   <InngangsvilkarProsessStegInitPanel
-                    key={`${steg.id}-${behandling.uuid}-${behandling.versjon}`}
+                    key={inngangsvilkårPanelKey}
                     submitCallback={bekreftAksjonspunktCallback}
                     overrideReadOnly={isReadOnly}
                     kanOverstyreAccess={rettigheter.kanOverstyreAccess}

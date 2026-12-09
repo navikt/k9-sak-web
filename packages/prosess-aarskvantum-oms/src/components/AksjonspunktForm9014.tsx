@@ -9,14 +9,14 @@ import React from 'react';
 import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 import { ConfigProps, FieldArray, InjectedFormProps, formValueSelector } from 'redux-form';
-import Aktivitet from '../dto/Aktivitet';
+import type { Aktivitet } from '../dto/Aktivitet';
 import { fosterbarnDto } from '../dto/FosterbarnDto';
 import FosterbarnForm from './FosterbarnForm';
 import styles from './aksjonspunktForm.module.css';
 import { valgValues } from './utils';
 
 interface AksjonspunktFormImplProps {
-  aktiviteter: Aktivitet[];
+  aktiviteter?: Aktivitet[];
   isAksjonspunktOpen: boolean;
   isReadOnly: boolean;
   fosterbarn: fosterbarnDto[];
@@ -27,7 +27,7 @@ interface AksjonspunktFormImplProps {
 
 interface FormContentProps {
   onCancel: () => void;
-  aktiviteter: Aktivitet[];
+  aktiviteter?: Aktivitet[];
   isAksjonspunktOpen: boolean;
   kanRedigere: boolean;
   fosterbarn: fosterbarnDto[];
@@ -190,7 +190,7 @@ export interface FormValues {
 
 interface AksjonspunktFormProps {
   aksjonspunktKode: string;
-  aktiviteter: Aktivitet[];
+  aktiviteter?: Aktivitet[];
   behandlingId: number;
   behandlingVersjon: number;
   submitCallback: (values: any[]) => void;

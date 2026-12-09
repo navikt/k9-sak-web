@@ -10,7 +10,6 @@ import {
   ArbeidsforholdV2,
   Behandling,
   UtfallEnum,
-  Uttaksperiode,
   Vilkår,
   VilkårEnum,
   VurderteVilkår,
@@ -19,7 +18,7 @@ import { Rammevedtak, RammevedtakEnum } from '@k9-sak-web/types/src/omsorgspenge
 import { FraværÅrsakEnum } from '@k9-sak-web/types/src/omsorgspenger/Uttaksperiode';
 import { action } from 'storybook/actions';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import Aktivitet from './dto/Aktivitet';
+import type { Aktivitet, Uttaksperiode } from './dto/Aktivitet';
 import ÅrskvantumForbrukteDager from './dto/ÅrskvantumForbrukteDager';
 import ÅrskvantumIndex from './ÅrskvantumIndex';
 

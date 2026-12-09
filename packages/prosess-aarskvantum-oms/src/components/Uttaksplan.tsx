@@ -5,15 +5,15 @@ import { ArbeidsforholdV2, ArbeidsgiverOpplysningerPerId, KodeverkMedNavn } from
 import { Alert, Heading, Tabs } from '@navikt/ds-react';
 import React, { useState } from 'react';
 import { FormattedMessage } from 'react-intl';
-import Aktivitet from '../dto/Aktivitet';
+import type { Aktivitet } from '../dto/Aktivitet';
 import AktivitetTabell from './AktivitetTabell';
 import styles from './uttaksplan.module.css';
 
 interface UttaksplanProps {
   behandlingUuid: string;
-  aktiviteterBehandling: Aktivitet[];
-  aktiviteterHittilIÅr: Aktivitet[];
-  aktiv: boolean;
+  aktiviteterBehandling?: Aktivitet[];
+  aktiviteterHittilIÅr?: Aktivitet[];
+  aktiv?: boolean;
   aktivitetsstatuser: KodeverkMedNavn[];
   arbeidsforhold: ArbeidsforholdV2[];
   arbeidsgiverOpplysningerPerId: Record<string, Partial<Pick<ArbeidsgiverOpplysningerPerId[string], 'navn'>>>;
@@ -66,7 +66,7 @@ const Uttaksplan = ({
   return (
     <div className={styles.uttaksboks}>
       <div className={styles.overskrift}>
-        {!aktiv && (
+        {aktiv === false && (
           <Alert size="small" variant="info" className={styles.alertstripe}>
             <FormattedMessage id="Uttaksplan.Inaktiv" />
           </Alert>

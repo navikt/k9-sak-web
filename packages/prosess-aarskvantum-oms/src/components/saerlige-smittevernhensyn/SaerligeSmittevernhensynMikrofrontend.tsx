@@ -2,7 +2,7 @@ import { FormState } from '@fpsak-frontend/form/index';
 import { Omsorgsdager } from '@k9-sak-web/prosess-omsorgsdager';
 import type { Aksjonspunkt, Behandling } from '@k9-sak-web/types';
 import React from 'react';
-import type Aktivitet from '../../dto/Aktivitet';
+import type { Aktivitet } from '../../dto/Aktivitet';
 import KartleggePropertyTilSaerligeSmittevernhensynMikrofrontend from './KartleggePropertyTilSaerligeSmittevernhensynMikrofrontend';
 
 interface Props {

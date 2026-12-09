@@ -11,7 +11,6 @@ import { ProsessStegIkkeBehandlet } from '@k9-sak-web/gui/behandling/prosess/Pro
 import { prosessStegCodes } from '@k9-sak-web/konstanter';
 import ÅrskvantumIndex from '@k9-sak-web/prosess-aarskvantum-oms';
 import type { fosterbarnDto } from '@k9-sak-web/prosess-aarskvantum-oms/src/dto/FosterbarnDto';
-import type ÅrskvantumForbrukteDager from '@k9-sak-web/prosess-aarskvantum-oms/src/dto/ÅrskvantumForbrukteDager';
 import type { Aksjonspunkt, ArbeidsforholdV2, Behandling, KodeverkMedNavn } from '@k9-sak-web/types';
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { useContext } from 'react';
@@ -103,8 +102,7 @@ export function UttakProsessStegInitPanel(props: Props) {
     <ÅrskvantumIndex
       isReadOnly={props.isReadOnly}
       fullUttaksplan={restApiData.data.fullUttaksplan}
-      // V2-spørringen leverer uttaksdataene som legacy-komponenten forventer.
-      årskvantum={forbrukteDager as ÅrskvantumForbrukteDager}
+      årskvantum={forbrukteDager}
       alleKodeverk={props.alleKodeverk}
       behandling={props.behandling}
       submitCallback={handleSubmit}

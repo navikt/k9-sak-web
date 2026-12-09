@@ -1,12 +1,22 @@
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { vilkårStatus as Utfall } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/VilkårStatus.js';
 import { VilkårType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/VilkårType.js';
+import { ÅrskvantumUtfall } from '@k9-sak-web/backend/k9sak/kodeverk/uttak/ÅrskvantumUtfall.js';
 import type { BeregningsresultatMedUtbetaltePeriodeDto } from '@k9-sak-web/backend/k9sak/kontrakt/beregningsresultat/BeregningsresultatMedUtbetaltePeriodeDto.js';
 import type { ÅrskvantumForbrukteDagerDto } from '@k9-sak-web/backend/k9sak/kontrakt/omsorgspenger/ÅrskvantumForbrukteDagerDto.js';
-import { ÅrskvantumUtfall } from '@k9-sak-web/backend/k9sak/kodeverk/uttak/ÅrskvantumUtfall.js';
-import { prosessStegCodes } from '@k9-sak-web/gui/utils/skjermlenke/prosessStegCodes.js';
-import type { Behandling } from '@k9-sak-web/types';
-import { ProcessMenuStepType } from '@navikt/ft-plattform-komponenter';
+import type { K9SakProsessApi } from '@k9-sak-web/gui/behandling/prosess/api/K9SakProsessApi.js';
+import {
+  aksjonspunkterQueryOptions,
+  beregningsresultatUtbetalingQueryOptions,
+  forbrukteDagerQueryOptions,
+  simuleringResultatQueryOptions,
+  vilkårQueryOptions,
+} from '@k9-sak-web/gui/behandling/prosess/api/k9SakQueryOptions.js';
+import type {
+  ProsessmotorSteg,
+  Steg,
+  StegStatus,
+} from '@k9-sak-web/gui/behandling/prosess/prosessmotor/prosessmotorUtils.js';
 import {
   beregnVedtakType,
   byggMenysteg,
@@ -19,21 +29,11 @@ import {
   skalViseDelvisVedtakStatus,
   SØKNADSFRIST_DELPANEL_ID,
 } from '@k9-sak-web/gui/behandling/prosess/prosessmotor/prosessmotorUtils.js';
-import type {
-  ProsessmotorSteg,
-  Steg,
-  StegStatus,
-} from '@k9-sak-web/gui/behandling/prosess/prosessmotor/prosessmotorUtils.js';
+import { prosessStegCodes } from '@k9-sak-web/gui/utils/skjermlenke/prosessStegCodes.js';
+import type { Behandling } from '@k9-sak-web/types';
+import { ProcessMenuStepType } from '@navikt/ft-plattform-komponenter';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import type { K9SakProsessApi } from '@k9-sak-web/gui/behandling/prosess/api/K9SakProsessApi.js';
-import {
-  aksjonspunkterQueryOptions,
-  beregningsresultatUtbetalingQueryOptions,
-  forbrukteDagerQueryOptions,
-  simuleringResultatQueryOptions,
-  vilkårQueryOptions,
-} from '@k9-sak-web/gui/behandling/prosess/api/k9SakQueryOptions.js';
 
 const PROSESS_STEG_KODER = {
   INNGANGSVILKAR: prosessStegCodes.INNGANGSVILKAR,
@@ -203,22 +203,28 @@ export const useOmsorgspengerProsessmotor = ({ api, behandling }: ProsessmotorPr
       ],
     };
 
-    const steg = [
-      byggVilkårSteg(inngangsvilkårKonfig, vilkår, aksjonspunkter),
-      byggStegMedOverstyrtStatus(PANEL_KONFIG.uttak, finnÅrskvantumUttakStatus(forbrukteDager), aksjonspunkter, true),
-      beregningSteg,
-      byggStegMedOverstyrtStatus(
-        PANEL_KONFIG.tilkjentYtelse,
-        finnTilkjentYtelseStatus(beregningsresultatUtbetaling),
-        aksjonspunkter,
-      ),
-      byggStegMedOverstyrtStatus(
-        PANEL_KONFIG.simulering,
-        finnSimuleringStatus(simuleringResultat),
-        aksjonspunkter,
-        true,
-      ),
-    ].filter(s => s !== undefined);
+    const inngangsvilkårSteg = byggVilkårSteg(inngangsvilkårKonfig, vilkår, aksjonspunkter);
+    const uttakSteg = byggStegMedOverstyrtStatus(
+      PANEL_KONFIG.uttak,
+      finnÅrskvantumUttakStatus(forbrukteDager),
+      aksjonspunkter,
+      true,
+    );
+    const tilkjentYtelseSteg = byggStegMedOverstyrtStatus(
+      PANEL_KONFIG.tilkjentYtelse,
+      finnTilkjentYtelseStatus(beregningsresultatUtbetaling),
+      aksjonspunkter,
+    );
+    const simuleringSteg = byggStegMedOverstyrtStatus(
+      PANEL_KONFIG.simulering,
+      finnSimuleringStatus(simuleringResultat),
+      aksjonspunkter,
+      true,
+    );
+
+    const steg = [inngangsvilkårSteg, uttakSteg, beregningSteg, tilkjentYtelseSteg, simuleringSteg].filter(
+      s => s !== undefined,
+    );
 
     const vedtakType = beregnVedtakType(vilkår, aksjonspunkter, behandling, PANEL_KONFIG.vedtak.aksjonspunkter);
     const vedtakPanel: ProsessmotorSteg = {

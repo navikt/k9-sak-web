@@ -53,6 +53,24 @@ const arbeidsgivere = {
 };
 
 describe('<ÅrskvantumIndex>', () => {
+  it('viser tomtilstand når backend ikke har en uttaksplan', () => {
+    renderWithIntl(
+      <ÅrskvantumIndex
+        årskvantum={{}}
+        behandling={behandling}
+        alleKodeverk={{}}
+        fullUttaksplan={{}}
+        submitCallback={vi.fn()}
+        arbeidsforhold={arbeidsforhold}
+        arbeidsgiverOpplysningerPerId={arbeidsgivere}
+      />,
+      { messages },
+    );
+
+    expect(screen.getByText('Fant ingen uttaksplaner')).toBeInTheDocument();
+    expect(screen.queryByTestId('aksjonspunktform')).not.toBeInTheDocument();
+  });
+
   it('viser knapper etter feltene bare under redigering og går tilbake til sammendrag ved avbryt', async () => {
     const user = userEvent.setup();
     renderWithIntlAndReduxForm(

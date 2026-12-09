@@ -10,7 +10,6 @@ import {
   ArbeidsgiverOpplysningerPerId,
   KodeverkMedNavn,
   Utfalltype,
-  Uttaksperiode,
   Vilkår,
   VilkårEnum,
 } from '@k9-sak-web/types';
@@ -21,6 +20,7 @@ import classNames from 'classnames';
 import { ReactNode, useMemo, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import Utfall from './Utfall';
+import type { Uttaksperiode } from '../dto/Aktivitet';
 import styles from './aktivitetTabell.module.css';
 import NøkkeltallContainer, { Nokkeltalltype } from './nokkeltall/NokkeltallContainer';
 import { durationTilTimerMed7ogEnHalvTimesDagsbasis } from './utils';
@@ -221,29 +221,36 @@ const AktivitetTabell = ({
                     </Table.DataCell>
                   );
 
-                case Fanenavn.NOKKELTALL:
+                case Fanenavn.NOKKELTALL: {
+                  if (!nøkkeltall) {
+                    return (
+                      <Table.DataCell colSpan={antallKolonner}>
+                        <FormattedMessage id="Nøkkeltall.Deaktivert" />
+                      </Table.DataCell>
+                    );
+                  }
+                  const tall = nøkkeltall;
                   return (
                     <Table.DataCell colSpan={antallKolonner}>
                       <NøkkeltallContainer
-                        totaltAntallDager={nøkkeltall.totaltAntallDager}
-                        antallDagerArbeidsgiverDekker={nøkkeltall.antallDagerArbeidsgiverDekker}
-                        antallDagerFraværRapportertSomNyoppstartet={
-                          nøkkeltall.antallDagerFraværRapportertSomNyoppstartet
-                        }
-                        antallDagerInfotrygd={nøkkeltall.antallDagerInfotrygd}
-                        antallKoronadager={nøkkeltall.antallKoronadager}
-                        forbrukteDager={nøkkeltall.antallForbrukteDager}
-                        forbruktTid={nøkkeltall.forbruktTid}
-                        restTid={nøkkeltall.restTid}
-                        smitteverndager={nøkkeltall.smittevernTid}
+                        totaltAntallDager={tall.totaltAntallDager}
+                        antallDagerArbeidsgiverDekker={tall.antallDagerArbeidsgiverDekker}
+                        antallDagerFraværRapportertSomNyoppstartet={tall.antallDagerFraværRapportertSomNyoppstartet}
+                        antallDagerInfotrygd={tall.antallDagerInfotrygd}
+                        antallKoronadager={tall.antallKoronadager}
+                        forbrukteDager={tall.antallForbrukteDager}
+                        forbruktTid={tall.forbruktTid}
+                        restTid={tall.restTid}
+                        smitteverndager={tall.smittevernTid}
                         benyttetRammemelding
                         apneNokkeltall={apneNokkeltall}
                         visEllerSkjulNokkeltalldetaljer={visEllerSkjulNokkeltalldetaljer}
-                        migrertData={nøkkeltall.migrertData}
+                        migrertData={tall.migrertData}
                         ar={ar}
                       />
                     </Table.DataCell>
                   );
+                }
 
                 default:
                   return (
@@ -345,7 +352,7 @@ const AktivitetTabell = ({
                               </HelpText>
                             </>
                           )}
-                          {valgteDetaljfaner?.[valgtPeriodeIndex] === Fanenavn.NOKKELTALL && (
+                          {nøkkeltall && valgteDetaljfaner?.[valgtPeriodeIndex] === Fanenavn.NOKKELTALL && (
                             <button
                               className={styles.knappForAlleUtregninger}
                               onClick={visEllerSkjulAlleNokkeltalldetaljer}
