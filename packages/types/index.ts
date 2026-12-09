@@ -24,11 +24,7 @@ export type { default as Opptjening } from './src/opptjening/opptjening';
 export type { default as UtlandDokStatus } from './src/opptjening/utlandDokStatus';
 export type { default as Periode } from './src/periodeTsType';
 export type { PersonopplysningAdresse, default as Personopplysninger } from './src/personopplysningerTsType';
-export type {
-  Mottaker as SimuleringMottaker,
-  default as SimuleringResultat,
-  SimuleringResultatRad,
-} from './src/simuleringResultatTsType';
+export type { default as SimuleringResultat } from './src/simuleringResultatTsType';
 export type { ManglendeVedleggSoknad, default as Soknad } from './src/soknadTsType';
 export type { default as SubmitCallback } from './src/submitCallback';
 export type { default as Sykdom } from './src/sykdom';

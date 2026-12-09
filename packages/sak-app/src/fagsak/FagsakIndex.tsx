@@ -1,5 +1,3 @@
-import BehandlingType from '@fpsak-frontend/kodeverk/src/behandlingType';
-
 import { DataFetchPendingModal } from '@fpsak-frontend/shared-components';
 import { k9_sak_kontrakt_infotrygd_DirekteOvergangDto as DirekteOvergangDto } from '@k9-sak-web/backend/k9sak/generated/types.js';
 import FeatureTogglesContext from '@k9-sak-web/gui/featuretoggles/FeatureTogglesContext.js';
@@ -11,13 +9,13 @@ import AndreSakerPåSøkerStripe from '@k9-sak-web/gui/shared/statusstriper/andr
 import Gosysstripe from '@k9-sak-web/gui/shared/statusstriper/gosysstripe/Gosysstripe.js';
 import K9StatusBackendClient from '@k9-sak-web/gui/shared/statusstriper/K9StatusBackendClient.js';
 import Punsjstripe from '@k9-sak-web/gui/shared/statusstriper/punsjstripe/Punsjstripe.js';
+import { erK9SakBehandlingType, erTilbakekreving } from '@k9-sak-web/gui/utils/behandlingUtils.js';
 import { konverterKodeverkTilKode } from '@k9-sak-web/lib/kodeverk/konverterKodeverkTilKode.js';
 import { isRequestNotDone } from '@k9-sak-web/rest-api-hooks/src/RestApiState';
 import {
   ArbeidsgiverOpplysningerWrapper,
   Fagsak,
   FagsakPerson,
-  Kodeverk,
   KodeverkMedNavn,
   NavAnsatt,
   Personopplysninger,
@@ -44,12 +42,6 @@ import { FagsakProfileIndex } from '../fagsakprofile/FagsakProfileIndex';
 import FagsakGrid from './components/FagsakGrid';
 import useHentAlleBehandlinger from './useHentAlleBehandlinger';
 import useHentFagsakRettigheter from './useHentFagsakRettigheter';
-import { ignore404Errors } from '@k9-sak-web/gui/app/errorhandling/ignore404Errors.js';
-
-const erTilbakekreving = (behandlingType: Kodeverk): boolean =>
-  behandlingType &&
-  (BehandlingType.TILBAKEKREVING === behandlingType.kode ||
-    BehandlingType.TILBAKEKREVING_REVURDERING === behandlingType.kode);
 
 /**
  * FagsakIndex
@@ -186,18 +178,31 @@ const FagsakIndex = () => {
   const featureToggles = useContext(FeatureTogglesContext);
 
   const navAnsatt = restApiHooks.useGlobalStateRestApiData<NavAnsatt>(K9sakApiKeys.NAV_ANSATT);
+  const erK9SakBehandling = erK9SakBehandlingType(behandling?.type.kode);
   const { data: merknaderFraLos } = useQuery({
     queryKey: ['merknader', behandling?.uuid],
     queryFn: async () => {
       const data = await k9StatusBackendClient.getMerknader(behandling?.uuid);
       return data ?? null;
     },
-    throwOnError: ignore404Errors, // Denne feiler med 404 for klage/tilbake behandlinger
-    enabled: !!behandling?.uuid,
+    enabled: !!behandling?.uuid && erK9SakBehandling,
+  });
+
+  const fagsakSaksnummer = fagsak?.saksnummer;
+  const { data: fagsakMerknaderFraLos } = useQuery({
+    queryKey: ['merknader', 'fagsak', fagsakSaksnummer],
+    queryFn: async () => {
+      if (!fagsakSaksnummer) {
+        return null;
+      }
+      const data = await k9StatusBackendClient.getFagsakMerknader(fagsakSaksnummer);
+      return data ?? null;
+    },
+    enabled: !!fagsakSaksnummer,
   });
 
   const erHastesak = merknaderFraLos?.hastesak?.aktiv;
-  const erUtenlandssak = merknaderFraLos?.utenlandssak?.aktiv;
+  const erUtenlandssak = fagsakMerknaderFraLos?.utenlandssak?.aktiv;
 
   if (fagsak == null) {
     if (isRequestNotDone(fagsakState)) {
@@ -294,7 +299,7 @@ const FagsakIndex = () => {
                     personopplysninger={behandlingPersonopplysningerV2}
                     språkkode={behandling?.språkkode.kode}
                     fagsakPerson={fagsakPerson || fagsak.person}
-                    harTilbakekrevingVerge={erTilbakekreving(behandling?.type) && harVerge}
+                    harTilbakekrevingVerge={erTilbakekreving(behandling?.type.kode) && harVerge}
                     relaterteFagsaker={relaterteFagsaker}
                     direkteOvergangFraInfotrygd={direkteOvergangFraInfotrygd}
                     erPbSak={fagsak.erPbSak}

@@ -475,6 +475,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Ikke definert',
       kilde: '-',
       kanVelges: false,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'ANNET',
@@ -482,6 +483,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Annet',
       kilde: 'ANNET',
       kanVelges: true,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'AVV_DOK',
@@ -489,6 +491,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Annen dokumentasjon',
       kilde: 'AVV_DOK',
       kanVelges: true,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'FOR_TIDLIG_SOKNAD',
@@ -496,6 +499,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Venter pga for tidlig søknad',
       kilde: 'FOR_TIDLIG_SOKNAD',
       kanVelges: false,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'OVERSENDT_KABAL',
@@ -503,6 +507,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Venter på at behandling utføres av Klage- og ankeenheten',
       kilde: 'OVERSENDT_KABAL',
       kanVelges: false,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'VENTER_BEKREFT_ENDRET_UNGDOMSPROGRAMPERIODE',
@@ -510,6 +515,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Venter på svar fra deltaker om endring i ungdomsprogramperiode',
       kilde: 'VENTER_BEKREFT_ENDRET_UNGDOMSPROGRAMPERIODE',
       kanVelges: false,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'VENTER_ETTERLYS_INNTEKT_UTTALELSE',
@@ -517,6 +523,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Venter på svar fra deltaker om avvik i registerinntekt',
       kilde: 'VENTER_ETTERLYS_INNTEKT_UTTALELSE',
       kanVelges: false,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'VENTER_SVAR_TEAMS',
@@ -524,6 +531,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Sak meldt i Teams, venter på svar',
       kilde: 'VENTER_SVAR_TEAMS',
       kanVelges: true,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'VENT_INNTEKT_RAPPORTERINGSFRIST',
@@ -531,6 +539,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Inntekt rapporteringsfrist',
       kilde: 'VENT_INNTEKT_RAPPORTERINGSFRIST',
       kanVelges: false,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'VENT_TIDLIGERE_BEHANDLING',
@@ -538,6 +547,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Venter på iverksettelse av en tidligere behandling i denne saken',
       kilde: 'VENT_TIDLIGERE_BEHANDLING',
       kanVelges: false,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'VENT_TILBAKEKREVING',
@@ -545,6 +555,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Venter på tilbakekrevingsbehandling',
       kilde: 'VENT_TILBAKEKREVING',
       kanVelges: true,
+      ytelseTyper: ['UNG', 'AVP'],
     },
     {
       kode: 'VENT_ØKONOMI',
@@ -552,6 +563,7 @@ export const oppslagKodeverkSomObjektUngSak = {
       navn: 'Venter på økonomiløsningen',
       kilde: 'VENT_ØKONOMI',
       kanVelges: false,
+      ytelseTyper: ['UNG', 'AVP'],
     },
   ],
   behandlingTyper: [

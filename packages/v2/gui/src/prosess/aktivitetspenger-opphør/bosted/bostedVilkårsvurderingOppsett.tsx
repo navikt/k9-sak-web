@@ -24,5 +24,9 @@ export const bostedVilkårsvurderingOppsett: OpphørVilkårsvurderingOppsett = {
     ),
     spørsmål: 'Har bruker flyttet fra Trondheim kommune?',
     nei: 'Nei, bruker bor fortsatt i Trondheim kommune',
+    automatiskVurdering: {
+      oppfylt: 'Bruker er bosatt i Trondheim kommune',
+      ikkeOppfylt: 'Bruker er ikke lenger bosatt i Trondheim kommune',
+    },
   },
 };

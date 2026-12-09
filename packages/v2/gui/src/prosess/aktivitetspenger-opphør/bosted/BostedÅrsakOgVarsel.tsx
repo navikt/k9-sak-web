@@ -6,20 +6,20 @@ import { BostedsvilkårIkkeOppfyltÅrsak } from '@k9-sak-web/backend/ungsak/kode
 import { Utfall } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Utfall.js';
 import { vilkarType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/VilkårType.js';
 import type { VilkårsavklaringerDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VilkårsavklaringerDto.js';
-import { ExclamationmarkTriangleFillIcon, InformationSquareFillIcon } from '@navikt/aksel-icons';
+import { InformationSquareFillIcon } from '@navikt/aksel-icons';
 import { Button, HStack, InfoCard, VStack } from '@navikt/ds-react';
 import { RhfForm, RhfSelect } from '@navikt/ft-form-hooks';
 import { required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
   VilkårSplittPanel,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv.js';
-import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { erVurderingReadOnly } from '../../aktivitetspenger-felles/utils/utils.js';
 import { vilkårsavklaringerQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
 import { opphørsårsakLabels } from '../../aktivitetspenger-prosess/types.js';
@@ -31,10 +31,9 @@ import { OpphørVarsel } from '../formfields/OpphørVarsel.js';
 import type { OpphørVarselPeriodForm } from '../formfields/OpphørVarselFormData.js';
 import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
-const kildeLabels: Record<BostedsavklaringKildeType, string> = {
+const kildeLabels: Record<typeof BostedsavklaringKildeType.BRUKER | typeof BostedsavklaringKildeType.ANNET, string> = {
   [BostedsavklaringKildeType.BRUKER]: 'Bruker',
-  [BostedsavklaringKildeType.FOLKEREGISTER]: 'Register',
-  [BostedsavklaringKildeType.ANNET]: 'Annet',
+  [BostedsavklaringKildeType.ANNET]: 'Andre',
 };
 
 interface BostedPeriodForm extends OpphørVarselPeriodForm {
@@ -75,8 +74,8 @@ const buildInitialValues = (vilkårsavklaringer: VilkårsavklaringerDto): Bosted
     vilkårsavklaringer.perioder.map(({ periode, avklaring }) => [
       periode.fom,
       {
-        avslagFom: avklaring?.periode.fom ?? '',
-        avslagTom: avklaring?.periode.tom ?? '',
+        avslagFom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? avklaring.periode.fom : '',
+        avslagTom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? (avklaring.periode.tom ?? '') : '',
         begrunnelseForIkkeVarsle: avklaring?.begrunnelseIkkeVarsel ?? '',
         fritekstTilVarsel: avklaring?.fritekstTilVarsel ?? '',
         kilde: avklaring && erBostedsavklaringKilde(avklaring.kilde) ? avklaring.kilde : '',
@@ -204,15 +203,6 @@ export const BostedÅrsakOgVarsel = ({
 
   return (
     <VStack gap="space-20">
-      {vurderFaktaAP && vurderFaktaAP.status !== AksjonspunktStatus.UTFØRT && (
-        <InfoCard data-color="warning" size="small">
-          <InfoCard.Message
-            icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
-          >
-            Vurder årsak til opphør og om bruker skal varsles.
-          </InfoCard.Message>
-        </InfoCard>
-      )}
       <VilkårSplittPanel
         isAktivitetspenger
         periods={periods}
@@ -224,7 +214,7 @@ export const BostedÅrsakOgVarsel = ({
         lovreferanse="§ 2"
         defaultIsLocked={isSolved}
         readOnly={isReadOnly}
-        lockedContent={isSolved ? <VurdertAv ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
+        lockedContent={isSolved ? <VurdertAv size="medium" ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
         beforeDetailContent={
           valgtPeriodeErReadOnly && selectedPeriod?.utfall === Utfall.OPPFYLT ? (
             <InfoCard data-color="info" size="small">
@@ -268,9 +258,9 @@ export const BostedÅrsakOgVarsel = ({
                     selectedId={selectedId}
                     isFormLocked={isFormLocked || isPending}
                     valgtKilde={valgtKilde}
-                    kildeOptions={Object.values(BostedsavklaringKildeType).map(kilde => ({
-                      value: kilde,
-                      label: kildeLabels[kilde],
+                    kildeOptions={Object.entries(kildeLabels).map(([value, label]) => ({
+                      value,
+                      label,
                     }))}
                     kildeAnnetValue={BostedsavklaringKildeType.ANNET}
                   />

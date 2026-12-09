@@ -1,4 +1,3 @@
-import { Avslagsårsak } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Avslagsårsak.js';
 import { BistandsvilkårIkkeOppfyltÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/BistandsvilkårIkkeOppfyltÅrsak.js';
 import { Utfall } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Utfall.js';
 import type { MuligAvkortingPeriode } from '@k9-sak-web/backend/ungsak/kontrakt/aktivitetspenger/MuligAvkortingPeriode.js';
@@ -29,27 +28,35 @@ const utfallTilVurdering = (utfall: string): Vurdering => {
   return '';
 };
 
-// Backend returnerer Avslagsårsak-koder ved lesing, men forventer BistandsvilkårIkkeOppfyltÅrsak ved innsending.
-const avslagKodeTilÅrsak: Record<string, BistandsvilkårIkkeOppfyltÅrsak> = {
-  [Avslagsårsak.IKKE_14A_VEDTAK]: BistandsvilkårIkkeOppfyltÅrsak.IKKE_14A_VEDTAK,
-  [Avslagsårsak.AVKORTET]: BistandsvilkårIkkeOppfyltÅrsak.AVKORTET,
-};
+const gyldigeIkkeOppfyltÅrsaker: BistandsvilkårIkkeOppfyltÅrsak[] = [
+  BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
+  BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_UTDANNING,
+  BistandsvilkårIkkeOppfyltÅrsak.ANNET,
+];
 
 export const buildInitialValues = (vilkår: VilkårPeriodeVisning[]): BehovForBistandFormData => ({
   vurderinger: Object.fromEntries(
-    vilkår.map(p => [
-      p.periode.fom,
-      {
-        begrunnelse: p.begrunnelse ?? '',
-        behovForBistand: utfallTilVurdering(p.vilkarStatus),
-        avslagsårsak: p.avslagKode ? avslagKodeTilÅrsak[p.avslagKode] : undefined,
-        fritekst: p.fritekstVurderingBrev,
-        fom: p.periode.fom,
-        tom: p.periode.tom,
-        redigerMaksdato: p.avkortetPeriodeInfo ? true : false,
-        begrunnelseKortereMaksdato: p.avkortetPeriodeInfo?.begrunnelse ?? '',
-        muligAvkortingPeriode: p.muligAvkortingPeriode,
-      },
-    ]),
+    vilkår.map(p => {
+      const avslagsårsak = gyldigeIkkeOppfyltÅrsaker.find(årsak => årsak === p.ikkeOppfyltÅrsak);
+
+      if (p.ikkeOppfyltÅrsak !== undefined && avslagsårsak === undefined) {
+        throw new Error(`Ukjent ikkeOppfyltÅrsak: ${p.ikkeOppfyltÅrsak}`);
+      }
+
+      return [
+        p.periode.fom,
+        {
+          begrunnelse: p.begrunnelse ?? '',
+          behovForBistand: utfallTilVurdering(p.vilkarStatus),
+          avslagsårsak,
+          fritekst: p.fritekstVurderingBrev,
+          fom: p.periode.fom,
+          tom: p.periode.tom,
+          redigerMaksdato: p.avkortetPeriodeInfo ? true : false,
+          begrunnelseKortereMaksdato: p.avkortetPeriodeInfo?.begrunnelse ?? '',
+          muligAvkortingPeriode: p.muligAvkortingPeriode,
+        },
+      ] as const;
+    }),
   ),
 });

@@ -5,20 +5,20 @@ import { BistandsavklaringKildeType } from '@k9-sak-web/backend/ungsak/kodeverk/
 import { BistandsvilkårIkkeOppfyltÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/BistandsvilkårIkkeOppfyltÅrsak.js';
 import { vilkarType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/VilkårType.js';
 import type { VilkårsavklaringerDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VilkårsavklaringerDto.js';
-import { ExclamationmarkTriangleFillIcon, InformationSquareFillIcon } from '@navikt/aksel-icons';
+import { InformationSquareFillIcon } from '@navikt/aksel-icons';
 import { Button, HStack, InfoCard, VStack } from '@navikt/ds-react';
 import { RhfForm, RhfSelect } from '@navikt/ft-form-hooks';
 import { required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
   VilkårSplittPanel,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv.js';
-import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { erVurderingReadOnly } from '../../aktivitetspenger-felles/utils/utils.js';
 import { vilkårsavklaringerQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
 import { getDateRangeFromVilkår, OpphørAvslagValg } from '../formfields/OpphørAvslagValg.js';
@@ -31,7 +31,7 @@ import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
 const kildeLabels: Record<BistandsavklaringKildeType, string> = {
   [BistandsavklaringKildeType.BRUKER]: 'Bruker selv',
-  [BistandsavklaringKildeType.ANNET]: 'Annet',
+  [BistandsavklaringKildeType.ANNET]: 'Andre',
 };
 
 const bistandOpphørsårsaker = [
@@ -103,8 +103,8 @@ const buildInitialValues = (vilkårsavklaringer: VilkårsavklaringerDto): Bistan
       vilkårsavklaringer.perioder.map(({ periode, avklaring }) => [
         periode.fom,
         {
-          avslagFom: avklaring?.periode.fom ?? periode.fom,
-          avslagTom: avklaring ? (avklaring.periode.tom ?? '') : (periode.tom ?? ''),
+          avslagFom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? avklaring.periode.fom : '',
+          avslagTom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? (avklaring.periode.tom ?? '') : '',
           begrunnelseForIkkeVarsle: avklaring?.begrunnelseIkkeVarsel ?? '',
           fritekstTilVarsel: avklaring?.fritekstTilVarsel ?? '',
           kilde: avklaring && erBistandsavklaringKilde(avklaring.kilde) ? avklaring.kilde : '',
@@ -234,15 +234,6 @@ export const BistandÅrsakOgVarsel = ({
 
   return (
     <VStack gap="space-20">
-      {!isSolved && vurderFaktaAP && (
-        <InfoCard data-color="warning" size="small">
-          <InfoCard.Message
-            icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
-          >
-            Vurder årsak til opphør og om bruker skal varsles.
-          </InfoCard.Message>
-        </InfoCard>
-      )}
       <VilkårSplittPanel
         isAktivitetspenger
         periods={opphørPeriods}
@@ -263,7 +254,7 @@ export const BistandÅrsakOgVarsel = ({
             </InfoCard>
           ) : undefined
         }
-        lockedContent={isSolved ? <VurdertAv ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
+        lockedContent={isSolved ? <VurdertAv size="medium" ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
       >
         {(isFormLocked, setIsFormLocked, isDefaultLocked) => (
           <>

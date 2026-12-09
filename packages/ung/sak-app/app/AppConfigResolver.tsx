@@ -6,6 +6,9 @@ import { LoadingPanel } from '@k9-sak-web/gui/shared/loading-panel/LoadingPanel.
 import { globalMessages } from '@k9-sak-web/behandling-felles';
 import { FeilutbetalingFaktaApiContext } from '@k9-sak-web/gui/fakta/feilutbetaling/api/FeilutbetalingFaktaApiContext.js';
 import { UngTilbakeFeilutbetalingFaktaBackendClient } from '@k9-sak-web/gui/fakta/feilutbetaling/api/UngTilbakeFeilutbetalingFaktaBackendClient.js';
+import { UngTilbakeVergeBackendClient } from '@k9-sak-web/gui/fakta/verge/api/UngTilbakeVergeBackendClient.js';
+import { VergeApiContext } from '@k9-sak-web/gui/fakta/verge/api/VergeApiContext.js';
+import { FeilutbetalingFaktaApiErrorHandler } from '@k9-sak-web/gui/fakta/feilutbetaling/api/FeilutbetalingFaktaApiErrorHandler.js';
 import { UngKodeverkoppslagContext } from '@k9-sak-web/gui/kodeverk/oppslag/UngKodeverkoppslagContext.js';
 import { useUngKodeverkoppslag } from '@k9-sak-web/gui/kodeverk/oppslag/useUngKodeverkoppslag.js';
 import { AvregningBackendClientContext } from '@k9-sak-web/gui/prosess/avregning/AvregningBackendClientContext.js';
@@ -53,13 +56,17 @@ const AppConfigResolver = ({ children }: OwnProps) => {
   return (
     <IntlProvider locale="nb" messages={globalMessages}>
       <UngKodeverkoppslagContext value={ungKodeverkOppslag}>
-        <FeilutbetalingFaktaApiContext value={new UngTilbakeFeilutbetalingFaktaBackendClient()}>
+        <FeilutbetalingFaktaApiContext
+          value={new FeilutbetalingFaktaApiErrorHandler(new UngTilbakeFeilutbetalingFaktaBackendClient())}
+        >
           <KlageVurderingApiContext value={new UngSakKlageVurderingBackendClient()}>
             <VedtakKlageApiContext value={new UngSakVedtakKlageBackendClient()}>
               <AvregningBackendClientContext value={new UngAvregningBackendClient()}>
                 <NotatBackendClientContext value={new NotatBackendClient('ungSak')}>
                   <DokumenterApiContext value={new UngSakDokumenterBackendClient()}>
-                    {harFeilet || erFerdig ? children : <LoadingPanel />}
+                    <VergeApiContext value={new UngTilbakeVergeBackendClient()}>
+                      {harFeilet || erFerdig ? children : <LoadingPanel />}
+                    </VergeApiContext>
                   </DokumenterApiContext>
                 </NotatBackendClientContext>
               </AvregningBackendClientContext>

@@ -336,7 +336,7 @@ export const BistandVilkårsvurderingIkkeOpphør: Story = {
         'Bruker har fortsatt behov for bistand.',
       );
       await userEvent.click(canvas.getByRole('radio', { name: 'Nei' }));
-      await expect(canvas.queryByLabelText('Legg til fritekstbeskrivelse i avslagsbrev')).not.toBeInTheDocument();
+      await expect(canvas.queryByLabelText('Legg til fritekstbeskrivelse i brevet')).not.toBeInTheDocument();
       const brukerInformertGroup = canvas.getByRole('radiogroup', {
         name: 'Er brukeren kjent med at saken vurderes på nytt?',
       });
@@ -345,6 +345,7 @@ export const BistandVilkårsvurderingIkkeOpphør: Story = {
         within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }),
       ).not.toBeChecked();
       await userEvent.click(within(brukerInformertGroup).getByRole('radio', { name: 'Ja (det sendes vedtaksbrev)' }));
+      await expect(canvas.getByLabelText('Legg til fritekstbeskrivelse i brevet')).toBeInTheDocument();
       await userEvent.click(canvas.getByRole('button', { name: /bekreft og fortsett/i }));
     });
 

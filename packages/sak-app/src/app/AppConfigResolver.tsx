@@ -14,6 +14,7 @@ import { DelingAvDagerApiContext } from '@k9-sak-web/gui/fakta/deling-av-dager/a
 import { K9SakDelingAvDagerBackendClient } from '@k9-sak-web/gui/fakta/deling-av-dager/api/K9SakDelingAvDagerBackendClient.js';
 import { FeilutbetalingFaktaApiContext } from '@k9-sak-web/gui/fakta/feilutbetaling/api/FeilutbetalingFaktaApiContext.js';
 import { K9TilbakeFeilutbetalingFaktaBackendClient } from '@k9-sak-web/gui/fakta/feilutbetaling/api/K9TilbakeFeilutbetalingFaktaBackendClient.js';
+import { FeilutbetalingFaktaApiErrorHandler } from '@k9-sak-web/gui/fakta/feilutbetaling/api/FeilutbetalingFaktaApiErrorHandler.js';
 import { InntektsmeldingApiContext } from '@k9-sak-web/gui/fakta/inntektsmelding/api/InntektsmeldingApiContext.js';
 import { K9SakInntektsmeldingBackendClient } from '@k9-sak-web/gui/fakta/inntektsmelding/api/K9SakInntektsmeldingBackendClient.js';
 import { K9SakNyInntektBackendClient } from '@k9-sak-web/gui/fakta/ny-inntekt/api/K9SakNyInntektBackendClient.js';
@@ -28,6 +29,8 @@ import K9SakSykdomOgOpplæringBackendClient from '@k9-sak-web/gui/fakta/sykdom-o
 import { SykdomOgOpplæringBackendClientContext } from '@k9-sak-web/gui/fakta/sykdom-og-opplæring/SykdomOgOpplæringBackendClientContext.js';
 import { K9SakUtenlandsoppholdBackendClient } from '@k9-sak-web/gui/fakta/utenlandsopphold/api/K9SakUtenlandsoppholdBackendClient.js';
 import { UtenlandsoppholdApiContext } from '@k9-sak-web/gui/fakta/utenlandsopphold/api/UtenlandsoppholdApiContext.js';
+import { K9TilbakeVergeBackendClient } from '@k9-sak-web/gui/fakta/verge/api/K9TilbakeVergeBackendClient.js';
+import { VergeApiContext } from '@k9-sak-web/gui/fakta/verge/api/VergeApiContext.js';
 import { K9SakYtelserBackendClient } from '@k9-sak-web/gui/fakta/ytelser/api/K9SakYtelserBackendClient.js';
 import { YtelserApiContext } from '@k9-sak-web/gui/fakta/ytelser/api/YtelserApiContext.js';
 import { K9KodeverkoppslagContext } from '@k9-sak-web/gui/kodeverk/oppslag/K9KodeverkoppslagContext.jsx';
@@ -120,7 +123,11 @@ const AppConfigResolver = ({ children }: OwnProps) => {
                                         <OmPleietrengendeApiContext value={new K9SakOmPleietrengendeBackendClient()}>
                                           <OmBarnetApiContext value={new K9SakOmBarnetBackendClient()}>
                                             <FeilutbetalingFaktaApiContext
-                                              value={new K9TilbakeFeilutbetalingFaktaBackendClient()}
+                                              value={
+                                                new FeilutbetalingFaktaApiErrorHandler(
+                                                  new K9TilbakeFeilutbetalingFaktaBackendClient(),
+                                                )
+                                              }
                                             >
                                               <OmsorgenForApiContext value={new K9SakOmsorgenForBackendClient()}>
                                                 <EndringsmeldingPsbTilgangApiContext
@@ -130,7 +137,9 @@ const AppConfigResolver = ({ children }: OwnProps) => {
                                                     <StoppUtsettelseApiContext
                                                       value={new K9SakStoppUtsettelseBackendClient()}
                                                     >
-                                                      {harFeilet || erFerdig ? children : <LoadingPanel />}
+                                                      <VergeApiContext value={new K9TilbakeVergeBackendClient()}>
+                                                        {harFeilet || erFerdig ? children : <LoadingPanel />}
+                                                      </VergeApiContext>
                                                     </StoppUtsettelseApiContext>
                                                   </BarnOmsApiContext>
                                                 </EndringsmeldingPsbTilgangApiContext>

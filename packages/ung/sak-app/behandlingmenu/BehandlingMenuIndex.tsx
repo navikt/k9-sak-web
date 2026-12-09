@@ -12,7 +12,6 @@ import MenyEndreBehandlendeEnhetIndexV2 from '@k9-sak-web/gui/sak/meny/endre-enh
 import { MenyEndreFristApiContext } from '@k9-sak-web/gui/sak/meny/endre-frist/MenyEndreFristApiContext.js';
 import { MenyEndreFristIndex } from '@k9-sak-web/gui/sak/meny/endre-frist/MenyEndreFristIndex.js';
 import MenyHenleggIndexV2 from '@k9-sak-web/gui/sak/meny/henlegg-behandling/MenyHenleggIndex.js';
-import MenyMarkerBehandlingV2 from '@k9-sak-web/gui/sak/meny/marker-behandling/MenyMarkerBehandling.js';
 import MenyNyBehandlingIndexV2 from '@k9-sak-web/gui/sak/meny/ny-behandling/MenyNyBehandlingIndex.js';
 import MenySettPaVentIndexV2 from '@k9-sak-web/gui/sak/meny/sett-paa-vent/MenySettPaVentIndex.js';
 import MenyTaAvVentIndexV2 from '@k9-sak-web/gui/sak/meny/ta-av-vent/MenyTaAvVentIndex.js';
@@ -39,7 +38,6 @@ import useGetEnabledApplikasjonContext from '../app/useGetEnabledApplikasjonCont
 import { UngSakApiKeys, restApiHooks } from '../data/ungsakApi';
 import { useNavAnsattForYtelse } from '../data/useNavAnsattForYtelse.js';
 import { useVisForhandsvisningAvMelding } from '../data/useVisForhandsvisningAvMelding';
-import BehandlingMenuVeiledervisning from './BehandlingMenuVeiledervisning';
 import MenyKodeverk from './MenyKodeverk';
 import {
   nyBehandlendeEnhet,
@@ -203,7 +201,7 @@ export const BehandlingMenuIndex = ({
   const previewHenleggBehandling = useVisForhandsvisningAvMelding(behandling, fagsak);
 
   if (navAnsatt.kanVeilede) {
-    return <BehandlingMenuVeiledervisning behandlingUuid={behandling?.uuid ?? ''} />;
+    return null;
   }
 
   const behandlingTypeKode = behandling ? behandling.type.kode : undefined;
@@ -253,12 +251,10 @@ export const BehandlingMenuIndex = ({
               erTilbakekreving={erTilbakekrevingType(behandlingTypeKode)}
               erKlage={behandlingTypeKode === BehandlingType.KLAGE}
               navigerEtterSattPåVent={gaaTilSokeside}
+              fagsakYtelseType={fagsak.sakstype}
             />
           ),
         ),
-        new MenyData(true, 'Marker behandling').medModal(lukkModal => (
-          <MenyMarkerBehandlingV2 behandlingUuid={behandling?.uuid ?? ''} lukkModal={lukkModal} />
-        )),
         new MenyData(behandlingRettigheter?.behandlingKanHenlegges, 'Henlegg behandlingen og avslutt').medModal(
           lukkModal => (
             <MenyHenleggIndexV2

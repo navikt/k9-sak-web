@@ -5,24 +5,24 @@ import { AndreLivsoppholdsytelserIkkeOppfyltÅrsak } from '@k9-sak-web/backend/u
 import { Avklaringtype } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Avklaringtype.js';
 import { vilkarType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/VilkårType.js';
 import type { VilkårsavklaringerDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VilkårsavklaringerDto.js';
-import { ExclamationmarkTriangleFillIcon, InformationSquareFillIcon } from '@navikt/aksel-icons';
+import { InformationSquareFillIcon } from '@navikt/aksel-icons';
 import { BodyLong, BodyShort, Button, HStack, InfoCard, Link, List, ReadMore, VStack } from '@navikt/ds-react';
 import { RhfForm, RhfSelect, RhfTextField } from '@navikt/ft-form-hooks';
 import { required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
   VilkårSplittPanel,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
-import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv.js';
 import { andreLivsoppholdsytelserIkkeOppfyltÅrsaker } from '../../aktivitetspenger-felles/andreLivsoppholdsytelserIkkeOppfyltÅrsaker.js';
 import { erVurderingReadOnly } from '../../aktivitetspenger-felles/utils/utils.js';
 import { vilkårsavklaringerQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
-import { OpphørAvslagValg, getDateRangeFromVilkår } from '../formfields/OpphørAvslagValg.js';
+import { getDateRangeFromVilkår, OpphørAvslagValg } from '../formfields/OpphørAvslagValg.js';
 import { OpphørForhåndsvarselModal } from '../formfields/OpphørForhåndsvarselModal.js';
 import { OpphørKilde } from '../formfields/OpphørKilde.js';
 import { getOpphørPeriods } from '../formfields/OpphørPerioder.js';
@@ -30,10 +30,12 @@ import { OpphørVarsel } from '../formfields/OpphørVarsel.js';
 import type { OpphørVarselPeriodForm } from '../formfields/OpphørVarselFormData.js';
 import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
-const kildeLabels: Record<AndreLivsoppholdsytelserAvklaringKildeType, string> = {
+const kildeLabels: Record<
+  typeof AndreLivsoppholdsytelserAvklaringKildeType.BRUKER | typeof AndreLivsoppholdsytelserAvklaringKildeType.ANNET,
+  string
+> = {
   [AndreLivsoppholdsytelserAvklaringKildeType.BRUKER]: 'Bruker',
-  [AndreLivsoppholdsytelserAvklaringKildeType.NAV]: 'Nav',
-  [AndreLivsoppholdsytelserAvklaringKildeType.ANNET]: 'Annet',
+  [AndreLivsoppholdsytelserAvklaringKildeType.ANNET]: 'Andre',
 };
 
 interface AndreLivsoppholdytelserPeriodForm extends OpphørVarselPeriodForm {
@@ -59,8 +61,8 @@ const buildInitialValues = (vilkårsavklaringer: VilkårsavklaringerDto): AndreL
       return [
         periode.fom,
         {
-          avslagFom: avklaring?.periode.fom ?? periode.fom,
-          avslagTom: avklaring ? (avklaring.periode.tom ?? '') : (periode.tom ?? ''),
+          avslagFom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? avklaring.periode.fom : '',
+          avslagTom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? (avklaring.periode.tom ?? '') : '',
           begrunnelseForIkkeVarsle: avklaring?.begrunnelseIkkeVarsel ?? '',
           kilde: avklaring?.kilde ?? '',
           kildeFritekst: avklaring?.kildeFritekst ?? '',
@@ -200,15 +202,6 @@ export const AndreLivsoppholdytelserÅrsakOgVarsel = ({
 
   return (
     <VStack gap="space-20">
-      {!isSolved && vurderFaktaAP && (
-        <InfoCard data-color="warning" size="small">
-          <InfoCard.Message
-            icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
-          >
-            Vurder årsak til opphør og om bruker skal varsles.
-          </InfoCard.Message>
-        </InfoCard>
-      )}
       <VilkårSplittPanel
         isAktivitetspenger
         periods={opphørPeriods}
@@ -229,7 +222,7 @@ export const AndreLivsoppholdytelserÅrsakOgVarsel = ({
             </InfoCard>
           ) : undefined
         }
-        lockedContent={isSolved ? <VurdertAv ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
+        lockedContent={isSolved ? <VurdertAv size="medium" ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
       >
         {(isFormLocked, setIsFormLocked, isDefaultLocked) => (
           <>
@@ -333,9 +326,9 @@ export const AndreLivsoppholdytelserÅrsakOgVarsel = ({
                     selectedId={selectedId}
                     isFormLocked={isFormLocked || isPending}
                     valgtKilde={valgtKilde}
-                    kildeOptions={Object.values(AndreLivsoppholdsytelserAvklaringKildeType).map(kilde => ({
-                      value: kilde,
-                      label: kildeLabels[kilde],
+                    kildeOptions={Object.entries(kildeLabels).map(([value, label]) => ({
+                      value,
+                      label,
                     }))}
                     kildeAnnetValue={AndreLivsoppholdsytelserAvklaringKildeType.ANNET}
                   />

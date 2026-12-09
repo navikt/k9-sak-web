@@ -1,24 +1,24 @@
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
-import { Avklaringtype } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Avklaringtype.js';
 import { AktivitetsavklaringKildeType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/AktivitetsavklaringKildeType.js';
 import { AktivitetsvilkåretIkkeOppfyltÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/AktivitetsvilkåretIkkeOppfyltÅrsak.js';
+import { Avklaringtype } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Avklaringtype.js';
 import { vilkarType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/VilkårType.js';
 import type { VilkårsavklaringerDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VilkårsavklaringerDto.js';
-import { ExclamationmarkTriangleFillIcon, InformationSquareFillIcon } from '@navikt/aksel-icons';
+import { InformationSquareFillIcon } from '@navikt/aksel-icons';
 import { Button, HStack, InfoCard, VStack } from '@navikt/ds-react';
 import { RhfForm, RhfSelect } from '@navikt/ft-form-hooks';
 import { required } from '@navikt/ft-form-validators';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
   VilkårSplittPanel,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv.js';
-import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { erVurderingReadOnly } from '../../aktivitetspenger-felles/utils/utils.js';
 import { vilkårsavklaringerQueryOptions } from '../../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
 import { getDateRangeFromVilkår, OpphørAvslagValg } from '../formfields/OpphørAvslagValg.js';
@@ -31,13 +31,23 @@ import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
 const kildeOptions = [
   { value: AktivitetsavklaringKildeType.BRUKER, label: 'Bruker selv' },
-  { value: AktivitetsavklaringKildeType.ANNET, label: 'Annet' },
+  { value: AktivitetsavklaringKildeType.ANNET, label: 'Andre' },
 ] satisfies { value: AktivitetsavklaringKildeType; label: string }[];
 
-const aktivitetOpphørsårsaker = [{ value: AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET, label: 'Annen årsak' }] satisfies {
-  value: AktivitetsvilkåretIkkeOppfyltÅrsak;
-  label: string;
-}[];
+const aktivitetOpphørsårsaker = [
+  {
+    value: AktivitetsvilkåretIkkeOppfyltÅrsak.FRAVÆR_FRA_PLANLAGT_AKTIVITET,
+    label: 'Fravær fra planlagt aktivitet',
+  },
+  {
+    value: AktivitetsvilkåretIkkeOppfyltÅrsak.AVSTÅR_FRA_TILBUD_OM_ARBEID_UTEN_RIMELIG_GRUNN,
+    label: 'Avstår fra tilbud om arbeid uten rimelig grunn',
+  },
+  {
+    value: AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET,
+    label: 'Annen årsak',
+  },
+] satisfies { value: AktivitetsvilkåretIkkeOppfyltÅrsak; label: string }[];
 
 interface AktivitetPeriodForm extends OpphørVarselPeriodForm {
   avslagFom: string;
@@ -58,7 +68,7 @@ const erAktivitetsavklaringKilde = (verdi: string): verdi is Aktivitetsavklaring
   kildeOptions.some(kilde => kilde.value === verdi);
 
 const erAktivitetsvilkåretIkkeOppfyltÅrsak = (verdi: string): verdi is AktivitetsvilkåretIkkeOppfyltÅrsak =>
-  verdi === AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET;
+  aktivitetOpphørsårsaker.some(årsak => årsak.value === verdi);
 
 const tilOpphøreEllerAvslå = (avklaringtype?: Avklaringtype): string => {
   if (avklaringtype === Avklaringtype.OPPHØR) return 'opphøre';
@@ -77,8 +87,8 @@ const buildInitialValues = (vilkårsavklaringer: VilkårsavklaringerDto): Aktivi
     vilkårsavklaringer.perioder.map(({ periode, avklaring }) => [
       periode.fom,
       {
-        avslagFom: avklaring?.periode.fom ?? periode.fom,
-        avslagTom: avklaring ? (avklaring.periode.tom ?? '') : (periode.tom ?? ''),
+        avslagFom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? avklaring.periode.fom : '',
+        avslagTom: avklaring?.avklaringtype === Avklaringtype.AVSLAG ? (avklaring.periode.tom ?? '') : '',
         begrunnelseForIkkeVarsle: avklaring?.begrunnelseIkkeVarsel ?? '',
         fritekstTilVarsel: avklaring?.fritekstTilVarsel ?? '',
         kilde: avklaring && erAktivitetsavklaringKilde(avklaring.kilde) ? avklaring.kilde : '',
@@ -209,15 +219,6 @@ export const AktivitetÅrsakOgVarsel = ({
 
   return (
     <VStack gap="space-20">
-      {!isSolved && vurderFaktaAP && (
-        <InfoCard data-color="warning" size="small">
-          <InfoCard.Message
-            icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
-          >
-            Vurder årsak til opphør og om bruker skal varsles.
-          </InfoCard.Message>
-        </InfoCard>
-      )}
       <VilkårSplittPanel
         isAktivitetspenger
         periods={opphørPeriods}
@@ -238,7 +239,7 @@ export const AktivitetÅrsakOgVarsel = ({
             </InfoCard>
           ) : undefined
         }
-        lockedContent={isSolved ? <VurdertAv ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
+        lockedContent={isSolved ? <VurdertAv size="medium" ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
       >
         {(isFormLocked, setIsFormLocked, isDefaultLocked) => (
           <>

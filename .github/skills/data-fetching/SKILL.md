@@ -1,6 +1,6 @@
 ---
 name: data-fetching
-description: 'Fetching and changing backend data in v2 components with TanStack Query: queryOptions, query keys, staleTime/enabled, useSuspenseQuery vs useQuery, mutations, cache invalidation, Suspense and ErrorBoundary. USE FOR: adding or reviewing a query or mutation, choosing query keys, data that is stale after saving, loading and error states, a component fetching its own data instead of receiving props. DO NOT USE FOR: creating or changing the BackendClient, BackendApiType or ApiContext (use backend-client).'
+description: 'Fetching and changing backend data in v2 components with TanStack Query: queryOptions, query keys, staleTime/enabled, useSuspenseQuery vs useQuery, mutations, cache invalidation, Suspense and ErrorBoundary. USE FOR: adding or reviewing a query or mutation, confirming aksjonspunkter, navigation or full-page reload after saving, choosing query keys, data that is stale after saving, loading and error states, a component fetching its own data instead of receiving props. DO NOT USE FOR: creating or changing the BackendClient, BackendApiType or ApiContext (use backend-client).'
 ---
 
 # Data fetching
@@ -52,6 +52,13 @@ const { data } = useSuspenseQuery(
 
 Use `useMutation` and call the client method. After a mutation that makes cached data stale, invalidate the affected query keys in `onSuccess`, and refetch the behandling when the save changes it.
 
+### Confirming aksjonspunkter
+
+- Never use `window.location.reload()` to refresh data or advance after saving an aksjonspunkt.
+- Use `onAksjonspunktBekreftet` from `useBehandlingContext()` as the awaited `onSuccess` callback. The shared flow waits for the updated behandling through the existing polling, sets it and selects the next step. Do not duplicate the polling or navigate before the update completes.
+- Keep the submit button loading until both saving and updating the behandling have completed. Propagate errors to the application's error handling; do not navigate on failure.
+- When saving should keep the user on the current step, await `refetchBehandling()` from the same context instead.
+
 ## Reference implementations
 
 All paths are under `packages/v2/gui/src/`.
@@ -62,3 +69,4 @@ All paths are under `packages/v2/gui/src/`.
 | `behandlingVersjon` in the query key | `fakta/om-barnet/api/omBarnetQueryOptions.ts` |
 | Several queries, `staleTime`, `refetchOnMount` and `enabled` | `prosess/uttak/api/uttakQueryOptions.ts` |
 | Mutation that invalidates a query and refetches the behandling | `useReaktiverAksjonspunktNyInntekt` in `fakta/ny-inntekt/api/NyInntektQueries.ts` |
+| Confirming an aksjonspunkt and advancing without a page reload | `prosess/uttak/vurder-dato/VurderDatoAksjonspunkt.tsx` |

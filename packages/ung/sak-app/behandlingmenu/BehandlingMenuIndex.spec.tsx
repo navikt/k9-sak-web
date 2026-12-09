@@ -169,7 +169,6 @@ describe('BehandlingMenuIndex', () => {
     expect(screen.queryByText('Sett behandlingen på vent')).not.toBeInTheDocument();
     expect(screen.queryByText('Henlegg behandlingen og avslutt')).not.toBeInTheDocument();
     expect(screen.queryByText('Endre behandlende enhet')).not.toBeInTheDocument();
-    // expect(screen.queryByText('Marker behandling')).not.toBeVisible();
     expect(screen.queryByText('Opprett ny behandling')).not.toBeInTheDocument();
     expect(screen.queryByText('Opprett verge/fullmektig')).not.toBeInTheDocument();
 
@@ -184,7 +183,6 @@ describe('BehandlingMenuIndex', () => {
     expect(screen.getByRole('menuitem', { name: 'Sett behandlingen på vent' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Henlegg behandlingen og avslutt' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Endre behandlende enhet' })).toBeInTheDocument();
-    // expect(screen.queryByRole('button', { name: 'Marker behandling' })).toBeVisible();
     expect(screen.getByRole('menuitem', { name: 'Opprett ny behandling' })).toBeInTheDocument();
   });
 

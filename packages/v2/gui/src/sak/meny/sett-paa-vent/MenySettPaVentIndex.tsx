@@ -1,3 +1,4 @@
+import type { FagsakYtelsesType } from '@k9-sak-web/backend/ungsak/kodeverk/FagsakYtelsesType.js';
 import SettPåVentModal, { type FormState } from '@k9-sak-web/gui/shared/settPåVentModal/SettPåVentModal.js';
 import { useCallback } from 'react';
 
@@ -16,6 +17,7 @@ interface OwnProps {
   erTilbakekreving: boolean;
   erKlage: boolean;
   navigerEtterSattPåVent: () => void;
+  fagsakYtelseType?: FagsakYtelsesType;
 }
 
 export const MenySettPaVentIndexV2 = ({
@@ -27,6 +29,7 @@ export const MenySettPaVentIndexV2 = ({
   erKlage,
   behandlingUuid,
   navigerEtterSattPåVent,
+  fagsakYtelseType,
 }: OwnProps) => {
   const submit = useCallback(
     async (formValues: FormState) => {
@@ -53,6 +56,7 @@ export const MenySettPaVentIndexV2 = ({
       erKlage={erKlage}
       hasManualPaVent
       navigerEtterEndreFrist={navigerEtterSattPåVent}
+      fagsakYtelseType={fagsakYtelseType}
     />
   );
 };
