@@ -1,8 +1,14 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 
 import behandlingStatus from '@fpsak-frontend/kodeverk/src/behandlingStatus';
 import behandlingType from '@fpsak-frontend/kodeverk/src/behandlingType';
+import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
+import { fakeK9Kodeverkoppslag } from '@k9-sak-web/gui/kodeverk/mocks/fakeK9Kodeverkoppslag.js';
+import { K9KodeverkoppslagContext } from '@k9-sak-web/gui/kodeverk/oppslag/K9KodeverkoppslagContext.js';
+import type { DokumenterApi } from '@k9-sak-web/gui/sak/dokumenter/api/DokumenterApi.js';
+import { DokumenterApiContext } from '@k9-sak-web/gui/sak/dokumenter/api/DokumenterApiContext.js';
+import { backendNavn } from '@k9-sak-web/gui/utils/BackendTilhørighet.js';
 import { ArbeidsgiverOpplysningerWrapper, BehandlingAppKontekst, Fagsak } from '@k9-sak-web/types';
 
 import { renderWithIntlAndReactQueryClient } from '@fpsak-frontend/utils-test/test-utils';
@@ -183,6 +189,67 @@ describe('<BehandlingSupportIndex>', () => {
     );
 
     expect(screen.getAllByRole('tab').length).toBe(4);
+  });
+
+  describe('dokumentfanen', () => {
+    const renderDokumentfane = (behandlingTypeKode: string) => {
+      requestApi.mock(K9sakApiKeys.NAV_ANSATT, navAnsatt);
+      requestApi.mock(K9sakApiKeys.ALL_DOCUMENTS, []);
+      const hentVurderingerAvMottatteInntektsmeldinger = vi.fn(() => Promise.resolve({ vurderinger: [] }));
+      const dokumenterApi: DokumenterApi = {
+        backend: backendNavn.k9sak,
+        hentVurderingerAvMottatteInntektsmeldinger,
+        hentModiaLenke: () => Promise.resolve(''),
+      };
+
+      renderWithIntlAndReactQueryClient(
+        <MemoryRouter initialEntries={['/?stotte=DOKUMENTER']}>
+          <K9KodeverkoppslagContext value={fakeK9Kodeverkoppslag()}>
+            <DokumenterApiContext value={dokumenterApi}>
+              <BehandlingSupportIndex
+                fagsak={{ ...fagsak, sakstype: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN } as unknown as Fagsak}
+                alleBehandlinger={
+                  [
+                    { ...behandling, uuid: 'behandling-uuid', type: { kode: behandlingTypeKode, kodeverk: '' } },
+                  ] as unknown as BehandlingAppKontekst[]
+                }
+                behandlingId={1}
+                behandlingVersjon={2}
+                personopplysninger={personopplysninger}
+                arbeidsgiverOpplysninger={arbeidsgiverOpplysninger}
+                navAnsatt={navAnsatt}
+              />
+            </DokumenterApiContext>
+          </K9KodeverkoppslagContext>
+        </MemoryRouter>,
+      );
+
+      return hentVurderingerAvMottatteInntektsmeldinger;
+    };
+
+    it.each([behandlingType.FORSTEGANGSSOKNAD, behandlingType.REVURDERING, behandlingType.UNNTAK])(
+      'skal hente vurderinger av inntektsmeldinger fra k9-sak for behandlingstype %s',
+      async behandlingTypeKode => {
+        const hentVurderinger = renderDokumentfane(behandlingTypeKode);
+
+        await waitFor(() => expect(hentVurderinger).toHaveBeenCalledWith('behandling-uuid', expect.anything()));
+      },
+    );
+
+    it.each([
+      behandlingType.KLAGE,
+      behandlingType.ANKE,
+      behandlingType.TILBAKEKREVING,
+      behandlingType.TILBAKEKREVING_REVURDERING,
+    ])(
+      'skal ikke hente vurderinger av inntektsmeldinger fra k9-sak for behandlingstype %s',
+      async behandlingTypeKode => {
+        const hentVurderinger = renderDokumentfane(behandlingTypeKode);
+
+        expect(await screen.findByText('Det finnes ingen dokumenter på saken')).toBeInTheDocument();
+        expect(hentVurderinger).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe('hentSynligePaneler', () => {

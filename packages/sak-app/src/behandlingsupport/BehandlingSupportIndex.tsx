@@ -18,6 +18,7 @@ import { K9KlageTotrinnskontrollBackendClient } from '@k9-sak-web/gui/sak/totrin
 import { K9SakTotrinnskontrollBackendClient } from '@k9-sak-web/gui/sak/totrinnskontroll/api/k9/K9SakTotrinnskontrollBackendClient.js';
 import { K9TilbakeTotrinnskontrollBackendClient } from '@k9-sak-web/gui/sak/totrinnskontroll/api/k9/K9TilbakeTotrinnskontrollBackendClient.js';
 import { LoadingPanelSuspense } from '@k9-sak-web/gui/shared/loading-panel/LoadingPanelSuspense.js';
+import { erK9SakBehandlingType } from '@k9-sak-web/gui/utils/behandlingUtils.js';
 import { getPathToK9Los } from '@k9-sak-web/lib/paths/paths.js';
 import {
   ArbeidsgiverOpplysningerWrapper,
@@ -358,7 +359,7 @@ const BehandlingSupportIndex = ({
               behandlingId={behandlingId}
               behandlingVersjon={behandlingVersjon}
               fagsak={fagsak}
-              behandlingUuid={behandling?.uuid}
+              behandlingUuid={erK9SakBehandlingType(behandlingTypeKode) ? behandling?.uuid : undefined}
               featureToggles={featureToggles}
             />
           </Tabs.Panel>

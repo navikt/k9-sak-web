@@ -27,6 +27,10 @@
   margin-top: 30px;
 }
 
+.feilmelding {
+  margin-bottom: var(--ax-space-16);
+}
+
 .borderTop {
   border-top: 0.15em solid #3e3832;
 }
