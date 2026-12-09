@@ -12,6 +12,7 @@ import { Gender, PersonCard } from '@navikt/ft-plattform-komponenter';
 import { useContext } from 'react';
 import type { Fagsak } from '../Fagsak.js';
 import { isUngdomsprogramytelsen } from '../../utils/urlUtils';
+import MerknadTags from './MerknadTags.js';
 import RelatertFagsak from './relatert-fagsak/RelatertFagsak';
 import TagContainer from './TagContainer';
 import type { FagsakPerson } from './types/FagsakPerson';
@@ -35,17 +36,19 @@ export interface VisittkortPanelProps {
   relaterteFagsaker?: RelatertSakDto;
   direkteOvergangFraInfotrygd?: DirekteOvergangDto;
   erPbSak?: boolean;
-  erHastesak?: boolean;
   hideVisittkortDetaljerPopup?: boolean;
   ungdomsytelseDeltakerStatus?: {
     deltakerErUtmeldt: boolean;
     deltakerErIProgrammet: boolean;
   };
   erIkkeDigitalBruker?: boolean;
-  /** Indikerer om saken har merknad om utenlandssak fra LOS. */
-  erUtenlandssak?: boolean;
-  /** Brukes til å vise om søkeren kan bruke endringsmeldingen for pleiepenger. */
+  /**
+   * Når satt hentes merknader for saken (utenlandssak), og det vises om søkeren kan bruke endringsmeldingen for
+   * pleiepenger. Krever K9StatusApiContext.
+   */
   saksnummer?: string;
+  /** Når satt sammen med saksnummer hentes merknader for behandlingen (hastesak). Bare for k9-sak-behandlinger. */
+  behandlingUuid?: string;
   sakstype?: Fagsak['sakstype'];
 }
 
@@ -57,24 +60,22 @@ const VisittkortPanel = ({
   relaterteFagsaker,
   direkteOvergangFraInfotrygd,
   erPbSak,
-  erHastesak,
   hideVisittkortDetaljerPopup,
   ungdomsytelseDeltakerStatus,
   erIkkeDigitalBruker,
-  erUtenlandssak,
   saksnummer,
+  behandlingUuid,
   sakstype,
 }: VisittkortPanelProps) => {
   const featureToggles = useContext(FeatureTogglesContext);
   const erDirekteOvergangFraInfotrygd =
     direkteOvergangFraInfotrygd && direkteOvergangFraInfotrygd?.skjæringstidspunkter?.length > 0;
 
-  const merknadTags = (
+  const tags = (
     <HStack gap="space-8">
       {erDirekteOvergangFraInfotrygd && <TagContainer tagVariant="info">Fra Infotrygd</TagContainer>}
       {erPbSak && <TagContainer tagVariant="warning">PB-sak</TagContainer>}
-      {erUtenlandssak && <TagContainer tagVariant="success">Utenlandssak</TagContainer>}
-      {erHastesak && <TagContainer tagVariant="error">Hastesak</TagContainer>}
+      {saksnummer && <MerknadTags saksnummer={saksnummer} behandlingUuid={behandlingUuid} />}
       {erIkkeDigitalBruker && <TagContainer tagVariant="warning">Ikke-digital bruker</TagContainer>}
     </HStack>
   );
@@ -91,7 +92,7 @@ const VisittkortPanel = ({
             age={fagsakPerson.alder}
           />
           <div className={styles.pushRight}>
-            <div>{merknadTags}</div>
+            <div>{tags}</div>
           </div>
         </HStack>
       </div>
@@ -115,7 +116,7 @@ const VisittkortPanel = ({
             )}
           />
           <div className={styles.pushRight}>
-            <div>{merknadTags}</div>
+            <div>{tags}</div>
           </div>
         </HStack>
       </div>
@@ -131,7 +132,7 @@ const VisittkortPanel = ({
             gender={fagsakPerson.erKvinne ? Gender.female : Gender.male}
           />
           <div className={styles.pushRight}>
-            <div>{merknadTags}</div>
+            <div>{tags}</div>
           </div>
         </HStack>
       </div>
@@ -214,7 +215,7 @@ const VisittkortPanel = ({
               </div>
             ))}
           </HStack>
-          <div>{merknadTags}</div>
+          <div>{tags}</div>
         </div>
       </HStack>
     </div>

@@ -7,7 +7,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type ComponentProps, type PropsWithChildren, useEffect } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import { withFakeEndringsmeldingPsbTilgangApi } from '../../storybook/decorators/withFakeEndringsmeldingPsbTilgangApi.js';
+import { withFakeK9StatusApi } from '../../storybook/decorators/withFakeK9StatusApi.js';
 import withFeatureToggles from '../../storybook/decorators/withFeatureToggles.js';
+import type { MerknaderBackendApi } from '../../shared/statusstriper/MerknaderBackendApi.js';
 import VisittkortPanel from './VisittkortPanel';
 import type { Personopplysninger } from './types/Personopplysninger';
 import diskresjonskodeType from './types/diskresjonskodeType';
@@ -51,6 +53,7 @@ const personopplysningerSoker: Personopplysninger = {
 const meta = {
   title: 'gui/sak/visittkort/VisittkortPanel',
   component: VisittkortPanel,
+  decorators: [withFakeK9StatusApi()],
 } satisfies Meta<typeof VisittkortPanel>;
 
 export default meta;
@@ -79,16 +82,47 @@ export const ManglerPersonOpplysninger: StoryObj<typeof VisittkortPanel> = {
   },
 };
 
+const ingenMerknad = { aktiv: false };
+const merknaderApi = {
+  getMerknader: () =>
+    Promise.resolve({ hastesak: { aktiv: true }, utenlandssak: ingenMerknad, direkteutbetaling: ingenMerknad }),
+  getFagsakMerknader: () =>
+    Promise.resolve({ hastesak: ingenMerknad, utenlandssak: { aktiv: true }, direkteutbetaling: ingenMerknad }),
+} satisfies MerknaderBackendApi;
+
 export const ManglerPersonopplysningerMedMerknader: StoryObj<typeof VisittkortPanel> = {
   args: {
     ...Default.args,
     personopplysninger: undefined,
-    erUtenlandssak: true,
+    saksnummer: '123',
+    behandlingUuid: 'behandling-uuid',
     erPbSak: true,
   },
+  decorators: [withFakeK9StatusApi(merknaderApi)],
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Utenlandssak')).toBeInTheDocument();
+    await expect(await canvas.findByText('Utenlandssak')).toBeInTheDocument();
+    await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
     await expect(canvas.getByText('PB-sak')).toBeInTheDocument();
+  },
+};
+
+export const MerknaderFeiler: StoryObj<typeof VisittkortPanel> = {
+  args: {
+    ...Default.args,
+    saksnummer: '123',
+    behandlingUuid: 'behandling-uuid',
+  },
+  decorators: [
+    withFakeK9StatusApi({
+      ...merknaderApi,
+      getMerknader: () => Promise.reject(new Error('k9-sak er utilgjengelig')),
+    }),
+  ],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Får ikke sjekket om behandlingen er hastesak')).toBeInTheDocument();
+    await expect(await canvas.findByText('Utenlandssak')).toBeInTheDocument();
+    await expect(canvas.queryByText('Får ikke sjekket om saken er utenlandssak')).not.toBeInTheDocument();
+    await expect(canvas.getByText(personopplysningerSoker.navn)).toBeInTheDocument();
   },
 };
 
