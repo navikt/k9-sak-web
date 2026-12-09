@@ -8,7 +8,8 @@ interface OwnProps {
   behandlingId?: number;
   fagsak: Fagsak;
   saksnummer: number;
-  behandlingUuid: string;
+  /** Settes bare for behandlinger som tilhører k9-sak. */
+  behandlingUuid?: string;
   visDokumentgrupper?: boolean;
   åpneModiaFane?: ÅpneModiaFane;
 }

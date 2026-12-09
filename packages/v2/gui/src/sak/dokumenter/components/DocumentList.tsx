@@ -6,7 +6,7 @@ import {
 import { type FagsakYtelsesType, fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import type { DokumentDto } from '@k9-sak-web/backend/k9sak/kontrakt/dokument/DokumentDto.js';
 import { getBackendUrl } from '@k9-sak-web/lib/paths/paths.js';
-import { ExternalLinkIcon, StarFillIcon } from '@navikt/aksel-icons';
+import { ExternalLinkIcon, StarFillIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
 import {
   BodyLong,
   BodyShort,
@@ -14,6 +14,7 @@ import {
   CopyButton,
   Dialog,
   HStack,
+  InfoCard,
   Label,
   Link,
   Table,
@@ -22,6 +23,7 @@ import {
 } from '@navikt/ds-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useContext, useRef, useState } from 'react';
+import { useRapporterHåndtertFeil } from '../../../app/errorhandling/useRapporterHåndtertFeil.js';
 import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9KodeverkoppslagContext';
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
 import type { DokumenterApi } from '../api/DokumenterApi.js';
@@ -198,7 +200,7 @@ interface OwnProps {
   behandlingId?: number;
   fagsakPerson?: FagsakPerson;
   saksnummer: number;
-  behandlingUuid: string;
+  behandlingUuid?: string;
   sakstype: FagsakYtelsesType;
   // Ung har ikke tilgang til k9-sak-kodeverket, og dokumentene har ikke dokumentgruppe
   visDokumentgrupper?: boolean;
@@ -303,9 +305,10 @@ const DocumentList = ({
     fagsakYtelsesType.OPPLÆRINGSPENGER,
   ].some(t => t === sakstype);
 
-  const { data: inntektsmeldingerIBruk } = useQuery(
+  const { data: inntektsmeldingerIBruk, error: inntektsmeldingerIBrukFeil } = useQuery(
     inntektsmeldingerIBrukQueryOptions(api, behandlingUuid, erStøttetFagsakYtelseType),
   );
+  useRapporterHåndtertFeil(inntektsmeldingerIBrukFeil, 'DocumentList');
 
   if (documents.length === 0) {
     return (
@@ -356,6 +359,13 @@ const DocumentList = ({
         </HStack>
         <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
       </div>
+      {inntektsmeldingerIBrukFeil != null && (
+        <InfoCard data-color="danger" size="small" className={styles.feilmelding}>
+          <InfoCard.Message icon={<XMarkOctagonFillIcon aria-hidden color="var(--ax-text-danger-decoration)" />}>
+            Får ikke sjekket hvilke inntektsmeldinger som brukes i behandlingen
+          </InfoCard.Message>
+        </InfoCard>
+      )}
       <Table className="w-full">
         <Table.Header>
           <Table.Row>

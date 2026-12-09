@@ -10,6 +10,7 @@ declare const dokumenttypeContainer: string;
 declare const dokumenttypeFilter: string;
 declare const starIcon: string;
 declare const noDocuments: string;
+declare const feilmelding: string;
 declare const borderTop: string;
 declare const modiaLink: string;
 declare const controlsContainer: string;
@@ -21,6 +22,7 @@ export {
 	dokumenttypeFilter,
 	starIcon,
 	noDocuments,
+	feilmelding,
 	borderTop,
 	modiaLink,
 	controlsContainer,
@@ -33,6 +35,7 @@ declare const __default_export__: {
 	dokumenttypeFilter: typeof dokumenttypeFilter;
 	starIcon: typeof starIcon;
 	noDocuments: typeof noDocuments;
+	feilmelding: typeof feilmelding;
 	borderTop: typeof borderTop;
 	modiaLink: typeof modiaLink;
 	controlsContainer: typeof controlsContainer;

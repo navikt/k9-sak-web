@@ -28,7 +28,7 @@ interface OwnProps {
   behandlingId?: number;
   behandlingVersjon?: number;
   fagsak: FagsakDto;
-  behandlingUuid: string;
+  behandlingUuid?: string;
   featureToggles?: FeatureToggles;
 }
 

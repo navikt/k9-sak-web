@@ -97,11 +97,7 @@ const fagsak = {
 const meta = {
   title: 'gui/sak/dokumenter/DokumenterSakIndex.tsx',
   component: DokumenterSakIndex,
-  decorators: [
-    withQueryClientProvider({ queries: { throwOnError: false } }),
-    withK9Kodeverkoppslag(),
-    withFakeDokumenterApi(),
-  ],
+  decorators: [withQueryClientProvider(), withK9Kodeverkoppslag(), withFakeDokumenterApi()],
 } satisfies Meta<typeof DokumenterSakIndex>;
 
 export default meta;
@@ -133,6 +129,19 @@ export const DefaultStory: Story = {
     await userEvent.click(canvas.getByRole('combobox', { name: 'Dokumenttype' }));
     await userEvent.click(canvas.getByRole('option', { name: 'Vis kun dokumenter fra denne behandlingen' }));
     await expect(canvas.getByRole('link', { name: 'Inntektsmelding (tidligere behandling)' })).toBeInTheDocument();
+  },
+  render,
+};
+
+export const InntektsmeldingerIBrukFeiler: Story = {
+  args: { ...defaultArgs, documents: dokumenter },
+  decorators: [withFakeDokumenterApi(() => Promise.reject(new Error('k9-sak er utilgjengelig')))],
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText('Får ikke sjekket hvilke inntektsmeldinger som brukes i behandlingen'),
+    ).toBeInTheDocument();
+    await expect(canvas.getByRole('link', { name: 'Inntektsmelding' })).toBeInTheDocument();
+    await expect(canvas.getByRole('link', { name: 'Søknad om pleiepenger' })).toBeInTheDocument();
   },
   render,
 };
