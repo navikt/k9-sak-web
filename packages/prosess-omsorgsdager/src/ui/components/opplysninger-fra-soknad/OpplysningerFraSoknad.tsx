@@ -6,16 +6,9 @@ interface Props {
   beskrivelse?: string;
   periodeTekst: string;
   periode?: string;
-  fraDatoFraSoknad?: string;
 }
 
-const OpplysningerFraSoknad: React.FunctionComponent<Props> = ({
-  årsak,
-  beskrivelse,
-  periode,
-  periodeTekst,
-  fraDatoFraSoknad,
-}) => (
+const OpplysningerFraSoknad: React.FunctionComponent<Props> = ({ årsak, beskrivelse, periode, periodeTekst }) => (
   <div className={styles.opplysningerFraSoknad}>
     <div>Opplysninger fra søknaden:</div>
     {typeof årsak !== 'undefined' && årsak.length > 0 && (
@@ -36,12 +29,6 @@ const OpplysningerFraSoknad: React.FunctionComponent<Props> = ({
       <>
         <h4>{periodeTekst}</h4>
         <p>{periode}</p>
-      </>
-    )}
-    {typeof fraDatoFraSoknad !== 'undefined' && (
-      <>
-        <h4>Fra dato i søknaden</h4>
-        <p>{fraDatoFraSoknad}</p>
       </>
     )}
   </div>

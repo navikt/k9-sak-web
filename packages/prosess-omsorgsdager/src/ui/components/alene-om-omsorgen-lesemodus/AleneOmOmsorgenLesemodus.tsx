@@ -7,7 +7,6 @@ import OpplysningerFraSoknad from '../opplysninger-fra-soknad/OpplysningerFraSok
 import tekst from '../alene-om-omsorgen/alene-om-omsorgen-tekst';
 
 interface OwnProps {
-  fraDatoFraVilkar: string;
   fraDatoFraSoknad?: string;
   informasjonTilLesemodus: AleneOmOmsorgenAksjonspunktObjekt;
   harAksjonspunktBlivitLostTidligare: boolean;
@@ -16,7 +15,6 @@ interface OwnProps {
 }
 
 const AleneOmOmsorgenLesemodus: React.FunctionComponent<OwnProps> = ({
-  fraDatoFraVilkar,
   fraDatoFraSoknad,
   informasjonTilLesemodus,
   harAksjonspunktBlivitLostTidligare,
@@ -32,8 +30,7 @@ const AleneOmOmsorgenLesemodus: React.FunctionComponent<OwnProps> = ({
 
     <OpplysningerFraSoknad
       periodeTekst="Fra dato oppgitt"
-      periode={formatereDatoTilLesemodus(fraDatoFraVilkar)}
-      fraDatoFraSoknad={fraDatoFraSoknad ? formatereDatoTilLesemodus(fraDatoFraSoknad) : 'Ikke oppgitt'}
+      periode={fraDatoFraSoknad ? formatereDatoTilLesemodus(fraDatoFraSoknad) : 'Ikke oppgitt'}
     />
 
     <OpplysningerFraVedtak

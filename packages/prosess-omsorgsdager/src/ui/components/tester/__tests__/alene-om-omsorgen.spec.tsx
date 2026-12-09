@@ -57,6 +57,8 @@ describe('<AleneOmOmsorgen>', () => {
     const hentetVilkarOppfyltText = screen.getByText(vilkarOppfyltText);
     expect(hentetVilkarOppfyltText).toBeInTheDocument();
     expect(screen.getByText('21.11.2026')).toBeInTheDocument();
+    expect(screen.queryByText('27.10.2026')).not.toBeInTheDocument();
+    expect(screen.queryByText('Fra dato i søknaden')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: 'Ja' }));
     expect(screen.getByLabelText('Fra')).toHaveValue('27.10.2026');
@@ -146,6 +148,7 @@ describe('<AleneOmOmsorgen>', () => {
       aksjonspunktLost: false,
       lesemodus: true,
       fraDatoFraVilkar: '2002.07.22',
+      fraDatoFraSoknad: '2002-08-15',
       vedtakFattetVilkarOppfylt: false,
       informasjonOmVilkar: {
         begrunnelse: 'begrunnelse',
@@ -174,8 +177,9 @@ describe('<AleneOmOmsorgen>', () => {
     const hentetAksjonspunkt = screen.getByText(aksjonspunkt);
     expect(hentetAksjonspunkt).toBeInTheDocument();
 
-    const hentetPeriode = screen.getAllByText('22.07.2002');
+    const hentetPeriode = screen.getAllByText('15.08.2002');
     expect(hentetPeriode).toHaveLength(1);
+    expect(screen.queryByText('22.07.2002')).not.toBeInTheDocument();
 
     const hentetBegrunnelseTekst = screen.getByText('Vurdering');
     expect(hentetBegrunnelseTekst).toBeInTheDocument();
@@ -227,7 +231,7 @@ describe('<AleneOmOmsorgen>', () => {
     const hentetAksjonspunkt = screen.getByText(aksjonspunkt);
     expect(hentetAksjonspunkt).toBeInTheDocument();
 
-    const hentetPeriode = screen.getAllByText('02.02.2000');
+    const hentetPeriode = screen.getAllByText('Ikke oppgitt');
     expect(hentetPeriode).toHaveLength(1);
 
     const hentetBegrunnelseTekst = screen.getByText('Vurdering');

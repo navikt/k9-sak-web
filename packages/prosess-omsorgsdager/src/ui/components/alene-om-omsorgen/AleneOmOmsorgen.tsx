@@ -165,7 +165,6 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
       {lesemodus && !åpenForRedigering && !vedtakFattetVilkarOppfylt && (
         <>
           <AleneOmOmsorgenLesemodus
-            fraDatoFraVilkar={fraDatoFraVilkar}
             fraDatoFraSoknad={fraDatoFraSoknad}
             informasjonTilLesemodus={informasjonTilLesemodus}
             harAksjonspunktBlivitLostTidligare={aksjonspunktLost}
@@ -190,8 +189,7 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
 
           <OpplysningerFraSoknad
             periodeTekst="Fra dato oppgitt"
-            periode={formatereDatoTilLesemodus(fraDatoFraVilkar)}
-            fraDatoFraSoknad={fraDatoFraSoknad ? formatereDatoTilLesemodus(fraDatoFraSoknad) : 'Ikke oppgitt'}
+            periode={fraDatoFraSoknad ? formatereDatoTilLesemodus(fraDatoFraSoknad) : 'Ikke oppgitt'}
           />
 
           <FormProvider {...methods}>
