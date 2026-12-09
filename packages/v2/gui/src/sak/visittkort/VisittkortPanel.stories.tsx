@@ -142,6 +142,33 @@ export const FagsakMerknaderFeiler: StoryObj<typeof VisittkortPanel> = {
   },
 };
 
+let behandlingMerknaderHarFeilet = false;
+export const MerknaderFeilerOgPrøvPåNytt: StoryObj<typeof VisittkortPanel> = {
+  args: MerknaderFeiler.args,
+  beforeEach: () => {
+    behandlingMerknaderHarFeilet = false;
+  },
+  decorators: [
+    withFakeK9StatusApi({
+      ...merknaderApi,
+      getMerknader: () => {
+        if (!behandlingMerknaderHarFeilet) {
+          behandlingMerknaderHarFeilet = true;
+          return Promise.reject(new Error('k9-sak er utilgjengelig'));
+        }
+        return merknaderApi.getMerknader();
+      },
+    }),
+  ],
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Får ikke sjekket om behandlingen er hastesak' }));
+    const modal = within(await within(document.body).findByRole('alertdialog'));
+    await userEvent.click(modal.getByRole('button', { name: 'Prøv på nytt' }));
+    await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
+    await expect(canvas.queryByText('Får ikke sjekket om behandlingen er hastesak')).not.toBeInTheDocument();
+  },
+};
+
 export const HarTilbakekrevingVerge: StoryObj<typeof VisittkortPanel> = {
   args: {
     ...Default.args,
@@ -398,5 +425,15 @@ export const EndringsmeldingPsbAnnenYtelse: StoryObj<typeof VisittkortPanel> = {
     await åpnePopup(canvas);
     await expect(canvas.getByText('Bostedsadresse')).toBeInTheDocument();
     await expect(canvas.queryByText('Endringsmelding')).not.toBeInTheDocument();
+  },
+};
+
+// Uventede feil, her manglende EndringsmeldingPsbTilgangApiContext, fanges av boundaryen rundt visittkortet.
+export const UventetFeil: StoryObj<typeof VisittkortPanel> = {
+  args: endringsmeldingPsbArgs,
+  decorators: [withFeatureToggles({ VIS_ENDRINGSMELDING_PSB_TILGANG: true })],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Uventet feil')).toBeInTheDocument();
+    await expect(canvas.queryByText(personopplysningerSoker.navn)).not.toBeInTheDocument();
   },
 };

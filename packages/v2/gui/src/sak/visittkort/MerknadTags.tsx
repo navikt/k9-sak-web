@@ -1,29 +1,19 @@
-import { XMarkOctagonFillIcon } from '@navikt/aksel-icons';
-import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import { captureHandledException } from '../../app/errorhandling/apm.js';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Suspense } from 'react';
+import { ErrorButtonBoundary } from '../../app/errorhandling/boundary/ErrorButtonBoundary.js';
 import { useK9StatusApi } from '../../shared/statusstriper/K9StatusApiContext.js';
 import { behandlingMerknaderQueryOptions, fagsakMerknaderQueryOptions } from './api/merknaderQueryOptions.js';
 import TagContainer from './TagContainer.js';
 
-type MerknadNivå = 'fagsak' | 'behandling';
-
-const useRapporterHåndtertFeil = (error: Error | null, merknadNivå: MerknadNivå) => {
-  useEffect(() => {
-    if (error != null) {
-      captureHandledException(error, { handledBy: 'MerknadTags', merknadNivå });
-    }
-  }, [error, merknadNivå]);
+const FagsakMerknadTags = ({ saksnummer }: { saksnummer: string }) => {
+  const { data } = useSuspenseQuery(fagsakMerknaderQueryOptions(useK9StatusApi(), saksnummer));
+  return data?.utenlandssak?.aktiv ? <TagContainer tagVariant="success">Utenlandssak</TagContainer> : null;
 };
 
-const FeilTag = ({ children }: { children: string }) => (
-  <TagContainer
-    tagVariant="neutral"
-    icon={<XMarkOctagonFillIcon aria-hidden color="var(--ax-text-danger-decoration)" />}
-  >
-    {children}
-  </TagContainer>
-);
+const BehandlingMerknadTags = ({ behandlingUuid }: { behandlingUuid: string }) => {
+  const { data } = useSuspenseQuery(behandlingMerknaderQueryOptions(useK9StatusApi(), behandlingUuid));
+  return data?.hastesak?.aktiv ? <TagContainer tagVariant="error">Hastesak</TagContainer> : null;
+};
 
 export interface MerknadTagsProps {
   saksnummer: string;
@@ -31,25 +21,31 @@ export interface MerknadTagsProps {
   behandlingUuid?: string;
 }
 
-const MerknadTags = ({ saksnummer, behandlingUuid }: MerknadTagsProps) => {
-  const api = useK9StatusApi();
-  const fagsakMerknader = useQuery(fagsakMerknaderQueryOptions(api, saksnummer));
-  const behandlingMerknader = useQuery(behandlingMerknaderQueryOptions(api, behandlingUuid));
-
-  useRapporterHåndtertFeil(fagsakMerknader.error, 'fagsak');
-  useRapporterHåndtertFeil(behandlingMerknader.error, 'behandling');
-
-  const erUtenlandssak = fagsakMerknader.data?.utenlandssak?.aktiv;
-  const erHastesak = behandlingMerknader.data?.hastesak?.aktiv;
-
-  return (
-    <>
-      {erUtenlandssak && <TagContainer tagVariant="success">Utenlandssak</TagContainer>}
-      {erHastesak && <TagContainer tagVariant="error">Hastesak</TagContainer>}
-      {fagsakMerknader.isError && <FeilTag>Får ikke sjekket om saken er utenlandssak</FeilTag>}
-      {behandlingMerknader.isError && <FeilTag>Får ikke sjekket om behandlingen er hastesak</FeilTag>}
-    </>
-  );
-};
+const MerknadTags = ({ saksnummer, behandlingUuid }: MerknadTagsProps) => (
+  <>
+    <ErrorButtonBoundary
+      key={saksnummer}
+      label="Får ikke sjekket om saken er utenlandssak"
+      handledBy="FagsakMerknadTags"
+      className="mt-5"
+    >
+      <Suspense fallback={null}>
+        <FagsakMerknadTags saksnummer={saksnummer} />
+      </Suspense>
+    </ErrorButtonBoundary>
+    {behandlingUuid && (
+      <ErrorButtonBoundary
+        key={behandlingUuid}
+        label="Får ikke sjekket om behandlingen er hastesak"
+        handledBy="BehandlingMerknadTags"
+        className="mt-5"
+      >
+        <Suspense fallback={null}>
+          <BehandlingMerknadTags behandlingUuid={behandlingUuid} />
+        </Suspense>
+      </ErrorButtonBoundary>
+    )}
+  </>
+);
 
 export default MerknadTags;

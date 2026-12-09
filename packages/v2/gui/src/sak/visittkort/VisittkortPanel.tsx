@@ -11,6 +11,7 @@ import { HStack } from '@navikt/ds-react';
 import { Gender, PersonCard } from '@navikt/ft-plattform-komponenter';
 import { useContext } from 'react';
 import type { Fagsak } from '../Fagsak.js';
+import { ErrorBoundary } from '../../app/errorhandling/boundary/ErrorBoundary.js';
 import { isUngdomsprogramytelsen } from '../../utils/urlUtils';
 import MerknadTags from './MerknadTags.js';
 import RelatertFagsak from './relatert-fagsak/RelatertFagsak';
@@ -52,7 +53,7 @@ export interface VisittkortPanelProps {
   sakstype?: Fagsak['sakstype'];
 }
 
-const VisittkortPanel = ({
+const VisittkortPanelInnhold = ({
   fagsakPerson,
   personopplysninger,
   språkkode,
@@ -72,7 +73,7 @@ const VisittkortPanel = ({
     direkteOvergangFraInfotrygd && direkteOvergangFraInfotrygd?.skjæringstidspunkter?.length > 0;
 
   const tags = (
-    <HStack gap="space-8">
+    <HStack gap="space-8" align="center">
       {erDirekteOvergangFraInfotrygd && <TagContainer tagVariant="info">Fra Infotrygd</TagContainer>}
       {erPbSak && <TagContainer tagVariant="warning">PB-sak</TagContainer>}
       {saksnummer && <MerknadTags saksnummer={saksnummer} behandlingUuid={behandlingUuid} />}
@@ -221,5 +222,12 @@ const VisittkortPanel = ({
     </div>
   );
 };
+
+// Uventede feil i visittkortet skal vises her, og ikke stoppe resten av fagsaken.
+const VisittkortPanel = (props: VisittkortPanelProps) => (
+  <ErrorBoundary>
+    <VisittkortPanelInnhold {...props} />
+  </ErrorBoundary>
+);
 
 export default VisittkortPanel;
