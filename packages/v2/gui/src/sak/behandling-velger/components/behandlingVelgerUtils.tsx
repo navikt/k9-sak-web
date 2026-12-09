@@ -1,5 +1,8 @@
 import { behandlingResultatType as BehandlingDtoBehandlingResultatType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingResultatType.js';
 import { BehandlingStatus } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingStatus.js';
+import { behandlingType as K9BehandlingType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingType.js';
+import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
+import { behandlingType as k9KlageBehandlingType } from '@k9-sak-web/backend/k9klage/kodeverk/behandling/BehandlingType.js';
 import { fagsakYtelsesType as UngFagsakYtelsesType } from '@k9-sak-web/backend/ungsak/kodeverk/FagsakYtelsesType.js';
 import { behandlingType as BehandlingDtoType } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/BehandlingType.js';
 import {
@@ -7,11 +10,41 @@ import {
   type ÅrsakTilVurderingType as UngÅrsakTilVurderingType,
 } from '@k9-sak-web/backend/ungsak/kontrakt/krav/ÅrsakTilVurdering.js';
 import { TIDENES_ENDE } from '@k9-sak-web/lib/dateUtils/dateUtils.js';
+import { type KodeverkNavnFraKodeType, KodeverkType } from '@k9-sak-web/lib/kodeverk/types.js';
+import { finnKodeverkTypeForBehandlingType } from '@k9-sak-web/gui/utils/behandlingUtils.js';
 import { CheckmarkCircleFillIcon, ExclamationmarkTriangleFillIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
 import React from 'react';
 import DateLabel from '../../../shared/dateLabel/DateLabel';
 import type { Behandling } from '../types/Behandling';
 import type { K9UngPeriode, PerioderMedBehandlingsId } from '../types/PerioderMedBehandlingsId';
+
+export const getBehandlingNavn = (
+  behandling: Pick<Behandling, 'type' | 'sakstype' | 'førsteÅrsak'>,
+  kodeverkNavnFraKode: KodeverkNavnFraKodeType,
+  aleneomsorgRevurderingAktivert = false,
+) => {
+  if (
+    aleneomsorgRevurderingAktivert &&
+    behandling.sakstype === fagsakYtelsesType.OMSORGSPENGER_AO &&
+    behandling.type === K9BehandlingType.REVURDERING &&
+    behandling.førsteÅrsak?.manueltOpprettet === true
+  ) {
+    return 'Revurdering';
+  }
+  switch (behandling.type) {
+    case K9BehandlingType.FØRSTEGANGSSØKNAD:
+    case k9KlageBehandlingType.KLAGE:
+    case k9KlageBehandlingType.TILBAKEKREVING:
+    case k9KlageBehandlingType.REVURDERING_TILBAKEKREVING:
+      return kodeverkNavnFraKode(
+        behandling.type,
+        KodeverkType.BEHANDLING_TYPE,
+        finnKodeverkTypeForBehandlingType(behandling.type),
+      );
+    default:
+      return 'Viderebehandling';
+  }
+};
 
 const isValidPeriode = (periode: K9UngPeriode): periode is K9UngPeriode & { fom: string; tom: string } =>
   periode.fom !== null && periode.tom !== null;

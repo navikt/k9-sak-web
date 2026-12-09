@@ -1,8 +1,38 @@
+import { BehandlingType as behandlingType } from '@k9-sak-web/backend/combined/kodeverk/behandling/BehandlingType.js';
+import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import { ÅrsakTilVurdering as UngÅrsakTilVurdering } from '@k9-sak-web/backend/ungsak/kontrakt/krav/ÅrsakTilVurdering.js';
 import type { Behandling } from '../types/Behandling';
-import { erAutomatiskBehandlet, filterPerioderForKontrollAvInntekt, sortBehandlinger } from './behandlingVelgerUtils';
+import {
+  erAutomatiskBehandlet,
+  filterPerioderForKontrollAvInntekt,
+  getBehandlingNavn,
+  sortBehandlinger,
+} from './behandlingVelgerUtils.js';
 
 describe('<BehandlingPicker>', () => {
+  it.each([
+    [true, true, fagsakYtelsesType.OMSORGSPENGER_AO, behandlingType.REVURDERING, 'Revurdering'],
+    [false, true, fagsakYtelsesType.OMSORGSPENGER_AO, behandlingType.REVURDERING, 'Viderebehandling'],
+    [true, false, fagsakYtelsesType.OMSORGSPENGER_AO, behandlingType.REVURDERING, 'Viderebehandling'],
+    [true, undefined, fagsakYtelsesType.OMSORGSPENGER_AO, behandlingType.REVURDERING, 'Viderebehandling'],
+    [true, true, fagsakYtelsesType.PLEIEPENGER_SYKT_BARN, behandlingType.REVURDERING, 'Viderebehandling'],
+    [true, true, fagsakYtelsesType.UNGDOMSYTELSE, behandlingType.REVURDERING, 'Viderebehandling'],
+    [true, true, fagsakYtelsesType.OMSORGSPENGER_AO, behandlingType.FØRSTEGANGSSØKNAD, 'Kodeverksnavn'],
+    [true, true, fagsakYtelsesType.OMSORGSPENGER_AO, behandlingType.KLAGE, 'Kodeverksnavn'],
+    [true, true, fagsakYtelsesType.OMSORGSPENGER_AO, behandlingType.TILBAKEKREVING, 'Kodeverksnavn'],
+    [true, true, fagsakYtelsesType.OMSORGSPENGER_AO, behandlingType.REVURDERING_TILBAKEKREVING, 'Kodeverksnavn'],
+  ] as const)(
+    'skal velge navn med toggle=%s, manueltOpprettet=%s, sakstype=%s og type=%s',
+    (toggle, manueltOpprettet, sakstype, type, forventetNavn) => {
+      const behandling = {
+        type,
+        sakstype,
+        førsteÅrsak: manueltOpprettet === undefined ? undefined : { manueltOpprettet },
+      };
+      expect(getBehandlingNavn(behandling, () => 'Kodeverksnavn', toggle)).toBe(forventetNavn);
+    },
+  );
+
   describe('erAutomatiskBehandlet', () => {
     const lagBehandling = (overstyring: Partial<Behandling>): Behandling =>
       ({ status: 'AVSLU', sakstype: 'UNG', behandlingAnsvarlige: {}, ...overstyring }) as Behandling;

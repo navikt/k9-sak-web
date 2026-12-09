@@ -1,7 +1,7 @@
-import { behandlingType as k9KlageBehandlingType } from '@k9-sak-web/backend/k9klage/kodeverk/behandling/BehandlingType.js';
 import { BehandlingStatus as BehandlingDtoStatus } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingStatus.js';
 import { behandlingType as BehandlingDtoType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingType.js';
 import { BehandlingVisningsnavn } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingVisningsnavn.js';
+import FeatureTogglesContext from '@k9-sak-web/gui/featuretoggles/FeatureTogglesContext.js';
 import { useKodeverkContext } from '@k9-sak-web/gui/kodeverk/index.js';
 import { finnKodeverkTypeForBehandlingType } from '@k9-sak-web/gui/utils/behandlingUtils.js';
 import { formaterVisningsnavn } from '@k9-sak-web/gui/utils/formaterVisningsnavn.js';
@@ -11,7 +11,7 @@ import { AddCircle } from '@navikt/ds-icons';
 import { BodyShort, Button, Heading } from '@navikt/ds-react';
 import { type UseQueryResult, useQueries } from '@tanstack/react-query';
 import { type Location } from 'history';
-import { type ReactElement, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactElement, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import type { BehandlingVelgerBackendApiType } from '../BehandlingVelgerBackendApiType';
 import type { Behandling } from '../types/Behandling';
@@ -24,24 +24,9 @@ import {
   erAutomatiskBehandlet,
   filterPerioderForBarnetillegg,
   filterPerioderForKontrollAvInntekt,
+  getBehandlingNavn,
   sortBehandlinger,
-} from './behandlingVelgerUtils';
-
-const getBehandlingNavn = (behandlingType: string, kodeverkNavnFraKode: KodeverkNavnFraKodeType) => {
-  switch (behandlingType) {
-    case BehandlingDtoType.FØRSTEGANGSSØKNAD:
-    case k9KlageBehandlingType.KLAGE:
-    case k9KlageBehandlingType.TILBAKEKREVING:
-    case k9KlageBehandlingType.REVURDERING_TILBAKEKREVING:
-      return kodeverkNavnFraKode(
-        behandlingType,
-        KodeverkType.BEHANDLING_TYPE,
-        finnKodeverkTypeForBehandlingType(behandlingType),
-      );
-    default:
-      return 'Viderebehandling';
-  }
-};
+} from './behandlingVelgerUtils.js';
 
 /**
  * Henter søknadsperioder for valgt behandling.
@@ -69,6 +54,7 @@ const renderListItems = ({
   alleSøknadsperioder,
   aktiveFilter,
   kodeverkNavnFraKode,
+  aleneomsorgRevurderingAktivert,
 }: {
   behandlinger: Behandling[];
   behandlingsnummerById: Map<number, number>;
@@ -77,6 +63,7 @@ const renderListItems = ({
   alleSøknadsperioder: UseQueryResult<PerioderMedBehandlingsId, unknown>[];
   aktiveFilter: string[];
   kodeverkNavnFraKode: KodeverkNavnFraKodeType;
+  aleneomsorgRevurderingAktivert: boolean;
 }): ReactElement<void>[] => {
   const sorterteOgFiltrerteBehandlinger = behandlinger.filter(behandling => {
     if (aktiveFilter.length === 0) {
@@ -103,7 +90,7 @@ const renderListItems = ({
             behandlingTypeNavn={
               behandling.type !== BehandlingDtoType.FØRSTEGANGSSØKNAD && visningsnavn
                 ? visningsnavn
-                : getBehandlingNavn(behandling.type, kodeverkNavnFraKode)
+                : getBehandlingNavn(behandling, kodeverkNavnFraKode, aleneomsorgRevurderingAktivert)
             }
             erAutomatiskRevurdering={erAutomatiskBehandlet(behandling)}
             søknadsperioder={getSøknadsperioderForValgtBehandling(alleSøknadsperioder, behandling)}
@@ -150,6 +137,7 @@ const BehandlingPicker = ({
   api,
 }: OwnProps) => {
   const { kodeverkNavnFraKode } = useKodeverkContext();
+  const { ALENEOMSORG_REDIGER_FOM_REVURDERING } = useContext(FeatureTogglesContext);
   const firstRender = useRef(true);
   const navigate = useNavigate();
   const finnÅpenBehandling = () => {
@@ -265,7 +253,7 @@ const BehandlingPicker = ({
         const visningsnavn = formaterVisningsnavn(behandling.visningsnavn);
         filterListe.push({
           value: behandling.type,
-          label: visningsnavn || getBehandlingNavn(behandling.type, kodeverkNavnFraKode),
+          label: visningsnavn || getBehandlingNavn(behandling, kodeverkNavnFraKode),
         });
       }
       if (erAutomatiskBehandlet(behandling) && !filterListe.some(filter => filter.value === automatiskBehandling)) {
@@ -344,6 +332,7 @@ const BehandlingPicker = ({
                 alleSøknadsperioder: søknadsperioder,
                 aktiveFilter,
                 kodeverkNavnFraKode,
+                aleneomsorgRevurderingAktivert: ALENEOMSORG_REDIGER_FOM_REVURDERING,
               })}
           </ul>
         </>
@@ -369,7 +358,7 @@ const BehandlingPicker = ({
             valgtBehandling.type !== BehandlingDtoType.FØRSTEGANGSSØKNAD &&
             formaterVisningsnavn(valgtBehandling.visningsnavn)
               ? formaterVisningsnavn(valgtBehandling.visningsnavn)
-              : getBehandlingNavn(valgtBehandling.type, kodeverkNavnFraKode)
+              : getBehandlingNavn(valgtBehandling, kodeverkNavnFraKode, ALENEOMSORG_REDIGER_FOM_REVURDERING)
           }
           behandlingTypeKode={valgtBehandling.type}
           søknadsperioder={getSøknadsperioderForValgtBehandling(søknadsperioder, valgtBehandling)}
