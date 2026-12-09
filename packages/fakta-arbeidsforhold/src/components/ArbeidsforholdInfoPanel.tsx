@@ -118,14 +118,12 @@ const buildInitialValues = createSelector(
   }),
 );
 
-const transformValues = (values: FormValues): any => {
+export const transformValues = (values: FormValues): any => {
   const arbeidsforhold = fjernIdFraArbeidsforholdLagtTilAvSaksbehandler(values.arbeidsforhold);
   return {
     arbeidsforhold: arbeidsforhold.map(a =>
       omit(
         a,
-
-        'navn',
         'fomDato',
         'tomDato',
         'erEndret',
