@@ -34,6 +34,9 @@ const hentSekunderIgjen = async (signal: AbortSignal): Promise<number | null> =>
   }
 };
 
+// Fast tekst i live region. Nedteljinga endrar seg kvart minutt, og då ville skjermlesar lese ho opp kvar gong.
+const kunngjering = 'Du blir snart logget ut. Logg inn på nytt for å beholde det du har skrevet.';
+
 const varseltekst = (sekunder: number) => {
   const minutter = Math.max(1, Math.ceil(sekunder / 60));
   return `Du blir logget ut om ${minutter} ${minutter === 1 ? 'minutt' : 'minutter'}.`;
@@ -116,9 +119,12 @@ export const SessionWarning = ({ basePath }: SessionWarningProps) => {
   };
 
   return (
-    <div role="status" aria-live="polite" className={css.sessionWarning}>
+    <div className={css.sessionWarning}>
+      <div role="status" className="sr-only">
+        {sekunderIgjen != null ? kunngjering : ''}
+      </div>
       {sekunderIgjen != null && (
-        // role="none" fjernar role="alert" frå GlobalAlert, slik at varselet blir lese opp via live region over utan å avbryte.
+        // role="none" fjernar role="alert" frå GlobalAlert, slik at varselet blir lese opp éin gong via live region over.
         <GlobalAlert status="warning" size="small" centered={false} role="none">
           <GlobalAlert.Header>
             <GlobalAlert.Title>{varseltekst(sekunderIgjen)}</GlobalAlert.Title>

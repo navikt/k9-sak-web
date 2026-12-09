@@ -91,9 +91,11 @@ describe('SessionWarning', () => {
     fetchMock.mockResolvedValue(sesjonRespons(600));
     render(<SessionWarning basePath="/k9/web" />);
     await flush();
-    const status = screen.getByRole('status');
-    expect(status).toHaveTextContent('Du blir logget ut om 10 minutter.');
-    expect(status).toHaveTextContent('Logg inn på nytt for å beholde det du har skrevet.');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Du blir snart logget ut. Logg inn på nytt for å beholde det du har skrevet.',
+    );
+    expect(screen.getByText('Du blir logget ut om 10 minutter.')).toBeInTheDocument();
+    expect(screen.getByText('Logg inn på nytt for å beholde det du har skrevet.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Logg inn på nytt' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
@@ -102,7 +104,21 @@ describe('SessionWarning', () => {
     fetchMock.mockResolvedValue(sesjonRespons(45));
     render(<SessionWarning basePath="/k9/web" />);
     await flush();
-    expect(screen.getByRole('status')).toHaveTextContent('Du blir logget ut om 1 minutt.');
+    expect(screen.getByText('Du blir logget ut om 1 minutt.')).toBeInTheDocument();
+  });
+
+  it('endrer ikke teksten i live region når nedtellingen endrer seg', async () => {
+    fetchMock.mockResolvedValueOnce(sesjonRespons(600)).mockResolvedValueOnce(sesjonRespons(540));
+    render(<SessionWarning basePath="/k9/web" />);
+    await flush();
+    const status = screen.getByRole('status');
+    const forTekst = status.textContent;
+
+    await vent(60);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('Du blir logget ut om 9 minutter.')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toEqual(forTekst);
   });
 
   it('viser ikke varsel når det er mer enn 600 sekunder igjen, men sjekker på nytt når varselet skal vises', async () => {
@@ -115,7 +131,7 @@ describe('SessionWarning', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await vent(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole('status')).toHaveTextContent('Du blir logget ut om 10 minutter.');
+    expect(screen.getByText('Du blir logget ut om 10 minutter.')).toBeInTheDocument();
   });
 
   it('skjuler varselet når ny sjekk viser at brukeren har logget inn i en annen fane', async () => {
@@ -177,6 +193,6 @@ describe('SessionWarning', () => {
     await flush();
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole('status')).toHaveTextContent('Du blir logget ut om 5 minutter.');
+    expect(screen.getByText('Du blir logget ut om 5 minutter.')).toBeInTheDocument();
   });
 });
