@@ -1,10 +1,8 @@
 import { behandlingType as BehandlingTypeK9Klage } from '@k9-sak-web/backend/k9klage/kodeverk/behandling/BehandlingType.js';
-import {
-  k9_kodeverk_behandling_BehandlingÅrsakType as BehandlingÅrsakDtoBehandlingArsakType,
-  k9_kodeverk_behandling_FagsakYtelseType,
-} from '@k9-sak-web/backend/k9sak/generated/types.js';
+import { BehandlingÅrsakType as BehandlingÅrsakDtoBehandlingArsakType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingÅrsakType.js';
 import { behandlingType as BehandlingTypeK9Sak } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingType.js';
 import type { FagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
+import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import { behandlingÅrsakType as tilbakekrevingBehandlingÅrsakDtoBehandlingArsakType } from '@k9-sak-web/backend/k9tilbake/kodeverk/behandling/BehandlingÅrsakType.js';
 import { ung_kodeverk_behandling_BehandlingÅrsakType } from '@k9-sak-web/backend/ungsak/generated/types.js';
 import { sif_tilbakekreving_behandlingslager_behandling_BehandlingÅrsakType as ungTilbakeBehandlingÅrsakType } from '@k9-sak-web/backend/ungtilbake/generated/types.js';
@@ -210,7 +208,7 @@ export const NyBehandlingModal = ({
     'revurderingModus',
   ]);
 
-  const { DELVIS_REVURDERING_MEDISINSK_VILKAR } = use(FeatureTogglesContext);
+  const { DELVIS_REVURDERING_MEDISINSK_VILKAR, ALENEOMSORG_REDIGER_FOM_REVURDERING } = use(FeatureTogglesContext);
 
   useEffect(() => {
     resetRevurderingFelter(formMethods.setValue);
@@ -222,20 +220,33 @@ export const NyBehandlingModal = ({
     kanTilbakekrevingOpprettes,
   );
   const erFørstegangsbehandling = valgtBehandlingTypeKode === BehandlingTypeK9Klage.FØRSTEGANGSSØKNAD;
-  const erUngdomsprogramytelse = ytelseType === k9_kodeverk_behandling_FagsakYtelseType.UNGDOMSYTELSE;
+  const erUngdomsprogramytelse = ytelseType === fagsakYtelsesType.UNGDOMSYTELSE;
   const erRevurdering = valgtBehandlingTypeKode === BehandlingTypeK9Klage.REVURDERING;
+  const begrensTilAleneomsorg =
+    ytelseType === fagsakYtelsesType.OMSORGSPENGER_AO && ALENEOMSORG_REDIGER_FOM_REVURDERING;
   const BehandlingÅrsakDtoBehandlingArsakTyper = getBehandlingAarsaker(
     revurderingArsaker,
     tilbakekrevingRevurderingArsaker,
     valgtBehandlingTypeKode,
-    erUngdomsprogramytelse,
+    ytelseType,
+    begrensTilAleneomsorg,
   );
   const støttedeDelvisÅrsaker = new Set(delvisRevurderingsårsaker?.map(a => a.årsak) ?? []);
-  const årsakKanVelges = (kode: string) =>
-    manuelleRevurderingsArsaker.includes(kode) ||
-    kode === BehandlingÅrsakDtoBehandlingArsakType.RE_ENDRET_FORDELING ||
-    (DELVIS_REVURDERING_MEDISINSK_VILKAR &&
-      kode === BehandlingÅrsakDtoBehandlingArsakType.RE_SYKDOM_ENDRING_FRA_ANNEN_OMSORGSPERSON);
+  const årsakKanVelges = (kode: string) => {
+    if (begrensTilAleneomsorg) {
+      return aleneomsorgRevurderingsårsaker.includes(kode);
+    }
+    if (manuelleRevurderingsArsaker.includes(kode)) {
+      return true;
+    }
+    if (kode === BehandlingÅrsakDtoBehandlingArsakType.RE_ENDRET_FORDELING) {
+      return true;
+    }
+    return (
+      DELVIS_REVURDERING_MEDISINSK_VILKAR &&
+      kode === BehandlingÅrsakDtoBehandlingArsakType.RE_SYKDOM_ENDRING_FRA_ANNEN_OMSORGSPERSON
+    );
+  };
   const delvisRevurderingÅrsaker = revurderingArsaker
     .filter(a => årsakKanVelges(a.kode) && støttedeDelvisÅrsaker.has(a.kode))
     .sort((a, b) => a.navn.localeCompare(b.navn));
@@ -488,6 +499,12 @@ const manuelleRevurderingsArsaker: string[] = [
   BehandlingÅrsakDtoBehandlingArsakType.ETTER_KLAGE,
 ];
 
+const aleneomsorgRevurderingsårsaker: string[] = [
+  BehandlingÅrsakDtoBehandlingArsakType.RE_OPPLYSNINGER_OM_ALENE_OMSORG,
+  BehandlingÅrsakDtoBehandlingArsakType.RE_OPPLYSNINGER_OM_SØKERS_REL,
+  BehandlingÅrsakDtoBehandlingArsakType.RE_ANNET,
+];
+
 const ungdomsprogramytelseRevurderingsårsaker = [
   ung_kodeverk_behandling_BehandlingÅrsakType.RE_KONTROLL_REGISTER_INNTEKT,
 ];
@@ -510,17 +527,20 @@ export const getBehandlingAarsaker = (
   revurderingArsaker: KodeverkObject[],
   alleTilbakekrevingRevurderingArsaker: KodeverkObject[],
   valgtBehandlingType: string,
-  erUngdomsprogramytelse: boolean,
+  ytelseType: FagsakYtelsesType,
+  begrensTilAleneomsorg = false,
 ) => {
   if (valgtBehandlingType === BehandlingTypeK9Klage.REVURDERING_TILBAKEKREVING) {
     return tilbakekrevingRevurderingArsaker
       .map(ar => alleTilbakekrevingRevurderingArsaker.find(el => el.kode === ar))
-      .filter(ar => ar);
+      .filter(ar => ar !== undefined);
   }
   if (valgtBehandlingType === BehandlingTypeK9Klage.REVURDERING) {
     let årsaker: string[] = manuelleRevurderingsArsaker;
-    if (erUngdomsprogramytelse) {
+    if (ytelseType === fagsakYtelsesType.UNGDOMSYTELSE) {
       årsaker = ungdomsprogramytelseRevurderingsårsaker;
+    } else if (begrensTilAleneomsorg) {
+      årsaker = aleneomsorgRevurderingsårsaker;
     }
     return revurderingArsaker
       .filter(bat => årsaker.some(m => m === bat.kode))

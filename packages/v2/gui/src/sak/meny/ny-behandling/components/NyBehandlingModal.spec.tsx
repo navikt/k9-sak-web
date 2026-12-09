@@ -1,6 +1,7 @@
 import { behandlingType as BehandlingTypeK9Klage } from '@k9-sak-web/backend/k9klage/kodeverk/behandling/BehandlingType.js';
-import { k9_kodeverk_behandling_BehandlingÅrsakType as BehandlingÅrsakDtoBehandlingArsakType } from '@k9-sak-web/backend/k9sak/generated/types.js';
+import { BehandlingÅrsakType as BehandlingÅrsakDtoBehandlingArsakType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingÅrsakType.js';
 import { behandlingType as BehandlingTypeK9Sak } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingType.js';
+import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import { behandlingÅrsakType as tilbakekrevingBehandlingÅrsakType } from '@k9-sak-web/backend/k9tilbake/kodeverk/behandling/BehandlingÅrsakType.js';
 import type { KodeverkObject } from '@k9-sak-web/lib/kodeverk/types.js';
 import {
@@ -8,7 +9,7 @@ import {
   getBehandlingTyper,
   getEnabledBehandlingstyper,
   type BehandlingOppretting,
-} from './NyBehandlingModal';
+} from './NyBehandlingModal.js';
 
 describe('<NyBehandlingModal>', () => {
   it('skal finne filtrerte behandlingsårsaker når det er valgt behandlingstype TILBAKEKREVING_REVURDERING', () => {
@@ -43,7 +44,12 @@ describe('<NyBehandlingModal>', () => {
 
     const behandlingÅrsakerK9Sak = [] as KodeverkObject[];
 
-    const res = getBehandlingAarsaker(behandlingÅrsakerK9Sak, behandlingArsakerK9Tilbake, bType, false);
+    const res = getBehandlingAarsaker(
+      behandlingÅrsakerK9Sak,
+      behandlingArsakerK9Tilbake,
+      bType,
+      fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
+    );
 
     expect(res).toEqual(expect.arrayContaining([behandlingArsakerK9Tilbake[3], behandlingArsakerK9Tilbake[2]]));
   });
@@ -79,7 +85,12 @@ describe('<NyBehandlingModal>', () => {
     const bType = BehandlingTypeK9Klage.REVURDERING;
     const behandlingArsakerK9Tilbake = [] as KodeverkObject[];
 
-    const res = getBehandlingAarsaker(behandlingÅrsakerK9Sak, behandlingArsakerK9Tilbake, bType, false);
+    const res = getBehandlingAarsaker(
+      behandlingÅrsakerK9Sak,
+      behandlingArsakerK9Tilbake,
+      bType,
+      fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
+    );
 
     expect(res).toEqual(
       expect.arrayContaining([
@@ -90,6 +101,39 @@ describe('<NyBehandlingModal>', () => {
         behandlingÅrsakerK9Sak[3],
       ]),
     );
+  });
+
+  it('skal begrense revurderingsårsaker for aleneomsorg kun når toggelen er på', () => {
+    const årsaker = [
+      BehandlingÅrsakDtoBehandlingArsakType.RE_OPPLYSNINGER_OM_ALENE_OMSORG,
+      BehandlingÅrsakDtoBehandlingArsakType.RE_OPPLYSNINGER_OM_SØKERS_REL,
+      BehandlingÅrsakDtoBehandlingArsakType.RE_ANNET,
+      BehandlingÅrsakDtoBehandlingArsakType.RE_OPPLYSNINGER_OM_MEDLEMSKAP,
+    ].map(kode => ({ kode, navn: kode, kodeverk: 'BEHANDLING_ARSAK_TYPE' }));
+
+    const aleneomsorgÅrsaker = getBehandlingAarsaker(
+      årsaker,
+      [],
+      BehandlingTypeK9Sak.REVURDERING,
+      fagsakYtelsesType.OMSORGSPENGER_AO,
+      true,
+    );
+    expect(aleneomsorgÅrsaker.map(årsak => årsak.kode)).toEqual([
+      BehandlingÅrsakDtoBehandlingArsakType.RE_OPPLYSNINGER_OM_ALENE_OMSORG,
+      BehandlingÅrsakDtoBehandlingArsakType.RE_ANNET,
+      BehandlingÅrsakDtoBehandlingArsakType.RE_OPPLYSNINGER_OM_SØKERS_REL,
+    ]);
+    const årsakerUtenToggle = getBehandlingAarsaker(
+      årsaker,
+      [],
+      BehandlingTypeK9Sak.REVURDERING,
+      fagsakYtelsesType.OMSORGSPENGER_AO,
+    );
+    expect(årsakerUtenToggle.map(årsak => årsak.kode)).toEqual([
+      BehandlingÅrsakDtoBehandlingArsakType.RE_ANNET,
+      BehandlingÅrsakDtoBehandlingArsakType.RE_OPPLYSNINGER_OM_MEDLEMSKAP,
+      BehandlingÅrsakDtoBehandlingArsakType.RE_OPPLYSNINGER_OM_SØKERS_REL,
+    ]);
   });
 
   it('skal finne filtrere behandlingstyper for kun fpsak', () => {
