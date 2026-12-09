@@ -1,11 +1,11 @@
-import { requestOboToken, validateToken } from '@navikt/oasis';
+import { requestAzureOboToken, validateAzureToken } from '@navikt/oasis';
 import type { Express, NextFunction, Request, Response } from 'express';
 import proxy, { type ProxyOptions } from 'express-http-proxy';
 import type { ProxyApi } from './config.js';
 import config from './config.js';
 import log from './log.js';
 import { oboTeller, proxySvarTeller } from './metrikker.js';
-import { feilSvar, hentOboToken, settOboLegitimasjon } from './obo.js';
+import { feilSvar, hentOboToken, settOboLegitimasjon, type TokenKlient } from './obo.js';
 import {
   erInnenforPrefiks,
   fjernLegitimasjon,
@@ -17,17 +17,27 @@ import {
 
 const oboTokens = new WeakMap<Request, string>();
 
+// Appen bruker bare Azure. De eksplisitte funksjonene feiler i stedet for å velge en annen leverandør hvis
+// manifestet en gang får TokenX eller ID-porten.
+const tokenKlient: TokenKlient = { validateToken: validateAzureToken, requestOboToken: requestAzureOboToken };
+
 const hentOboTokenForRute =
   (api: ProxyApi, scope: string) =>
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    const resultat = await hentOboToken(req.headers.authorization, scope, { validateToken, requestOboToken });
+    const resultat = await hentOboToken(req.headers.authorization, scope, tokenKlient);
     oboTeller.inc({ backend: api.path, resultat: resultat.ok ? 'ok' : resultat.feil });
     if (resultat.ok) {
       oboTokens.set(req, resultat.token);
       next();
       return;
     }
-    log.info('fikk ikke OBO-token', { backend: api.path, feil: resultat.feil, navCallid: req.header('Nav-Callid') });
+    log.info('fikk ikke OBO-token', {
+      backend: api.path,
+      feil: resultat.feil,
+      // ASCII-navn, fordi Loki gjør om «å» i feltnavn ved JSON-parsing.
+      aarsak: resultat.årsak?.message,
+      navCallid: req.header('Nav-Callid'),
+    });
     const svar = feilSvar(resultat.feil, config.oboLoginPath);
     if (svar.location) {
       res.setHeader('Location', svar.location);

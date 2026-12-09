@@ -70,6 +70,19 @@ if (oboAktivert) {
     console.error('PUBLIC_HOSTS må være satt når OBO er slått på.');
     process.exit(1);
   }
+  // Nais setter disse når Azure er slått på. Uten dem feiler hver forespørsel, så appen bør heller ikke starte.
+  const manglerMiljø = [
+    'AZURE_APP_CLIENT_ID',
+    'AZURE_OPENID_CONFIG_ISSUER',
+    'AZURE_OPENID_CONFIG_JWKS_URI',
+    'NAIS_TOKEN_ENDPOINT',
+    'NAIS_TOKEN_EXCHANGE_ENDPOINT',
+    'NAIS_TOKEN_INTROSPECTION_ENDPOINT',
+  ].filter(navn => !process.env[navn]);
+  if (manglerMiljø.length > 0) {
+    console.error(`OBO er slått på, men disse miljøvariablene mangler: ${manglerMiljø.join(', ')}`);
+    process.exit(1);
+  }
   // Uten scope ville proxyen sendt brukerens token og Wonderwall-cookie rett til backend.
   const uten = aktiveProxyApis.filter(e => !e.scopes && !e.stripCredentials).map(e => e.path);
   if (uten.length > 0) {
