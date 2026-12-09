@@ -10,7 +10,7 @@
     "@navikt/ds-react": "8.24.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-hook-form": "7.92.0"
+    "react-hook-form": "7.93.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0"
