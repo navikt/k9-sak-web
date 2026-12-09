@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import config from './config.js';
 import log from './log.js';
+import { register } from './metrikker.js';
 import setupProxy from './reverse-proxy.js';
 
 const app = express();
@@ -56,6 +57,10 @@ app.set('trust proxy', 1);
 // --- Health checks ---
 app.get('/isAlive', (_req, res) => res.send('Application:UP'));
 app.get('/isReady', (_req, res) => res.send('Application:READY'));
+app.get('/metrics', async (_req, res) => {
+  res.setHeader('Content-Type', register.contentType);
+  res.send(await register.metrics());
+});
 
 // --- Reverse proxies to backend services ---
 setupProxy(app, config.proxyApis);

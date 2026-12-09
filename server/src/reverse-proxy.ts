@@ -1,47 +1,77 @@
+import { requestOboToken, validateToken } from '@navikt/oasis';
 import type { Express, NextFunction, Request, Response } from 'express';
 import proxy, { type ProxyOptions } from 'express-http-proxy';
 import type { ProxyApi } from './config.js';
 import config from './config.js';
 import log from './log.js';
-import { erInnenforPrefiks, fjernLegitimasjon, lagLoginLocation, normalisertSti } from './proxy-sikkerhet.js';
+import { oboTeller, proxySvarTeller } from './metrikker.js';
+import { feilSvar, hentOboToken, settOboLegitimasjon } from './obo.js';
+import {
+  erInnenforPrefiks,
+  fjernLegitimasjon,
+  lagLoginLocation,
+  normalisertSti,
+  tilRelativLocation,
+  velgForwardedHost,
+} from './proxy-sikkerhet.js';
 
-// ── Token exchange hook ──
-// Currently a passthrough. To add OBO token exchange later:
-//   1. yarn add @navikt/oasis  (in server/)
-//   2. Implement this function using the api.scopes field
-//   3. Uncomment the call in proxyReqOptDecorator below
-//
-// import { requestOboToken, validateToken } from '@navikt/oasis';
-// async function exchangeToken(req: Request, api: ProxyApi): Promise<string | null> {
-//   const token = req.headers.authorization?.replace('Bearer ', '');
-//   if (!token) return null;
-//   const validation = await validateToken(token);
-//   if (!validation.ok) return null;
-//   const obo = await requestOboToken(token, api.scopes!);
-//   return obo.ok ? obo.token : null;
-// }
+const oboTokens = new WeakMap<Request, string>();
+
+const hentOboTokenForRute =
+  (api: ProxyApi, scope: string) =>
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const resultat = await hentOboToken(req.headers.authorization, scope, { validateToken, requestOboToken });
+    oboTeller.inc({ backend: api.path, resultat: resultat.ok ? 'ok' : resultat.feil });
+    if (resultat.ok) {
+      oboTokens.set(req, resultat.token);
+      next();
+      return;
+    }
+    log.info('fikk ikke OBO-token', { backend: api.path, feil: resultat.feil, navCallid: req.header('Nav-Callid') });
+    const svar = feilSvar(resultat.feil, config.oboLoginPath);
+    if (svar.location) {
+      res.setHeader('Location', svar.location);
+    }
+    res.status(svar.status).send();
+  };
+
+const tellSvar =
+  (api: ProxyApi) =>
+  (_req: Request, res: Response, next: NextFunction): void => {
+    res.on('finish', () => proxySvarTeller.inc({ backend: api.path, status: String(res.statusCode) }));
+    next();
+  };
 
 const errorStatusMap: Record<string, number> = { ENOTFOUND: 502, ECONNREFUSED: 502, ECONNRESET: 504, ETIMEDOUT: 504 };
 
 
 function makeOptions(api: ProxyApi): ProxyOptions {
+  const kjenteHoster = [new URL(api.url).host.toLowerCase(), ...config.publicHosts];
   return {
     // Venter 60 sekunder på svar fra backend før timeout.
     // Default i express-http-proxy er ingen timeout.
     timeout: 60_000,
     // Øker body size limit fra default 1mb for å takle enkelte dokument queries.
     limit: '20mb',
-    preserveHostHdr: api.preserveHostHeader ?? true,
+    // Med OBO går kallet til backendens pub-ingress, og den ruter på Host.
+    preserveHostHdr: api.preserveHostHeader ?? !api.scopes,
 
-    proxyReqOptDecorator: async (options /*, req */) => {
+    proxyReqOptDecorator: (options, req) => {
       if (api.stripCredentials) {
         fjernLegitimasjon(options.headers);
       }
-      // When OBO token exchange is enabled, uncomment the following
-      // and remove cookie forwarding:
-      // const oboToken = await exchangeToken(req, api);
-      // if (oboToken) options.headers!.Authorization = `Bearer ${oboToken}`;
-      // delete (options.headers as Record<string, unknown>).cookie;
+      if (api.scopes) {
+        const oboToken = oboTokens.get(req);
+        if (oboToken === undefined) {
+          throw new Error(`OBO-token mangler for ${api.path}`);
+        }
+        settOboLegitimasjon(options.headers, oboToken);
+        const forwardedHost = velgForwardedHost([req.header('x-forwarded-host'), req.header('host')], config.publicHosts);
+        if (forwardedHost) {
+          options.headers['x-forwarded-host'] = forwardedHost;
+        }
+        options.headers['x-forwarded-proto'] = 'https';
+      }
       return options;
     },
 
@@ -52,10 +82,25 @@ function makeOptions(api: ProxyApi): ProxyOptions {
       return resolved + (search ?? '');
     },
 
+    userResHeaderDecorator: headers => {
+      // Med OBO må polling og redirect gå via proxyen, ikke direkte til backend.
+      const location = headers.location;
+      if (api.scopes && location) {
+        headers.location = tilRelativLocation(location, kjenteHoster);
+      }
+      return headers;
+    },
+
     userResDecorator: (_proxyRes, _proxyResData, userReq, userRes) => {
-      // On 401: inject Location header so the frontend knows where to redirect for login.
       if (userRes.statusCode === 401) {
-        userRes.setHeader('Location', lagLoginLocation(config.loginPath, userReq.originalUrl));
+        if (api.scopes) {
+          // Brukeren har gyldig token siden vi fikk OBO-token. Ny innlogging hjelper ikke, og kunne gitt en løkke
+          // med innloggingsvinduer. Uten Location viser frontend en feilmelding.
+          log.info('backend avviste OBO-token', { backend: api.path, navCallid: userReq.header('Nav-Callid') });
+        } else {
+          // On 401: inject Location header so the frontend knows where to redirect for login.
+          userRes.setHeader('Location', lagLoginLocation(config.loginPath, userReq.originalUrl));
+        }
       }
       return _proxyResData;
     },
@@ -95,7 +140,8 @@ export default function setupProxy(app: Express, apis: ProxyApi[]): void {
       log.warn('avviste sti utenfor prefiks', { prefiks: api.path, sti: normalisertSti(req.originalUrl) });
       res.status(400).send();
     };
-    app.use(api.path + '/{*path}', avvisStiUtenforPrefiks, proxy(api.url, makeOptions(api)));
-    log.info('proxy setup', { fromPath: `${api.path}/*`, toPath: api.url });
+    const obo = api.scopes ? [hentOboTokenForRute(api, api.scopes)] : [];
+    app.use(api.path + '/{*path}', tellSvar(api), avvisStiUtenforPrefiks, ...obo, proxy(api.url, makeOptions(api)));
+    log.info('proxy setup', { fromPath: `${api.path}/*`, toPath: api.url, obo: Boolean(api.scopes) });
   }
 }
