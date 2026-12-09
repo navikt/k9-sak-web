@@ -3,6 +3,7 @@ import {
   erInnenforPrefiks,
   fjernLegitimasjon,
   lagLoginLocation,
+  lagWonderwallLogin,
   normalisertSti,
   tilRelativLocation,
   velgForwardedHost,
@@ -86,5 +87,38 @@ describe('tilRelativLocation', () => {
       'https://login.microsoftonline.com/x',
     );
     expect(tilRelativLocation('/k9/sak/api/x', kjente)).toBe('/k9/sak/api/x');
+  });
+});
+
+describe('lagWonderwallLogin', () => {
+  const hoster = ['k9.intern.nav.no'];
+  const lag = (redirectTo: unknown) => lagWonderwallLogin('/oauth2/login', redirectTo, hoster, '/k9/web/');
+
+  it('bruker fallback når redirectTo mangler', () => {
+    expect(lag(undefined)).toEqual('/oauth2/login?redirect=%2Fk9%2Fweb%2F');
+  });
+
+  it('beholder relativ sti med query', () => {
+    expect(lag('/k9/web/fagsak/123/?a=b')).toEqual(
+      `/oauth2/login?redirect=${encodeURIComponent('/k9/web/fagsak/123/?a=b')}`,
+    );
+  });
+
+  it('gjør absolutt URL på egen vert relativ', () => {
+    expect(lag('https://k9.intern.nav.no/k9/web/fagsak')).toEqual(
+      `/oauth2/login?redirect=${encodeURIComponent('/k9/web/fagsak')}`,
+    );
+  });
+
+  it.each([
+    ['https://evil.example/k9/web/'],
+    ['//evil.example/k9/web/'],
+    ['/\\evil.example/'],
+    ['javascript:alert(1)'],
+    ['k9/web/'],
+    ['/k9/web/\nSet-Cookie:x'],
+    [['/k9/web/a', '/k9/web/b']],
+  ])('avviser %j og bruker fallback', redirectTo => {
+    expect(lag(redirectTo)).toEqual('/oauth2/login?redirect=%2Fk9%2Fweb%2F');
   });
 });

@@ -46,3 +46,18 @@ export const tilRelativLocation = (location: string, kjenteHoster: string[]): st
     return location;
   }
 };
+
+/**
+ * Lager URL til Wonderwall-innlogging med en trygg `redirect`. Godtar bare stier på egne verter.
+ * `//` og `/\` avvises, fordi nettleseren tolker dem som en annen vert.
+ */
+export const lagWonderwallLogin = (
+  oboLoginPath: string,
+  redirectTo: unknown,
+  kjenteHoster: string[],
+  fallback: string,
+): string => {
+  const kandidat = typeof redirectTo === 'string' ? tilRelativLocation(redirectTo, kjenteHoster) : '';
+  const trygg = /^\/(?![/\\])/.test(kandidat) && !/[\u0000-\u001f]/.test(kandidat) ? kandidat : fallback;
+  return `${oboLoginPath}?redirect=${encodeURIComponent(trygg)}`;
+};

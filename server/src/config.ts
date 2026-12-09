@@ -83,6 +83,7 @@ export default {
   loginPath,
   /** Wonderwall sin innlogging. Brukes som Location på 401 når OBO er slått på. */
   oboLoginPath: '/oauth2/login',
+  oboAktivert,
   publicHosts,
   port: Number(env('PORT', '9000')),
   staticDir: `./dist/${appVariant}/web`,
