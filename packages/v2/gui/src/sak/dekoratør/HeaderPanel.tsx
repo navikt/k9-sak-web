@@ -7,11 +7,15 @@ import { isUngdomsprogramytelsen } from '../../utils/urlUtils';
 import styles from './headerPanel.module.css';
 
 const isRunningOnLocalhost = () => window.location.hostname === 'localhost';
+const testHosts = [
+  'k9.intern.dev.nav.no',
+  'ung.intern.dev.nav.no',
+  'aktivitetspenger.intern.dev.nav.no',
+  // Midlertidig vertsnavn under flytting til GCP. Fjernes etter byttet.
+  'k9-sak-web.intern.dev.nav.no',
+];
 const isInDevelopmentModeOrTestEnvironment = () =>
-  isRunningOnLocalhost() ||
-  window.location.hostname === 'k9.intern.dev.nav.no' ||
-  window.location.hostname === 'ung.intern.dev.nav.no' ||
-  window.location.hostname === 'aktivitetspenger.intern.dev.nav.no';
+  isRunningOnLocalhost() || testHosts.includes(window.location.hostname);
 
 const getHeaderTitleHref = (getPathToLos: (() => string | null) | undefined, headerTitleHref: string) => {
   if (!isRunningOnLocalhost()) {
