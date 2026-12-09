@@ -112,6 +112,26 @@ jobs:
           VARS: deploy/dev.yaml
           VAR: image=${{ needs.build-docker-image.outputs.image }}
 
+  # Wonderwall og OBO i GCP. Kjører ved siden av dev-fss til DNS for k9.intern.dev.nav.no er flyttet.
+  deploy-dev-gcp:
+    name: Deploy to dev-gcp
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CLUSTER: dev-gcp
+    environment: dev-gcp:k9saksbehandling
+    needs: [build-docker-image]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7 # v3
+        env:
+          CLUSTER: ${{ env.CLUSTER }}
+          RESOURCE: deploy/gcp-k9saksbehandling.yml
+          VARS: deploy/dev-gcp-vars.yaml
+          VAR: image=${{ needs.build-docker-image.outputs.image }}
+
   deploy-prod:
     name: Deploy to prod
     runs-on: ubuntu-latest
