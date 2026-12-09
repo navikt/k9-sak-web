@@ -17,6 +17,7 @@ import { sequentialAuthFixerSetup } from '@k9-sak-web/gui/app/auth/WaitsForOther
 import { resolveK9FeatureToggles } from '@k9-sak-web/gui/featuretoggles/k9/resolveK9FeatureToggles.js';
 import FeatureTogglesContext from '@k9-sak-web/gui/featuretoggles/FeatureTogglesContext.js';
 import { initApm } from '@k9-sak-web/gui/app/errorhandling/apm.js';
+import { SessionWarning } from '@k9-sak-web/gui/app/auth/SessionWarning.js';
 import { configureHttpUtilsAuthFixer } from '@fpsak-frontend/utils';
 
 initApm({ app: 'k9-sak-web' });
@@ -78,7 +79,14 @@ const RenderFunc = () => {
             <Routes>
               <Route element={<RootLayout />}>
                 <Route path={authRedirectDoneWindowPath} element={<AuthRedirectDoneWindow />} />
-                <Route element={<RestApiProviderLayout />}>
+                <Route
+                  element={
+                    <>
+                      <SessionWarning basePath={basePath} />
+                      <RestApiProviderLayout />
+                    </>
+                  }
+                >
                   <Route path="*" element={<AppIndex />} />
                 </Route>
               </Route>

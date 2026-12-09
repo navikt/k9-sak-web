@@ -1,0 +1,138 @@
+import { BodyShort, Button, GlobalAlert, HStack } from '@navikt/ds-react';
+import { useEffect, useRef, useState } from 'react';
+import { AuthFixer } from './AuthFixer.js';
+import { authRedirectDoneWindowPath } from './AuthRedirectDoneWindow.js';
+import css from './sessionWarning.module.css';
+
+const sessionPath = '/oauth2/session';
+const wonderwallLoginPath = '/oauth2/login';
+const varselgrenseSekunder = 600;
+const sjekkintervallSekunder = 60;
+
+/**
+ * Hentar sekund som er igjen av Wonderwall-sesjonen. Gir null viss vi ikkje får gyldig svar, til dømes fordi appen
+ * ikkje køyrer bak Wonderwall (då svarer serveren med index.html), eller fordi sesjonen er ute (401).
+ */
+const hentSekunderIgjen = async (signal: AbortSignal): Promise<number | null> => {
+  try {
+    const response = await fetch(sessionPath, {
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin',
+      signal,
+    });
+    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+      return null;
+    }
+    const body: unknown = await response.json();
+    const sekunder =
+      typeof body === 'object' && body != null && 'session' in body && typeof body.session === 'object'
+        ? (body.session as { ends_in_seconds?: unknown } | null)?.ends_in_seconds
+        : undefined;
+    return typeof sekunder === 'number' && Number.isFinite(sekunder) && sekunder > 0 ? sekunder : null;
+  } catch {
+    return null;
+  }
+};
+
+const varseltekst = (sekunder: number) => {
+  const minutter = Math.max(1, Math.ceil(sekunder / 60));
+  return `Du blir logget ut om ${minutter} ${minutter === 1 ? 'minutt' : 'minutter'}.`;
+};
+
+interface SessionWarningProps {
+  readonly basePath: string;
+}
+
+/**
+ * Varslar brukaren før Wonderwall-sesjonen går ut (WCAG 2.2.1), og lar brukaren logge inn på nytt i popup utan å
+ * miste det som er skrive. Viser ingenting når appen ikkje køyrer bak Wonderwall.
+ */
+export const SessionWarning = ({ basePath }: SessionWarningProps) => {
+  const [authFixer] = useState(() => new AuthFixer(`${basePath}${authRedirectDoneWindowPath}`, 'sesjonsvarsel'));
+  const [sekunderIgjen, setSekunderIgjen] = useState<number | null>(null);
+  const [bakWonderwall, setBakWonderwall] = useState(false);
+  const [sjekkNr, setSjekkNr] = useState(0);
+  const loggInnAborter = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const aborter = new AbortController();
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const sjekk = async () => {
+      const sekunder = await hentSekunderIgjen(aborter.signal);
+      if (aborter.signal.aborted) {
+        return;
+      }
+      if (sekunder == null) {
+        setSekunderIgjen(null);
+        return;
+      }
+      setBakWonderwall(true);
+      if (sekunder > varselgrenseSekunder) {
+        setSekunderIgjen(null);
+        timeoutId = setTimeout(() => void sjekk(), (sekunder - varselgrenseSekunder) * 1000);
+      } else {
+        setSekunderIgjen(sekunder);
+        // Sjekk jamleg medan varselet visast, i tilfelle brukaren har logga inn på nytt i ei anna fane.
+        timeoutId = setTimeout(() => void sjekk(), Math.min(sekunder, sjekkintervallSekunder) * 1000);
+      }
+    };
+    void sjekk();
+    return () => {
+      aborter.abort();
+      clearTimeout(timeoutId);
+    };
+  }, [sjekkNr]);
+
+  // Popup (frå knappen her eller frå AuthFixer ved 401) sender "auth done" når innlogging er ferdig. Sjekk sesjonen på nytt då.
+  useEffect(() => {
+    if (!bakWonderwall) {
+      return;
+    }
+    const aborter = new AbortController();
+    window.addEventListener(
+      'message',
+      event => {
+        if (event.origin === window.origin && event.data === 'auth done') {
+          setSjekkNr(nr => nr + 1);
+        }
+      },
+      { signal: aborter.signal },
+    );
+    return () => aborter.abort();
+  }, [bakWonderwall]);
+
+  useEffect(() => {
+    const aborter = new AbortController();
+    loggInnAborter.current = aborter;
+    return () => aborter.abort();
+  }, []);
+
+  const loggInn = () => {
+    const signal = loggInnAborter.current?.signal ?? new AbortController().signal;
+    void authFixer.authenticate(
+      new Response(null, { status: 401, headers: { Location: wonderwallLoginPath } }),
+      signal,
+    );
+  };
+
+  return (
+    <div role="status" aria-live="polite" className={css.sessionWarning}>
+      {sekunderIgjen != null && (
+        // role="none" fjernar role="alert" frå GlobalAlert, slik at varselet blir lese opp via live region over utan å avbryte.
+        <GlobalAlert status="warning" size="small" centered={false} role="none">
+          <GlobalAlert.Header>
+            <GlobalAlert.Title>{varseltekst(sekunderIgjen)}</GlobalAlert.Title>
+          </GlobalAlert.Header>
+          <GlobalAlert.Content>
+            <HStack gap="space-16" align="center">
+              <BodyShort>Logg inn på nytt for å beholde det du har skrevet.</BodyShort>
+              <Button size="small" variant="secondary" onClick={loggInn}>
+                Logg inn på nytt
+              </Button>
+            </HStack>
+          </GlobalAlert.Content>
+        </GlobalAlert>
+      )}
+    </div>
+  );
+};
