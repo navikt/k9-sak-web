@@ -24,5 +24,9 @@ export const bistandVilkårsvurderingOppsett: OpphørVilkårsvurderingOppsett = 
     ),
     spørsmål: 'Skal ytelsen opphøres fordi bruker ikke lenger har behov for bistand?',
     nei: 'Nei',
+    automatiskVurdering: {
+      oppfylt: 'Bruker har behov for bistand',
+      ikkeOppfylt: 'Bruker har ikke lenger behov for bistand',
+    },
   },
 };

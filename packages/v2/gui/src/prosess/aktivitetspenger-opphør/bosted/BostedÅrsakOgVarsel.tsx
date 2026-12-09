@@ -214,7 +214,7 @@ export const BostedÅrsakOgVarsel = ({
         lovreferanse="§ 2"
         defaultIsLocked={isSolved}
         readOnly={isReadOnly}
-        lockedContent={isSolved ? <VurdertAv ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
+        lockedContent={isSolved ? <VurdertAv size="medium" ident={vurderFaktaAP?.ansvarligSaksbehandler} /> : undefined}
         beforeDetailContent={
           valgtPeriodeErReadOnly && selectedPeriod?.utfall === Utfall.OPPFYLT ? (
             <InfoCard data-color="info" size="small">

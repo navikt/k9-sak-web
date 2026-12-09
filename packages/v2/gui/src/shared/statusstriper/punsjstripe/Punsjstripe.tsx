@@ -1,14 +1,20 @@
-import type { k9_sak_kontrakt_dokument_JournalpostIdDto as JournalpostIdDto } from '@k9-sak-web/backend/k9sak/generated/types.js';
+import type {
+  GetUferdigJournalpostIderPrAktoer1Response,
+  k9_sak_kontrakt_dokument_JournalpostIdDto as JournalpostIdDto,
+} from '@k9-sak-web/backend/k9sak/generated/types.js';
 import { Alert, Link } from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import type { K9StatusBackendApi } from '../K9StatusBackendApi';
 import styles from './punsjstripe.module.css';
+
+export interface PunsjoppgaverBackendApi {
+  getUferdigePunsjoppgaver(saksnummer: string): Promise<GetUferdigJournalpostIderPrAktoer1Response>;
+}
 
 interface PunsjstripeProps {
   saksnummer: string;
   pathToLos: string;
-  api: K9StatusBackendApi;
+  api: PunsjoppgaverBackendApi;
 }
 
 const Punsjstripe: React.FC<PunsjstripeProps> = ({ saksnummer, pathToLos, api }) => {

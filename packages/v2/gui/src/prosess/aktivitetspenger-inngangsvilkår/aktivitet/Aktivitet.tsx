@@ -16,6 +16,7 @@ import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { ProsessStegIkkeBehandlet } from '../../../behandling/prosess/ProsessStegIkkeBehandlet';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
@@ -24,7 +25,6 @@ import {
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv';
 import { ForhåndsvisVedtaksbrev } from '../../aktivitetspenger-felles/ForhåndsvisVedtaksbrev.js';
-import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { sendTilBeslutter } from '../../aktivitetspenger-felles/utils/sendTilBeslutter';
 import {
   aksjonspunktErLøst,
@@ -265,7 +265,7 @@ export const Aktivitet = ({
         }
         lockedContent={
           isVurderAktivitetsvilkårApSolved ? (
-            <VurdertAv ident={vurderAktivitetsvilkårAp?.ansvarligSaksbehandler} />
+            <VurdertAv size="medium" ident={vurderAktivitetsvilkårAp?.ansvarligSaksbehandler} />
           ) : undefined
         }
       >

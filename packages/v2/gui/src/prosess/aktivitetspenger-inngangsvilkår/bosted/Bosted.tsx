@@ -19,13 +19,13 @@ import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { ProsessStegIkkeBehandlet } from '../../../behandling/prosess/ProsessStegIkkeBehandlet';
+import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import {
   getDefaultSelectedPeriodId,
   getPeriodStatus,
   VilkårSplittPanel,
   type VilkårSplittPanelPeriod,
 } from '../../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
-import { IkkeVurdert } from '../../../shared/vilkårSplittPanel/IkkeVurdert.js';
 import { VurdertAv } from '../../../shared/vurdert-av/VurdertAv';
 import { ForhåndsvisVedtaksbrev } from '../../aktivitetspenger-felles/ForhåndsvisVedtaksbrev.js';
 import { sendTilBeslutter } from '../../aktivitetspenger-felles/utils/sendTilBeslutter.js';
@@ -249,7 +249,9 @@ export const Bosted = ({
         lovreferanse="§ 2"
         defaultIsLocked={isBostedApSolved}
         readOnly={isReadOnly}
-        lockedContent={isBostedApSolved ? <VurdertAv ident={bostedAp?.ansvarligSaksbehandler} /> : undefined}
+        lockedContent={
+          isBostedApSolved ? <VurdertAv size="medium" ident={bostedAp?.ansvarligSaksbehandler} /> : undefined
+        }
         afterEditButton={
           <SendTilBeslutter
             kanSendeTilBeslutter={skalViseSendTilBeslutter}

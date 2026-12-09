@@ -7,6 +7,7 @@ import alleKodeverkV2 from '@k9-sak-web/lib/kodeverk/mocks/alleKodeverkV2.json';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent } from 'storybook/test';
 import { delay } from '../../../utils/delay';
+import type { AndreSakerPåSøkerBackendApi } from './AndreSakerPåSøkerStripe.js';
 import AndreSakerPåSøkerStripe from './AndreSakerPåSøkerStripe';
 
 const meta = {
@@ -29,25 +30,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const createMockApi = (responseData: MatchFagsakerResponse = [], shouldFail = false) => ({
+const createMockApi = (responseData: MatchFagsakerResponse = [], shouldFail = false): AndreSakerPåSøkerBackendApi => ({
   getAndreSakerPåSøker: () => {
     if (shouldFail) {
       return Promise.reject(new Error('Feil ved henting av saker'));
     }
     return Promise.resolve(responseData);
-  },
-  getUferdigePunsjoppgaver: () => {
-    return Promise.resolve({ journalpostIder: [], journalpostIderBarn: [] });
-  },
-  getMerknader: () => {
-    return Promise.resolve({
-      hastesak: { aktiv: false },
-      utenlandssak: { aktiv: false },
-      direkteutbetaling: { aktiv: false },
-    });
-  },
-  getÅpneGosysOppgaver: () => {
-    return Promise.resolve([]);
   },
 });
 

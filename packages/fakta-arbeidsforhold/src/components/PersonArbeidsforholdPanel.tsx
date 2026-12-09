@@ -164,7 +164,6 @@ class PersonArbeidsforholdPanelImpl extends Component<Props, OwnState> {
       }
     }
 
-    const arbeidsgiverNavn = values.navn;
     let stillingsprosent = 0;
     const perioder = [
       {
@@ -184,7 +183,6 @@ class PersonArbeidsforholdPanelImpl extends Component<Props, OwnState> {
       newValues = {
         ...values,
         handlingType,
-        arbeidsgiverNavn,
         stillingsprosent,
         perioder,
       };
