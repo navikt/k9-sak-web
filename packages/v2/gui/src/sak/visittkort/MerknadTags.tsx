@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Suspense } from 'react';
-import { ErrorButtonBoundary } from '../../app/errorhandling/boundary/ErrorButtonBoundary.js';
+import { ButtonErrorBoundary } from '../../app/errorhandling/boundary/ButtonErrorBoundary.js';
 import { useK9StatusApi } from '../../shared/statusstriper/K9StatusApiContext.js';
 import { behandlingMerknaderQueryOptions, fagsakMerknaderQueryOptions } from './api/merknaderQueryOptions.js';
 import TagContainer from './TagContainer.js';
@@ -23,7 +23,7 @@ export interface MerknadTagsProps {
 
 const MerknadTags = ({ saksnummer, behandlingUuid }: MerknadTagsProps) => (
   <>
-    <ErrorButtonBoundary
+    <ButtonErrorBoundary
       key={saksnummer}
       label="Får ikke sjekket om saken er utenlandssak"
       handledBy="FagsakMerknadTags"
@@ -32,9 +32,9 @@ const MerknadTags = ({ saksnummer, behandlingUuid }: MerknadTagsProps) => (
       <Suspense fallback={null}>
         <FagsakMerknadTags saksnummer={saksnummer} />
       </Suspense>
-    </ErrorButtonBoundary>
+    </ButtonErrorBoundary>
     {behandlingUuid && (
-      <ErrorButtonBoundary
+      <ButtonErrorBoundary
         key={behandlingUuid}
         label="Får ikke sjekket om behandlingen er hastesak"
         handledBy="BehandlingMerknadTags"
@@ -43,7 +43,7 @@ const MerknadTags = ({ saksnummer, behandlingUuid }: MerknadTagsProps) => (
         <Suspense fallback={null}>
           <BehandlingMerknadTags behandlingUuid={behandlingUuid} />
         </Suspense>
-      </ErrorButtonBoundary>
+      </ButtonErrorBoundary>
     )}
   </>
 );

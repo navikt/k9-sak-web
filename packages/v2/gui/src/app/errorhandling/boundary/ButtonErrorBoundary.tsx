@@ -37,7 +37,7 @@ const ErrorDetailsButton = ({ error, reset, label, className }: ErrorDetailsButt
   );
 };
 
-export interface ErrorButtonBoundaryProps {
+export interface ButtonErrorBoundaryProps {
   children: ReactNode;
   /** Tekst på feilknappen, f.eks. hva som ikke kunne hentes. */
   label: string;
@@ -52,7 +52,7 @@ export interface ErrorButtonBoundaryProps {
  * Klikk på knappen åpner ErrorModal med detaljer, mulighet for å melde feil og prøve på nytt.
  * Brukes for data som ikke skal stoppe saksbehandlingen når den ikke kan hentes.
  */
-export const ErrorButtonBoundary = ({ children, label, handledBy, className }: ErrorButtonBoundaryProps) => {
+export const ButtonErrorBoundary = ({ children, label, handledBy, className }: ButtonErrorBoundaryProps) => {
   // Stabil komponenttype, ellers blir knappen (og åpen modal) remountet hver gang forelderen rendres.
   const errorFallback = useCallback(
     ({ error, reset }: ErrorBoundaryFallbackProps) => (
