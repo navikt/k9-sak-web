@@ -51,9 +51,10 @@ const authAbortedViewProps = (error: AuthAbortedError): ErrorViewProps => {
 
 // Utleder tekst og handling for å hjelpe bruker handtere ulike feil som kan oppstå.
 // Returverdi passer inn i diverse gui komponenter for visning av feil.
-export const resolveErrorViewProps = (error: Error): ErrorViewProps => {
+// reset er reset() fra ErrorBoundary som viser feilen, eller null hvis feilen ikke vises av en ErrorBoundary.
+export const resolveErrorViewProps = (error: Error, reset: (() => void) | null): ErrorViewProps => {
   if (error instanceof UserFriendlyError) {
-    return error.toErrorViewProps();
+    return error.toErrorViewProps(reset);
   }
   if (error instanceof ExtendedApiError) {
     return resolveApiErrorViewProps(error);

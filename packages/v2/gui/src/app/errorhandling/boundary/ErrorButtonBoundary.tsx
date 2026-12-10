@@ -13,7 +13,7 @@ interface ErrorDetailsButtonProps extends ErrorBoundaryFallbackProps {
 
 const ErrorDetailsButton = ({ error, reset, label, className }: ErrorDetailsButtonProps) => {
   const [visDetaljer, setVisDetaljer] = useState(false);
-  const errorViewProps = resolveErrorViewProps(error);
+  const errorViewProps = resolveErrorViewProps(error, reset);
   // Feil uten en mer spesifikk løsning kan prøves på nytt lokalt, uten å laste hele siden på nytt.
   const fixAction = errorViewProps.fixAction === reloadAction ? retryAction(reset) : errorViewProps.fixAction;
   return (

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import ErrorBoundary, { type ErrorBoundaryFallbackProps } from './ErrorBoundary.js';
 import { AppError } from '../AppError.js';
+import { UserFriendlyError } from '../UserFriendlyError.js';
 
 const meta = {
   title: 'gui/app/errorhandling/boundary/ErrorBoundary',
@@ -148,6 +149,33 @@ export const ResetableErrorFallback: StoryObj = {
     // Klikk nullstill — kallar reset() i ErrorBoundary
     await userEvent.click(canvas.getByRole('button', { name: 'Nullstill' }));
     // Etter reset rendrast barnet normalt
+    await expect(await canvas.findByText('Barn-komponent rendrar normalt etter reset')).toBeInTheDocument();
+  },
+};
+
+// Feilen ber om reset() i grensen som fanger den, via fixAction med reset-markør. Vises med standard feilvisning.
+const FailOnceWithResetFixChild = ({ hasFailedRef }: { hasFailedRef: React.RefObject<boolean> }) => {
+  if (!hasFailedRef.current) {
+    hasFailedRef.current = true;
+    throw new UserFriendlyError('Midlertidig feil', <p>Noe gikk galt.</p>, {
+      info: <p>Prøv på nytt.</p>,
+      button: { label: 'Tilbakestill', icon: null, intent: 'reset' },
+    });
+  }
+  return <p>Barn-komponent rendrar normalt etter reset</p>;
+};
+
+export const ResetFromFixButton: StoryObj = {
+  render: () => {
+    const hasFailedRef = useRef(false);
+    return (
+      <ErrorBoundary>
+        <FailOnceWithResetFixChild hasFailedRef={hasFailedRef} />
+      </ErrorBoundary>
+    );
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Tilbakestill' }));
     await expect(await canvas.findByText('Barn-komponent rendrar normalt etter reset')).toBeInTheDocument();
   },
 };

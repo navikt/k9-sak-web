@@ -10,6 +10,7 @@ import { AppError } from '../AppError.js';
 import { ErrorBoundary } from '../boundary/ErrorBoundary.js';
 import { BlobResponseAxiosError } from '../legacycompat/BlobResponseAxiosError.js';
 import { TimeoutError } from '../legacycompat/TimeoutError.js';
+import { UserFriendlyError } from '../UserFriendlyError.js';
 import { ErrorAlert } from './ErrorAlert.js';
 import { retryAction } from './ErrorFixAction.js';
 import { resolveErrorViewProps } from './resolveErrorViewProps.js';
@@ -38,7 +39,7 @@ const ErrorTriggerWrapper = () => {
       <ErrorBoundary
         errorFallback={({ error, reset }) => (
           <ErrorAlert
-            {...resolveErrorViewProps(error)}
+            {...resolveErrorViewProps(error, reset)}
             fixAction={retryAction(() => {
               setShouldThrow(false);
               reset();
@@ -51,6 +52,9 @@ const ErrorTriggerWrapper = () => {
     </VStack>
   );
 };
+
+// Feilene i stories under vises ikke av en ErrorBoundary, så reset er ikke tilgjengelig.
+const utenforErrorBoundary = (error: Error) => resolveErrorViewProps(error, null);
 
 const meta = {
   title: 'gui/app/errorhandling/ui/ErrorAlert',
@@ -102,6 +106,20 @@ export const UtenFikseknapp: Story = {
   },
 };
 
+/** Fikseknapp med intent 'reset' erstattes med reloadAction når feilen ikke vises av en ErrorBoundary. */
+export const ResetKnappUtenforErrorBoundary: Story = {
+  args: utenforErrorBoundary(
+    new UserFriendlyError('Midlertidig feil', <BodyLong>Noe gikk galt.</BodyLong>, {
+      info: <BodyLong>Prøv på nytt.</BodyLong>,
+      button: { label: 'Tilbakestill', icon: null, intent: 'reset' },
+    }),
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('button', { name: 'Tilbakestill' })).not.toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Last siden på nytt' })).toBeInTheDocument();
+  },
+};
+
 /** Viser ErrorAlert trigga via ErrorBoundary */
 export const MedErrorBoundary: StoryObj = {
   render: () => <ErrorTriggerWrapper />,
@@ -129,7 +147,7 @@ export const MedEgneChildren: Story = {
 };
 
 export const Minimal: Story = {
-  args: resolveErrorViewProps(new AppError({ message: 'Uventet feil' })),
+  args: utenforErrorBoundary(new AppError({ message: 'Uventet feil' })),
   play: async ({ canvas }) => {
     await expect(canvas.getAllByText('Uventet feil').length).toBeGreaterThanOrEqual(2);
     await expect(canvas.queryByRole('button', { name: 'Last siden på nytt' })).toBeInTheDocument();
@@ -137,25 +155,25 @@ export const Minimal: Story = {
 };
 
 export const BadRequest: Story = {
-  args: resolveErrorViewProps(makeFakeExtendedApiError({ status: 400, body: { feilmelding: 'Felt 1 må fylles ut.' } })),
+  args: utenforErrorBoundary(makeFakeExtendedApiError({ status: 400, body: { feilmelding: 'Felt 1 må fylles ut.' } })),
 };
 export const Unauthorized: Story = {
-  args: resolveErrorViewProps(makeFakeExtendedApiError({ status: 401 })),
+  args: utenforErrorBoundary(makeFakeExtendedApiError({ status: 401 })),
 };
 export const Forbidden: Story = {
-  args: resolveErrorViewProps(makeFakeExtendedApiError({ status: 403 })),
+  args: utenforErrorBoundary(makeFakeExtendedApiError({ status: 403 })),
 };
 export const NotFound: Story = {
-  args: resolveErrorViewProps(makeFakeExtendedApiError({ status: 404 })),
+  args: utenforErrorBoundary(makeFakeExtendedApiError({ status: 404 })),
 };
 export const PollingHalted: Story = {
-  args: resolveErrorViewProps(makeFakeExtendedApiError({ status: 418, body: { status: 'HALTED' } })),
+  args: utenforErrorBoundary(makeFakeExtendedApiError({ status: 418, body: { status: 'HALTED' } })),
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Bakgrunnsprosess feilet')).toBeInTheDocument();
   },
 };
 export const PollingDelayed: Story = {
-  args: resolveErrorViewProps(
+  args: utenforErrorBoundary(
     makeFakeExtendedApiError({ status: 418, body: { status: 'DELAYED', eta: '2026-05-14T10:00:00' } }),
   ),
   play: async ({ canvas }) => {
@@ -164,7 +182,7 @@ export const PollingDelayed: Story = {
   },
 };
 export const PollingDelayedUtenEta: Story = {
-  args: resolveErrorViewProps(makeFakeExtendedApiError({ status: 418, body: { status: 'DELAYED' } })),
+  args: utenforErrorBoundary(makeFakeExtendedApiError({ status: 418, body: { status: 'DELAYED' } })),
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/prøv igjen litt senere/)).toBeInTheDocument();
   },
@@ -198,23 +216,23 @@ const makeFakeAxiosError = (status: number, data?: unknown, url = '/api/k9-sak/b
 // --- AxiosError stories (resolveAxiosErrorView) ---
 
 export const Axios401Unauthorized: Story = {
-  args: resolveErrorViewProps(makeFakeAxiosError(401)),
+  args: utenforErrorBoundary(makeFakeAxiosError(401)),
 };
 
 export const Axios403Forbidden: Story = {
-  args: resolveErrorViewProps(makeFakeAxiosError(403, { feilmelding: 'Du mangler tilgang til denne ressursen.' })),
+  args: utenforErrorBoundary(makeFakeAxiosError(403, { feilmelding: 'Du mangler tilgang til denne ressursen.' })),
 };
 
 export const Axios400BadRequest: Story = {
-  args: resolveErrorViewProps(makeFakeAxiosError(400, { feilmelding: 'Felt "fødselsdato" er ugyldig.' })),
+  args: utenforErrorBoundary(makeFakeAxiosError(400, { feilmelding: 'Felt "fødselsdato" er ugyldig.' })),
 };
 
 export const Axios404NotFound: Story = {
-  args: resolveErrorViewProps(makeFakeAxiosError(404, undefined, '/api/k9-sak/behandling/123')),
+  args: utenforErrorBoundary(makeFakeAxiosError(404, undefined, '/api/k9-sak/behandling/123')),
 };
 
 export const Axios409Conflict: Story = {
-  args: resolveErrorViewProps(
+  args: utenforErrorBoundary(
     makeFakeAxiosError(409, {
       feilmelding:
         'Behandlingen [1234567] har blitt oppdatert med ny informasjon av systemet, eller er endret av en annen saksbehandler. Prøv å laste inn behandlingen på nytt, hvis problemet vedvarer ta kontakt på teams. Fikk versjon [3], har versjon [5]',
@@ -223,17 +241,17 @@ export const Axios409Conflict: Story = {
 };
 
 export const Axios504GatewayTimeout: Story = {
-  args: resolveErrorViewProps(makeFakeAxiosError(504, undefined, '/api/k9-sak/oppgave')),
+  args: utenforErrorBoundary(makeFakeAxiosError(504, undefined, '/api/k9-sak/oppgave')),
 };
 
 export const Axios418PollingHalted: Story = {
-  args: resolveErrorViewProps(
+  args: utenforErrorBoundary(
     makeFakeAxiosError(418, { status: 'HALTED', message: 'Eksternt system feilet under prosessering.' }),
   ),
 };
 
 export const Axios418PollingDelayed: Story = {
-  args: resolveErrorViewProps(
+  args: utenforErrorBoundary(
     makeFakeAxiosError(418, {
       status: 'DELAYED',
       eta: '2026-05-14T10:00:00',
@@ -243,17 +261,17 @@ export const Axios418PollingDelayed: Story = {
 };
 
 export const Axios500ServerError: Story = {
-  args: resolveErrorViewProps(makeFakeAxiosError(500, { feilmelding: 'Uventet feil i backend-tjenesten.' })),
+  args: utenforErrorBoundary(makeFakeAxiosError(500, { feilmelding: 'Uventet feil i backend-tjenesten.' })),
 };
 
 export const AxiosNetworkError: Story = {
-  args: resolveErrorViewProps(new AxiosError('Network Error', 'ERR_NETWORK')),
+  args: utenforErrorBoundary(new AxiosError('Network Error', 'ERR_NETWORK')),
 };
 
 // --- BlobResponseAxiosError stories ---
 
 export const BlobResponseError: Story = {
-  args: resolveErrorViewProps(
+  args: utenforErrorBoundary(
     new BlobResponseAxiosError(
       makeFakeAxiosError(500, undefined, '/api/k9-formidling/brev'),
       JSON.stringify({ feilmelding: 'Feil ved generering av dokument.' }),
@@ -262,7 +280,7 @@ export const BlobResponseError: Story = {
 };
 
 export const BlobResponse418Halted: Story = {
-  args: resolveErrorViewProps(
+  args: utenforErrorBoundary(
     new BlobResponseAxiosError(
       makeFakeAxiosError(418, undefined, '/api/k9-formidling/brev'),
       JSON.stringify({ status: 'HALTED', message: 'Dokumentgenerering stoppet.' }),
@@ -273,5 +291,5 @@ export const BlobResponse418Halted: Story = {
 // --- TimeoutError stories (resolveTimeoutErrorView) ---
 
 export const PollingTimeout: Story = {
-  args: resolveErrorViewProps(new TimeoutError('/api/k9-sak/behandling/status')),
+  args: utenforErrorBoundary(new TimeoutError('/api/k9-sak/behandling/status')),
 };
