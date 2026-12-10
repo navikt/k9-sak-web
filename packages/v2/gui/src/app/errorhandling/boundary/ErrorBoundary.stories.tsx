@@ -247,3 +247,25 @@ export const RefetchFailedQueryOnOuterResetWithFilter: StoryObj = {
     await waitFor(() => expect(hentData).toHaveBeenCalledTimes(2));
   },
 };
+
+// Suspense utenfor grensen gjør at React kaster grensen når queryen suspenderer før første commit. Nytt forsøk
+// ved mount skal likevel bare skje én gang, ikke i en evig løkke.
+export const NoRetryLoopWithSuspenseOutside: StoryObj = {
+  beforeEach: () => {
+    hentData.mockReset();
+    hentData.mockRejectedValue(new Error('Henting feilet'));
+  },
+  render: () => (
+    <Suspense fallback={<p>Laster</p>}>
+      <ErrorBoundary errorFallback={ResetQueryFallback}>
+        <QueryChild />
+      </ErrorBoundary>
+    </Suspense>
+  ),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Feil: Henting feilet')).toBeInTheDocument();
+    // Gi en eventuell løkke tid til å kjøre før vi sjekker antall kall: første henting og ett nytt forsøk ved mount
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await expect(hentData).toHaveBeenCalledTimes(2);
+  },
+};
