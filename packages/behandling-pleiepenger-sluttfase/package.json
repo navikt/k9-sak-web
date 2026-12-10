@@ -36,7 +36,7 @@
     "dayjs": "1.11.23",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-hook-form": "7.92.0",
+    "react-hook-form": "7.93.0",
     "react-intl": "12.2.3"
   },
   "devDependencies": {
