@@ -48,6 +48,21 @@ export const tilRelativLocation = (location: string, kjenteHoster: string[]): st
 };
 
 /**
+ * Location fra backend på en OBO-rute. Ved 401 fjernes den, fordi frontend ellers ville åpnet innlogging på nytt
+ * i en løkke. Brukeren har gyldig token siden vi fikk OBO-token. Ved andre statuser gjøres den relativ.
+ */
+export const oboLocation = (
+  location: string | undefined,
+  status: number,
+  kjenteHoster: string[],
+): string | undefined => {
+  if (location === undefined || status === 401) {
+    return undefined;
+  }
+  return tilRelativLocation(location, kjenteHoster);
+};
+
+/**
  * Lager URL til Wonderwall-innlogging med en trygg `redirect`. Godtar bare stier på egne verter.
  * `//` og `/\` avvises, fordi nettleseren tolker dem som en annen vert.
  */

@@ -11,7 +11,7 @@ import {
   fjernLegitimasjon,
   lagLoginLocation,
   normalisertSti,
-  tilRelativLocation,
+  oboLocation,
   velgForwardedHost,
 } from './proxy-sikkerhet.js';
 
@@ -92,11 +92,15 @@ function makeOptions(api: ProxyApi): ProxyOptions {
       return resolved + (search ?? '');
     },
 
-    userResHeaderDecorator: headers => {
+    userResHeaderDecorator: (headers, _userReq, userRes) => {
       // Med OBO må polling og redirect gå via proxyen, ikke direkte til backend.
-      const location = headers.location;
-      if (api.scopes && location) {
-        headers.location = tilRelativLocation(location, kjenteHoster);
+      if (api.scopes) {
+        const location = oboLocation(headers.location, userRes.statusCode, kjenteHoster);
+        if (location === undefined) {
+          delete headers.location;
+        } else {
+          headers.location = location;
+        }
       }
       return headers;
     },
@@ -105,7 +109,7 @@ function makeOptions(api: ProxyApi): ProxyOptions {
       if (userRes.statusCode === 401) {
         if (api.scopes) {
           // Brukeren har gyldig token siden vi fikk OBO-token. Ny innlogging hjelper ikke, og kunne gitt en løkke
-          // med innloggingsvinduer. Uten Location viser frontend en feilmelding.
+          // med innloggingsvinduer. userResHeaderDecorator har fjernet Location, så frontend viser en feilmelding.
           log.info('backend avviste OBO-token', { backend: api.path, navCallid: userReq.header('Nav-Callid') });
         } else {
           // On 401: inject Location header so the frontend knows where to redirect for login.

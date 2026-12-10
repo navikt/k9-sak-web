@@ -5,6 +5,7 @@ import {
   lagLoginLocation,
   lagWonderwallLogin,
   normalisertSti,
+  oboLocation,
   tilRelativLocation,
   velgForwardedHost,
 } from './proxy-sikkerhet.js';
@@ -87,6 +88,27 @@ describe('tilRelativLocation', () => {
       'https://login.microsoftonline.com/x',
     );
     expect(tilRelativLocation('/k9/sak/api/x', kjente)).toBe('/k9/sak/api/x');
+  });
+});
+
+describe('oboLocation', () => {
+  const kjente = ['k9-sak.dev-fss-pub.nais.io', 'k9.intern.dev.nav.no'];
+
+  it.each([['https://k9-sak.dev-fss-pub.nais.io/k9/sak/resource/login'], ['/k9/sak/resource/login']])(
+    'fjerner %s ved 401, slik at frontend ikke åpner innlogging på nytt',
+    location => {
+      expect(oboLocation(location, 401, kjente)).toBeUndefined();
+    },
+  );
+
+  it('gjør Location relativ ved andre statuser', () => {
+    expect(oboLocation('https://k9-sak.dev-fss-pub.nais.io/k9/sak/api/behandlinger/status?id=1', 202, kjente)).toBe(
+      '/k9/sak/api/behandlinger/status?id=1',
+    );
+  });
+
+  it('gir undefined når backend ikke sender Location', () => {
+    expect(oboLocation(undefined, 200, kjente)).toBeUndefined();
   });
 });
 
