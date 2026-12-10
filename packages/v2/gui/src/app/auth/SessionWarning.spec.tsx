@@ -84,8 +84,14 @@ describe('SessionWarning', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('viser ingenting ved JSON uten sesjon', async () => {
-    fetchMock.mockResolvedValue(jsonRespons({ noe: 'annet' }));
+  it.each([
+    [{ noe: 'annet' }],
+    [{ session: null }],
+    [{ session: {} }],
+    [{ session: { ends_in_seconds: '600' } }],
+    [{ session: { ends_in_seconds: 0 } }],
+  ])('viser ingenting ved JSON uten gyldig sesjon: %j', async body => {
+    fetchMock.mockResolvedValue(jsonRespons(body));
     render(<SessionWarning authFixer={authFixer} />);
     await flush();
     expect(screen.getByRole('status')).toBeEmptyDOMElement();

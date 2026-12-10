@@ -8,6 +8,19 @@ const wonderwallLoginPath = '/oauth2/login';
 const varselgrenseSekunder = 600;
 const sjekkintervallSekunder = 60;
 
+/** Les `session.ends_in_seconds` frå svaret til Wonderwall. Gir null viss feltet manglar eller ikkje er gyldig. */
+const lesSekunderIgjen = (body: unknown): number | null => {
+  if (typeof body !== 'object' || body == null || !('session' in body)) {
+    return null;
+  }
+  const { session } = body;
+  if (typeof session !== 'object' || session == null || !('ends_in_seconds' in session)) {
+    return null;
+  }
+  const sekunder = session.ends_in_seconds;
+  return typeof sekunder === 'number' && Number.isFinite(sekunder) && sekunder > 0 ? sekunder : null;
+};
+
 /**
  * Hentar sekund som er igjen av Wonderwall-sesjonen. Gir null viss vi ikkje får gyldig svar, til dømes fordi appen
  * ikkje køyrer bak Wonderwall (då svarer serveren med index.html), eller fordi sesjonen er ute (401).
@@ -22,12 +35,7 @@ const hentSekunderIgjen = async (signal: AbortSignal): Promise<number | null> =>
     if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
       return null;
     }
-    const body: unknown = await response.json();
-    const sekunder =
-      typeof body === 'object' && body != null && 'session' in body && typeof body.session === 'object'
-        ? (body.session as { ends_in_seconds?: unknown } | null)?.ends_in_seconds
-        : undefined;
-    return typeof sekunder === 'number' && Number.isFinite(sekunder) && sekunder > 0 ? sekunder : null;
+    return lesSekunderIgjen(await response.json());
   } catch {
     return null;
   }
