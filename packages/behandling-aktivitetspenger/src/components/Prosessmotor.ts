@@ -429,7 +429,7 @@ export const useProsessmotor = ({ api, behandling }: ProsessmotorProps): Prosess
         const unntakForSøknadsfrist =
           !!forrigePanel.erInngangsvilkår && søknadsfristUnntaketGjelder(forrigePanel.inngangsvilkårDelpaneler ?? []);
 
-        if (forrigePanel.stopperSenereSteg !== false) {
+        if (forrigePanel.stopperSenereSteg !== false && !unntakForSøknadsfrist) {
           const forrigeErUvurdert = forrigePanel.status === Utfall.IKKE_VURDERT;
           const harUvurdertDelpanel = forrigePanel.inngangsvilkårDelpaneler?.some(
             delpanel => delpanel.status === Utfall.IKKE_VURDERT,
@@ -437,7 +437,7 @@ export const useProsessmotor = ({ api, behandling }: ProsessmotorProps): Prosess
           if (forrigeErUvurdert || harUvurdertDelpanel) {
             stansetAvUvurdertSteg = true;
           }
-          if ((forrigeErUvurdert || forrigePanel.status === Utfall.IKKE_OPPFYLT) && !unntakForSøknadsfrist) {
+          if (forrigeErUvurdert || forrigePanel.status === Utfall.IKKE_OPPFYLT) {
             stanset = true;
           }
         }
