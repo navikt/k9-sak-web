@@ -1,6 +1,7 @@
+import { XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Suspense } from 'react';
-import { ErrorButtonBoundary } from '../../app/errorhandling/boundary/ErrorButtonBoundary.js';
+import { ErrorBoundary } from '../../app/errorhandling/boundary/ErrorBoundary.js';
 import { useK9StatusApi } from '../../shared/statusstriper/K9StatusApiContext.js';
 import { behandlingMerknaderQueryOptions, fagsakMerknaderQueryOptions } from './api/merknaderQueryOptions.js';
 import TagContainer from './TagContainer.js';
@@ -15,6 +16,12 @@ const BehandlingMerknadTags = ({ behandlingUuid }: { behandlingUuid: string }) =
   return data?.hastesak?.aktiv ? <TagContainer tagVariant="error">Hastesak</TagContainer> : null;
 };
 
+const MerknadFeilTag = () => (
+  <TagContainer tagVariant="error" icon={<XMarkOctagonIcon aria-hidden />}>
+    Henting av merknad feilet
+  </TagContainer>
+);
+
 export interface MerknadTagsProps {
   saksnummer: string;
   /** Settes bare for behandlinger som tilhører k9-sak. */
@@ -23,27 +30,17 @@ export interface MerknadTagsProps {
 
 const MerknadTags = ({ saksnummer, behandlingUuid }: MerknadTagsProps) => (
   <>
-    <ErrorButtonBoundary
-      key={saksnummer}
-      label="Får ikke sjekket om saken er utenlandssak"
-      handledBy="FagsakMerknadTags"
-      className="mt-5"
-    >
+    <ErrorBoundary key={saksnummer} errorFallback={MerknadFeilTag} handledBy="FagsakMerknadTags">
       <Suspense fallback={null}>
         <FagsakMerknadTags saksnummer={saksnummer} />
       </Suspense>
-    </ErrorButtonBoundary>
+    </ErrorBoundary>
     {behandlingUuid && (
-      <ErrorButtonBoundary
-        key={behandlingUuid}
-        label="Får ikke sjekket om behandlingen er hastesak"
-        handledBy="BehandlingMerknadTags"
-        className="mt-5"
-      >
+      <ErrorBoundary key={behandlingUuid} errorFallback={MerknadFeilTag} handledBy="BehandlingMerknadTags">
         <Suspense fallback={null}>
           <BehandlingMerknadTags behandlingUuid={behandlingUuid} />
         </Suspense>
-      </ErrorButtonBoundary>
+      </ErrorBoundary>
     )}
   </>
 );

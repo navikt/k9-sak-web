@@ -225,7 +225,7 @@ const VisittkortPanelInnhold = ({
 
 // Uventede feil i visittkortet skal vises her, og ikke stoppe resten av fagsaken.
 const VisittkortPanel = (props: VisittkortPanelProps) => (
-  <ErrorBoundary>
+  <ErrorBoundary handledBy="VisittkortPanel">
     <VisittkortPanelInnhold {...props} />
   </ErrorBoundary>
 );

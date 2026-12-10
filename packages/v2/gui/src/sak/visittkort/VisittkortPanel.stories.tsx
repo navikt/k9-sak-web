@@ -119,9 +119,9 @@ export const MerknaderFeiler: StoryObj<typeof VisittkortPanel> = {
     }),
   ],
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Får ikke sjekket om behandlingen er hastesak')).toBeInTheDocument();
+    await expect(await canvas.findByText('Henting av merknad feilet')).toBeInTheDocument();
     await expect(await canvas.findByText('Utenlandssak')).toBeInTheDocument();
-    await expect(canvas.queryByText('Får ikke sjekket om saken er utenlandssak')).not.toBeInTheDocument();
+    await expect(canvas.getAllByText('Henting av merknad feilet')).toHaveLength(1);
     await expect(canvas.getByText(personopplysningerSoker.navn)).toBeInTheDocument();
   },
 };
@@ -135,37 +135,10 @@ export const FagsakMerknaderFeiler: StoryObj<typeof VisittkortPanel> = {
     }),
   ],
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Får ikke sjekket om saken er utenlandssak')).toBeInTheDocument();
+    await expect(await canvas.findByText('Henting av merknad feilet')).toBeInTheDocument();
     await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
-    await expect(canvas.queryByText('Får ikke sjekket om behandlingen er hastesak')).not.toBeInTheDocument();
+    await expect(canvas.getAllByText('Henting av merknad feilet')).toHaveLength(1);
     await expect(canvas.getByText(personopplysningerSoker.navn)).toBeInTheDocument();
-  },
-};
-
-let behandlingMerknaderHarFeilet = false;
-export const MerknaderFeilerOgPrøvPåNytt: StoryObj<typeof VisittkortPanel> = {
-  args: MerknaderFeiler.args,
-  beforeEach: () => {
-    behandlingMerknaderHarFeilet = false;
-  },
-  decorators: [
-    withFakeK9StatusApi({
-      ...merknaderApi,
-      getMerknader: () => {
-        if (!behandlingMerknaderHarFeilet) {
-          behandlingMerknaderHarFeilet = true;
-          return Promise.reject(new Error('k9-sak er utilgjengelig'));
-        }
-        return merknaderApi.getMerknader();
-      },
-    }),
-  ],
-  play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Får ikke sjekket om behandlingen er hastesak' }));
-    const modal = within(await within(document.body).findByRole('alertdialog'));
-    await userEvent.click(modal.getByRole('button', { name: 'Prøv på nytt' }));
-    await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
-    await expect(canvas.queryByText('Får ikke sjekket om behandlingen er hastesak')).not.toBeInTheDocument();
   },
 };
 
