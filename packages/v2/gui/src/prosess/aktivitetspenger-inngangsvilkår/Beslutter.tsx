@@ -13,8 +13,7 @@ import {
   BodyShort,
   Box,
   Button,
-  Detail,
-  ErrorMessage,
+  Checkbox,
   Fieldset,
   Heading,
   HStack,
@@ -22,7 +21,7 @@ import {
   Radio,
   VStack,
 } from '@navikt/ds-react';
-import { RhfCheckbox, RhfForm, RhfRadioGroup, RhfTextarea } from '@navikt/ft-form-hooks';
+import { RhfCheckboxGroup, RhfForm, RhfRadioGroup, RhfTextarea } from '@navikt/ft-form-hooks';
 import { maxLength, minLength, required } from '@navikt/ft-form-validators';
 import { ArrowBox } from '@navikt/ft-ui-komponenter';
 import { useMutation } from '@tanstack/react-query';
@@ -38,10 +37,7 @@ type AksjonspunktGodkjenningItem = {
   skjermlenkeType: string;
   totrinnskontrollGodkjent?: boolean;
   besluttersBegrunnelse?: string;
-  feilFakta?: boolean;
-  feilRegel?: boolean;
-  feilLov?: boolean;
-  annet?: boolean;
+  arsaker: VurderÅrsak[];
 };
 
 interface FormValues {
@@ -81,10 +77,7 @@ const buildDefaultValues = (
         skjermlenkeType: ctx.skjermlenkeType,
         totrinnskontrollGodkjent: ap.totrinnskontrollGodkjent,
         besluttersBegrunnelse: ap.besluttersBegrunnelse,
-        feilFakta: ap.vurderPaNyttArsaker?.includes(VurderÅrsak.FEIL_FAKTA) ?? false,
-        feilRegel: ap.vurderPaNyttArsaker?.includes(VurderÅrsak.FEIL_REGEL) ?? false,
-        feilLov: ap.vurderPaNyttArsaker?.includes(VurderÅrsak.FEIL_LOV) ?? false,
-        annet: ap.vurderPaNyttArsaker?.includes(VurderÅrsak.ANNET) ?? false,
+        arsaker: ap.vurderPaNyttArsaker ?? [],
       })),
     )
     .toSorted((a, b) => getTabOrderIndex(a.skjermlenkeType) - getTabOrderIndex(b.skjermlenkeType));
@@ -121,7 +114,7 @@ export const Beslutter = ({
     defaultValues: buildDefaultValues(totrinnskontrollSkjermlenkeContext),
   });
 
-  const { control, getFieldState, trigger } = formHook;
+  const { control } = formHook;
   const { fields } = useFieldArray({ control, name: 'aksjonspunktGodkjenning' });
   const aksjonspunktGodkjenning = useWatch({ control, name: 'aksjonspunktGodkjenning' });
   const isAksjonspunktSolved = lokalkontorBeslutterAp?.status === AksjonspunktStatus.UTFØRT;
@@ -136,18 +129,12 @@ export const Beslutter = ({
         '@type': AksjonspunktDefinisjon.NAV_KONTOR_BESLUTTER_VILKÅR,
         // begrunnelse: data.aksjonspunktGodkjenning.map(apGodkjenning => apGodkjenning.besluttersBegrunnelse).join('\n'),
         aksjonspunktGodkjenningDtos: data.aksjonspunktGodkjenning.map(apGodkjenning => {
-          const arsaker: VurderÅrsak[] = [];
-          if (!apGodkjenning.totrinnskontrollGodkjent) {
-            if (apGodkjenning.feilFakta) arsaker.push(VurderÅrsak.FEIL_FAKTA);
-            if (apGodkjenning.feilLov) arsaker.push(VurderÅrsak.FEIL_LOV);
-            if (apGodkjenning.feilRegel) arsaker.push(VurderÅrsak.FEIL_REGEL);
-            if (apGodkjenning.annet) arsaker.push(VurderÅrsak.ANNET);
-          }
           return {
             aksjonspunktKode: apGodkjenning.aksjonspunktKode,
             godkjent: apGodkjenning.totrinnskontrollGodkjent ?? false,
-            begrunnelse: apGodkjenning.besluttersBegrunnelse,
-            arsaker,
+            begrunnelse:
+              apGodkjenning.totrinnskontrollGodkjent === false ? apGodkjenning.besluttersBegrunnelse : undefined,
+            arsaker: apGodkjenning.totrinnskontrollGodkjent === false ? apGodkjenning.arsaker : [],
           };
         }),
       };
@@ -206,10 +193,6 @@ export const Beslutter = ({
                       const visAvslagsårsakKryssbokser = item?.totrinnskontrollGodkjent === false;
                       const visBegrunnelseTekstfelt = item?.totrinnskontrollGodkjent === false;
 
-                      const { error } = getFieldState(`aksjonspunktGodkjenning.${index}`);
-                      const checkboxValidationError = error?.message;
-                      const reValidate = () => trigger(`aksjonspunktGodkjenning.${index}`);
-
                       const tab = skjermlenkeTypeToTab[item?.skjermlenkeType ?? ''];
                       const formaterSkjermlenkeType = (skjermlenkeType?: string) => {
                         switch (skjermlenkeType) {
@@ -239,6 +222,7 @@ export const Beslutter = ({
                               control={control}
                               name={`aksjonspunktGodkjenning.${index}.totrinnskontrollGodkjent`}
                               legend="Vurder om vilkåret er godkjent"
+                              validate={[required]}
                               hideLegend
                             >
                               <HStack gap="space-16">
@@ -249,44 +233,26 @@ export const Beslutter = ({
                             {visBegrunnelseTekstfelt && (
                               <ArrowBox alignOffset={110}>
                                 {visAvslagsårsakKryssbokser && (
-                                  <VStack gap="space-8">
-                                    <Detail>Årsak</Detail>
-                                    <Fieldset legend="" hideLegend>
-                                      <HStack gap="space-80">
+                                  <RhfCheckboxGroup
+                                    control={control}
+                                    name={`aksjonspunktGodkjenning.${index}.arsaker`}
+                                    legend="Årsak"
+                                    readOnly={readOnly}
+                                    validate={[value => (value.length > 0 ? undefined : 'Velg minst én årsak')]}
+                                  >
+                                    {[
+                                      <HStack key="arsaker" gap="space-80">
                                         <div>
-                                          <RhfCheckbox
-                                            control={control}
-                                            name={`aksjonspunktGodkjenning.${index}.feilFakta`}
-                                            label="Feil fakta"
-                                            onChange={reValidate}
-                                          />
-                                          <RhfCheckbox
-                                            control={control}
-                                            name={`aksjonspunktGodkjenning.${index}.feilRegel`}
-                                            label="Feil regelforståelse"
-                                            onChange={reValidate}
-                                          />
+                                          <Checkbox value={VurderÅrsak.FEIL_FAKTA}>Feil fakta</Checkbox>
+                                          <Checkbox value={VurderÅrsak.FEIL_REGEL}>Feil regelforståelse</Checkbox>
                                         </div>
                                         <div>
-                                          <RhfCheckbox
-                                            control={control}
-                                            name={`aksjonspunktGodkjenning.${index}.feilLov`}
-                                            label="Feil lovanvendelse"
-                                            onChange={reValidate}
-                                          />
-                                          <RhfCheckbox
-                                            control={control}
-                                            name={`aksjonspunktGodkjenning.${index}.annet`}
-                                            label="Annet"
-                                            onChange={reValidate}
-                                          />
+                                          <Checkbox value={VurderÅrsak.FEIL_LOV}>Feil lovanvendelse</Checkbox>
+                                          <Checkbox value={VurderÅrsak.ANNET}>Annet</Checkbox>
                                         </div>
-                                      </HStack>
-                                      {checkboxValidationError && (
-                                        <ErrorMessage>{checkboxValidationError}</ErrorMessage>
-                                      )}
-                                    </Fieldset>
-                                  </VStack>
+                                      </HStack>,
+                                    ]}
+                                  </RhfCheckboxGroup>
                                 )}
                                 <Box marginBlock="space-16 space-0" maxWidth="70ch" width="100%">
                                   <RhfTextarea
