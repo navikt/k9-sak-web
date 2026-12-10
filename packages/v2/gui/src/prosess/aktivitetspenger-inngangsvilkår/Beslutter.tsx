@@ -4,7 +4,7 @@ import { SkjermlenkeType } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/
 import { VurderÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/VurderÅrsak.js';
 import type { AksjonspunktDto } from '@k9-sak-web/backend/ungsak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 import type { BehandlingDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingDto.js';
-import { $TotrinnskontrollAksjonspunkterDto } from '@k9-sak-web/backend/ungsak/kontrakt/vedtak/TotrinnskontrollAksjonspunkterDto.js';
+import { $AksjonspunktGodkjenningDto } from '@k9-sak-web/backend/ungsak/kontrakt/vedtak/AksjonspunktGodkjenningDto.js';
 import type { TotrinnskontrollSkjermlenkeContextDto } from '@k9-sak-web/backend/ungsak/kontrakt/vedtak/TotrinnskontrollSkjermlenkeContextDto.js';
 import { formatDate } from '@k9-sak-web/gui/utils/formatters.js';
 import { CalendarIcon } from '@navikt/aksel-icons';
@@ -30,7 +30,7 @@ import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/Aktivitets
 import styles from './beslutter.module.css';
 import { InngangsvilkårTab } from './types';
 
-const besluttersBegrunnelseMaxLength = $TotrinnskontrollAksjonspunkterDto.properties.besluttersBegrunnelse.maxLength;
+const besluttersBegrunnelseMaxLength = $AksjonspunktGodkjenningDto.properties.begrunnelse.maxLength;
 
 type AksjonspunktGodkjenningItem = {
   aksjonspunktKode: string;
@@ -217,13 +217,14 @@ export const Beslutter = ({
                               {formaterSkjermlenkeType(item?.skjermlenkeType)}
                             </Link>
                           </button>
-                          <Fieldset legend="" hideLegend disabled={readOnly}>
+                          <Fieldset legend="" hideLegend>
                             <RhfRadioGroup
                               control={control}
                               name={`aksjonspunktGodkjenning.${index}.totrinnskontrollGodkjent`}
                               legend="Vurder om vilkåret er godkjent"
                               validate={[required]}
                               hideLegend
+                              readOnly={readOnly}
                             >
                               <HStack gap="space-16">
                                 <Radio value={true}>Godkjent</Radio>
@@ -261,6 +262,7 @@ export const Beslutter = ({
                                     label="Begrunnelse"
                                     validate={[required, minLength(3), maxLength(besluttersBegrunnelseMaxLength)]}
                                     maxLength={besluttersBegrunnelseMaxLength}
+                                    readOnly={readOnly}
                                   />
                                 </Box>
                               </ArrowBox>
