@@ -46,10 +46,8 @@ const proxyApis: ProxyApi[] =
         { path: '/k9/formidling/dokumentdata', url: env('APP_URL_K9FORMIDLING_DD'), scopes: env('APP_SCOPE_K9FORMIDLING_DD', '') },
         { path: '/k9/formidling', url: env('APP_URL_K9FORMIDLING'), scopes: env('APP_SCOPE_K9FORMIDLING', '') },
         { path: '/k9/sak', url: env('APP_URL'), scopes: env('APP_SCOPE', '') },
-        { path: '/k9/oppdrag', url: env('APP_URL_K9OPPDRAG'), scopes: env('APP_SCOPE_K9OPPDRAG', '') },
         { path: '/k9/klage', url: env('APP_URL_KLAGE'), scopes: env('APP_SCOPE_KLAGE', '') },
         { path: '/k9/tilbake', url: env('APP_URL_K9TILBAKE'), scopes: env('APP_SCOPE_K9TILBAKE', '') },
-        { path: '/k9/fordel', url: env('APP_URL_K9FORDEL'), scopes: env('APP_SCOPE_K9FORDEL', '') },
         { path: '/k9/endringslogg', url: env('ENDRINGSLOGG_URL'), stripPrefix: true, preserveHostHeader: false, stripCredentials: true },
       ];
 
