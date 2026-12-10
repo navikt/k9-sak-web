@@ -21,23 +21,55 @@ const lesSekunderIgjen = (body: unknown): number | null => {
   return typeof sekunder === 'number' && Number.isFinite(sekunder) && sekunder > 0 ? sekunder : null;
 };
 
-/**
- * Hentar sekund som er igjen av Wonderwall-sesjonen. Gir null viss vi ikkje får gyldig svar, til dømes fordi appen
- * ikkje køyrer bak Wonderwall (då svarer serveren med index.html), eller fordi sesjonen er ute (401).
- */
-const hentSekunderIgjen = async (signal: AbortSignal): Promise<number | null> => {
+type Sesjonsstatus =
+  | { readonly type: 'aktiv'; readonly sekunderIgjen: number }
+  // 401, eller JSON utan gyldig sesjon. Vi sjekkar på nytt etter neste innlogging.
+  | { readonly type: 'ingen-sesjon' }
+  // Serveren svarer med index.html eller 404, til dømes i FSS. Vi sjekkar ikkje fleire gonger.
+  | { readonly type: 'ikkje-wonderwall' }
+  // Nettverksfeil eller feil frå serveren. Vi prøver igjen.
+  | { readonly type: 'feil' };
+
+const hentSesjonsstatus = async (signal: AbortSignal): Promise<Sesjonsstatus> => {
+  const response = await fetch(sessionPath, {
+    headers: { Accept: 'application/json' },
+    credentials: 'same-origin',
+    signal,
+  }).catch(() => null);
+  if (response == null) {
+    return { type: 'feil' };
+  }
+  if (response.status === 401) {
+    return { type: 'ingen-sesjon' };
+  }
+  const erJson = response.headers.get('content-type')?.includes('application/json') ?? false;
+  if (response.status === 404 || (response.ok && !erJson)) {
+    return { type: 'ikkje-wonderwall' };
+  }
+  if (!response.ok) {
+    return { type: 'feil' };
+  }
   try {
-    const response = await fetch(sessionPath, {
-      headers: { Accept: 'application/json' },
-      credentials: 'same-origin',
-      signal,
-    });
-    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
-      return null;
-    }
-    return lesSekunderIgjen(await response.json());
+    const sekunder = lesSekunderIgjen(await response.json());
+    return sekunder == null ? { type: 'ingen-sesjon' } : { type: 'aktiv', sekunderIgjen: sekunder };
   } catch {
-    return null;
+    return { type: 'feil' };
+  }
+};
+
+/** Sekund til neste sjekk, eller null når vi ikkje skal sjekke før neste innlogging. */
+const sekunderTilNesteSjekk = (status: Sesjonsstatus): number | null => {
+  switch (status.type) {
+    case 'aktiv':
+      // Sjekk jamleg medan varselet visast, i tilfelle brukaren har logga inn på nytt i ei anna fane.
+      return status.sekunderIgjen > varselgrenseSekunder
+        ? status.sekunderIgjen - varselgrenseSekunder
+        : Math.min(status.sekunderIgjen, sjekkintervallSekunder);
+    case 'feil':
+      return sjekkintervallSekunder;
+    case 'ingen-sesjon':
+    case 'ikkje-wonderwall':
+      return null;
   }
 };
 
@@ -63,7 +95,6 @@ interface SessionWarningProps {
  */
 export const SessionWarning = ({ authFixer }: SessionWarningProps) => {
   const [sekunderIgjen, setSekunderIgjen] = useState<number | null>(null);
-  const [bakWonderwall, setBakWonderwall] = useState(false);
   const [sjekkNr, setSjekkNr] = useState(0);
   const loggInnAborter = useRef<AbortController | null>(null);
 
@@ -71,22 +102,19 @@ export const SessionWarning = ({ authFixer }: SessionWarningProps) => {
     const aborter = new AbortController();
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     const sjekk = async () => {
-      const sekunder = await hentSekunderIgjen(aborter.signal);
+      const status = await hentSesjonsstatus(aborter.signal);
       if (aborter.signal.aborted) {
         return;
       }
-      if (sekunder == null) {
+      if (status.type === 'aktiv') {
+        setSekunderIgjen(status.sekunderIgjen > varselgrenseSekunder ? null : status.sekunderIgjen);
+      } else if (status.type !== 'feil') {
+        // Ved feil står varselet som det er til neste sjekk.
         setSekunderIgjen(null);
-        return;
       }
-      setBakWonderwall(true);
-      if (sekunder > varselgrenseSekunder) {
-        setSekunderIgjen(null);
-        timeoutId = setTimeout(() => void sjekk(), (sekunder - varselgrenseSekunder) * 1000);
-      } else {
-        setSekunderIgjen(sekunder);
-        // Sjekk jamleg medan varselet visast, i tilfelle brukaren har logga inn på nytt i ei anna fane.
-        timeoutId = setTimeout(() => void sjekk(), Math.min(sekunder, sjekkintervallSekunder) * 1000);
+      const nesteSjekk = sekunderTilNesteSjekk(status);
+      if (nesteSjekk != null) {
+        timeoutId = setTimeout(() => void sjekk(), nesteSjekk * 1000);
       }
     };
     void sjekk();
@@ -96,11 +124,9 @@ export const SessionWarning = ({ authFixer }: SessionWarningProps) => {
     };
   }, [sjekkNr]);
 
-  // Popup (frå knappen her eller frå AuthFixer ved 401) sender "auth done" når innlogging er ferdig. Sjekk sesjonen på nytt då.
+  // Popup (frå knappen her eller frå AuthFixer ved 401) sender "auth done" når innlogging er ferdig. Sjekk sesjonen på
+  // nytt då, også når førre sjekk ga 401 eller feil.
   useEffect(() => {
-    if (!bakWonderwall) {
-      return;
-    }
     const aborter = new AbortController();
     window.addEventListener(
       'message',
@@ -112,7 +138,7 @@ export const SessionWarning = ({ authFixer }: SessionWarningProps) => {
       { signal: aborter.signal },
     );
     return () => aborter.abort();
-  }, [bakWonderwall]);
+  }, []);
 
   useEffect(() => {
     const aborter = new AbortController();

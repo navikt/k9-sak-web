@@ -34,6 +34,22 @@ const uautorisertRespons = () =>
     json: () => Promise.reject(new SyntaxError('Unexpected end of JSON input')),
   }) as Response;
 
+const feilRespons = (status: number) =>
+  ({
+    ok: false,
+    status,
+    headers: new Headers({ 'content-type': 'text/plain' }),
+    json: () => Promise.reject(new SyntaxError('Unexpected token')),
+  }) as Response;
+
+const ugyldigJsonRespons = () =>
+  ({
+    ok: true,
+    status: 200,
+    headers: new Headers({ 'content-type': 'application/json' }),
+    json: () => Promise.reject(new SyntaxError('Unexpected end of JSON input')),
+  }) as Response;
+
 const flush = () => act(() => vi.advanceTimersByTimeAsync(0));
 const vent = (sekunder: number) => act(() => vi.advanceTimersByTimeAsync(sekunder * 1000));
 
@@ -66,8 +82,11 @@ describe('SessionWarning', () => {
     );
   });
 
-  it('viser ingenting og poller ikke videre når serveren svarer med HTML', async () => {
-    fetchMock.mockResolvedValue(htmlRespons());
+  it.each([
+    ['HTML', htmlRespons],
+    ['404', () => feilRespons(404)],
+  ])('viser ingenting og poller ikke videre når serveren svarer med %s', async (_navn, respons) => {
+    fetchMock.mockResolvedValue(respons());
     render(<SessionWarning authFixer={authFixer} />);
     await flush();
     await vent(11 * 60 * 60);
@@ -95,6 +114,54 @@ describe('SessionWarning', () => {
     render(<SessionWarning authFixer={authFixer} />);
     await flush();
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it.each([
+    ['nettverksfeil', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['503', () => Promise.resolve(feilRespons(503))],
+    ['JSON som ikke kan leses', () => Promise.resolve(ugyldigJsonRespons())],
+  ])('prøver igjen etter %s og viser varselet når neste sjekk lykkes', async (_navn, forsteSvar) => {
+    fetchMock.mockImplementationOnce(forsteSvar).mockResolvedValueOnce(sesjonRespons(300));
+    render(<SessionWarning authFixer={authFixer} />);
+    await flush();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+    await vent(60);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('Du blir logget ut om 5 minutter.')).toBeInTheDocument();
+  });
+
+  it('beholder varselet ved midlertidig feil og oppdaterer det ved neste sjekk', async () => {
+    fetchMock
+      .mockResolvedValueOnce(sesjonRespons(300))
+      .mockResolvedValueOnce(feilRespons(503))
+      .mockResolvedValueOnce(sesjonRespons(180));
+    render(<SessionWarning authFixer={authFixer} />);
+    await flush();
+    expect(screen.getByText('Du blir logget ut om 5 minutter.')).toBeInTheDocument();
+
+    await vent(60);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('Du blir logget ut om 5 minutter.')).toBeInTheDocument();
+
+    await vent(60);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(screen.getByText('Du blir logget ut om 3 minutter.')).toBeInTheDocument();
+  });
+
+  it('starter overvåkingen igjen etter "auth done" når første sjekk ga 401', async () => {
+    fetchMock.mockResolvedValueOnce(uautorisertRespons()).mockResolvedValueOnce(sesjonRespons(300));
+    render(<SessionWarning authFixer={authFixer} />);
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      window.dispatchEvent(new MessageEvent('message', { data: 'auth done', origin: window.origin }));
+    });
+    await flush();
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('Du blir logget ut om 5 minutter.')).toBeInTheDocument();
   });
 
   it('viser varsel når det er 600 sekunder eller mindre igjen', async () => {
