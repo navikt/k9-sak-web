@@ -13,6 +13,7 @@ import { AuthRedirectDoneWindow, authRedirectDoneWindowPath } from '@k9-sak-web/
 import AppIndex from './app/AppIndex';
 import { RestApiProviderLayout } from './app/RestApiProviderLayout.js';
 import { AuthFixer } from '@k9-sak-web/gui/app/auth/AuthFixer.js';
+import type { AuthFixApi } from '@k9-sak-web/backend/shared/auth/AuthFixApi.js';
 import { sequentialAuthFixerSetup } from '@k9-sak-web/gui/app/auth/WaitsForOthersAuthFixer.js';
 import { resolveK9FeatureToggles } from '@k9-sak-web/gui/featuretoggles/k9/resolveK9FeatureToggles.js';
 import FeatureTogglesContext from '@k9-sak-web/gui/featuretoggles/FeatureTogglesContext.js';
@@ -26,12 +27,13 @@ const featureToggles = resolveK9FeatureToggles({ useQVersion: isDev() || isQ() }
 
 const basePath = '/k9/web';
 
+let k9SakAuthFixer: AuthFixApi;
 if (featureToggles.SINGLE_AUTHFIXER) {
   const authFixer = new AuthFixer(`${basePath}${authRedirectDoneWindowPath}`, 'k9-alle');
   configureK9SakClient(authFixer);
   configureK9KlageClient(authFixer);
   configureK9TilbakeClient(authFixer);
-  configureHttpUtilsAuthFixer(authFixer);
+  k9SakAuthFixer = authFixer;
 } else {
   const [sakAuthFixer, klageAuthFixer, tilbakeAuthFixer] = sequentialAuthFixerSetup(
     // Vi må ha ein unik AuthFixer instans pr backend
@@ -42,9 +44,11 @@ if (featureToggles.SINGLE_AUTHFIXER) {
   configureK9SakClient(sakAuthFixer);
   configureK9KlageClient(klageAuthFixer);
   configureK9TilbakeClient(tilbakeAuthFixer);
-  // httpUtils (axios) blir brukt mot k9-sak
-  configureHttpUtilsAuthFixer(sakAuthFixer);
+  k9SakAuthFixer = sakAuthFixer;
 }
+// httpUtils (axios) blir brukt mot k9-sak. Sesjonsvarselet bruker same instans, slik at innlogging derfrå blir
+// samordna med innlogging etter 401.
+configureHttpUtilsAuthFixer(k9SakAuthFixer);
 
 const store = configureStore();
 
@@ -82,7 +86,7 @@ const RenderFunc = () => {
                 <Route
                   element={
                     <>
-                      <SessionWarning basePath={basePath} />
+                      <SessionWarning authFixer={k9SakAuthFixer} />
                       <RestApiProviderLayout />
                     </>
                   }

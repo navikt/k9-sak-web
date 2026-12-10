@@ -1,7 +1,6 @@
+import type { AuthFixApi } from '@k9-sak-web/backend/shared/auth/AuthFixApi.js';
 import { BodyShort, Button, GlobalAlert, HStack } from '@navikt/ds-react';
 import { useEffect, useRef, useState } from 'react';
-import { AuthFixer } from './AuthFixer.js';
-import { authRedirectDoneWindowPath } from './AuthRedirectDoneWindow.js';
 import css from './sessionWarning.module.css';
 
 const sessionPath = '/oauth2/session';
@@ -43,15 +42,18 @@ const varseltekst = (sekunder: number) => {
 };
 
 interface SessionWarningProps {
-  readonly basePath: string;
+  /**
+   * Same instans som API-klientane bruker. Då blir innlogging frå varselet og innlogging etter 401 éin felles flyt,
+   * i staden for to flytar som overtek same popup.
+   */
+  readonly authFixer: AuthFixApi;
 }
 
 /**
  * Varslar brukaren før Wonderwall-sesjonen går ut (WCAG 2.2.1), og lar brukaren logge inn på nytt i popup utan å
  * miste det som er skrive. Viser ingenting når appen ikkje køyrer bak Wonderwall.
  */
-export const SessionWarning = ({ basePath }: SessionWarningProps) => {
-  const [authFixer] = useState(() => new AuthFixer(`${basePath}${authRedirectDoneWindowPath}`, 'sesjonsvarsel'));
+export const SessionWarning = ({ authFixer }: SessionWarningProps) => {
   const [sekunderIgjen, setSekunderIgjen] = useState<number | null>(null);
   const [bakWonderwall, setBakWonderwall] = useState(false);
   const [sjekkNr, setSjekkNr] = useState(0);
