@@ -1,4 +1,5 @@
-import { Component, type FC, type ReactNode } from 'react';
+import { QueryErrorResetBoundary, useQueryErrorResetBoundary } from '@tanstack/react-query';
+import { Component, type FC, type ReactNode, useState } from 'react';
 import { ensureError } from '../ensureError.js';
 import { DefaultErrorView } from './DefaultErrorView.js';
 import { CrashErrorView } from './CrashErrorView.js';
@@ -25,16 +26,20 @@ export interface ErrorBoundaryProps {
   handledBy?: string;
 }
 
+interface ErrorBoundaryClassProps extends ErrorBoundaryProps {
+  resetQueries: () => void;
+}
+
 interface State {
   error: Error | null;
 }
 
 const initialState: State = { error: null };
 
-export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
+class ErrorBoundaryClass extends Component<ErrorBoundaryClassProps, State> {
   private errorCount = 0;
 
-  constructor(props: ErrorBoundaryProps) {
+  constructor(props: ErrorBoundaryClassProps) {
     super(props);
     this.state = initialState;
   }
@@ -67,7 +72,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
   }
 
   override render(): ReactNode {
-    const { errorFallback: ErrorFallback, children, errorCallback, maxErrorCount = 16, filter } = this.props;
+    const {
+      errorFallback: ErrorFallback,
+      children,
+      errorCallback,
+      maxErrorCount = 16,
+      filter,
+      resetQueries,
+    } = this.props;
     const { error } = this.state;
     if (error != null) {
       // Viss filter er sett og returnerer false for denne feilen, kast den vidare til neste ErrorBoundary
@@ -76,7 +88,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
       }
       const reset = () => {
         this.errorCount = 0;
-        // Vurder å legge til tanstack query reset her
+        // Feilede queries skal hentes på nytt når children rendres igjen, i stedet for å kaste feilen i cache.
+        resetQueries();
         this.setState(initialState);
       };
       // Viss errorCount har gått over grense vis separat feilside utan å rendre children eller errorFallback, sidan det tyder på rekursiv/evig feilsituasjon
@@ -93,5 +106,31 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
     return children;
   }
 }
+
+// Ved ny mount skal feilede queries hentes på nytt, slik useQuery gjør som standard. Uten dette kaster
+// useSuspenseQuery feilen som ligger i cache rett til feilvisningen igjen, uten å prøve på nytt.
+// useState kjører reset bare ved første render, så TanStack sin beskyttelse mot evig retry virker etter mount.
+const RetryFailedQueriesOnMount = ({ children }: { children: ReactNode }) => {
+  const { reset } = useQueryErrorResetBoundary();
+  useState(reset);
+  return children;
+};
+
+const ErrorBoundaryWithQueryReset = (props: ErrorBoundaryProps) => {
+  const { reset } = useQueryErrorResetBoundary();
+  return <ErrorBoundaryClass {...props} resetQueries={reset} />;
+};
+
+/**
+ * Fanger feil i children og viser feilvisning. Har egen QueryErrorResetBoundary, slik at feilede TanStack-queries
+ * under grensen hentes på nytt ved ny mount og når reset() kalles fra feilvisningen.
+ */
+export const ErrorBoundary = (props: ErrorBoundaryProps) => (
+  <QueryErrorResetBoundary>
+    <RetryFailedQueriesOnMount>
+      <ErrorBoundaryWithQueryReset {...props} />
+    </RetryFailedQueriesOnMount>
+  </QueryErrorResetBoundary>
+);
 
 export default ErrorBoundary;

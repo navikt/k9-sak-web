@@ -1,6 +1,5 @@
 import { XMarkOctagonFillIcon } from '@navikt/aksel-icons';
 import { Button } from '@navikt/ds-react';
-import { QueryErrorResetBoundary, useQueryErrorResetBoundary } from '@tanstack/react-query';
 import { type ReactNode, useCallback, useState } from 'react';
 import { reloadAction, retryAction } from '../ui/ErrorFixAction.js';
 import { ErrorModal } from '../ui/ErrorModal.js';
@@ -14,14 +13,9 @@ interface ErrorDetailsButtonProps extends ErrorBoundaryFallbackProps {
 
 const ErrorDetailsButton = ({ error, reset, label, className }: ErrorDetailsButtonProps) => {
   const [visDetaljer, setVisDetaljer] = useState(false);
-  const { reset: resetQueries } = useQueryErrorResetBoundary();
-  const prøvPåNytt = () => {
-    resetQueries();
-    reset();
-  };
   const errorViewProps = resolveErrorViewProps(error);
   // Feil uten en mer spesifikk løsning kan prøves på nytt lokalt, uten å laste hele siden på nytt.
-  const fixAction = errorViewProps.fixAction === reloadAction ? retryAction(prøvPåNytt) : errorViewProps.fixAction;
+  const fixAction = errorViewProps.fixAction === reloadAction ? retryAction(reset) : errorViewProps.fixAction;
   return (
     <>
       <Button
@@ -41,14 +35,6 @@ const ErrorDetailsButton = ({ error, reset, label, className }: ErrorDetailsButt
       />
     </>
   );
-};
-
-// Ved ny mount skal feilede queries hentes på nytt, slik useQuery gjør som standard. Uten dette kaster
-// useSuspenseQuery feilen som ligger i cache rett til feilknappen igjen, uten å prøve på nytt.
-const RetryFailedQueriesOnMount = ({ children }: { children: ReactNode }) => {
-  const { reset } = useQueryErrorResetBoundary();
-  useState(reset);
-  return children;
 };
 
 export interface ErrorButtonBoundaryProps {
@@ -75,12 +61,8 @@ export const ErrorButtonBoundary = ({ children, label, handledBy, className }: E
     [label, className],
   );
   return (
-    <QueryErrorResetBoundary>
-      <RetryFailedQueriesOnMount>
-        <ErrorBoundary handledBy={handledBy} errorFallback={errorFallback}>
-          {children}
-        </ErrorBoundary>
-      </RetryFailedQueriesOnMount>
-    </QueryErrorResetBoundary>
+    <ErrorBoundary handledBy={handledBy} errorFallback={errorFallback}>
+      {children}
+    </ErrorBoundary>
   );
 };

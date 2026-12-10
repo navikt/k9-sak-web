@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useEffect, useRef } from 'react';
-import { expect, fn, userEvent } from 'storybook/test';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import ErrorBoundary, { type ErrorBoundaryFallbackProps } from './ErrorBoundary.js';
 import { AppError } from '../AppError.js';
 
@@ -148,5 +149,101 @@ export const ResetableErrorFallback: StoryObj = {
     await userEvent.click(canvas.getByRole('button', { name: 'Nullstill' }));
     // Etter reset rendrast barnet normalt
     await expect(await canvas.findByText('Barn-komponent rendrar normalt etter reset')).toBeInTheDocument();
+  },
+};
+
+// Stories under sjekker samspillet med TanStack Query: feilede useSuspenseQuery skal hentes på nytt ved ny mount og
+// ved reset(), men ikke i en evig løkke mens feilvisningen vises.
+const hentData = fn<() => Promise<string>>();
+
+const QueryChild = () => {
+  const { data } = useSuspenseQuery({ queryKey: ['ErrorBoundaryStory'], queryFn: hentData });
+  return <p>{data}</p>;
+};
+
+const ResetQueryFallback = ({ error, reset }: ErrorBoundaryFallbackProps) => (
+  <div>
+    <p>Feil: {error.message}</p>
+    <button onClick={reset}>Prøv igjen</button>
+  </div>
+);
+
+const QueryBoundary = () => (
+  <ErrorBoundary errorFallback={ResetQueryFallback}>
+    <Suspense fallback={<p>Laster</p>}>
+      <QueryChild />
+    </Suspense>
+  </ErrorBoundary>
+);
+
+const feilFørsteGang = () => {
+  hentData.mockReset();
+  hentData.mockRejectedValueOnce(new Error('Henting feilet')).mockResolvedValue('Data hentet');
+};
+
+export const RefetchFailedQueryOnRemount: StoryObj = {
+  beforeEach: feilFørsteGang,
+  render: () => {
+    const [vis, setVis] = useState(true);
+    return (
+      <>
+        <button onClick={() => setVis(v => !v)}>Vis/skjul</button>
+        {vis && <QueryBoundary />}
+      </>
+    );
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Feil: Henting feilet')).toBeInTheDocument();
+    const visSkjul = canvas.getByRole('button', { name: 'Vis/skjul' });
+    await userEvent.click(visSkjul);
+    await userEvent.click(visSkjul);
+    await expect(await canvas.findByText('Data hentet')).toBeInTheDocument();
+    await expect(hentData).toHaveBeenCalledTimes(2);
+  },
+};
+
+export const RefetchFailedQueryOnReset: StoryObj = {
+  beforeEach: feilFørsteGang,
+  render: () => <QueryBoundary />,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Feil: Henting feilet')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Prøv igjen' }));
+    await expect(await canvas.findByText('Data hentet')).toBeInTheDocument();
+    await expect(hentData).toHaveBeenCalledTimes(2);
+  },
+};
+
+export const NoRetryLoopWhileFailing: StoryObj = {
+  beforeEach: () => {
+    hentData.mockReset();
+    hentData.mockRejectedValue(new Error('Henting feilet'));
+  },
+  render: () => <QueryBoundary />,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Feil: Henting feilet')).toBeInTheDocument();
+    // Gi en eventuell løkke tid til å kjøre før vi sjekker at det bare ble ett kall
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await expect(hentData).toHaveBeenCalledTimes(1);
+    await expect(canvas.queryByText('Uventet mange feil oppsto')).not.toBeInTheDocument();
+  },
+};
+
+// Indre boundary slipper feilen videre til ytre. reset() i ytre skal likevel hente queryen på nytt.
+export const RefetchFailedQueryOnOuterResetWithFilter: StoryObj = {
+  beforeEach: feilFørsteGang,
+  render: () => (
+    <ErrorBoundary errorFallback={ResetQueryFallback}>
+      <ErrorBoundary filter={(error: Error) => error instanceof AppError}>
+        <Suspense fallback={<p>Laster</p>}>
+          <QueryChild />
+        </Suspense>
+      </ErrorBoundary>
+    </ErrorBoundary>
+  ),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Feil: Henting feilet')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Prøv igjen' }));
+    await expect(await canvas.findByText('Data hentet')).toBeInTheDocument();
+    await waitFor(() => expect(hentData).toHaveBeenCalledTimes(2));
   },
 };
