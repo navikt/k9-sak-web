@@ -19,10 +19,6 @@ backends:
     scopeEnv: APP_SCOPE_K9FORMIDLING_DD
     host: k9-formidling-dokumentdata.prod-fss-pub.nais.io
     scope: api://prod-fss.k9saksbehandling.k9-formidling-dokumentdata/.default
-  - urlEnv: APP_URL_K9OPPDRAG
-    scopeEnv: APP_SCOPE_K9OPPDRAG
-    host: k9-oppdrag.prod-fss-pub.nais.io
-    scope: api://prod-fss.k9saksbehandling.k9-oppdrag/.default
   - urlEnv: APP_URL_KLAGE
     scopeEnv: APP_SCOPE_KLAGE
     host: k9-klage.prod-fss-pub.nais.io
@@ -31,7 +27,3 @@ backends:
     scopeEnv: APP_SCOPE_K9TILBAKE
     host: k9-tilbake.prod-fss-pub.nais.io
     scope: api://prod-fss.k9saksbehandling.k9-tilbake/.default
-  - urlEnv: APP_URL_K9FORDEL
-    scopeEnv: APP_SCOPE_K9FORDEL
-    host: k9-fordel.prod-fss-pub.nais.io
-    scope: api://prod-fss.k9saksbehandling.k9-fordel/.default
