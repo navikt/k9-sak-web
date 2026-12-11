@@ -51,18 +51,12 @@ const createOptions = (bt: KodeverkObject, enabledBehandlingstyper: KodeverkObje
   return <option key={bt.kode} value={bt.kode} disabled={!isEnabled}>{` ${navn} `}</option>;
 };
 
-const getÅrsakLabel = (årsak: string) => {
-  if (årsak === BehandlingÅrsakType.ENDRET_BOSTED) {
-    return '§2 - Ikke lenger bosatt i Trondheim kommune';
-  }
-  if (årsak === BehandlingÅrsakType.ENDRET_LIVSOPPHOLDSYTELSE) {
-    return '§4 - Mottar andre livsoppholdytelser';
-  }
-  if (årsak === BehandlingÅrsakType.ENDRET_BISTANDSBEHOV) {
-    return '§6 - Ikke lenger behov for bistand';
-  }
-  return årsak;
-};
+const årsakEtiketter = new Map<string, string>([
+  [BehandlingÅrsakType.ENDRET_BOSTED, '§ 2 - Ikke lenger bosatt i Trondheim kommune'],
+  [BehandlingÅrsakType.ENDRET_LIVSOPPHOLDSYTELSE, '§ 4 - Mottar andre livsoppholdytelser'],
+  [BehandlingÅrsakType.ENDRET_BISTANDSBEHOV, '§ 6 - Ikke lenger behov for bistand'],
+  [BehandlingÅrsakType.ENDRET_AKTIVITET, '§ 8 - Ikke i aktivitet'],
+]);
 
 export const NyBehandlingModalAktivitetspenger = ({
   cancelEvent,
@@ -127,9 +121,19 @@ export const NyBehandlingModalAktivitetspenger = ({
   const valgtBehandlingType = formMethods.watch('behandlingType');
   const isRevurdering = valgtBehandlingType === BehandlingType.REVURDERING;
   const isRevurderingTilbakekreving = valgtBehandlingType === BehandlingType.REVURDERING_TILBAKEKREVING;
-  const årsakerTilRevurdering = behandlingOppretting
-    .find(bo => bo.behandlingType === BehandlingType.REVURDERING)
-    ?.gyldigePerioderPerÅrsak?.map(g => g.årsak);
+  const årsakerTilRevurdering =
+    behandlingOppretting
+      .find(bo => bo.behandlingType === BehandlingType.REVURDERING)
+      ?.gyldigePerioderPerÅrsak?.map(g => g.årsak) ?? [];
+  const sorterteKjenteÅrsaker = Array.from(årsakEtiketter.keys()).filter(årsak =>
+    årsakerTilRevurdering.includes(årsak),
+  );
+  const ukjenteÅrsaker = årsakerTilRevurdering.filter(årsak => !årsakEtiketter.has(årsak));
+  const revurderingVilkårOptions = [...sorterteKjenteÅrsaker, ...ukjenteÅrsaker].map(årsak => (
+    <option key={årsak} value={årsak}>
+      {årsakEtiketter.get(årsak) ?? årsak}
+    </option>
+  ));
   return (
     <Modal
       open
@@ -157,11 +161,7 @@ export const NyBehandlingModalAktivitetspenger = ({
                   name="vilkårRevurdering"
                   label="Vilkår som skal føre til opphør eller avslag"
                   validate={[required]}
-                  selectValues={(årsakerTilRevurdering || []).map(årsak => (
-                    <option key={årsak} value={årsak}>
-                      {getÅrsakLabel(årsak)}
-                    </option>
-                  ))}
+                  selectValues={revurderingVilkårOptions}
                 />
               )}
               {isRevurderingTilbakekreving && (
