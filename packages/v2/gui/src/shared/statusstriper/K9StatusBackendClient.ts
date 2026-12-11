@@ -11,15 +11,10 @@ import type {
 } from '@k9-sak-web/backend/k9sak/generated/types.js';
 import type { MerknadResponse } from '@k9-sak-web/backend/k9sak/kontrakt/los/MerknadResponse.js';
 import type { OppgaveÅrsak } from '@k9-sak-web/backend/k9sak/kontrakt/oppgave/OppgaveÅrsak.js';
-import type { AndreSakerPåSøkerBackendApi } from './andreSakerPaSokerStripe/AndreSakerPåSøkerStripe.js';
-import type { GosysoppgaverBackendApi } from './gosysstripe/Gosysstripe.js';
-import type { MerknaderBackendApi } from './MerknaderBackendApi.js';
-import type { PunsjoppgaverBackendApi } from './punsjstripe/Punsjstripe.js';
+import type { K9StatusBackendApiType } from './K9StatusBackendApiType.js';
 
-export default class K9StatusBackendClient
-  implements AndreSakerPåSøkerBackendApi, GosysoppgaverBackendApi, MerknaderBackendApi, PunsjoppgaverBackendApi
-{
-  constructor() {}
+export default class K9StatusBackendClient implements K9StatusBackendApiType {
+  readonly backend = 'k9sak';
 
   async getAndreSakerPåSøker(saksnummer: string): Promise<MatchFagsakerResponse> {
     return (await fagsak_hentSøkersRelaterteSaker({ query: { saksnummer: { saksnummer } } })).data;

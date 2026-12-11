@@ -7,7 +7,6 @@ import { LoadingPanel } from '@k9-sak-web/gui/shared/loading-panel/LoadingPanel.
 import { SaksbehandlernavnContext } from '@k9-sak-web/gui/shared/SaksbehandlernavnContext/SaksbehandlernavnContext.js';
 import AndreSakerPåSøkerStripe from '@k9-sak-web/gui/shared/statusstriper/andreSakerPaSokerStripe/AndreSakerPåSøkerStripe.js';
 import Gosysstripe from '@k9-sak-web/gui/shared/statusstriper/gosysstripe/Gosysstripe.js';
-import K9StatusBackendClient from '@k9-sak-web/gui/shared/statusstriper/K9StatusBackendClient.js';
 import Punsjstripe from '@k9-sak-web/gui/shared/statusstriper/punsjstripe/Punsjstripe.js';
 import { erK9SakBehandlingType, erTilbakekreving } from '@k9-sak-web/gui/utils/behandlingUtils.js';
 import { konverterKodeverkTilKode } from '@k9-sak-web/lib/kodeverk/konverterKodeverkTilKode.js';
@@ -22,7 +21,6 @@ import {
   SaksbehandlereInfo,
 } from '@k9-sak-web/types';
 import RelatertFagsak from '@k9-sak-web/types/src/relatertFagsak';
-import { useQuery } from '@tanstack/react-query';
 import { useCallback, useContext, useMemo, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import {
@@ -49,7 +47,6 @@ import useHentFagsakRettigheter from './useHentFagsakRettigheter';
  * Container komponent. Er rot for fagsakdelen av hovedvinduet, og har ansvar å legge valgt saksnummer fra URL-en i staten.
  */
 const FagsakIndex = () => {
-  const k9StatusBackendClient = new K9StatusBackendClient();
   const [behandlingerTeller, setBehandlingTeller] = useState(0);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [requestPendingMessage, setRequestPendingMessage] = useState<string>();
@@ -179,30 +176,6 @@ const FagsakIndex = () => {
 
   const navAnsatt = restApiHooks.useGlobalStateRestApiData<NavAnsatt>(K9sakApiKeys.NAV_ANSATT);
   const erK9SakBehandling = erK9SakBehandlingType(behandling?.type.kode);
-  const { data: merknaderFraLos } = useQuery({
-    queryKey: ['merknader', behandling?.uuid],
-    queryFn: async () => {
-      const data = await k9StatusBackendClient.getMerknader(behandling?.uuid);
-      return data ?? null;
-    },
-    enabled: !!behandling?.uuid && erK9SakBehandling,
-  });
-
-  const fagsakSaksnummer = fagsak?.saksnummer;
-  const { data: fagsakMerknaderFraLos } = useQuery({
-    queryKey: ['merknader', 'fagsak', fagsakSaksnummer],
-    queryFn: async () => {
-      if (!fagsakSaksnummer) {
-        return null;
-      }
-      const data = await k9StatusBackendClient.getFagsakMerknader(fagsakSaksnummer);
-      return data ?? null;
-    },
-    enabled: !!fagsakSaksnummer,
-  });
-
-  const erHastesak = merknaderFraLos?.hastesak?.aktiv;
-  const erUtenlandssak = fagsakMerknaderFraLos?.utenlandssak?.aktiv;
 
   if (fagsak == null) {
     if (isRequestNotDone(fagsakState)) {
@@ -303,23 +276,18 @@ const FagsakIndex = () => {
                     relaterteFagsaker={relaterteFagsaker}
                     direkteOvergangFraInfotrygd={direkteOvergangFraInfotrygd}
                     erPbSak={fagsak.erPbSak}
-                    erHastesak={erHastesak}
-                    erUtenlandssak={erUtenlandssak}
                     saksnummer={fagsak.saksnummer}
+                    behandlingUuid={erK9SakBehandling ? behandling?.uuid : undefined}
                     sakstype={fagsak.sakstype}
                   />
 
                   {behandling && (
                     <>
-                      <Punsjstripe
-                        api={k9StatusBackendClient}
-                        saksnummer={fagsak.saksnummer}
-                        pathToLos={getPathToK9Los()}
-                      />
+                      <Punsjstripe saksnummer={fagsak.saksnummer} pathToLos={getPathToK9Los()} />
 
-                      <AndreSakerPåSøkerStripe api={k9StatusBackendClient} saksnummer={fagsak.saksnummer} />
+                      <AndreSakerPåSøkerStripe saksnummer={fagsak.saksnummer} />
 
-                      <Gosysstripe api={k9StatusBackendClient} saksnummer={fagsak.saksnummer} />
+                      <Gosysstripe saksnummer={fagsak.saksnummer} />
                     </>
                   )}
                 </div>

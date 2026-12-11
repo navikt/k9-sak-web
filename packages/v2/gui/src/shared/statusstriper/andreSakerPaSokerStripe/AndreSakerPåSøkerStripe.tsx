@@ -15,6 +15,7 @@ import {
 import { BodyShort, Box, Button, HelpText, HStack, InfoCard, Label, Link } from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import { useK9StatusApi } from '../K9StatusApiContext.js';
 import styles from './andreSakerPåSøkerStripe.module.css';
 
 export interface AndreSakerPåSøkerBackendApi {
@@ -23,7 +24,6 @@ export interface AndreSakerPåSøkerBackendApi {
 
 interface Props {
   saksnummer: string;
-  api: AndreSakerPåSøkerBackendApi;
 }
 
 // Kun disse ytelsestypene skal vises i linja. Omsorgsdager/omsorgspenger skal ikke vises.
@@ -33,7 +33,8 @@ const ytelseTyperSomVises: ReadonlyArray<string> = [
   fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
 ];
 
-const AndreSakerPåSøkerStripe: React.FC<Props> = ({ saksnummer, api }) => {
+const AndreSakerPåSøkerStripe: React.FC<Props> = ({ saksnummer }) => {
+  const api = useK9StatusApi();
   const [erUtvidet, setErUtvidet] = useState(false);
   const { kodeverkNavnFraKode } = useKodeverkContext();
 
