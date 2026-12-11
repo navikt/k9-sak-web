@@ -7706,7 +7706,7 @@ __metadata:
     storybook: "npm:11.0.3"
     stylelint: "npm:18.2.0"
     stylelint-config-standard: "npm:41.1.0"
-    stylelint-order: "npm:8.1.3"
+    stylelint-order: "npm:9.0.0"
     tailwindcss: "npm:4.3.5"
     typescript: "npm:6.0.3"
     typescript-eslint: "npm:8.74.0"
@@ -9057,12 +9057,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss-sorting@npm:^10.0.0":
-  version: 10.0.0
-  resolution: "postcss-sorting@npm:10.0.0"
+"postcss-sorting@npm:^11.0.0":
+  version: 11.0.0
+  resolution: "postcss-sorting@npm:11.0.0"
   peerDependencies:
     postcss: ^8.4.20
-  checksum: 10/0d1c9fe60cb7c091ff7411d123303b2f874d435d191d759a78b377543da67a3316c27caa4c2ee0d6a1972e46317c12a3a604b5456e174fa35e1ca11966248010
+  checksum: 10/e74510bfc112a76ac4db7697ceac0e66949bf12d16db899dc9f81250f6611a56a65a8a42e821a0200e6140b074e56ee034a63f840860cf404d2f273cc14b9cee
   languageName: node
   linkType: hard
 
@@ -9073,7 +9073,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:^8.4.38, postcss@npm:^8.5.28":
+"postcss@npm:^8.4.38":
   version: 8.5.33
   resolution: "postcss@npm:8.5.33"
   dependencies:
@@ -9084,7 +9084,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:^8.5.34":
+"postcss@npm:^8.5.33, postcss@npm:^8.5.34":
   version: 8.5.34
   resolution: "postcss@npm:8.5.34"
   dependencies:
@@ -10044,15 +10044,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stylelint-order@npm:8.1.3":
-  version: 8.1.3
-  resolution: "stylelint-order@npm:8.1.3"
+"stylelint-order@npm:9.0.0":
+  version: 9.0.0
+  resolution: "stylelint-order@npm:9.0.0"
   dependencies:
-    postcss: "npm:^8.5.28"
-    postcss-sorting: "npm:^10.0.0"
+    postcss: "npm:^8.5.33"
+    postcss-sorting: "npm:^11.0.0"
   peerDependencies:
     stylelint: ^16.18.0 || ^17.0.0 || ^18.0.0
-  checksum: 10/91fdb5517f1d22de8924846ed009cf7531fae044e03b9e5a8a16769c201267eef21dffe9c05c8ba1b956221312ea7ed1db78356e4dfd04d0b6bd6755f5239627
+  checksum: 10/df8984d7f89d72ce28d3803123d4c27f142ec6c45fa520e3849f60bf62988cbe904e696bde3ea22650336c0e907529911ce65a792086d133f3aef8a3a9d4475d
   languageName: node
   linkType: hard
 
