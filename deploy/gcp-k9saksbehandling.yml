@@ -1,0 +1,76 @@
+# k9-sak-web i GCP med Wonderwall. Serveren henter OBO-token per backend og kaller backendene via pub-ingress i FSS.
+apiVersion: "nais.io/v1alpha1"
+kind: "Application"
+metadata:
+  name: k9-sak-web
+  namespace: k9saksbehandling
+  labels:
+    team: k9saksbehandling
+spec:
+  image: {{ image }}
+  port: 9000
+  azure:
+    application:
+      enabled: true
+      allowAllUsers: true
+      tenant: {{ azureTenant }}
+      claims:
+        extra:
+          - "NAVident"
+    sidecar:
+      enabled: true
+      autoLogin: true
+  liveness:
+    path: /isAlive
+    initialDelay: 20
+    timeout: 1
+    periodSeconds: 5
+    failureThreshold: 10
+  readiness:
+    path: /isReady
+    initialDelay: 20
+    timeout: 1
+  terminationGracePeriodSeconds: 63 #Fordi vi har 60 sekund timeout mot backends og 2 sekund ventetid før stopp av pod.
+  replicas:
+    min: {{ replicas.min }}
+    max: {{ replicas.max }}
+    cpuThresholdPercentage: 50
+  resources:
+    limits:
+      memory: 256Mi
+    requests:
+      cpu: 200m
+      memory: 128Mi
+  prometheus:
+    enabled: true
+    path: /metrics
+  observability:
+    logging:
+      destinations:
+        - id: loki
+        - id: elastic
+  ingresses:
+  {{#each ingresses}}
+    - "{{ this }}"
+  {{/each}}
+  accessPolicy:
+    outbound:
+      rules:
+        - application: endringslogg
+      external:
+      {{#each backends}}
+        - host: {{ host }}
+      {{/each}}
+  env:
+    - name: PORT
+      value: "9000"
+    - name: PUBLIC_HOSTS
+      value: "{{ publicHosts }}"
+    - name: ENDRINGSLOGG_URL
+      value: "http://endringslogg"
+  {{#each backends}}
+    - name: {{ urlEnv }}
+      value: "https://{{ host }}"
+    - name: {{ scopeEnv }}
+      value: "{{ scope }}"
+  {{/each}}

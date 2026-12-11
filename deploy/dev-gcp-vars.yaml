@@ -1,0 +1,29 @@
+# Verdier for gcp-k9saksbehandling.yml i dev-gcp. Midlertidig vertsnavn til DNS for k9.intern.dev.nav.no peker hit.
+azureTenant: trygdeetaten.no
+ingresses:
+  - "https://k9-sak-web.intern.dev.nav.no"
+publicHosts: "k9-sak-web.intern.dev.nav.no"
+replicas:
+  min: 2
+  max: 3
+backends:
+  - urlEnv: APP_URL
+    scopeEnv: APP_SCOPE
+    host: k9-sak.dev-fss-pub.nais.io
+    scope: api://dev-fss.k9saksbehandling.k9-sak/.default
+  - urlEnv: APP_URL_K9FORMIDLING
+    scopeEnv: APP_SCOPE_K9FORMIDLING
+    host: k9-formidling.dev-fss-pub.nais.io
+    scope: api://dev-fss.k9saksbehandling.k9-formidling/.default
+  - urlEnv: APP_URL_K9FORMIDLING_DD
+    scopeEnv: APP_SCOPE_K9FORMIDLING_DD
+    host: k9-formidling-dokumentdata.dev-fss-pub.nais.io
+    scope: api://dev-fss.k9saksbehandling.k9-formidling-dokumentdata/.default
+  - urlEnv: APP_URL_KLAGE
+    scopeEnv: APP_SCOPE_KLAGE
+    host: k9-klage.dev-fss-pub.nais.io
+    scope: api://dev-fss.k9saksbehandling.k9-klage/.default
+  - urlEnv: APP_URL_K9TILBAKE
+    scopeEnv: APP_SCOPE_K9TILBAKE
+    host: k9-tilbake.dev-fss-pub.nais.io
+    scope: api://dev-fss.k9saksbehandling.k9-tilbake/.default
