@@ -1,7 +1,19 @@
 export const AINNTEKT_URL = 'https://arbeid-og-inntekt.nais.adeo.no';
 
-const devHosts = ['k9.intern.dev.nav.no', 'ung.intern.dev.nav.no', 'aktivitetspenger.intern.dev.nav.no'] as const;
-const prodHosts = ['k9.intern.nav.no', 'ung.intern.nav.no', 'aktivitetspenger.intern.nav.no'] as const;
+const devHosts = [
+  'k9.intern.dev.nav.no',
+  'ung.intern.dev.nav.no',
+  'aktivitetspenger.intern.dev.nav.no',
+  // Midlertidig vertsnavn under flytting til GCP. Fjernes etter byttet.
+  'k9-sak-web.intern.dev.nav.no',
+] as const;
+const prodHosts = [
+  'k9.intern.nav.no',
+  'ung.intern.nav.no',
+  'aktivitetspenger.intern.nav.no',
+  // Midlertidig vertsnavn under flytting til GCP. Fjernes etter byttet.
+  'k9-sak-web.intern.nav.no',
+] as const;
 const localHosts = ['localhost', '127.0.0.1', '[::1]', '::1'];
 
 type Hosts = (typeof devHosts)[number] | (typeof prodHosts)[number];
@@ -17,9 +29,11 @@ const losUrlForHost: Record<Hosts, string> = {
   'k9.intern.dev.nav.no': LOS_DEV_URL,
   'ung.intern.dev.nav.no': LOS_DEV_URL,
   'aktivitetspenger.intern.dev.nav.no': `${LOS_DEV_URL}/avp`,
+  'k9-sak-web.intern.dev.nav.no': LOS_DEV_URL,
   'k9.intern.nav.no': LOS_PROD_URL,
   'ung.intern.nav.no': LOS_PROD_URL,
   'aktivitetspenger.intern.nav.no': `${LOS_PROD_URL}/avp`,
+  'k9-sak-web.intern.nav.no': LOS_PROD_URL,
 };
 
 export const getPathToK9Los = (): string | null => {

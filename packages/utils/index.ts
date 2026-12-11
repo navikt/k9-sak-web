@@ -66,7 +66,7 @@ export { default as dateConstants } from './src/date-utils/dateConstants';
 export { prettifyDate, prettifyDateString } from './src/date-utils/format';
 export { dateStringSorter } from './src/date-utils/sort';
 export type { Adresser } from './src/getAddresses';
-export { get, post } from './src/http-utils/axiosHttpUtils';
+export { configureAuthFixer as configureHttpUtilsAuthFixer, get, post } from './src/http-utils/axiosHttpUtils';
 export { getKodeverknavnFn, konverterKodeverkTilKode } from './src/kodeverkUtils';
 export { default as findHolesInPeriods } from './src/period-utils/findHolesInPeriods';
 export { default as getHumanReadablePeriodString } from './src/period-utils/getHumanReadablePeriodString';
