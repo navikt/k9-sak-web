@@ -4,7 +4,7 @@ const getEndCharFromId = (id: string) => (id ? `...${id.substring(id.length - 4,
 
 export const utledArbeidsforholdNavn = (
   arbeidsforhold: ArbeidsforholdV2,
-  arbeidsgiverOpplysningerPerId: ArbeidsgiverOpplysningerPerId,
+  arbeidsgiverOpplysningerPerId: Record<string, Partial<Pick<ArbeidsgiverOpplysningerPerId[string], 'navn'>>>,
 ) => {
   if (!arbeidsforhold || !arbeidsforhold.arbeidsgiver || !arbeidsforhold.arbeidsgiver.arbeidsgiverOrgnr) return '';
 

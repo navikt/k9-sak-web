@@ -25,8 +25,7 @@ export const IKKE_PAKLAGD_VEDTAK = 'ikkePaklagdVedtak';
 
 export const getPaklagdVedtak = (
   klageFormkravResultat:
-    | k9_klage_kontrakt_klage_KlageFormkravResultatDto
-    | ung_sak_kontrakt_klage_KlageFormkravResultatDto,
+    k9_klage_kontrakt_klage_KlageFormkravResultatDto | ung_sak_kontrakt_klage_KlageFormkravResultatDto,
   avsluttedeBehandlinger: K9KlageBehandlingDto[] | UngSakBehandlingDto[],
 ) => {
   const behandlingid =
@@ -48,22 +47,22 @@ const getKlagbareVedtak = (
     [...avsluttedeBehandlinger]
       .sort((a, b) => b.avsluttet!.localeCompare(a.avsluttet!))
       .map(behandling => {
-      const getVisningsnavn = () => {
-        if ('visningsnavn' in behandling && formaterVisningsnavn(behandling.visningsnavn)) {
-          return formaterVisningsnavn(behandling.visningsnavn);
-        }
-        return kodeverkNavnFraKode(
-          behandling.type,
-          KodeverkType.BEHANDLING_TYPE,
-          finnKodeverkTypeForBehandlingType(behandling.type),
+        const getVisningsnavn = () => {
+          if ('visningsnavn' in behandling && formaterVisningsnavn(behandling.visningsnavn)) {
+            return formaterVisningsnavn(behandling.visningsnavn);
+          }
+          return kodeverkNavnFraKode(
+            behandling.type,
+            KodeverkType.BEHANDLING_TYPE,
+            finnKodeverkTypeForBehandlingType(behandling.type),
+          );
+        };
+        return (
+          <option key={behandling.uuid} value={`${behandling.uuid}`}>
+            {`${getVisningsnavn()} ${behandling.avsluttet ? initializeDate(behandling.avsluttet).format(DDMMYYYY_DATE_FORMAT) : ''}`}
+          </option>
         );
-      };
-      return (
-        <option key={behandling.uuid} value={`${behandling.uuid}`}>
-          {`${getVisningsnavn()} ${behandling.avsluttet ? initializeDate(behandling.avsluttet).format(DDMMYYYY_DATE_FORMAT) : ''}`}
-        </option>
-      );
-    }),
+      }),
   );
 };
 

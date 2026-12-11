@@ -5,6 +5,8 @@ Alle panelene tilknyttet tilbakekreving og beregning har store implementasjoner 
 
 Se [v2-arkitekturmønsteret](./../v2/README.md) og migreringsskillen i `.github/skills/v2-migration/SKILL.md` for fremgangsmåte.
 
+For migrering av hele prosessriggen, med prosessmotor, meny og init-paneler, se [v2-prosess-migration](../../.github/skills/v2-prosess-migration/SKILL.md).
+
 ---
 
 ## Migreringsstatus

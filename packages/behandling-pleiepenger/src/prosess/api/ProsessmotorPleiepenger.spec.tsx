@@ -16,7 +16,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, test } from 'vitest';
-import { finnTilkjentYtelseStatus, finnUttakStatus, useProsessmotor } from './Prosessmotor';
+import { finnTilkjentYtelseStatus, finnUttakStatus, useProsessmotor } from './ProsessmotorPleiepenger';
 
 const createWrapper =
   (queryClient: QueryClient, uttak?: FakeUttakBackendConfig['uttak']) =>

@@ -2,7 +2,8 @@ import { FormStateType } from '@fpsak-frontend/form/src/types/FormStateType';
 
 export interface SaerligSmittevernhensynProps {
   behandlingsID: string;
-  lesemodus: boolean;
+  visSammendrag: boolean;
+  readOnly: boolean;
   aksjonspunktLost: boolean;
   informasjonTilLesemodus?: {
     begrunnelse: string;

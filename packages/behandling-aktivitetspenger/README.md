@@ -15,7 +15,7 @@ flowchart TD
 ```
 
 1. [AktivitetspengerProsess.tsx](src/components/AktivitetspengerProsess.tsx) kaller `useProsessmotor` og sender `prosessteg` og `erKlar` til `ProsessMeny`. Den rendrer ett init-panel per steg.
-2. [Prosessmotor.ts](src/components/Prosessmotor.ts) henter data og regner ut status og farge for hvert steg.
+2. [ProsessmotorAktivitetspenger.ts](src/components/ProsessmotorAktivitetspenger.ts) henter data og regner ut status og farge for hvert steg.
 3. [ProsessMeny.tsx](../v2/gui/src/behandling/prosess/ProsessMeny.tsx) viser menyen, velger panel og legger `ProsessPanelContext` rundt init-panelene.
 4. Init-panelene i [src/components/prosess](src/components/prosess) leser konteksten og bestemmer hva de viser.
 
@@ -41,7 +41,7 @@ Prosessmotoren returnerer alltid seks steg i denne rekkefølgen:
 
 Opphør erstatter inngangsvilkår når behandlingen er en revurdering med årsak `ENDRET_BOSTED`, `ENDRET_LIVSOPPHOLDSYTELSE`, `ENDRET_BISTANDSBEHOV` eller `ENDRET_AKTIVITET` (`erAktivitetspengerOpphørsbehandling`).
 
-Hvilke vilkår og aksjonspunkter som hører til hvert steg, står i `PANEL_KONFIG` i [Prosessmotor.ts](src/components/Prosessmotor.ts).
+Hvilke vilkår og aksjonspunkter som hører til hvert steg, står i `PANEL_KONFIG` i [ProsessmotorAktivitetspenger.ts](src/components/ProsessmotorAktivitetspenger.ts).
 
 ## Data og cache
 
@@ -219,6 +219,6 @@ Et grått steg gjør at menyen ikke regner behandlingen som ferdig, selv om rest
 
 ## Tester
 
-- [Prosessmotor.spec.tsx](src/components/Prosessmotor.spec.tsx) dekker statusreglene, stopp etter avslag og `erKlar`.
+- [ProsessmotorAktivitetspenger.spec.tsx](src/components/ProsessmotorAktivitetspenger.spec.tsx) dekker statusreglene, stopp etter avslag og `erKlar`.
 - Spec-filene i [src/components/prosess](src/components/prosess) dekker visning ved grått steg og ved hentefeil.
 - [AktivitetspengerBackendClient.spec.ts](../v2/gui/src/prosess/aktivitetspenger-prosess/AktivitetspengerBackendClient.spec.ts) dekker 204-håndteringen.

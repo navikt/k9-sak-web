@@ -1,7 +1,8 @@
 import React from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
-import { Alert, Button, HStack, HelpText, RadioGroup } from '@navikt/ds-react';
+import { Alert, Button, HStack, HelpText, InfoCard, RadioGroup } from '@navikt/ds-react';
+import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
 
 import { KorrigerePerioderProps } from '../../../types/KorrigerePerioderProps';
 import { booleanTilTekst } from '../../../util/stringUtils';
@@ -51,7 +52,8 @@ const KorrigerePerioder: React.FunctionComponent<KorrigerePerioderProps> = ({
   aksjonspunktLost,
   informasjonTilLesemodus,
   losAksjonspunkt,
-  lesemodus,
+  visSammendrag,
+  readOnly = false,
   konfliktMedArbeidsgiver,
   formState,
 }) => {
@@ -89,7 +91,7 @@ const KorrigerePerioder: React.FunctionComponent<KorrigerePerioderProps> = ({
     formState,
     methods.watch,
     methods.setValue,
-    lesemodus,
+    visSammendrag,
     åpenForRedigering,
     getValues,
   );
@@ -107,6 +109,7 @@ const KorrigerePerioder: React.FunctionComponent<KorrigerePerioderProps> = ({
   };
 
   const avbrytRedigereInformasjon = () => {
+    methods.reset();
     setValue('åpenForRedigering', false);
     mellomlagringFormState.fjerneState();
   };
@@ -122,12 +125,25 @@ const KorrigerePerioder: React.FunctionComponent<KorrigerePerioderProps> = ({
     return vilkarOppfylt ? 'Ja' : 'Nei';
   };
 
-  if (lesemodus && !åpenForRedigering) {
+  if (readOnly && !aksjonspunktLost) {
+    return (
+      <InfoCard size="small" data-color="warning">
+        <InfoCard.Message
+          icon={<ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-text-warning-decoration)" />}
+        >
+          {konfliktMedArbeidsgiver ? tekstKonfliktMedArbeidsgiver.instruksjon : tekst.instruksjon}
+        </InfoCard.Message>
+      </InfoCard>
+    );
+  }
+
+  if (readOnly || (visSammendrag && !åpenForRedigering)) {
     return (
       <div className={styleLesemodus.lesemodusboks}>
         <AksjonspunktLesemodus
           aksjonspunktTekst={konfliktMedArbeidsgiver ? tekstKonfliktMedArbeidsgiver.instruksjon : tekst.instruksjon}
           harAksjonspunktBlivitLostTidligare={aksjonspunktLost}
+          readOnly={readOnly}
           åpneForRedigereInformasjon={() => setValue('åpenForRedigering', true)}
         />
         <p className={styleLesemodus.label}>
@@ -224,15 +240,17 @@ const KorrigerePerioder: React.FunctionComponent<KorrigerePerioderProps> = ({
           <Button size="small" variant="primary" className={styles.knapp} type="submit">
             Bekreft og fortsett
           </Button>
-          <Button
-            size="small"
-            variant="secondary"
-            className={styles.knapp}
-            type="button"
-            onClick={avbrytRedigereInformasjon}
-          >
-            Avbryt
-          </Button>
+          {aksjonspunktLost && (
+            <Button
+              size="small"
+              variant="secondary"
+              className={styles.knapp}
+              type="button"
+              onClick={avbrytRedigereInformasjon}
+            >
+              Avbryt
+            </Button>
+          )}
         </form>
       </FormProvider>
     </div>

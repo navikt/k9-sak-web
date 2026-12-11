@@ -10,7 +10,7 @@ describe('<KorrigerePerioder>', () => {
     const props = {
       behandlingsID: '123',
       aksjonspunktLost: false,
-      lesemodus: false,
+      visSammendrag: false,
       informasjonTilLesemodus: {
         begrunnelse: '',
         vilkarOppfylt: false,
@@ -48,7 +48,7 @@ describe('<KorrigerePerioder>', () => {
     const props = {
       behandlingsID: '123',
       aksjonspunktLost: false,
-      lesemodus: false,
+      visSammendrag: false,
       informasjonTilLesemodus: {
         begrunnelse: 'Begrunnelse til lesemodus',
         vilkarOppfylt: false,
@@ -70,7 +70,7 @@ describe('<KorrigerePerioder>', () => {
     const props = {
       behandlingsID: '123',
       aksjonspunktLost: false,
-      lesemodus: true,
+      visSammendrag: true,
       informasjonTilLesemodus: {
         begrunnelse: 'Begrunnelse til lesemodus',
         vilkarOppfylt: true,
@@ -108,7 +108,7 @@ describe('<KorrigerePerioder>', () => {
     const props = {
       behandlingsID: '123',
       aksjonspunktLost: false,
-      lesemodus: true,
+      visSammendrag: true,
       informasjonTilLesemodus: {
         begrunnelse: 'Begrunnelse til lesemodus',
         vilkarOppfylt: false,
@@ -136,11 +136,12 @@ describe('<KorrigerePerioder>', () => {
     expect(hentetVilkarOppfylt).toBeInTheDocument();
   });
 
-  test('KorrigerePerioder viser lesemodus med redigering', () => {
+  test.each([false, true])('KorrigerePerioder viser løst aksjonspunkt med readOnly=%s', readOnly => {
     const props = {
       behandlingsID: '123',
       aksjonspunktLost: true,
-      lesemodus: true,
+      visSammendrag: true,
+      readOnly,
       informasjonTilLesemodus: {
         begrunnelse: 'Begrunnelse til lesemodus',
         vilkarOppfylt: false,
@@ -153,15 +154,16 @@ describe('<KorrigerePerioder>', () => {
     } as KorrigerePerioderProps;
     render(<KorrigerePerioder {...props} />);
 
-    const hentetRedigerVurderingTekst = screen.getByText('Rediger vurdering');
-    expect(hentetRedigerVurderingTekst).toBeInTheDocument();
+    expect(screen.getByText('Behandlet aksjonspunkt:')).toBeInTheDocument();
+    expect(screen.getByText('Begrunnelse til lesemodus')).toBeInTheDocument();
+    expect(screen.queryAllByRole('link', { name: 'Rediger vurdering' })).toHaveLength(readOnly ? 0 : 1);
   });
 
   test('Den har ingen a11y violations', async () => {
     const props = {
       behandlingsID: '123',
       aksjonspunktLost: false,
-      lesemodus: true,
+      visSammendrag: true,
       informasjonTilLesemodus: {
         begrunnelse: 'Begrunnelse til lesemodus',
         vilkarOppfylt: false,

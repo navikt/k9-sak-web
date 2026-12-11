@@ -13,7 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useBekreftAksjonspunkt } from '@k9-sak-web/behandling-felles/src/prosessV2/useBekreftAksjonspunkt';
 import { K9SakProsessBackendClient } from '@k9-sak-web/gui/behandling/prosess/api/K9SakProsessBackendClient.js';
 import { aksjonspunkterQueryOptions } from '@k9-sak-web/gui/behandling/prosess/api/k9SakQueryOptions.js';
-import { useProsessmotor } from '../prosess/api/Prosessmotor';
+import { useProsessmotor } from '../prosess/api/ProsessmotorPleiepenger';
 import {
   BeregningsgrunnlagProsessStegInitPanel,
   type BeregningsgrunnlagProsessStegInitPanelProps,

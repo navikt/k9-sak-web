@@ -1,11 +1,13 @@
 ---
 name: v2-migration
-description: 'Migrate an existing fakta or prosess panel from v1 to v2 behind a BRUK_V2_<FEATURE> toggle. USE FOR: migration checklist, toggle-guarded FaktaPanelDef/ProsessStegPanelDef wiring, passing props to the v2 component, konverterKodeverkTilKode, compile-time deletion guards, Suspense in *Fakta.tsx shells, VersjonsvelgerV1V2 and comparison stories, MIGRATION.md, reviewing a migration. DO NOT USE FOR: new v2 components without a v1 version (use v2-architecture) or removing the toggle and v1 code (use v1-cleanup).'
+description: 'Migrate an existing fakta or prosess panel from v1 to v2 behind a BRUK_V2_<FEATURE> toggle. USE FOR: migration checklist, toggle-guarded FaktaPanelDef/ProsessStegPanelDef wiring, passing props to the v2 component, konverterKodeverkTilKode, compile-time deletion guards, Suspense in *Fakta.tsx shells, VersjonsvelgerV1V2 and comparison stories, MIGRATION.md, reviewing a migration. DO NOT USE FOR: migrating an entire prosessrigg and menu (use v2-prosess-migration), new v2 components without a v1 version (use v2-architecture) or removing the toggle and v1 code (use v1-cleanup).'
 ---
 
 # v1 → v2 migration
 
 Replace an existing panel with a v2 component while v1 stays available behind a toggle. Build the v2 component itself by following the `v2-architecture` skill. Work through the steps below in order.
+
+For an entire ytelse's prosessrigg, including its motor, menu and init panels, use the `v2-prosess-migration` skill instead.
 
 Both branches must work as long as the toggle exists. Do not remove v1 code, v1 tests or the toggle as part of the migration; that is done later with the `v1-cleanup` skill.
 

@@ -43,9 +43,7 @@ const buildInitialValues = (
   if (!tilbakekrevingvalg || !aksjonspunkter) {
     return undefined;
   }
-  const aksjonspunkt = aksjonspunkter.find(
-    ap => ap.definisjon === AksjonspunktDefinisjon.VURDER_FEILUTBETALING,
-  );
+  const aksjonspunkt = aksjonspunkter.find(ap => ap.definisjon === AksjonspunktDefinisjon.VURDER_FEILUTBETALING);
 
   const harTypeIkkeSendt =
     !tilbakekrevingvalg.varseltekst &&
@@ -71,12 +69,9 @@ export const VurderFeilutbetaling = ({
   tilbakekrevingvalg,
 }: VurderFeilutbetalingProps) => {
   const aksjonspunkt = aksjonspunkter.find(ap => ap.definisjon === AksjonspunktDefinisjon.VURDER_FEILUTBETALING);
-  const erÅpent =
-    aksjonspunkt && behandling.status ? skalAksjonspunktUtredes(aksjonspunkt, behandling.status) : true;
+  const erÅpent = aksjonspunkt && behandling.status ? skalAksjonspunktUtredes(aksjonspunkt, behandling.status) : true;
   const kanRedigeres =
-    !readOnly && aksjonspunkt && behandling.status
-      ? kanAksjonspunktRedigeres(aksjonspunkt, behandling.status)
-      : false;
+    !readOnly && aksjonspunkt && behandling.status ? kanAksjonspunktRedigeres(aksjonspunkt, behandling.status) : false;
   const { getFeilutbetalingState, setFeilutbetaling } = useAvregningFormState();
   const formMethods = useForm<VurderFeilutbetalingFormValues>({
     defaultValues: getFeilutbetalingState() || buildInitialValues(aksjonspunkter, tilbakekrevingvalg),
@@ -127,7 +122,7 @@ export const VurderFeilutbetaling = ({
         values.begrunnelse ?? null,
         videreBehandling,
         values.videreBehandling === TilbakekrevingVidereBehandling.OPPRETT_TILBAKEKREVING
-          ? values.varseltekst ?? undefined
+          ? (values.varseltekst ?? undefined)
           : undefined,
       );
     },

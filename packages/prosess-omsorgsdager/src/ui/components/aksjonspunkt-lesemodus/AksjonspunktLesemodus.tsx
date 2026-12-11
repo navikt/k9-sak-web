@@ -4,12 +4,14 @@ import styleLesemodus from '../lesemodus/lesemodusboks.module.css';
 
 interface OwnProps {
   harAksjonspunktBlivitLostTidligare: boolean;
+  readOnly?: boolean;
   åpneForRedigereInformasjon: () => void;
   aksjonspunktTekst: string;
 }
 
 const AksjonspunktLesemodus = ({
   harAksjonspunktBlivitLostTidligare,
+  readOnly = false,
   åpneForRedigereInformasjon,
   aksjonspunktTekst,
 }: OwnProps) => {
@@ -24,7 +26,7 @@ const AksjonspunktLesemodus = ({
       <p>
         <b>Behandlet aksjonspunkt:</b> {aksjonspunktTekst}
       </p>
-      {harAksjonspunktBlivitLostTidligare && (
+      {harAksjonspunktBlivitLostTidligare && !readOnly && (
         <div className={styleLesemodus.redigerVurderingTekst}>
           <Link
             href="#"

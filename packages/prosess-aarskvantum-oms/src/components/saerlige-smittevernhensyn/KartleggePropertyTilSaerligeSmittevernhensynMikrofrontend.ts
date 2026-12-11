@@ -3,9 +3,9 @@ import aksjonspunktCodes from '@fpsak-frontend/kodeverk/src/aksjonspunktCodes';
 import aksjonspunktStatus from '@fpsak-frontend/kodeverk/src/aksjonspunktStatus';
 import behandlingStatus from '@fpsak-frontend/kodeverk/src/behandlingStatus';
 import { KomponenterEnum } from '@k9-sak-web/prosess-omsorgsdager';
-import { Aksjonspunkt, Behandling, UtfallEnum, Uttaksperiode } from '@k9-sak-web/types';
+import { Aksjonspunkt, Behandling, UtfallEnum } from '@k9-sak-web/types';
 import { isAfter, parse } from 'date-fns';
-import Aktivitet from '../../dto/Aktivitet';
+import type { Aktivitet, Uttaksperiode } from '../../dto/Aktivitet';
 import PeriodeBekreftetStatus from '../../dto/PeriodeBekreftetStatus';
 import Soknadsårsak from '../../dto/Soknadsårsak';
 import { antallDager } from '../AktivitetTabell';
@@ -45,6 +45,7 @@ const KartleggePropertyTilSaerligeSmittevernhensynMikrofrontend = (
   aksjonspunkt: Aksjonspunkt,
   aktiviteter: Aktivitet[],
   FormState: FormStateType,
+  isReadOnly = false,
 ): {
   visKomponent: KomponenterEnum.KORRIGERE_PERIODER;
   props: SaerligSmittevernhensynProps;
@@ -69,16 +70,16 @@ const KartleggePropertyTilSaerligeSmittevernhensynMikrofrontend = (
   );
 
   const perioderFilterFn = (period: Uttaksperiode, vilkarsUtfall: string): boolean => {
+    const { vilkår } = period.vurderteVilkår;
     if (harVilkårsPeriodeI2023EllerSenere) {
       return (
-        period.vurderteVilkår.vilkår.NOK_DAGER === vilkarsUtfall &&
+        vilkår.NOK_DAGER === vilkarsUtfall &&
         !!period.bekreftet &&
         period.bekreftet === PeriodeBekreftetStatus.MANUELTBEKREFTET
       );
     }
     return (
-      period.vurderteVilkår.vilkår[visKonfliktMedArbeidsgiverAksjonspunkt ? 'NOK_DAGER' : 'SMITTEVERN'] ===
-        vilkarsUtfall &&
+      vilkår[visKonfliktMedArbeidsgiverAksjonspunkt ? 'NOK_DAGER' : 'SMITTEVERN'] === vilkarsUtfall &&
       !!period.bekreftet &&
       period.bekreftet === PeriodeBekreftetStatus.MANUELTBEKREFTET
     );
@@ -112,19 +113,26 @@ const KartleggePropertyTilSaerligeSmittevernhensynMikrofrontend = (
 
   const behandlingsID: string = behandling.id.toString();
 
-  const årskvantumDokEllerKvote = aksjonspunkt =>
-    aksjonspunkt.definisjon.kode === aksjonspunktCodes.VURDER_ÅRSKVANTUM_DOK;
+  const erÅrskvantumDok = aksjonspunkt => aksjonspunkt.definisjon.kode === aksjonspunktCodes.VURDER_ÅRSKVANTUM_DOK;
 
-  if (typeof aksjonspunkt !== 'undefined' && årskvantumDokEllerKvote(aksjonspunkt)) {
-    const isAksjonspunktOpen = aksjonspunkt.status.kode === aksjonspunktStatus.OPPRETTET && aksjonspunkt.kanLoses;
-    const aksjonspunktLost = behandling.status.kode === behandlingStatus.BEHANDLING_UTREDES && !isAksjonspunktOpen;
+  if (typeof aksjonspunkt !== 'undefined' && erÅrskvantumDok(aksjonspunkt)) {
+    const isAksjonspunktOpen = aksjonspunkt.status.kode === aksjonspunktStatus.OPPRETTET;
+    const aksjonspunktLost = aksjonspunkt.status.kode === aksjonspunktStatus.UTFORT;
+    const readOnly =
+      isReadOnly ||
+      behandling.behandlingPåVent ||
+      behandling.taskStatus?.readOnly ||
+      behandling.status.kode !== behandlingStatus.BEHANDLING_UTREDES ||
+      !aksjonspunkt.kanLoses ||
+      !aksjonspunkt.erAktivt;
 
     objektTilMikrofrontend = {
       visKomponent: KomponenterEnum.KORRIGERE_PERIODER,
       props: {
         behandlingsID,
         aksjonspunktLost,
-        lesemodus: !isAksjonspunktOpen || behandling.behandlingPåVent,
+        visSammendrag: !isAksjonspunktOpen || readOnly,
+        readOnly,
         informasjonTilLesemodus: {
           begrunnelse: aksjonspunkt.begrunnelse ? aksjonspunkt.begrunnelse : '',
           vilkarOppfylt: eksistererInnvilgetPeriode,
@@ -132,6 +140,9 @@ const KartleggePropertyTilSaerligeSmittevernhensynMikrofrontend = (
         },
         konfliktMedArbeidsgiver: visKonfliktMedArbeidsgiverAksjonspunkt,
         losAksjonspunkt: (fravaerGrunnetSmittevernhensynEllerStengt, begrunnelse, antallDagerDelvisInnvilget) => {
+          if (readOnly) {
+            throw new Error('Kan ikke sende inn dokumentasjonsvurdering i lesemodus');
+          }
           submitCallback([
             formatereLosAksjonspunktObjekt(
               aksjonspunkt.definisjon.kode,

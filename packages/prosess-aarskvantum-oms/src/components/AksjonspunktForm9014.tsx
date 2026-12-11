@@ -4,20 +4,21 @@ import aksjonspunktCodes from '@fpsak-frontend/kodeverk/src/aksjonspunktCodes';
 import { AksjonspunktHelpText, BorderBox, VerticalSpacer } from '@fpsak-frontend/shared-components';
 import { hasValidText, maxLength, minLength, required } from '@fpsak-frontend/utils';
 import { Aksjonspunkt } from '@k9-sak-web/types';
-import { Button, Label } from '@navikt/ds-react';
+import { Button, HStack, Label } from '@navikt/ds-react';
 import React from 'react';
 import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
-import { ConfigProps, FieldArray, InjectedFormProps, SubmitHandler, formValueSelector } from 'redux-form';
-import Aktivitet from '../dto/Aktivitet';
+import { ConfigProps, FieldArray, InjectedFormProps, formValueSelector } from 'redux-form';
+import type { Aktivitet } from '../dto/Aktivitet';
 import { fosterbarnDto } from '../dto/FosterbarnDto';
 import FosterbarnForm from './FosterbarnForm';
 import styles from './aksjonspunktForm.module.css';
 import { valgValues } from './utils';
 
 interface AksjonspunktFormImplProps {
-  aktiviteter: Aktivitet[];
+  aktiviteter?: Aktivitet[];
   isAksjonspunktOpen: boolean;
+  isReadOnly: boolean;
   fosterbarn: fosterbarnDto[];
   harEndretFosterbarn: boolean;
   aksjonspunktKode: string;
@@ -25,9 +26,10 @@ interface AksjonspunktFormImplProps {
 }
 
 interface FormContentProps {
-  handleSubmit: SubmitHandler;
-  aktiviteter: Aktivitet[];
+  onCancel: () => void;
+  aktiviteter?: Aktivitet[];
   isAksjonspunktOpen: boolean;
+  kanRedigere: boolean;
   fosterbarn: fosterbarnDto[];
   harEndretFosterbarn: boolean;
   aksjonspunktKode: string;
@@ -39,20 +41,15 @@ interface FormContentProps {
 
 const årskvantumAksjonspunktFormName = 'årskvantumAksjonspunktFormName';
 
-const utledAksjonspunktKode = (aksjonspunkter: Aksjonspunkt[]) => {
-  // 9014 skal ha presedens
-  if (aksjonspunkter.find(ap => ap.definisjon.kode === aksjonspunktCodes.ÅRSKVANTUM_FOSTERBARN))
-    return aksjonspunktCodes.ÅRSKVANTUM_FOSTERBARN;
-
-  if (aksjonspunkter.find(ap => ap.definisjon.kode === aksjonspunktCodes.VURDER_ÅRSKVANTUM_KVOTE))
-    return aksjonspunktCodes.VURDER_ÅRSKVANTUM_KVOTE;
-
-  return null;
-};
+export const finnÅrskvantumAksjonspunkt = (aksjonspunkter: Aksjonspunkt[]) =>
+  // 9014 skal ha presedens.
+  aksjonspunkter.find(ap => ap.definisjon.kode === aksjonspunktCodes.ÅRSKVANTUM_FOSTERBARN) ??
+  aksjonspunkter.find(ap => ap.definisjon.kode === aksjonspunktCodes.VURDER_ÅRSKVANTUM_KVOTE);
 
 const FormContent = ({
-  handleSubmit,
+  onCancel,
   isAksjonspunktOpen,
+  kanRedigere,
   fosterbarn,
   harEndretFosterbarn,
   aksjonspunktKode,
@@ -64,7 +61,7 @@ const FormContent = ({
         {[<FormattedMessage key={1} id="Årskvantum.Aksjonspunkt.Uavklart" />]}
       </AksjonspunktHelpText>
       <VerticalSpacer sixteenPx />
-      {isAksjonspunktOpen && (
+      {kanRedigere && (
         <RadioGroupField
           name="valg"
           validate={[required]}
@@ -91,32 +88,34 @@ const FormContent = ({
         name="begrunnelse"
         validate={[required, minLength(3), maxLength(1500), hasValidText]}
         maxLength={1500}
-        readOnly={!isAksjonspunktOpen}
+        readOnly={!kanRedigere}
       />
       <VerticalSpacer sixteenPx />
 
-      {isAksjonspunktOpen && (
+      {kanRedigere && (
         <>
           <BorderBox>
             <FieldArray
               name="fosterbarn"
               component={FosterbarnForm}
               barn={fosterbarn}
-              isAksjonspunktOpen={isAksjonspunktOpen}
+              isAksjonspunktOpen={kanRedigere}
               valgValue={valgValue}
               aksjonspunktkode={aksjonspunktKode}
             />
           </BorderBox>
           <VerticalSpacer sixteenPx />
+          <HStack gap="space-16">
+            <Button size="small" variant="primary" type="submit">
+              <FormattedMessage id="Årskvantum.Aksjonspunkt.Uavklart.Bekreft" />
+            </Button>
+            {!isAksjonspunktOpen && (
+              <Button size="small" variant="secondary" type="button" onClick={onCancel}>
+                Avbryt
+              </Button>
+            )}
+          </HStack>
         </>
-      )}
-
-      {isAksjonspunktOpen && (
-        <div className={styles.spaceBetween}>
-          <Button size="small" variant="primary" onClick={handleSubmit} type="submit">
-            <FormattedMessage id="Årskvantum.Aksjonspunkt.Uavklart.Bekreft" />
-          </Button>
-        </div>
       )}
     </>
   );
@@ -126,6 +125,7 @@ const AksjonspunktFormImpl = ({
   aktiviteter,
   handleSubmit,
   isAksjonspunktOpen,
+  isReadOnly,
   fosterbarn,
   harEndretFosterbarn,
   aksjonspunktKode,
@@ -133,24 +133,53 @@ const AksjonspunktFormImpl = ({
   initialValues,
   dirty,
   reset,
-}: AksjonspunktFormImplProps & InjectedFormProps) => (
-  <form data-testid="aksjonspunktform" onSubmit={handleSubmit}>
-    <div className={styles.graBoks}>
-      <FormContent
-        handleSubmit={handleSubmit}
-        aktiviteter={aktiviteter}
-        isAksjonspunktOpen={isAksjonspunktOpen}
-        fosterbarn={fosterbarn}
-        harEndretFosterbarn={harEndretFosterbarn}
-        aksjonspunktKode={aksjonspunktKode}
-        valgValue={valgValue}
-        initialValues={initialValues}
-        dirty={dirty}
-        reset={reset}
-      />
-    </div>
-  </form>
-);
+}: AksjonspunktFormImplProps & InjectedFormProps) => {
+  const [redigerer, setRedigerer] = React.useState(false);
+  const kanRedigere = !isReadOnly && (isAksjonspunktOpen || redigerer);
+
+  if (isAksjonspunktOpen && isReadOnly) {
+    return (
+      <AksjonspunktHelpText isAksjonspunktOpen>
+        {[<FormattedMessage key="uavklart" id="Årskvantum.Aksjonspunkt.Uavklart" />]}
+      </AksjonspunktHelpText>
+    );
+  }
+
+  return (
+    <form data-testid="aksjonspunktform" onSubmit={handleSubmit}>
+      <div className={styles.graBoks}>
+        <FormContent
+          onCancel={() => {
+            reset();
+            setRedigerer(false);
+          }}
+          aktiviteter={aktiviteter}
+          isAksjonspunktOpen={isAksjonspunktOpen}
+          kanRedigere={kanRedigere}
+          fosterbarn={fosterbarn}
+          harEndretFosterbarn={harEndretFosterbarn}
+          aksjonspunktKode={aksjonspunktKode}
+          valgValue={valgValue}
+          initialValues={initialValues}
+          dirty={dirty}
+          reset={reset}
+        />
+        {!isAksjonspunktOpen && !isReadOnly && !redigerer && (
+          <Button
+            size="small"
+            variant="secondary"
+            type="button"
+            onClick={() => {
+              setRedigerer(true);
+            }}
+          >
+            Rediger vurdering
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+};
 
 export interface FormValues {
   begrunnelse?: string;
@@ -160,12 +189,14 @@ export interface FormValues {
 }
 
 interface AksjonspunktFormProps {
-  aktiviteter: Aktivitet[];
+  aksjonspunktKode: string;
+  aktiviteter?: Aktivitet[];
   behandlingId: number;
   behandlingVersjon: number;
   submitCallback: (values: any[]) => void;
   aksjonspunkterForSteg?: Aksjonspunkt[];
   isAksjonspunktOpen: boolean;
+  isReadOnly?: boolean;
   fosterbarn: fosterbarnDto[];
 }
 
@@ -191,22 +222,31 @@ export const transformValues = (
 };
 
 const mapStateToPropsFactory = (_initialState, initialProps: AksjonspunktFormProps) => {
-  const { submitCallback, aksjonspunkterForSteg: aksjonspunkter } = initialProps;
-  const aksjonspunktKode = utledAksjonspunktKode(aksjonspunkter);
-  const onSubmit = (formValues: FormValues) =>
-    submitCallback(
+  const { submitCallback, aksjonspunktKode } = initialProps;
+  const onSubmit = (formValues: FormValues, _dispatch, props: AksjonspunktFormProps) => {
+    if (props.isReadOnly) {
+      throw new Error('Kan ikke sende inn årskvantum i lesemodus');
+    }
+    return submitCallback(
       transformValues(
         formValues,
         aksjonspunktKode,
         initialProps.fosterbarn.map(barn => barn.fnr),
       ),
     );
+  };
   const { behandlingId, behandlingVersjon } = initialProps;
   const formNavn = getBehandlingFormName(behandlingId, behandlingVersjon, årskvantumAksjonspunktFormName);
 
   return (
     state,
-    { aktiviteter, isAksjonspunktOpen, aksjonspunkterForSteg = [], fosterbarn }: AksjonspunktFormProps,
+    {
+      aktiviteter,
+      isAksjonspunktOpen,
+      isReadOnly = false,
+      aksjonspunkterForSteg = [],
+      fosterbarn,
+    }: AksjonspunktFormProps,
   ): Partial<ConfigProps<FormValues>> & AksjonspunktFormImplProps => {
     const selector = formValueSelector(formNavn);
     const { valg: valgValue, fosterbarn: formFosterbarn } = selector(state, 'valg', 'fosterbarn');
@@ -224,6 +264,7 @@ const mapStateToPropsFactory = (_initialState, initialProps: AksjonspunktFormPro
       onSubmit,
       aktiviteter,
       isAksjonspunktOpen,
+      isReadOnly,
       initialValues: {
         begrunnelse: aksjonspunkterForSteg[0]?.begrunnelse,
         fosterbarn: fosterbarn.map(barn => barn.fnr),
