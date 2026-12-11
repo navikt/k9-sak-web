@@ -3,6 +3,8 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import config from './config.js';
 import log from './log.js';
+import { register } from './metrikker.js';
+import { lagWonderwallLogin } from './proxy-sikkerhet.js';
 import setupProxy from './reverse-proxy.js';
 
 const app = express();
@@ -56,6 +58,20 @@ app.set('trust proxy', 1);
 // --- Health checks ---
 app.get('/isAlive', (_req, res) => res.send('Application:UP'));
 app.get('/isReady', (_req, res) => res.send('Application:READY'));
+app.get('/metrics', async (_req, res) => {
+  res.setHeader('Content-Type', register.contentType);
+  res.send(await register.metrics());
+});
+
+// I GCP logger brukeren inn via Wonderwall. Lenker til den gamle innloggingen i backend sendes dit.
+if (config.oboAktivert) {
+  app.get(config.loginPath, (req, res) => {
+    res.redirect(
+      302,
+      lagWonderwallLogin(config.oboLoginPath, req.query['redirectTo'], config.publicHosts, `${config.basePath}/`),
+    );
+  });
+}
 
 // --- Reverse proxies to backend services ---
 setupProxy(app, config.proxyApis);
