@@ -165,7 +165,7 @@ export const MerknaderFeilerOgPrøvPåNytt: StoryObj<typeof VisittkortPanel> = {
     }),
   ],
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Får ikke sjekket om behandlingen er hastesak' }));
+    await userEvent.click(await canvas.findByRole('button', { name: /Får ikke sjekket om behandlingen er hastesak/ }));
     const modal = within(await within(document.body).findByRole('alertdialog'));
     await userEvent.click(modal.getByRole('button', { name: 'Prøv på nytt' }));
     await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();

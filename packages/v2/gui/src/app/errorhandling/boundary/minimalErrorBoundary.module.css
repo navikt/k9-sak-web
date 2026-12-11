@@ -1,0 +1,19 @@
+/* Fjerner nettleserens standardstil for knapper, slik at InlineMessage ser ut som vanlig.
+   Understreking viser at meldingen er klikkbar, også før musepekeren er over den. */
+.knapp {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: start;
+  text-decoration: underline;
+}
+
+.knapp:hover {
+  text-decoration-thickness: 2px;
+}
+
+.knapp:focus-visible {
+  outline: 2px solid var(--ax-border-focus);
+  outline-offset: 2px;
+}
