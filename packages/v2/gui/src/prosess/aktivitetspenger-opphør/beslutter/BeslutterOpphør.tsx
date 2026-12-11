@@ -3,6 +3,7 @@ import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandli
 import { VurderÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/VurderÅrsak.js';
 import type { AksjonspunktDto } from '@k9-sak-web/backend/ungsak/kontrakt/aksjonspunkt/AksjonspunktDto.js';
 import type { BehandlingDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingDto.js';
+import { $AksjonspunktGodkjenningDto } from '@k9-sak-web/backend/ungsak/kontrakt/vedtak/AksjonspunktGodkjenningDto.js';
 import type { TotrinnskontrollSkjermlenkeContextDto } from '@k9-sak-web/backend/ungsak/kontrakt/vedtak/TotrinnskontrollSkjermlenkeContextDto.js';
 import { formatDate } from '@k9-sak-web/gui/utils/formatters.js';
 import { CalendarIcon } from '@navikt/aksel-icons';
@@ -11,8 +12,7 @@ import {
   BodyShort,
   Box,
   Button,
-  Detail,
-  ErrorMessage,
+  Checkbox,
   Fieldset,
   Heading,
   HStack,
@@ -20,7 +20,7 @@ import {
   Radio,
   VStack,
 } from '@navikt/ds-react';
-import { RhfCheckbox, RhfForm, RhfRadioGroup, RhfTextarea } from '@navikt/ft-form-hooks';
+import { RhfCheckboxGroup, RhfForm, RhfRadioGroup, RhfTextarea } from '@navikt/ft-form-hooks';
 import { maxLength, minLength, required } from '@navikt/ft-form-validators';
 import { ArrowBox } from '@navikt/ft-ui-komponenter';
 import { useMutation } from '@tanstack/react-query';
@@ -34,10 +34,7 @@ type AksjonspunktGodkjenningItem = {
   skjermlenkeType: string;
   totrinnskontrollGodkjent?: boolean;
   besluttersBegrunnelse?: string;
-  feilFakta?: boolean;
-  feilRegel?: boolean;
-  feilLov?: boolean;
-  annet?: boolean;
+  arsaker: VurderÅrsak[];
 };
 
 interface FormValues {
@@ -45,14 +42,17 @@ interface FormValues {
 }
 
 const AKSJONSPUNKT_GODKJENNING_FIELD = 'aksjonspunktGodkjenning' as const;
+const besluttersBegrunnelseMaxLength = $AksjonspunktGodkjenningDto.properties.begrunnelse.maxLength;
 
 const aksjonspunktKodeToTab: Record<string, OpphørTab | undefined> = {
   [AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED]: OpphørTab.ÅRSAK_OG_VARSEL,
   [AksjonspunktDefinisjon.VURDER_FAKTA_OM_ANDRE_LIVSOPPHOLDSYTELSER]: OpphørTab.ÅRSAK_OG_VARSEL,
   [AksjonspunktDefinisjon.VURDER_FAKTA_OM_BISTAND]: OpphørTab.ÅRSAK_OG_VARSEL,
+  [AksjonspunktDefinisjon.VURDER_FAKTA_OM_AKTIVITET]: OpphørTab.ÅRSAK_OG_VARSEL,
   [AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR]: OpphørTab.VILKÅRSVURDERING,
   [AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER_OPPHØR]: OpphørTab.VILKÅRSVURDERING,
   [AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR_OPPHØR]: OpphørTab.VILKÅRSVURDERING,
+  [AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR_OPPHØR]: OpphørTab.VILKÅRSVURDERING,
 };
 
 const tabSortOrder: OpphørTab[] = [OpphørTab.ÅRSAK_OG_VARSEL, OpphørTab.VILKÅRSVURDERING];
@@ -68,10 +68,12 @@ const formaterSkjermlenkeType = (aksjonspunktKode?: string): string => {
     case AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED:
     case AksjonspunktDefinisjon.VURDER_FAKTA_OM_ANDRE_LIVSOPPHOLDSYTELSER:
     case AksjonspunktDefinisjon.VURDER_FAKTA_OM_BISTAND:
+    case AksjonspunktDefinisjon.VURDER_FAKTA_OM_AKTIVITET:
       return 'Årsak og varsel';
     case AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR:
     case AksjonspunktDefinisjon.VURDER_ANDRE_LIVSOPPHOLDSYTELSER_OPPHØR:
     case AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR_OPPHØR:
+    case AksjonspunktDefinisjon.VURDER_AKTIVITETSVILKÅR_OPPHØR:
       return 'Vilkårsvurdering';
     default:
       return aksjonspunktKode ?? '';
@@ -88,29 +90,12 @@ const buildDefaultValues = (
         skjermlenkeType: ctx.skjermlenkeType,
         totrinnskontrollGodkjent: ap.totrinnskontrollGodkjent,
         besluttersBegrunnelse: ap.besluttersBegrunnelse,
-        feilFakta: ap.vurderPaNyttArsaker?.includes(VurderÅrsak.FEIL_FAKTA) ?? false,
-        feilRegel: ap.vurderPaNyttArsaker?.includes(VurderÅrsak.FEIL_REGEL) ?? false,
-        feilLov: ap.vurderPaNyttArsaker?.includes(VurderÅrsak.FEIL_LOV) ?? false,
-        annet: ap.vurderPaNyttArsaker?.includes(VurderÅrsak.ANNET) ?? false,
+        arsaker: ap.vurderPaNyttArsaker ?? [],
       })),
     )
     .toSorted((a, b) => getTabOrderIndex(a.skjermlenkeType) - getTabOrderIndex(b.skjermlenkeType));
 
   return { aksjonspunktGodkjenning };
-};
-
-const hentVurderPaNyttArsaker = (apGodkjenning: AksjonspunktGodkjenningItem): VurderÅrsak[] => {
-  if (apGodkjenning.totrinnskontrollGodkjent) {
-    return [];
-  }
-
-  const arsaker: VurderÅrsak[] = [];
-  if (apGodkjenning.feilFakta) arsaker.push(VurderÅrsak.FEIL_FAKTA);
-  if (apGodkjenning.feilLov) arsaker.push(VurderÅrsak.FEIL_LOV);
-  if (apGodkjenning.feilRegel) arsaker.push(VurderÅrsak.FEIL_REGEL);
-  if (apGodkjenning.annet) arsaker.push(VurderÅrsak.ANNET);
-
-  return arsaker;
 };
 
 interface Props {
@@ -140,7 +125,7 @@ export const BeslutterOpphør = ({
     defaultValues: buildDefaultValues(totrinnskontrollSkjermlenkeContext),
   });
 
-  const { control, getFieldState, trigger } = formHook;
+  const { control } = formHook;
   const { fields } = useFieldArray({ control, name: AKSJONSPUNKT_GODKJENNING_FIELD });
   const aksjonspunktGodkjenning = useWatch({ control, name: AKSJONSPUNKT_GODKJENNING_FIELD });
   const isAksjonspunktSolved = lokalkontorBeslutterAP?.status === AksjonspunktStatus.UTFØRT;
@@ -156,8 +141,9 @@ export const BeslutterOpphør = ({
           return {
             aksjonspunktKode: apGodkjenning.aksjonspunktKode,
             godkjent: apGodkjenning.totrinnskontrollGodkjent ?? false,
-            begrunnelse: apGodkjenning.besluttersBegrunnelse,
-            arsaker: hentVurderPaNyttArsaker(apGodkjenning),
+            begrunnelse:
+              apGodkjenning.totrinnskontrollGodkjent === false ? apGodkjenning.besluttersBegrunnelse : undefined,
+            arsaker: apGodkjenning.totrinnskontrollGodkjent === false ? apGodkjenning.arsaker : [],
           };
         }),
       };
@@ -214,9 +200,6 @@ export const BeslutterOpphør = ({
                     const item = aksjonspunktGodkjenning?.[index];
                     const isVurderPaNytt = item?.totrinnskontrollGodkjent === false;
                     const fieldPath = `${AKSJONSPUNKT_GODKJENNING_FIELD}.${index}` as const;
-                    const { error } = getFieldState(fieldPath);
-                    const checkboxValidationError = error?.message;
-                    const reValidate = () => trigger(fieldPath);
 
                     const tab = aksjonspunktKodeToTab[item?.aksjonspunktKode ?? ''];
 
@@ -227,12 +210,14 @@ export const BeslutterOpphør = ({
                             {formaterSkjermlenkeType(item?.aksjonspunktKode)}
                           </Link>
                         </button>
-                        <Fieldset legend="" hideLegend disabled={readOnly}>
+                        <Fieldset legend="" hideLegend>
                           <RhfRadioGroup
                             control={control}
                             name={`${fieldPath}.totrinnskontrollGodkjent`}
                             legend="Vurder om vilkåret er godkjent"
+                            validate={[required]}
                             hideLegend
+                            readOnly={readOnly}
                           >
                             <HStack gap="space-16">
                               <Radio value={true}>Godkjent</Radio>
@@ -242,48 +227,35 @@ export const BeslutterOpphør = ({
                           {isVurderPaNytt && (
                             <ArrowBox alignOffset={110}>
                               <VStack gap="space-8">
-                                <Detail>Årsak</Detail>
-                                <Fieldset legend="" hideLegend>
-                                  <HStack gap="space-80">
-                                    <div>
-                                      <RhfCheckbox
-                                        control={control}
-                                        name={`${fieldPath}.feilFakta`}
-                                        label="Feil fakta"
-                                        onChange={reValidate}
-                                      />
-                                      <RhfCheckbox
-                                        control={control}
-                                        name={`${fieldPath}.feilRegel`}
-                                        label="Feil regelforståelse"
-                                        onChange={reValidate}
-                                      />
-                                    </div>
-                                    <div>
-                                      <RhfCheckbox
-                                        control={control}
-                                        name={`${fieldPath}.feilLov`}
-                                        label="Feil lovanvendelse"
-                                        onChange={reValidate}
-                                      />
-                                      <RhfCheckbox
-                                        control={control}
-                                        name={`${fieldPath}.annet`}
-                                        label="Annet"
-                                        onChange={reValidate}
-                                      />
-                                    </div>
-                                  </HStack>
-                                  {checkboxValidationError && <ErrorMessage>{checkboxValidationError}</ErrorMessage>}
-                                </Fieldset>
+                                <RhfCheckboxGroup
+                                  control={control}
+                                  name={`${fieldPath}.arsaker`}
+                                  legend="Årsak"
+                                  readOnly={readOnly}
+                                  validate={[value => (value.length > 0 ? undefined : 'Velg minst én årsak')]}
+                                >
+                                  {[
+                                    <HStack key="arsaker" gap="space-80">
+                                      <div>
+                                        <Checkbox value={VurderÅrsak.FEIL_FAKTA}>Feil fakta</Checkbox>
+                                        <Checkbox value={VurderÅrsak.FEIL_REGEL}>Feil regelforståelse</Checkbox>
+                                      </div>
+                                      <div>
+                                        <Checkbox value={VurderÅrsak.FEIL_LOV}>Feil lovanvendelse</Checkbox>
+                                        <Checkbox value={VurderÅrsak.ANNET}>Annet</Checkbox>
+                                      </div>
+                                    </HStack>,
+                                  ]}
+                                </RhfCheckboxGroup>
                               </VStack>
                               <Box marginBlock="space-16 space-0" maxWidth="70ch" width="100%">
                                 <RhfTextarea
                                   control={control}
                                   name={`${fieldPath}.besluttersBegrunnelse`}
                                   label="Begrunnelse"
-                                  validate={[required, minLength(3), maxLength(4000)]}
-                                  maxLength={4000}
+                                  validate={[required, minLength(3), maxLength(besluttersBegrunnelseMaxLength)]}
+                                  maxLength={besluttersBegrunnelseMaxLength}
+                                  readOnly={readOnly}
                                 />
                               </Box>
                             </ArrowBox>
