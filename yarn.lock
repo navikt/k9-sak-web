@@ -947,8 +947,8 @@ __metadata:
     "@fpsak-frontend/utils-test": "npm:1.0.0"
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     classnames: "npm:2.5.1"
@@ -1189,13 +1189,13 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-css": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-prosess-beregningsgrunnlag": "npm:15.1.5"
-    "@navikt/ft-types": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-prosess-beregningsgrunnlag": "npm:16.0.1"
+    "@navikt/ft-types": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -1671,9 +1671,9 @@ __metadata:
     "@k9-sak-web/types": "npm:1.0.0"
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-prosess-beregningsgrunnlag": "npm:15.1.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-prosess-beregningsgrunnlag": "npm:16.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@tanstack/react-query": "npm:5.108.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
@@ -1705,14 +1705,14 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-css": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-fakta-beregning": "npm:16.1.5"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-prosess-beregningsgrunnlag": "npm:15.1.5"
-    "@navikt/ft-types": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-fakta-beregning": "npm:17.0.1"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-prosess-beregningsgrunnlag": "npm:16.0.1"
+    "@navikt/ft-types": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -1783,15 +1783,15 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-css": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-fakta-beregning": "npm:16.1.5"
-    "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:18.1.5"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-prosess-beregningsgrunnlag": "npm:15.1.5"
-    "@navikt/ft-types": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-fakta-beregning": "npm:17.0.1"
+    "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:19.0.1"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-prosess-beregningsgrunnlag": "npm:16.0.1"
+    "@navikt/ft-types": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -1827,15 +1827,15 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-css": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-fakta-beregning": "npm:16.1.5"
-    "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:18.1.5"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-prosess-beregningsgrunnlag": "npm:15.1.5"
-    "@navikt/ft-types": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-fakta-beregning": "npm:17.0.1"
+    "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:19.0.1"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-prosess-beregningsgrunnlag": "npm:16.0.1"
+    "@navikt/ft-types": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -1869,15 +1869,15 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-css": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-fakta-beregning": "npm:16.1.5"
-    "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:18.1.5"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-prosess-beregningsgrunnlag": "npm:15.1.5"
-    "@navikt/ft-types": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-fakta-beregning": "npm:17.0.1"
+    "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:19.0.1"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-prosess-beregningsgrunnlag": "npm:16.0.1"
+    "@navikt/ft-types": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -1914,15 +1914,15 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-css": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-fakta-beregning": "npm:16.1.5"
-    "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:18.1.5"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-prosess-beregningsgrunnlag": "npm:15.1.5"
-    "@navikt/ft-types": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-fakta-beregning": "npm:17.0.1"
+    "@navikt/ft-fakta-fordel-beregningsgrunnlag": "npm:19.0.1"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-prosess-beregningsgrunnlag": "npm:16.0.1"
+    "@navikt/ft-types": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -1950,12 +1950,12 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-css": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-prosess-tilbakekreving-foreldelse": "npm:12.1.5"
-    "@navikt/ft-types": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-prosess-tilbakekreving-foreldelse": "npm:13.0.1"
+    "@navikt/ft-types": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -1983,12 +1983,12 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-css": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-prosess-tilbakekreving-foreldelse": "npm:12.1.5"
-    "@navikt/ft-types": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-prosess-tilbakekreving-foreldelse": "npm:13.0.1"
+    "@navikt/ft-types": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -2102,8 +2102,8 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-icons": "npm:3.4.3"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     classnames: "npm:2.5.1"
     dayjs: "npm:1.11.23"
@@ -2124,9 +2124,9 @@ __metadata:
     "@navikt/diagnosekoder": "npm:1.2026.0"
     "@navikt/ds-icons": "npm:3.4.3"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@tanstack/react-query": "npm:5.108.6"
     "@types/react": "npm:19.3.0"
     axios: "npm:1.22.0"
@@ -2159,8 +2159,8 @@ __metadata:
     "@navikt/ds-icons": "npm:3.4.3"
     "@navikt/ds-react": "npm:8.24.0"
     "@navikt/fnrvalidator": "npm:2.2.1"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     dayjs: "npm:1.11.23"
     object-hash: "npm:3.0.0"
@@ -2200,11 +2200,11 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/diagnosekoder": "npm:1.2026.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-types": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-types": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@tanstack/react-query": "npm:5.108.6"
     "@types/css-tree": "npm:2.3.11"
     "@types/object-hash": "npm:3.0.6"
@@ -2347,10 +2347,10 @@ __metadata:
     "@k9-sak-web/types": "npm:1.0.0"
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@types/react": "npm:19.3.0"
     "@types/react-dom": "npm:19.3.0"
     dayjs: "npm:1.11.23"
@@ -2406,14 +2406,14 @@ __metadata:
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-css": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-fakta-beregning": "npm:16.1.5"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-form-validators": "npm:8.0.4"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-prosess-beregningsgrunnlag": "npm:15.1.5"
-    "@navikt/ft-types": "npm:8.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-fakta-beregning": "npm:17.0.1"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-form-validators": "npm:8.0.6"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-prosess-beregningsgrunnlag": "npm:16.0.1"
+    "@navikt/ft-types": "npm:8.0.6"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@tanstack/react-query": "npm:5.108.6"
     "@types/react": "npm:19.3.0"
     axios: "npm:1.22.0"
@@ -2455,10 +2455,10 @@ __metadata:
     "@nais/apm": "npm:0.7.5"
     "@navikt/aksel-icons": "npm:8.24.0"
     "@navikt/ds-react": "npm:8.24.0"
-    "@navikt/ft-form-hooks": "npm:14.1.5"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-ui-komponenter": "npm:10.0.5"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-form-hooks": "npm:15.0.1"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-ui-komponenter": "npm:11.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@tanstack/react-query": "npm:5.108.6"
     "@types/react": "npm:19.3.0"
     axios: "npm:1.22.0"
@@ -2642,146 +2642,147 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@navikt/ft-fakta-beregning@npm:16.1.5":
-  version: 16.1.5
-  resolution: "@navikt/ft-fakta-beregning@npm:16.1.5::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-fakta-beregning%2F16.1.5%2Fd45de04bc5386ea65812846c2ccdd0e37f6dfc4a"
+"@navikt/ft-fakta-beregning@npm:17.0.1":
+  version: 17.0.1
+  resolution: "@navikt/ft-fakta-beregning@npm:17.0.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-fakta-beregning%2F17.0.1%2F946712751a0545d897e1beed1a48cea084a72c38"
   peerDependencies:
     "@navikt/aksel-icons": 8.x
     "@navikt/ds-css": 8.x
     "@navikt/ds-react": 8.x
-    "@navikt/ft-form-hooks": 14.x
+    "@navikt/ft-form-hooks": 15.x
     "@navikt/ft-form-validators": 8.x
-    "@navikt/ft-plattform-komponenter": 14.x
+    "@navikt/ft-plattform-komponenter": 15.x
     "@navikt/ft-types": 8.x
-    "@navikt/ft-ui-komponenter": 10.x
+    "@navikt/ft-ui-komponenter": 11.x
     "@navikt/ft-utils": 8.x
     dayjs: 1.x
     react: 19.x
     react-dom: 19.x
     react-hook-form: 7.x
     react-intl: 12.x
-  checksum: 10/75a36a01821293d9bc0f0fa5e27c60e1bdb6a7950b6811ff4f6c4d9ddd29705c1870173d7feda8a808acc58ba3988543b148c155733a4c4a78a37fbd5973a345
+  checksum: 10/2745c11b66cc793970e24d2424a3c02731591cc9674ad41c59b67e7c482e969e88e8048b400aa2866a91b561c841adf166acb3c5ab2f2ecda477ce8ee9c291fa
   languageName: node
   linkType: hard
 
-"@navikt/ft-fakta-fordel-beregningsgrunnlag@npm:18.1.5":
-  version: 18.1.5
-  resolution: "@navikt/ft-fakta-fordel-beregningsgrunnlag@npm:18.1.5::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-fakta-fordel-beregningsgrunnlag%2F18.1.5%2F03bd5dce8e3f3d553f0ed7bb6bf96422848db6ec"
+"@navikt/ft-fakta-fordel-beregningsgrunnlag@npm:19.0.1":
+  version: 19.0.1
+  resolution: "@navikt/ft-fakta-fordel-beregningsgrunnlag@npm:19.0.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-fakta-fordel-beregningsgrunnlag%2F19.0.1%2Fb33b498de845d091b3caf8d087072bff10f7ef81"
   peerDependencies:
     "@navikt/aksel-icons": 8.x
     "@navikt/ds-css": 8.x
     "@navikt/ds-react": 8.x
-    "@navikt/ft-form-hooks": 14.x
+    "@navikt/ft-form-hooks": 15.x
     "@navikt/ft-form-validators": 8.x
-    "@navikt/ft-plattform-komponenter": 14.x
+    "@navikt/ft-plattform-komponenter": 15.x
     "@navikt/ft-types": 8.x
-    "@navikt/ft-ui-komponenter": 10.x
+    "@navikt/ft-ui-komponenter": 11.x
     "@navikt/ft-utils": 8.x
     dayjs: 1.x
     react: 19.x
     react-dom: 19.x
     react-hook-form: 7.x
     react-intl: 12.x
-  checksum: 10/416ad3a765df224369c98fbf2e5fdb929b82dccc4f3198d469a1363286299ce12de3d19ed376c7a6d76f198d3dc7aa516472f3223790571b917f089cf465197d
+  checksum: 10/259442d90269a18116fbaf195a6561e3730a312d9a01cbf851a4e5e617ab7d284fd212fdd0e36f475ae58ef4a189508086fd66ce93dcccb9ea6ced5738d5cfb9
   languageName: node
   linkType: hard
 
-"@navikt/ft-form-hooks@npm:14.1.5":
-  version: 14.1.5
-  resolution: "@navikt/ft-form-hooks@npm:14.1.5::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-form-hooks%2F14.1.5%2F7a67d48758fc9776c2a15221093b1f6af2bd2c66"
+"@navikt/ft-form-hooks@npm:15.0.1":
+  version: 15.0.1
+  resolution: "@navikt/ft-form-hooks@npm:15.0.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-form-hooks%2F15.0.1%2F257a7799035a33ec9bb3ea822ec9e26f1626c0ea"
   peerDependencies:
     "@navikt/aksel-icons": 8.x
     "@navikt/ds-react": 8.x
-    "@navikt/ft-ui-komponenter": 10.x
+    "@navikt/ft-ui-komponenter": 11.x
     "@navikt/ft-utils": 8.x
     dayjs: 1.x
     react: 19.x
     react-dom: 19.x
     react-hook-form: 7.x
-  checksum: 10/2081c3391b4b2a8ccca4c6d2a80ddb1fa36a7f683723ee8b128cf37f0a2b00a93012ac70dc04d377c721f2597dacb48b6d95badb45bdc0f42ecf0733ce773cda
+  checksum: 10/afd8e4f6108e9492ac9dcadefa840e4802b4b26493fbaecb79c054bcfdc80e8599215cc9b30c95cad5802d3035fc260c3b4cddbce4a4714919b08d8d68bffdea
   languageName: node
   linkType: hard
 
-"@navikt/ft-form-validators@npm:8.0.4":
-  version: 8.0.4
-  resolution: "@navikt/ft-form-validators@npm:8.0.4::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-form-validators%2F8.0.4%2F9e9e9baf2bf310a5cc665714d32b4f0916f4660e"
+"@navikt/ft-form-validators@npm:8.0.6":
+  version: 8.0.6
+  resolution: "@navikt/ft-form-validators@npm:8.0.6::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-form-validators%2F8.0.6%2F6d6393638886b781efe46a5f6789f8c96a2be80a"
   peerDependencies:
     "@navikt/ft-utils": 8.x
     dayjs: 1.x
-  checksum: 10/2b727189a224b3f9cd2a6611784dd9ba0893ad6d249acaed7f1a24ceb4c4b2b5f81e110dc244f96315a521267acfb60725f40cd941340bd3ac922fe5fef1c684
+  checksum: 10/17cbd4764f43d628a171a7f28580e7532c0e0cee25c144ef406bc2a12c56ef8d625cea638ef66be2b7c7c69a464ff6d575aeadd8dc6afa1b930ea7f8e959b956
   languageName: node
   linkType: hard
 
-"@navikt/ft-plattform-komponenter@npm:14.0.4":
-  version: 14.0.4
-  resolution: "@navikt/ft-plattform-komponenter@npm:14.0.4::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-plattform-komponenter%2F14.0.4%2F45d8900a707cd7125eb29f6bbdc67d88c21355e4"
+"@navikt/ft-plattform-komponenter@npm:15.0.1":
+  version: 15.0.1
+  resolution: "@navikt/ft-plattform-komponenter@npm:15.0.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-plattform-komponenter%2F15.0.1%2Fd79bcba11ecad67ffd7c97e6b5594c9ff3408ed8"
   peerDependencies:
     "@navikt/aksel-icons": 8.x
     "@navikt/ds-react": 8.x
+    "@navikt/ft-ui-komponenter": 11.x
     "@navikt/ft-utils": 8.x
     dayjs: 1.x
     react: 19.x
     react-dom: 19.x
     react-intl: 12.x
-  checksum: 10/9a2006c837a2c9fc8945f8c7c89abd9e952ffae9833c7b129d5cc1f756d81f6bbde94760e0e9e3070f79dd2271d864d705229a898ac06fb2d4d6f4ae7358e111
+  checksum: 10/a7664c0851c20f5fd00f7530df89e8335492cbc956ab38e4f1d07db2359320e39949eab9fdbaa0a781619079876b007d5326862b26b21fe0411d36be81d3e867
   languageName: node
   linkType: hard
 
-"@navikt/ft-prosess-beregningsgrunnlag@npm:15.1.5":
-  version: 15.1.5
-  resolution: "@navikt/ft-prosess-beregningsgrunnlag@npm:15.1.5::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-prosess-beregningsgrunnlag%2F15.1.5%2F553920b45c9f1d95a0fbbab29ba63015782fef2e"
+"@navikt/ft-prosess-beregningsgrunnlag@npm:16.0.1":
+  version: 16.0.1
+  resolution: "@navikt/ft-prosess-beregningsgrunnlag@npm:16.0.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-prosess-beregningsgrunnlag%2F16.0.1%2F3fe826e5efc71e1cd37b1e32f391860b15a510ea"
   dependencies:
     echarts: "npm:6.1.0"
   peerDependencies:
     "@navikt/aksel-icons": 8.x
     "@navikt/ds-css": 8.x
     "@navikt/ds-react": 8.x
-    "@navikt/ft-form-hooks": 14.x
+    "@navikt/ft-form-hooks": 15.x
     "@navikt/ft-form-validators": 8.x
-    "@navikt/ft-plattform-komponenter": 14.x
+    "@navikt/ft-plattform-komponenter": 15.x
     "@navikt/ft-types": 8.x
-    "@navikt/ft-ui-komponenter": 10.x
+    "@navikt/ft-ui-komponenter": 11.x
     "@navikt/ft-utils": 8.x
     dayjs: 1.x
     react: 19.x
     react-dom: 19.x
     react-hook-form: 7.x
     react-intl: 12.x
-  checksum: 10/6dca56108eeb1593726c51d5ea84d72eab429d918dac0a49e88fc1b7db9b894fffb23b846a008314f8cda41dd1323a4e5aba9c7368cd81dd341da6fb77be1ea8
+  checksum: 10/895daa0c27ad0e8c05c2ffebb457503bebef6666f794a6a3d03184def433c57a1653ce7cc2f129635d64d92ccdca99cac31f504348b9b163e3cba44b075995dd
   languageName: node
   linkType: hard
 
-"@navikt/ft-prosess-tilbakekreving-foreldelse@npm:12.1.5":
-  version: 12.1.5
-  resolution: "@navikt/ft-prosess-tilbakekreving-foreldelse@npm:12.1.5::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-prosess-tilbakekreving-foreldelse%2F12.1.5%2F56a292c4284038e322fddbc7a69d24f766bc770b"
+"@navikt/ft-prosess-tilbakekreving-foreldelse@npm:13.0.1":
+  version: 13.0.1
+  resolution: "@navikt/ft-prosess-tilbakekreving-foreldelse@npm:13.0.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-prosess-tilbakekreving-foreldelse%2F13.0.1%2F4c4b88af8f2640498cf51a84e9443b9cc543865c"
   peerDependencies:
     "@navikt/aksel-icons": 8.x
     "@navikt/ds-css": 8.x
     "@navikt/ds-react": 8.x
-    "@navikt/ft-form-hooks": 14.x
+    "@navikt/ft-form-hooks": 15.x
     "@navikt/ft-form-validators": 8.x
     "@navikt/ft-types": 8.x
-    "@navikt/ft-ui-komponenter": 10.x
+    "@navikt/ft-ui-komponenter": 11.x
     "@navikt/ft-utils": 8.x
     dayjs: 1.x
     react: 19.x
     react-dom: 19.x
     react-hook-form: 7.x
     react-intl: 12.x
-  checksum: 10/76ae26910f1cc1b786bf546e8e7028ef64d47bb5f76cf41f1c25c200abf2c894da0bff047c004a7d61eeff80cb2b3a03d0c76c20e9d9f8688b47c0a0665b18df
+  checksum: 10/b65029a119915e9066f7db41d1d842364f134fd889c0874500cd136f1017f5e85da0cdcf9e86230e0b7730d5e802ddd5e1d4ab9f65775d2b036238338c16d5a3
   languageName: node
   linkType: hard
 
-"@navikt/ft-types@npm:8.0.4":
-  version: 8.0.4
-  resolution: "@navikt/ft-types@npm:8.0.4::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-types%2F8.0.4%2F89bdde9f2d66d7aa863c78e559cc35315be96a26"
-  checksum: 10/4a0373380ef2d331621dffcf9762f898ec801cc771f1d51a499417c4fb5d77636a23885ff567ce94229d4884143e32fe7c997e906029a41f3566a5fdc5809d84
+"@navikt/ft-types@npm:8.0.6":
+  version: 8.0.6
+  resolution: "@navikt/ft-types@npm:8.0.6::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-types%2F8.0.6%2F043bf472de6999f2ba56fd5d2cf2b13ce2ca3ae0"
+  checksum: 10/4938ea1ac8c4a69d0a8c953b049221325b0fe8305d2e47fca426327d2436d226bc87f6cf7e7cf5d804de688de3f6d1204b1a4b4b66db341c0761999eb7977719
   languageName: node
   linkType: hard
 
-"@navikt/ft-ui-komponenter@npm:10.0.5":
-  version: 10.0.5
-  resolution: "@navikt/ft-ui-komponenter@npm:10.0.5::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-ui-komponenter%2F10.0.5%2Fba43fef43e250f3e045d623acbf5ee12be9f0881"
+"@navikt/ft-ui-komponenter@npm:11.0.1":
+  version: 11.0.1
+  resolution: "@navikt/ft-ui-komponenter@npm:11.0.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-ui-komponenter%2F11.0.1%2Fe2a7576cba54496cb36b484f92960f10fde06143"
   peerDependencies:
     "@navikt/aksel-icons": 8.x
     "@navikt/ds-react": 8.x
@@ -2790,18 +2791,18 @@ __metadata:
     react: 19.x
     react-dom: 19.x
     react-intl: 12.x
-  checksum: 10/935f229319c6a50e57e0ab3459b191fee7458b09454409cc435a1b5d9cb52df9572e87f369e8cc464f7068e83f787985dbae10f391bcbe20b3a91184cc59313a
+  checksum: 10/4eb5817e60122cb5dfa204fef1404a00f8768af32111758ffafbea0108d91d43561acf6b5cf6bd9bdf2bf9a11ab277d5dd7cce8f7578ceffd6d9b3d8d4e6eae4
   languageName: node
   linkType: hard
 
-"@navikt/ft-utils@npm:8.0.4":
-  version: 8.0.4
-  resolution: "@navikt/ft-utils@npm:8.0.4::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-utils%2F8.0.4%2Fa05fd45546b59f631cf18724468073d707d86b83"
+"@navikt/ft-utils@npm:8.0.6":
+  version: 8.0.6
+  resolution: "@navikt/ft-utils@npm:8.0.6::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fft-utils%2F8.0.6%2F3007b2f5be7ec8a013af68b49df6fbb68057104c"
   peerDependencies:
     dayjs: 1.x
     react: 19.x
     react-intl: 12.x
-  checksum: 10/2daa74ccf6c3587748872c5e42ab7bafa3ab8f58bc6aebba1dfe923ce88f5a4fc8180054715fe43dde2175cac3d91812bc7861377e6bdeb220691467d6e758fa
+  checksum: 10/1b0dfa5ef9d9223376f944f80cbffbe002aceaa87e3e54eab34ba903d805d1d7909d9bc79cac2a905f4a07a9cf23c4a2c7bb4f62842bec8980bc085910d7f83a
   languageName: node
   linkType: hard
 
@@ -7653,8 +7654,8 @@ __metadata:
     "@navikt/ds-react": "npm:8.24.0"
     "@navikt/ds-tailwind": "npm:8.24.0"
     "@navikt/endringslogg": "npm:2.0.2"
-    "@navikt/ft-plattform-komponenter": "npm:14.0.4"
-    "@navikt/ft-utils": "npm:8.0.4"
+    "@navikt/ft-plattform-komponenter": "npm:15.0.1"
+    "@navikt/ft-utils": "npm:8.0.6"
     "@storybook/addon-a11y": "npm:11.0.3"
     "@storybook/addon-docs": "npm:11.0.3"
     "@storybook/addon-vitest": "npm:11.0.3"
