@@ -50,6 +50,8 @@ import { VedtakKlageApiContext } from '@k9-sak-web/gui/prosess/vedtak-klage/api/
 import { EndringsmeldingPsbTilgangApiContext } from '@k9-sak-web/gui/sak/visittkort/endringsmelding-psb/api/EndringsmeldingPsbTilgangApiContext.js';
 import { K9SakEndringsmeldingPsbTilgangBackendClient } from '@k9-sak-web/gui/sak/visittkort/endringsmelding-psb/api/K9SakEndringsmeldingPsbTilgangBackendClient.js';
 import { DokumenterApiContext } from '@k9-sak-web/gui/sak/dokumenter/api/DokumenterApiContext.js';
+import { K9SakStoppUtsettelseBackendClient } from '@k9-sak-web/gui/sak/meny/stopp-utsettelse/api/K9SakStoppUtsettelseBackendClient.js';
+import { StoppUtsettelseApiContext } from '@k9-sak-web/gui/sak/meny/stopp-utsettelse/api/StoppUtsettelseApiContext.js';
 import { K9SakDokumenterBackendClient } from '@k9-sak-web/gui/sak/dokumenter/api/K9SakDokumenterBackendClient.js';
 import NotatBackendClient from '@k9-sak-web/gui/sak/notat/NotatBackendClient.js';
 import { NotatBackendClientContext } from '@k9-sak-web/gui/sak/notat/NotatBackendClientContext.js';
@@ -132,9 +134,13 @@ const AppConfigResolver = ({ children }: OwnProps) => {
                                                   value={new K9SakEndringsmeldingPsbTilgangBackendClient()}
                                                 >
                                                   <BarnOmsApiContext value={new K9SakBarnOmsBackendClient()}>
-                                                    <VergeApiContext value={new K9TilbakeVergeBackendClient()}>
-                                                      {harFeilet || erFerdig ? children : <LoadingPanel />}
-                                                    </VergeApiContext>
+                                                    <StoppUtsettelseApiContext
+                                                      value={new K9SakStoppUtsettelseBackendClient()}
+                                                    >
+                                                      <VergeApiContext value={new K9TilbakeVergeBackendClient()}>
+                                                        {harFeilet || erFerdig ? children : <LoadingPanel />}
+                                                      </VergeApiContext>
+                                                    </StoppUtsettelseApiContext>
                                                   </BarnOmsApiContext>
                                                 </EndringsmeldingPsbTilgangApiContext>
                                               </OmsorgenForApiContext>
