@@ -93,7 +93,7 @@ const VisittkortPanelInnhold = ({
             age={fagsakPerson.alder}
           />
           <div className={styles.pushRight}>
-            <div>{tags}</div>
+            <div className={styles.tags}>{tags}</div>
           </div>
         </HStack>
       </div>
@@ -117,7 +117,7 @@ const VisittkortPanelInnhold = ({
             )}
           />
           <div className={styles.pushRight}>
-            <div>{tags}</div>
+            <div className={styles.tags}>{tags}</div>
           </div>
         </HStack>
       </div>
@@ -133,7 +133,7 @@ const VisittkortPanelInnhold = ({
             gender={fagsakPerson.erKvinne ? Gender.female : Gender.male}
           />
           <div className={styles.pushRight}>
-            <div>{tags}</div>
+            <div className={styles.tags}>{tags}</div>
           </div>
         </HStack>
       </div>
@@ -216,7 +216,7 @@ const VisittkortPanelInnhold = ({
               </div>
             ))}
           </HStack>
-          <div>{tags}</div>
+          <div className={styles.tags}>{tags}</div>
         </div>
       </HStack>
     </div>

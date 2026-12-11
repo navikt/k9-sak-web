@@ -6,13 +6,13 @@
  * https://npmjs.com/vite-css-modules
  */
 
-declare const knapp: string;
+declare const notbutton: string;
 
 export {
-	knapp
+	notbutton
 };
 
 declare const __default_export__: {
-	knapp: typeof knapp;
+	notbutton: typeof notbutton;
 };
 export default __default_export__;

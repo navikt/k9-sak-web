@@ -1,19 +1,33 @@
 /* Fjerner nettleserens standardstil for knapper, slik at InlineMessage ser ut som vanlig.
    Understreking viser at meldingen er klikkbar, også før musepekeren er over den. */
-.knapp {
+.notbutton {
   background: none;
   border: 0;
   padding: 0;
   cursor: pointer;
   text-align: start;
   text-decoration: underline;
+
+  /* Lar meldingen krympe når det ikke er plass, i stedet for å presse ut elementene rundt,
+     men aldri smalere enn ikonet (1.25rem), mellomrommet (0.25rem) og minst 10 tegn tekst. */
+  min-width: calc(1.5rem + 10ch);
+  max-width: 100%;
 }
 
-.knapp:hover {
+/* InlineMessage legger teksten i et eget span. Den kuttes med ellipse når den ikke får plass på linjen.
+   Hele teksten er fortsatt tilgjengelig for skjermlesere, og vises i modalen. */
+.notbutton > span:last-child {
+  min-width: 10ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notbutton:hover {
   text-decoration-thickness: 2px;
 }
 
-.knapp:focus-visible {
+.notbutton:focus-visible {
   outline: 2px solid var(--ax-border-focus);
   outline-offset: 2px;
 }

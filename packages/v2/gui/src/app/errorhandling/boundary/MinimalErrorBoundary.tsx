@@ -1,5 +1,4 @@
 import { InlineMessage, Tooltip } from '@navikt/ds-react';
-import classNames from 'classnames';
 import { type ReactNode, useCallback, useState } from 'react';
 import { reloadAction, retryAction } from '../ui/ErrorFixAction.js';
 import { ErrorModal } from '../ui/ErrorModal.js';
@@ -25,7 +24,7 @@ const MinimalErrorMessage = ({ error, reset, label, className }: MinimalErrorMes
           type="button"
           status="error"
           size="small"
-          className={classNames(styles.knapp, className)}
+          className={className ? `${styles.notbutton} ${className}` : styles.notbutton}
           onClick={() => setVisDetaljer(true)}
         >
           {label}
