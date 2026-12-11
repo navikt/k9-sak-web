@@ -420,23 +420,33 @@ export const useProsessmotor = ({ api, behandling }: ProsessmotorProps): Prosess
     ];
 
     let stanset = false;
-    let forrigeEndeligStatus: Utfall | undefined;
+    let stansetAvUvurdertSteg = false;
 
     return paneler.map((panel, index) => {
       const påvirkesIkkeAvStopp = panel.id === PANEL_KONFIG.simulering.id || panel.id === PANEL_KONFIG.vedtak.id;
       if (index > 0 && !påvirkesIkkeAvStopp) {
         const forrigePanel = paneler[index - 1];
-        const forrigeErAvslåttEllerIkkeVurdert =
-          forrigeEndeligStatus === Utfall.IKKE_OPPFYLT || forrigeEndeligStatus === Utfall.IKKE_VURDERT;
         const unntakForSøknadsfrist =
           !!forrigePanel.erInngangsvilkår && søknadsfristUnntaketGjelder(forrigePanel.inngangsvilkårDelpaneler ?? []);
 
-        if (forrigeErAvslåttEllerIkkeVurdert && forrigePanel.stopperSenereSteg !== false && !unntakForSøknadsfrist) {
-          stanset = true;
+        if (forrigePanel.stopperSenereSteg !== false && !unntakForSøknadsfrist) {
+          const forrigeErUvurdert = forrigePanel.status === Utfall.IKKE_VURDERT;
+          const harUvurdertDelpanel = forrigePanel.inngangsvilkårDelpaneler?.some(
+            delpanel => delpanel.status === Utfall.IKKE_VURDERT,
+          );
+          if (forrigeErUvurdert || harUvurdertDelpanel) {
+            stansetAvUvurdertSteg = true;
+          }
+          if (forrigeErUvurdert || forrigePanel.status === Utfall.IKKE_OPPFYLT) {
+            stanset = true;
+          }
         }
       }
 
-      const endeligStatus = stanset && !påvirkesIkkeAvStopp ? Utfall.IKKE_VURDERT : panel.status;
+      const påvirkesBareAvUvurderteSteg =
+        panel.id === PANEL_KONFIG.beregning.id || panel.id === PANEL_KONFIG.beregnetUtbetaling.id;
+      const skalStanses = påvirkesBareAvUvurderteSteg ? stansetAvUvurdertSteg : stanset;
+      const endeligStatus = skalStanses && !påvirkesIkkeAvStopp ? Utfall.IKKE_VURDERT : panel.status;
       const type = finnProsessmenyType(
         endeligStatus,
         harÅpentAksjonspunkt(panel.aksjonspunkter, !!behandling.behandlingPåVent),
@@ -453,7 +463,6 @@ export const useProsessmotor = ({ api, behandling }: ProsessmotorProps): Prosess
           !innloggetBruker?.aktivitetspengerDel1SaksbehandlerTilgang?.kanBeslutte &&
           !innloggetBruker?.aktivitetspengerDel1SaksbehandlerTilgang?.kanSaksbehandle;
       }
-      forrigeEndeligStatus = endeligStatus;
       return result;
     });
   }, [

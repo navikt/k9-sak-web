@@ -8,6 +8,7 @@ import { Utfall } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Utfall.js';
 import type { SimuleringDto } from '@k9-sak-web/backend/ungsak/kontrakt/simulering/v1/SimuleringDto.js';
 import type { AktivitetspengerApi } from '@k9-sak-web/gui/prosess/aktivitetspenger-prosess/AktivitetspengerApi.js';
 import { FakeAktivitetspengerApi } from '@k9-sak-web/gui/storybook/mocks/FakeAktivitetspengerApi.js';
+import { FakeUngBeregningBackendApi } from '@k9-sak-web/gui/storybook/mocks/FakeUngBeregningBackendApi.js';
 import { prosessStegCodes } from '@k9-sak-web/konstanter';
 import { ProcessMenuStepType } from '@navikt/ft-plattform-komponenter';
 import { ung_kodeverk_vilkår_VilkårType } from '@navikt/ung-sak-typescript-client/types';
@@ -685,13 +686,18 @@ describe('Prossesmotor', () => {
     });
   });
 
-  test('søknadsfrist-unntaket lar medlemskap fortsette når øvrige inngangsvilkår er oppfylt', async () => {
+  test.each([
+    [Utfall.IKKE_OPPFYLT, ProcessMenuStepType.danger],
+    [Utfall.IKKE_VURDERT, ProcessMenuStepType.default],
+  ])('søknadsfrist-unntaket lar senere steg fortsette når fristen er %s', async (utfall, inngangsvilkårType) => {
     const api = createApi({
       vilkår: [
-        createVilkår(Utfall.IKKE_OPPFYLT, ung_kodeverk_vilkår_VilkårType.SØKNADSFRIST),
+        createVilkår(utfall, ung_kodeverk_vilkår_VilkårType.SØKNADSFRIST),
         createVilkår(Utfall.OPPFYLT, ung_kodeverk_vilkår_VilkårType.BISTANDSVILKÅR),
         createVilkår(Utfall.OPPFYLT, ung_kodeverk_vilkår_VilkårType.FORUTGÅENDE_MEDLEMSKAPSVILKÅRET),
       ],
+      beregningsgrunnlag: beregningsgrunnlagMedData,
+      satsOgUtbetalingPerioder: await new FakeUngBeregningBackendApi().getSatsOgUtbetalingPerioder(),
     });
 
     const { result } = renderHook(() => useProsessmotor({ api, behandling: createBehandling() }), {
@@ -699,12 +705,14 @@ describe('Prossesmotor', () => {
     });
 
     await waitFor(() => {
-      expect(result.current.prosessteg[0].type).toBe(ProcessMenuStepType.danger);
+      expect(result.current.prosessteg[0].type).toBe(inngangsvilkårType);
       expect(result.current.prosessteg[1].type).toBe(ProcessMenuStepType.success);
+      expect(result.current.prosessteg[2].type).toBe(ProcessMenuStepType.success);
+      expect(result.current.prosessteg[3].type).toBe(ProcessMenuStepType.success);
     });
   });
 
-  test('stopp etter avslag gjør medlemskap, beregning og utbetaling grå selv med data', async () => {
+  test('viser beregning og beregnet utbetaling med data etter avslag i inngangsvilkår', async () => {
     const api = createApi({
       vilkår: [
         createVilkår(Utfall.IKKE_OPPFYLT, ung_kodeverk_vilkår_VilkårType.BISTANDSVILKÅR),
@@ -721,8 +729,34 @@ describe('Prossesmotor', () => {
     await waitFor(() => {
       expect(result.current.prosessteg[0].type).toBe(ProcessMenuStepType.danger);
       expect(result.current.prosessteg[1].type).toBe(ProcessMenuStepType.default);
-      expect(result.current.prosessteg[2].type).toBe(ProcessMenuStepType.default);
-      expect(result.current.prosessteg[3].type).toBe(ProcessMenuStepType.default);
+      expect(result.current.prosessteg[2].type).toBe(ProcessMenuStepType.success);
+      expect(result.current.prosessteg[3].type).toBe(ProcessMenuStepType.success);
+    });
+  });
+
+  test.each([
+    [Utfall.IKKE_OPPFYLT, ProcessMenuStepType.danger, ProcessMenuStepType.success],
+    [Utfall.IKKE_VURDERT, ProcessMenuStepType.default, ProcessMenuStepType.default],
+  ])('viser beregnings- og inntektsdata etter medlemskap med status %s', async (utfall, medlemskapType, dataType) => {
+    const api = createApi({
+      vilkår: [
+        createVilkår(Utfall.OPPFYLT, ung_kodeverk_vilkår_VilkårType.BISTANDSVILKÅR),
+        createVilkår(utfall, ung_kodeverk_vilkår_VilkårType.FORUTGÅENDE_MEDLEMSKAPSVILKÅRET),
+      ],
+      beregningsgrunnlag: beregningsgrunnlagMedData,
+      kontrollerInntekt: { kontrollperioder: [{}] } as ApiOverrides['kontrollerInntekt'],
+    });
+
+    const { result } = renderHook(
+      () => useProsessmotor({ api, behandling: createBehandling({ status: BehandlingStatus.AVSLUTTET }) }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => {
+      expect(result.current.erKlar).toBe(true);
+      expect(result.current.prosessteg[1].type).toBe(medlemskapType);
+      expect(result.current.prosessteg[2].type).toBe(dataType);
+      expect(result.current.prosessteg[3].type).toBe(dataType);
     });
   });
 
