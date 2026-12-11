@@ -1,5 +1,6 @@
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
+import { VurderÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/VurderÅrsak.js';
 import { BostedsvilkårIkkeOppfyltÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/BostedsvilkårIkkeOppfyltÅrsak.js';
 import type { BehandlingOperasjonerDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingOperasjonerDto.js';
 import type { InnloggetAnsattUngV2Dto } from '@k9-sak-web/backend/ungsak/kontrakt/nav-ansatt/InnloggetAnsattUngV2Dto.js';
@@ -149,6 +150,144 @@ export const BeslutterSenderTilbake: Story = {
     await step('Callback er kalt etter innsending', async () => {
       await expect(args.onAksjonspunktBekreftet).toHaveBeenCalled();
     });
+  },
+};
+
+export const BeslutterValidererÅrsakOgSenderPayload: Story = {
+  args: {
+    ...fakeBeslutterArgsBase,
+    onAksjonspunktBekreftet: fn(),
+    api: Object.assign(new FakeAktivitetspengerApi(), { bekreftAksjonspunkt: fn(async () => {}) }),
+  },
+  play: async ({ canvas, args }) => {
+    const bekreft = canvas.getByRole('button', { name: /bekreft/i });
+    const godkjentRadioer = canvas.getAllByRole('radio', { name: 'Godkjent' });
+    const vurderPaNyttRadioer = canvas.getAllByRole('radio', { name: 'Vurder på nytt' });
+    const vurderingsgrupper = canvas.getAllByRole('radiogroup', { name: 'Vurder om vilkåret er godkjent' });
+    const førsteGodkjent = godkjentRadioer[0];
+    const andreGodkjent = godkjentRadioer[1];
+    const førsteVurdering = vurderingsgrupper[0];
+    if (!førsteGodkjent || !andreGodkjent || !førsteVurdering || vurderPaNyttRadioer.length < 1) {
+      throw new Error('Forventet to vurderinger');
+    }
+
+    await userEvent.click(bekreft);
+    await expect(førsteVurdering).toHaveAttribute('aria-invalid', 'true');
+    await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalled();
+
+    const vurderPaNytt = vurderPaNyttRadioer[0];
+    if (!vurderPaNytt) {
+      throw new Error('Forventet en vurdering som kan sendes tilbake');
+    }
+    await userEvent.click(vurderPaNytt);
+    await userEvent.click(andreGodkjent);
+    const annetCheckbox = canvas.getByRole('checkbox', { name: 'Annet' });
+    await userEvent.click(annetCheckbox);
+    await expect(canvas.queryByText('Velg minst én årsak')).not.toBeInTheDocument();
+    await expect(canvas.getByRole('textbox', { name: 'Begrunnelse' })).not.toHaveAttribute('aria-invalid', 'true');
+    await userEvent.click(annetCheckbox);
+    await userEvent.click(bekreft);
+
+    await expect(førsteVurdering).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(canvas.getByText('Velg minst én årsak')).toBeVisible();
+    await expect(canvas.getByRole('textbox', { name: 'Begrunnelse' })).toHaveAttribute('aria-invalid', 'true');
+    await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalled();
+
+    for (const name of ['Feil fakta', 'Feil regelforståelse', 'Feil lovanvendelse', 'Annet']) {
+      const checkbox = canvas.getByRole('checkbox', { name });
+      await userEvent.click(checkbox);
+      await expect(canvas.queryByText('Velg minst én årsak')).not.toBeInTheDocument();
+      await userEvent.click(checkbox);
+      await expect(canvas.getByText('Velg minst én årsak')).toBeVisible();
+    }
+
+    await userEvent.click(annetCheckbox);
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Begrunnelse' }), 'Vurder fakta på nytt.');
+    await userEvent.click(bekreft);
+    await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(fakeBehandling.uuid, fakeBehandling.versjon, [
+      {
+        '@type': AksjonspunktDefinisjon.NAV_KONTOR_BESLUTTER_VILKÅR,
+        aksjonspunktGodkjenningDtos: [
+          {
+            aksjonspunktKode: AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED,
+            godkjent: false,
+            begrunnelse: 'Vurder fakta på nytt.',
+            arsaker: [VurderÅrsak.ANNET],
+          },
+          {
+            aksjonspunktKode: AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR,
+            godkjent: true,
+            begrunnelse: undefined,
+            arsaker: [],
+          },
+        ],
+      },
+    ]);
+  },
+};
+
+export const BeslutterGodkjentSkjulerFeilOgUtelaterLagredeVerdier: Story = {
+  args: {
+    ...fakeBeslutterArgsBase,
+    onAksjonspunktBekreftet: fn(),
+    api: Object.assign(new FakeAktivitetspengerApi(), { bekreftAksjonspunkt: fn(async () => {}) }),
+    totrinnskontrollSkjermlenkeContext: [
+      {
+        skjermlenkeType: 'OPPHØR',
+        totrinnskontrollAksjonspunkter: [
+          {
+            aksjonspunktKode: AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED,
+            totrinnskontrollGodkjent: false,
+            besluttersBegrunnelse: 'Lagret begrunnelse.',
+            vurderPaNyttArsaker: [VurderÅrsak.FEIL_LOV],
+          },
+          {
+            aksjonspunktKode: AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR,
+            totrinnskontrollGodkjent: true,
+          },
+        ],
+      },
+    ],
+  },
+  play: async ({ canvas, args }) => {
+    const bekreft = canvas.getByRole('button', { name: /bekreft/i });
+    const godkjentRadioer = canvas.getAllByRole('radio', { name: 'Godkjent' });
+    const førsteGodkjent = godkjentRadioer[0];
+    if (!førsteGodkjent) {
+      throw new Error('Forventet en vurdering');
+    }
+
+    const feilLov = canvas.getByRole('checkbox', { name: 'Feil lovanvendelse' });
+    await expect(feilLov).toBeChecked();
+    await userEvent.click(feilLov);
+    await userEvent.click(bekreft);
+    await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalled();
+    await expect(canvas.getByText('Velg minst én årsak')).toBeVisible();
+    await userEvent.click(førsteGodkjent);
+    await expect(canvas.queryByText('Velg minst én årsak')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('textbox', { name: 'Begrunnelse' })).not.toBeInTheDocument();
+    await userEvent.click(bekreft);
+
+    await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledTimes(1);
+    await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith(fakeBehandling.uuid, fakeBehandling.versjon, [
+      {
+        '@type': AksjonspunktDefinisjon.NAV_KONTOR_BESLUTTER_VILKÅR,
+        aksjonspunktGodkjenningDtos: [
+          {
+            aksjonspunktKode: AksjonspunktDefinisjon.VURDER_FAKTA_OM_BOSTED,
+            godkjent: true,
+            begrunnelse: undefined,
+            arsaker: [],
+          },
+          {
+            aksjonspunktKode: AksjonspunktDefinisjon.VURDER_BOSTEDSVILKÅR_OPPHØR,
+            godkjent: true,
+            begrunnelse: undefined,
+            arsaker: [],
+          },
+        ],
+      },
+    ]);
   },
 };
 
