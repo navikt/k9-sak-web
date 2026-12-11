@@ -24,14 +24,15 @@ export class FeilutbetalingFaktaApiErrorHandler implements FeilutbetalingFaktaAp
       return await this.#api.hentFeilutbetalingFakta(behandlingUuid);
     } catch (e) {
       if (e instanceof ExtendedApiError && e.isNotFound) {
-        throw new UserFriendlyError(
-          'Ikke funnet',
-          'Fakta om feilutbetaling ble ikke funnet. Kan skyldes feil ved henting av kravgrunnlag fra økonomi.',
-          {
+        throw UserFriendlyError.wrap(e)
+          .withTitle('Ikke funnet')
+          .withInfo(
+            'Fakta om feilutbetaling ble ikke funnet. Kan skyldes feil ved henting av kravgrunnlag fra økonomi.',
+          )
+          .withFixAction({
             info: 'Hvis problemet vedvarer: Meld feil i Porten',
-          },
-          e,
-        );
+          })
+          .build();
       }
       throw e;
     }

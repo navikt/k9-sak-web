@@ -10,7 +10,7 @@ import { resolveAxiosErrorView } from './resolveAxiosErrorView.js';
 import TimeoutError from '../legacycompat/TimeoutError.js';
 import { resolveTimeoutErrorView } from './resolveTimeoutErrorView.js';
 import { AppError } from '../AppError.js';
-import { UserFriendlyError } from '../UserFriendlyError.js';
+import { UserFriendlyError, type UserFriendlyErrorFixAction } from '../UserFriendlyError.js';
 
 export type ErrorViewProps = Readonly<{
   error: Error;
@@ -49,12 +49,42 @@ const authAbortedViewProps = (error: AuthAbortedError): ErrorViewProps => {
   };
 };
 
+// Gjør fikseknapp med intent om til vanlig knapp med callback. Bruker reloadAction hvis reset ikke er tilgjengelig.
+const resolveFixAction = (fixAction: UserFriendlyErrorFixAction, reset: (() => void) | null): ErrorFixAction => {
+  const { info, button } = fixAction;
+  if (button == null || !('intent' in button)) {
+    return { info, button };
+  }
+  const { label, icon, intent } = button;
+  switch (intent) {
+    case 'reset':
+      return reset != null ? { info, button: { label, icon, callback: reset } } : reloadAction;
+  }
+};
+
+// Brukes når fixAction verken er satt eller kan utledes fra cause. Viser ingen forslag og ingen fikseknapp.
+const utenFixAction: ErrorFixAction = { info: null };
+
+// Bruker errorInfo og fixAction fra feilen. Det som er null utledes fra cause, ellers blir errorInfo null og fixAction utenFixAction.
+const resolveUserFriendlyErrorViewProps = (error: UserFriendlyError, reset: (() => void) | null): ErrorViewProps => {
+  const cause = error.cause instanceof Error ? error.cause : null;
+  const fraCause =
+    cause != null && (error.errorInfo == null || error.fixAction == null) ? resolveErrorViewProps(cause, reset) : null;
+  return {
+    title: error.title,
+    errorInfo: error.errorInfo ?? fraCause?.errorInfo ?? null,
+    fixAction:
+      error.fixAction != null ? resolveFixAction(error.fixAction, reset) : (fraCause?.fixAction ?? utenFixAction),
+    error: cause ?? error,
+  };
+};
+
 // Utleder tekst og handling for å hjelpe bruker handtere ulike feil som kan oppstå.
 // Returverdi passer inn i diverse gui komponenter for visning av feil.
 // reset er reset() fra ErrorBoundary som viser feilen, eller null hvis feilen ikke vises av en ErrorBoundary.
 export const resolveErrorViewProps = (error: Error, reset: (() => void) | null): ErrorViewProps => {
   if (error instanceof UserFriendlyError) {
-    return error.toErrorViewProps(reset);
+    return resolveUserFriendlyErrorViewProps(error, reset);
   }
   if (error instanceof ExtendedApiError) {
     return resolveApiErrorViewProps(error);

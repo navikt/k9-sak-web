@@ -109,10 +109,15 @@ export const UtenFikseknapp: Story = {
 /** Fikseknapp med intent 'reset' erstattes med reloadAction når feilen ikke vises av en ErrorBoundary. */
 export const ResetKnappUtenforErrorBoundary: Story = {
   args: utenforErrorBoundary(
-    new UserFriendlyError('Midlertidig feil', <BodyLong>Noe gikk galt.</BodyLong>, {
-      info: <BodyLong>Prøv på nytt.</BodyLong>,
-      button: { label: 'Tilbakestill', icon: null, intent: 'reset' },
-    }),
+    new UserFriendlyError(
+      'Midlertidig feil',
+      <BodyLong>Noe gikk galt.</BodyLong>,
+      {
+        info: <BodyLong>Prøv på nytt.</BodyLong>,
+        button: { label: 'Tilbakestill', icon: null, intent: 'reset' },
+      },
+      null,
+    ),
   ),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('button', { name: 'Tilbakestill' })).not.toBeInTheDocument();

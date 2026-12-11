@@ -157,10 +157,15 @@ export const ResetableErrorFallback: StoryObj = {
 const FailOnceWithResetFixChild = ({ hasFailedRef }: { hasFailedRef: React.RefObject<boolean> }) => {
   if (!hasFailedRef.current) {
     hasFailedRef.current = true;
-    throw new UserFriendlyError('Midlertidig feil', <p>Noe gikk galt.</p>, {
-      info: <p>Prøv på nytt.</p>,
-      button: { label: 'Tilbakestill', icon: null, intent: 'reset' },
-    });
+    throw new UserFriendlyError(
+      'Midlertidig feil',
+      <p>Noe gikk galt.</p>,
+      {
+        info: <p>Prøv på nytt.</p>,
+        button: { label: 'Tilbakestill', icon: null, intent: 'reset' },
+      },
+      null,
+    );
   }
   return <p>Barn-komponent rendrar normalt etter reset</p>;
 };

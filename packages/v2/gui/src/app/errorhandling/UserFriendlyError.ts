@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { type ErrorFixAction, type ErrorFixButton, reloadAction } from './ui/ErrorFixAction.js';
-import type { ErrorViewProps } from './ui/resolveErrorViewProps.js';
+import type { ErrorFixButton } from './ui/ErrorFixAction.js';
+import { ensureError } from './ensureError.js';
 
 // Hensikter som utføres av komponenten som viser feilen, i stedet for en callback eller lenke.
 // reset: kaller reset() i ErrorBoundary som fanget feilen. Når feilen ikke vises av en ErrorBoundary (f.eks. i
@@ -20,30 +20,40 @@ export type UserFriendlyErrorFixAction = Readonly<{
   button?: ErrorFixButton | ErrorFixIntentButton;
 }>;
 
-// Gjør fikseknapp med intent om til vanlig knapp med callback. Bruker reloadAction hvis reset ikke er tilgjengelig.
-const resolveFixAction = (fixAction: UserFriendlyErrorFixAction, reset: (() => void) | null): ErrorFixAction => {
-  const { info, button } = fixAction;
-  if (button == null || !('intent' in button)) {
-    return { info, button };
-  }
-  const { label, icon, intent } = button;
-  switch (intent) {
-    case 'reset':
-      return reset != null ? { info, button: { label, icon, callback: reset } } : reloadAction;
-  }
-};
+// Returneres av UserFriendlyError.wrap(e). Tittel må settes før resten av builderen blir tilgjengelig.
+export type UserFriendlyErrorWrapBuilder = Readonly<{
+  withTitle: (title: string) => UserFriendlyErrorBuilder;
+}>;
+
+// withInfo og withFixAction er valgfrie. Det som ikke er satt utledes fra cause av resolveErrorViewProps.
+export type UserFriendlyErrorBuilder = Readonly<{
+  withInfo: (errorInfo: ReactNode) => UserFriendlyErrorBuilder;
+  withFixAction: (fixAction: UserFriendlyErrorFixAction) => UserFriendlyErrorBuilder;
+  build: () => UserFriendlyError;
+}>;
 
 /**
  * Brukes for å kaste feil som spesifikt beskriver hva standardkomponentene for feilvisning skal vise når feilen blir fanget.
  *
- * <b>NB: Inkluder alltid evt original feil i cause parameter</b>, for å på korrekt teknisk info til feilsøking.
+ * I catch brukes helst wrap, slik at original feil alltid blir med som cause:
+ *
+ * <pre>
+ * throw UserFriendlyError.wrap(e).withTitle('Henting feilet').withInfo('...').withFixAction(resetIntentAction).build();
+ * </pre>
+ *
+ * Når errorInfo eller fixAction er null, utleder resolveErrorViewProps dem fra cause. Uten cause blir errorInfo null, og fixAction blir uten info og fikseknapp.
  */
 export class UserFriendlyError extends Error {
   #title: string;
-  #errorInfo: ReactNode;
-  #fixAction: UserFriendlyErrorFixAction;
+  #errorInfo: ReactNode | null;
+  #fixAction: UserFriendlyErrorFixAction | null;
 
-  constructor(title: string, errorInfo: ReactNode, fixAction: UserFriendlyErrorFixAction, cause?: Error) {
+  constructor(
+    title: string,
+    errorInfo: ReactNode | null,
+    fixAction: UserFriendlyErrorFixAction | null,
+    cause: Error | null,
+  ) {
     const options = cause != null ? { cause } : undefined;
     super(title, options);
     this.#title = title;
@@ -53,25 +63,40 @@ export class UserFriendlyError extends Error {
     this.name = this.constructor.name;
   }
 
+  // Pakker inn fanget verdi som cause. Tar unknown slik at den kan brukes direkte i catch.
+  static wrap(cause: unknown): UserFriendlyErrorWrapBuilder {
+    const error = ensureError(cause);
+    return {
+      withTitle: title => {
+        let errorInfo: ReactNode | null = null;
+        let fixAction: UserFriendlyErrorFixAction | null = null;
+        const builder: UserFriendlyErrorBuilder = {
+          withInfo: info => {
+            errorInfo = info;
+            return builder;
+          },
+          withFixAction: action => {
+            fixAction = action;
+            return builder;
+          },
+          build: () => new UserFriendlyError(title, errorInfo, fixAction, error),
+        };
+        return builder;
+      },
+    };
+  }
+
   get title(): string {
     return this.#title;
   }
 
-  get errorInfo(): ReactNode {
+  // null betyr at info skal utledes fra cause, hvis den finnes.
+  get errorInfo(): ReactNode | null {
     return this.#errorInfo;
   }
 
-  get fixAction(): UserFriendlyErrorFixAction {
+  // null betyr at fixAction skal utledes fra cause, hvis den finnes.
+  get fixAction(): UserFriendlyErrorFixAction | null {
     return this.#fixAction;
-  }
-
-  // reset er reset() fra ErrorBoundary som viser feilen, eller null hvis feilen ikke vises av en ErrorBoundary.
-  toErrorViewProps(reset: (() => void) | null): ErrorViewProps {
-    return {
-      title: this.title,
-      errorInfo: this.errorInfo,
-      fixAction: resolveFixAction(this.fixAction, reset),
-      error: this.cause instanceof Error ? this.cause : this,
-    };
   }
 }

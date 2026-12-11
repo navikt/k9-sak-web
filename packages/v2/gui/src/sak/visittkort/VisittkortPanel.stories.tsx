@@ -307,7 +307,7 @@ export const HarRelatertFagsakFlereSøkere: StoryObj<typeof VisittkortPanel> = {
 // Knappene under MaksimaltInnhold setter neste henting til å feile én gang, så "Prøv igjen" (reset) henter på nytt.
 const feilNesteHenting = { behandling: false, fagsak: false };
 const testFeil = () =>
-  new UserFriendlyError('Test feil tittel!', 'Jadda, her er beskrivelse av feil', resetIntentAction);
+  new UserFriendlyError('Test feil tittel!', 'Jadda, her er beskrivelse av feil', resetIntentAction, null);
 const merknaderApiSomKanFeile = {
   getMerknader: () => {
     if (feilNesteHenting.behandling) {
