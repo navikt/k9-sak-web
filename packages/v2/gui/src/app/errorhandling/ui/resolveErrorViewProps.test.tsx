@@ -5,11 +5,11 @@ import { resetIntent, UserFriendlyError } from '../UserFriendlyError.js';
 import { resolveErrorViewProps } from './resolveErrorViewProps.js';
 import { reloadAction } from './ErrorFixAction.js';
 
-// Returnerer tekstinnholdet i hvert avsnitt.
+// Returnerer tekstinnholdet i hvert avsnitt eller listepunkt.
 const avsnitt = (node: ReactNode): string[] => {
   const div = document.createElement('div');
   div.innerHTML = renderToStaticMarkup(<>{node}</>);
-  return Array.from(div.querySelectorAll('p'), p => p.textContent);
+  return Array.from(div.querySelectorAll('p, li'), p => p.textContent);
 };
 
 // Indre feil med fikseknapp, slik at det går an å se om knappen hentes fra cause.

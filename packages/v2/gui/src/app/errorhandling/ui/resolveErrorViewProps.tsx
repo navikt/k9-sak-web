@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { type ErrorFixAction, type ErrorFixButton, reloadAction } from './ErrorFixAction.js';
-import { BodyLong, BodyShort } from '@navikt/ds-react';
+import { BodyLong, BodyShort, List } from '@navikt/ds-react';
 import { ExtendedApiError } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
 import { resolveApiErrorViewProps } from './resolveApiErrorViewProps.js';
 import { AuthAbortedError } from '@k9-sak-web/backend/shared/auth/AuthAbortedError.js';
@@ -77,6 +77,15 @@ const tilAvsnitt = (tekster: readonly string[]): ReactNode => (
   </>
 );
 
+// Viser hver tekst som punkt i en punktliste.
+const tilPunktliste = (tekster: readonly string[]): ReactNode => (
+  <List as="ul">
+    {tekster.map((tekst, index) => (
+      <List.Item key={index}>{tekst}</List.Item>
+    ))}
+  </List>
+);
+
 // Gjør fikseknapp med intent om til vanlig knapp med callback. Gir null hvis hensikten ikke kan utføres der feilen vises.
 const resolveIntentButton = (button: ErrorFixIntentButton, reset: (() => void) | null): ErrorFixButton | null => {
   const label = button.label;
@@ -95,7 +104,7 @@ const resolveFixAction = (
   fraCause: ErrorFixAction | null,
   reset: (() => void) | null,
 ): ErrorFixAction => {
-  const info = fixInfo != null ? tilAvsnitt(fixInfo) : (fraCause?.info ?? null);
+  const info = fixInfo != null ? tilPunktliste(fixInfo) : (fraCause?.info ?? null);
   if (fixButton === 'none') {
     return { info };
   }
