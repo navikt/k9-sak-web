@@ -4,7 +4,7 @@ import { renderWithIntlAndReduxForm } from '@fpsak-frontend/utils-test/test-util
 import { screen } from '@testing-library/react';
 import React from 'react';
 import messages from '../../i18n/nb_NO.json';
-import ArbeidsforholdInfoPanel from './ArbeidsforholdInfoPanel';
+import ArbeidsforholdInfoPanel, { transformValues } from './ArbeidsforholdInfoPanel';
 
 const ap5080 = {
   aksjonspunktType: {
@@ -82,5 +82,23 @@ describe('<ArbeidsforholdInfoPanel>', () => {
     expect(screen.getByText('Aktive arbeidsforhold')).toBeInTheDocument();
     expect(screen.queryByText('Avklar om arbeidsforholdene skal benyttes i behandlingen')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('Skal sende med navn på arbeidsgiver ved innsending', () => {
+    const arbeidsforhold = {
+      id: '910909088-null',
+      navn: 'Testarbeidsgiver AS',
+      fomDato: '2020-01-01',
+      handlingType: { kode: 'BASERT_PÅ_INNTEKTSMELDING' },
+      kilde: [],
+      perioder: [],
+      aksjonspunktÅrsaker: [],
+      inntektsmeldinger: [],
+    };
+
+    const resultat = transformValues({ arbeidsforhold: [arbeidsforhold] });
+
+    expect(resultat.arbeidsforhold[0].navn).toBe('Testarbeidsgiver AS');
+    expect(resultat.arbeidsforhold[0].fomDato).toBeUndefined();
   });
 });
