@@ -1,5 +1,5 @@
 import { ExtendedApiError } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
-import { init, type InitOptions } from '@nais/apm';
+import { captureException, init, type InitOptions } from '@nais/apm';
 import { AxiosError } from 'axios';
 
 // Sidan vi legger til preserveOriginalError i initApm skal feilhendelser rapportert ha originalError satt.
@@ -75,6 +75,14 @@ export const enrichApmErrorContext = (
     }
   }
   return enriched;
+};
+
+/**
+ * Rapporterer en feil som er fanget og håndtert lokalt (f.eks. vist som feilmelding i komponenten) til apm.
+ * Feilen merkes med handled=true i context, slik at den kan skilles fra uhåndterte feil i Grafana.
+ */
+export const captureHandledException = (error: Error, context?: Record<string, string>): void => {
+  captureException(error, { context: { ...context, handled: 'true' } });
 };
 
 const beforeSend: NonNullable<InitOptions['beforeSend']> = item => {
