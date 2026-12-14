@@ -112,6 +112,26 @@ export const ManglerPersonopplysningerMedMerknader: StoryObj<typeof VisittkortPa
 export const MerknaderFeiler: StoryObj<typeof VisittkortPanel> = {
   args: {
     ...Default.args,
+    personopplysninger: {
+      ...personopplysningerSoker,
+      annenPart: {
+        ...personopplysningerSoker,
+        navn: 'Annen Part Utvikler',
+        navBrukerKjonn: navBrukerKjonn.MANN,
+        aktoerId: 'annen-part-aktoer-id',
+        fnr: '10987654321',
+      },
+      barnSoktFor: [
+        {
+          ...personopplysningerSoker,
+          navn: 'Testbarn Utvikler',
+          navBrukerKjonn: navBrukerKjonn.MANN,
+          aktoerId: 'barn-aktoer-id',
+          fnr: '12345678901',
+          fodselsdato: dayjs().subtract(3, 'year').format('YYYY-MM-DD'),
+        },
+      ],
+    },
     saksnummer: '123',
     behandlingUuid: 'behandling-uuid',
   },
@@ -122,6 +142,8 @@ export const MerknaderFeiler: StoryObj<typeof VisittkortPanel> = {
     }),
   ],
   play: async ({ canvas }) => {
+    await expect(canvas.getByText('Annen Part Utvikler')).toBeInTheDocument();
+    await expect(canvas.getByText('Testbarn Utvikler')).toBeInTheDocument();
     await expect(await canvas.findByText('Får ikke sjekket om behandlingen er hastesak')).toBeInTheDocument();
     await expect(await canvas.findByText('Utenlandssak')).toBeInTheDocument();
     await expect(canvas.queryByText('Får ikke sjekket om saken er utenlandssak')).not.toBeInTheDocument();
