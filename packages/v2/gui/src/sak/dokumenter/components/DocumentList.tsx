@@ -23,7 +23,6 @@ import {
 } from '@navikt/ds-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useContext, useRef, useState } from 'react';
-import { useRapporterHåndtertFeil } from '../../../app/errorhandling/useRapporterHåndtertFeil.js';
 import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9KodeverkoppslagContext';
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
 import type { DokumenterApi } from '../api/DokumenterApi.js';
@@ -305,10 +304,9 @@ const DocumentList = ({
     fagsakYtelsesType.OPPLÆRINGSPENGER,
   ].some(t => t === sakstype);
 
-  const { data: inntektsmeldingerIBruk, error: inntektsmeldingerIBrukFeil } = useQuery(
+  const { data: inntektsmeldingerIBruk, isError: inntektsmeldingerIBrukFeilet } = useQuery(
     inntektsmeldingerIBrukQueryOptions(api, behandlingUuid, erStøttetFagsakYtelseType),
   );
-  useRapporterHåndtertFeil(inntektsmeldingerIBrukFeil, 'DocumentList');
 
   if (documents.length === 0) {
     return (
@@ -359,10 +357,10 @@ const DocumentList = ({
         </HStack>
         <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
       </div>
-      {inntektsmeldingerIBrukFeil != null && (
+      {inntektsmeldingerIBrukFeilet && (
         <InfoCard data-color="danger" size="small" className={styles.feilmelding}>
           <InfoCard.Message icon={<XMarkOctagonFillIcon aria-hidden color="var(--ax-text-danger-decoration)" />}>
-            Får ikke sjekket hvilke inntektsmeldinger som brukes i behandlingen
+            Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen
           </InfoCard.Message>
         </InfoCard>
       )}

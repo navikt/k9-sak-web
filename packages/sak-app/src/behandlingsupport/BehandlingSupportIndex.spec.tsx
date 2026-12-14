@@ -194,7 +194,17 @@ describe('<BehandlingSupportIndex>', () => {
   describe('dokumentfanen', () => {
     const renderDokumentfane = (behandlingTypeKode: string) => {
       requestApi.mock(K9sakApiKeys.NAV_ANSATT, navAnsatt);
-      requestApi.mock(K9sakApiKeys.ALL_DOCUMENTS, []);
+      requestApi.mock(K9sakApiKeys.ALL_DOCUMENTS, [
+        {
+          dokumentId: '1',
+          journalpostId: '1',
+          tittel: 'Inntektsmelding',
+          brevkode: '4936',
+          kommunikasjonsretning: 'INN',
+          behandlinger: [1],
+          tidspunkt: '2026-01-01T12:00:00',
+        },
+      ]);
       const hentVurderingerAvMottatteInntektsmeldinger = vi.fn(() => Promise.resolve({ vurderinger: [] }));
       const dokumenterApi: DokumenterApi = {
         backend: backendNavn.k9sak,
@@ -246,7 +256,7 @@ describe('<BehandlingSupportIndex>', () => {
       async behandlingTypeKode => {
         const hentVurderinger = renderDokumentfane(behandlingTypeKode);
 
-        expect(await screen.findByText('Det finnes ingen dokumenter på saken')).toBeInTheDocument();
+        expect(await screen.findByRole('link', { name: 'Inntektsmelding' })).toBeInTheDocument();
         expect(hentVurderinger).not.toHaveBeenCalled();
       },
     );

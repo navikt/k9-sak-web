@@ -133,15 +133,31 @@ export const DefaultStory: Story = {
   render,
 };
 
+const inntektsmeldinger = dokumenter.map(dokument =>
+  dokument.brevkode === 'INNTEKTSMELDING' ? { ...dokument, brevkode: '4936' } : dokument,
+);
+
+let antallHentinger = 0;
+const feilendeHenting = () => {
+  antallHentinger++;
+  return Promise.reject(new Error('k9-sak er utilgjengelig'));
+};
+
 export const InntektsmeldingerIBrukFeiler: Story = {
-  args: { ...defaultArgs, documents: dokumenter },
-  decorators: [withFakeDokumenterApi(() => Promise.reject(new Error('k9-sak er utilgjengelig')))],
+  args: { ...defaultArgs, documents: inntektsmeldinger },
+  decorators: [withFakeDokumenterApi(feilendeHenting)],
+  beforeEach: () => {
+    antallHentinger = 0;
+  },
   play: async ({ canvas }) => {
     await expect(
-      await canvas.findByText('Får ikke sjekket hvilke inntektsmeldinger som brukes i behandlingen'),
+      await canvas.findByText('Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen'),
     ).toBeInTheDocument();
+    await expect(antallHentinger).toBe(1);
     await expect(canvas.getByRole('link', { name: 'Inntektsmelding' })).toBeInTheDocument();
+    await expect(canvas.getByRole('link', { name: 'Inntektsmelding (tidligere behandling)' })).toBeInTheDocument();
     await expect(canvas.getByRole('link', { name: 'Søknad om pleiepenger' })).toBeInTheDocument();
+    await expect(canvas.queryByTitle('Brukes i behandlingen')).not.toBeInTheDocument();
   },
   render,
 };
