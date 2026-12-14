@@ -1,6 +1,7 @@
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
 import { SkjermlenkeType } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/SkjermlenkeType.js';
+import { VurderÅrsak } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/VurderÅrsak.js';
 import { BehandlingStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/BehandlingStatus.js';
 import { Utfall } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Utfall.js';
 import { vilkarType } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/VilkårType.js';
@@ -9,8 +10,8 @@ import type { BehandlingDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandli
 import type { InnloggetAnsattUngV2Dto } from '@k9-sak-web/backend/ungsak/kontrakt/nav-ansatt/InnloggetAnsattUngV2Dto.js';
 import type { TotrinnskontrollSkjermlenkeContextDto } from '@k9-sak-web/backend/ungsak/kontrakt/vedtak/TotrinnskontrollSkjermlenkeContextDto.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
-import { fakeAktivitetspengerApi } from '../../storybook/mocks/FakeAktivitetspengerApi';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import { FakeAktivitetspengerApi, fakeAktivitetspengerApi } from '../../storybook/mocks/FakeAktivitetspengerApi';
 import { AktivitetspengerInngangsvilkår } from './AktivitetspengerInngangsvilkår';
 
 const meta = {
@@ -123,6 +124,140 @@ export const MedÅpentLokalkontorBeslutterVilkår: Story = {
   },
 };
 
+export const BeslutterValidering: Story = {
+  args: {
+    ...MedÅpentLokalkontorBeslutterVilkår.args,
+    api: Object.assign(new FakeAktivitetspengerApi(), { bekreftAksjonspunkt: fn(async () => {}) }),
+  },
+  play: async ({ canvas, args }) => {
+    const panel = within(canvas.getByRole('tabpanel', { name: 'Beslutter' }));
+    const bekreft = panel.getByRole('button', { name: 'Bekreft' });
+    const [førsteGodkjent, andreGodkjent] = panel.getAllByRole('radio', { name: 'Godkjent' });
+    const [, andreVurdering] = panel.getAllByRole('radiogroup', { name: 'Vurder om vilkåret er godkjent' });
+    const [vurderPåNytt] = panel.getAllByRole('radio', { name: 'Vurder på nytt' });
+    if (!førsteGodkjent || !andreGodkjent || !andreVurdering || !vurderPåNytt) {
+      throw new Error('Forventet to vurderinger');
+    }
+    await userEvent.click(vurderPåNytt);
+    await userEvent.click(panel.getByRole('checkbox', { name: 'Annet' }));
+    await expect(panel.queryByText('Velg minst én årsak')).not.toBeInTheDocument();
+    await expect(panel.getByRole('textbox', { name: 'Begrunnelse' })).not.toHaveAttribute('aria-invalid', 'true');
+    await userEvent.click(panel.getByRole('checkbox', { name: 'Annet' }));
+    await userEvent.click(bekreft);
+    await expect(andreVurdering).toHaveAttribute('aria-invalid', 'true');
+    await expect(panel.getByText('Velg minst én årsak')).toBeVisible();
+    await expect(panel.getByRole('textbox', { name: 'Begrunnelse' })).toHaveAttribute('aria-invalid', 'true');
+    await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalled();
+    await userEvent.click(andreGodkjent);
+    for (const name of ['Feil regelforståelse', 'Feil lovanvendelse', 'Annet', 'Feil fakta']) {
+      const checkbox = panel.getByRole('checkbox', { name });
+      await userEvent.click(checkbox);
+      await expect(panel.queryByText('Velg minst én årsak')).not.toBeInTheDocument();
+      await userEvent.click(checkbox);
+      await expect(panel.getByText('Velg minst én årsak')).toBeVisible();
+    }
+    await userEvent.click(panel.getByRole('checkbox', { name: 'Annet' }));
+    await userEvent.click(bekreft);
+    await expect(args.api.bekreftAksjonspunkt).not.toHaveBeenCalled();
+    await userEvent.type(panel.getByRole('textbox', { name: 'Begrunnelse' }), 'Vurder faktagrunnlaget på nytt.');
+    await userEvent.click(bekreft);
+    await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith('fake-uuid', 1, [
+      {
+        '@type': AksjonspunktDefinisjon.NAV_KONTOR_BESLUTTER_VILKÅR,
+        aksjonspunktGodkjenningDtos: [
+          {
+            aksjonspunktKode: '5014',
+            godkjent: false,
+            begrunnelse: 'Vurder faktagrunnlaget på nytt.',
+            arsaker: [VurderÅrsak.ANNET],
+          },
+          {
+            aksjonspunktKode: AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR,
+            godkjent: true,
+            begrunnelse: undefined,
+            arsaker: [],
+          },
+        ],
+      },
+    ]);
+  },
+};
+
+export const BeslutterGodkjenningSkjulerFeil: Story = {
+  args: {
+    ...BeslutterValidering.args,
+    api: Object.assign(new FakeAktivitetspengerApi(), { bekreftAksjonspunkt: fn(async () => {}) }),
+  },
+  play: async ({ canvas, args }) => {
+    const panel = within(canvas.getByRole('tabpanel', { name: 'Beslutter' }));
+    const [vurderPåNytt] = panel.getAllByRole('radio', { name: 'Vurder på nytt' });
+    if (!vurderPåNytt) {
+      throw new Error('Forventet en vurdering');
+    }
+    await userEvent.click(vurderPåNytt);
+    await userEvent.type(panel.getByRole('textbox', { name: 'Begrunnelse' }), 'Lagret utkast');
+    await userEvent.click(panel.getByRole('button', { name: 'Bekreft' }));
+    await expect(panel.getByText('Velg minst én årsak')).toBeVisible();
+    await userEvent.click(panel.getByRole('checkbox', { name: 'Feil lovanvendelse' }));
+    for (const radio of panel.getAllByRole('radio', { name: 'Godkjent' })) {
+      await userEvent.click(radio);
+    }
+    await expect(panel.queryByText('Velg minst én årsak')).not.toBeInTheDocument();
+    await expect(panel.queryByRole('textbox', { name: 'Begrunnelse' })).not.toBeInTheDocument();
+    await userEvent.click(vurderPåNytt);
+    await expect(panel.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue('Lagret utkast');
+    await expect(panel.getByRole('checkbox', { name: 'Feil lovanvendelse' })).toBeChecked();
+    const [godkjent] = panel.getAllByRole('radio', { name: 'Godkjent' });
+    if (!godkjent) {
+      throw new Error('Forventet en vurdering');
+    }
+    await userEvent.click(godkjent);
+    await userEvent.click(panel.getByRole('button', { name: 'Bekreft' }));
+    await expect(args.api.bekreftAksjonspunkt).toHaveBeenCalledWith('fake-uuid', 1, [
+      {
+        '@type': AksjonspunktDefinisjon.NAV_KONTOR_BESLUTTER_VILKÅR,
+        aksjonspunktGodkjenningDtos: [
+          { aksjonspunktKode: '5014', godkjent: true, begrunnelse: undefined, arsaker: [] },
+          {
+            aksjonspunktKode: AksjonspunktDefinisjon.VURDER_BISTANDSVILKÅR,
+            godkjent: true,
+            begrunnelse: undefined,
+            arsaker: [],
+          },
+        ],
+      },
+    ]);
+  },
+};
+
+export const BeslutterMedLagredeÅrsaker: Story = {
+  args: {
+    ...BeslutterValidering.args,
+    totrinnskontrollSkjermlenkeContext: [
+      {
+        skjermlenkeType: SkjermlenkeType.BOSTEDSVILKÅR,
+        totrinnskontrollAksjonspunkter: [
+          {
+            aksjonspunktKode: '5014',
+            totrinnskontrollGodkjent: false,
+            vurderPaNyttArsaker: [VurderÅrsak.FEIL_LOV, VurderÅrsak.ANNET],
+            besluttersBegrunnelse: 'Vurder faktagrunnlaget på nytt.',
+          },
+        ],
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const panel = within(canvas.getByRole('tabpanel', { name: 'Beslutter' }));
+    await expect(panel.getByRole('radio', { name: 'Vurder på nytt' })).toBeChecked();
+    await expect(panel.getByRole('checkbox', { name: 'Feil lovanvendelse' })).toBeChecked();
+    await expect(panel.getByRole('checkbox', { name: 'Annet' })).toBeChecked();
+    await expect(panel.getByRole('checkbox', { name: 'Feil fakta' })).not.toBeChecked();
+    await expect(panel.getByRole('checkbox', { name: 'Feil regelforståelse' })).not.toBeChecked();
+    await expect(panel.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue('Vurder faktagrunnlaget på nytt.');
+  },
+};
+
 export const MedÅpentLokalkontorBeslutterVilkårPåVent: Story = {
   args: {
     ...MedÅpentLokalkontorBeslutterVilkår.args,
@@ -145,15 +280,13 @@ export const MedÅpentLokalkontorBeslutterVilkårPåVent: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('tab', { name: 'Beslutter' })).toHaveAttribute('aria-selected', 'true');
-    const radioer = canvas.getAllByRole('radio');
-    await expect(radioer).toHaveLength(4);
-    for (const radio of radioer) {
-      await expect(radio).toBeDisabled();
-    }
-    const godkjentRadioer = canvas.getAllByRole('radio', { name: 'Godkjent' });
-    await expect(godkjentRadioer).toHaveLength(2);
-    for (const radio of godkjentRadioer) {
-      await expect(radio).toBeChecked();
+    const radiogrupper = canvas.getAllByRole('radiogroup', { name: /Vurder om vilkåret er godkjent/ });
+    await expect(radiogrupper).toHaveLength(2);
+    for (const radiogruppe of radiogrupper) {
+      await expect(radiogruppe).toHaveAttribute('aria-readonly', 'true');
+      const gruppe = within(radiogruppe);
+      await userEvent.click(gruppe.getByRole('radio', { name: 'Vurder på nytt' }));
+      await expect(gruppe.getByRole('radio', { name: 'Godkjent' })).toBeChecked();
     }
     await expect(canvas.queryByRole('button', { name: 'Bekreft' })).not.toBeInTheDocument();
     await expect(canvas.queryByText('Saken er sendt til beslutter.')).not.toBeInTheDocument();
