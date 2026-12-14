@@ -22,7 +22,10 @@ export type UserFriendlyErrorFixButton = ErrorFixIntentButton | 'none';
 
 // Standard fiksinfo og fikseknapp for feil der det kan hjelpe å prøve igjen.
 export const resetIntent: Readonly<{ info: readonly string[]; button: ErrorFixIntentButton }> = {
-  info: ['Prøv igjen om litt, eller meld feil i porten hvis det ikke løser seg etter hvert.'],
+  info: [
+    'Prøv igjen om en liten stund for å se om problemet er løst.',
+    'Meld feil i porten hvis det ikke løser seg etter hvert.',
+  ],
   button: {
     label: 'Prøv igjen',
     icon: 'ArrowsSquarepath',
