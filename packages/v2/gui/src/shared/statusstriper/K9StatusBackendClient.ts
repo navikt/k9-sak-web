@@ -12,8 +12,7 @@ import type {
 import type { MerknadResponse } from '@k9-sak-web/backend/k9sak/kontrakt/los/MerknadResponse.js';
 import type { OppgaveÅrsak } from '@k9-sak-web/backend/k9sak/kontrakt/oppgave/OppgaveÅrsak.js';
 import type { K9StatusBackendApiType } from './K9StatusBackendApiType.js';
-import { UserFriendlyError } from '../../app/errorhandling/UserFriendlyError.js';
-import { resetIntentAction } from '../../app/errorhandling/ui/ErrorFixAction.js';
+import { resetIntent, UserFriendlyError } from '../../app/errorhandling/UserFriendlyError.js';
 
 export default class K9StatusBackendClient implements K9StatusBackendApiType {
   readonly backend = 'k9sak';
@@ -33,15 +32,29 @@ export default class K9StatusBackendClient implements K9StatusBackendApiType {
       throw UserFriendlyError.wrap(e)
         .withTitle('Henting av merknader på behandling feilet')
         .withInfo(
-          'Siden henting av merknader fra server feilet vet vi ikke om denne behandling har merknad om feks hastesak.',
+          'Henting av eventuelle merknader knyttet til behandlingen feilet. Det er derfor uvisst om denne sak feks er merket som hastesak.',
         )
-        .withFixAction(resetIntentAction)
+        .withFixInfo('Du kan fortsette å behandle saken så lenge du ikke er avhengig av evt merknader på saken.')
+        .withFixInfo(resetIntent.info)
+        .withFixButton(resetIntent.button)
         .build();
     }
   }
 
   async getFagsakMerknader(saksnummer: string): Promise<MerknadResponse> {
-    return (await los_getFagsakMerknad({ query: { saksnummer: { saksnummer } } })).data;
+    try {
+      return (await los_getFagsakMerknad({ query: { saksnummer: { saksnummer } } })).data;
+    } catch (e) {
+      throw UserFriendlyError.wrap(e)
+        .withTitle('Henting av merknader på fagsak feilet')
+        .withInfo(
+          'Henting av eventuelle merknader knyttet til fagsaken feilet. Det er derfor uvisst om denne sak feks er merket som utenlandssak.',
+        )
+        .withFixInfo('Du kan fortsette å behandle saken så lenge du ikke er avhengig av evt merknader på saken.')
+        .withFixInfo(resetIntent.info)
+        .withFixButton(resetIntent.button)
+        .build();
+    }
   }
 
   async getÅpneGosysOppgaver(saksnummer: string): Promise<OppgaveÅrsak[]> {
