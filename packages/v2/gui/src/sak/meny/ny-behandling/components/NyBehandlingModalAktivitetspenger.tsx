@@ -51,7 +51,7 @@ const createOptions = (bt: KodeverkObject, enabledBehandlingstyper: KodeverkObje
   return <option key={bt.kode} value={bt.kode} disabled={!isEnabled}>{` ${navn} `}</option>;
 };
 
-const årsakEtiketter = new Map<string, string>([
+const årsakEtiketter = new Map<BehandlingÅrsakType, string>([
   [BehandlingÅrsakType.ENDRET_BOSTED, '§ 2 - Ikke lenger bosatt i Trondheim kommune'],
   [BehandlingÅrsakType.ENDRET_LIVSOPPHOLDSYTELSE, '§ 4 - Mottar andre livsoppholdytelser'],
   [BehandlingÅrsakType.ENDRET_BISTANDSBEHOV, '§ 6 - Ikke lenger behov for bistand'],
@@ -125,15 +125,13 @@ export const NyBehandlingModalAktivitetspenger = ({
     behandlingOppretting
       .find(bo => bo.behandlingType === BehandlingType.REVURDERING)
       ?.gyldigePerioderPerÅrsak?.map(g => g.årsak) ?? [];
-  const sorterteKjenteÅrsaker = Array.from(årsakEtiketter.keys()).filter(årsak =>
-    årsakerTilRevurdering.includes(årsak),
-  );
-  const ukjenteÅrsaker = årsakerTilRevurdering.filter(årsak => !årsakEtiketter.has(årsak));
-  const revurderingVilkårOptions = [...sorterteKjenteÅrsaker, ...ukjenteÅrsaker].map(årsak => (
-    <option key={årsak} value={årsak}>
-      {årsakEtiketter.get(årsak) ?? årsak}
-    </option>
-  ));
+  const revurderingVilkårOptions = [...årsakEtiketter]
+    .filter(([årsak]) => årsakerTilRevurdering.includes(årsak))
+    .map(([årsak, etikett]) => (
+      <option key={årsak} value={årsak}>
+        {etikett}
+      </option>
+    ));
   return (
     <Modal
       open

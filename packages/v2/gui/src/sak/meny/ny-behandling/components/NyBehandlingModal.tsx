@@ -7,6 +7,7 @@ import { behandlingType as BehandlingTypeK9Sak } from '@k9-sak-web/backend/k9sak
 import type { FagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import { behandlingÅrsakType as tilbakekrevingBehandlingÅrsakDtoBehandlingArsakType } from '@k9-sak-web/backend/k9tilbake/kodeverk/behandling/BehandlingÅrsakType.js';
 import { ung_kodeverk_behandling_BehandlingÅrsakType } from '@k9-sak-web/backend/ungsak/generated/types.js';
+import type { BehandlingÅrsakType } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/BehandlingÅrsakType.js';
 import { sif_tilbakekreving_behandlingslager_behandling_BehandlingÅrsakType as ungTilbakeBehandlingÅrsakType } from '@k9-sak-web/backend/ungtilbake/generated/types.js';
 import FeatureTogglesContext from '@k9-sak-web/gui/featuretoggles/FeatureTogglesContext.js';
 import Datovelger from '@k9-sak-web/gui/shared/datovelger/Datovelger.js';
@@ -29,7 +30,7 @@ const createOptions = (bt: KodeverkObject, enabledBehandlingstyper: KodeverkObje
 };
 
 export type ÅrsakOgPerioder = Readonly<{
-  årsak: string;
+  årsak: BehandlingÅrsakType;
   perioder: Periode[];
 }>;
 
