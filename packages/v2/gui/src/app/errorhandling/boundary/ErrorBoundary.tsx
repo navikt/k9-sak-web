@@ -4,7 +4,6 @@ import { ensureError } from '../ensureError.js';
 import { DefaultErrorView } from './DefaultErrorView.js';
 import { CrashErrorView } from './CrashErrorView.js';
 import { captureException, markErrorCaptured } from '@nais/apm';
-import { captureHandledException } from '../apm.js';
 
 export interface ErrorBoundaryFallbackProps {
   readonly error: Error;
@@ -21,9 +20,6 @@ export interface ErrorBoundaryProps {
   errorFallback?: FC<ErrorBoundaryFallbackProps>;
   // If set, this ErrorBoundary will only catch errors for which the function returns true. Others will propagate to the next boundary.
   filter?: (error: Error) => boolean;
-  // Hvis satt, rapporteres feilen til apm som håndtert lokalt (handled=true), med denne verdien som handledBy.
-  // Ønsket er at vi skal kunne se hvilken komponent som håndterte feilen i alertene våre.
-  handledBy?: string;
 }
 
 interface ErrorBoundaryClassProps extends ErrorBoundaryProps {
@@ -113,7 +109,7 @@ class ErrorBoundaryClass extends Component<ErrorBoundaryClassProps, State> {
       this.retryingOnMount = false;
       return;
     }
-    const { errorCallback, filter, handledBy } = this.props;
+    const { errorCallback, filter } = this.props;
     const { error } = this.state;
     if (error != null) {
       // Viss filter er sett og returnerer false, ikkje kall callback — feilen blir kasta vidare i render()
@@ -123,11 +119,7 @@ class ErrorBoundaryClass extends Component<ErrorBoundaryClassProps, State> {
       this.errorCount++;
       // Send feil til nais apm, så den blir prosessert i beforeSend med originalError satt
       const { reported, context } = errorForApm(error, errorInfo);
-      if (handledBy != null) {
-        captureHandledException(reported, { ...context, handledBy });
-      } else {
-        captureException(reported, { context });
-      }
+      captureException(reported, { context });
       if (errorCallback != null) {
         errorCallback(error);
       }

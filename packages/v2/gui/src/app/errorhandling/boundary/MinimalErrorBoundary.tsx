@@ -42,8 +42,6 @@ export interface MinimalErrorBoundaryProps {
   children: ReactNode;
   /** Feilmeldingen som vises, f.eks. hva som ikke kunne hentes. */
   label: string;
-  /** Blir sendt til apm som handledBy, slik at feilen kan skilles fra uhåndterte feil i Grafana. */
-  handledBy: string;
   /** Settes på feilmeldingen, f.eks. for å justere plassering i forhold til elementene rundt. */
   className?: string;
 }
@@ -53,7 +51,7 @@ export interface MinimalErrorBoundaryProps {
  * Hele meldingen er en knapp som åpner ErrorModal med detaljer, mulighet for å melde feil og prøve på nytt.
  * Brukes for data som ikke skal stoppe saksbehandlingen når den ikke kan hentes.
  */
-export const MinimalErrorBoundary = ({ children, label, handledBy, className }: MinimalErrorBoundaryProps) => {
+export const MinimalErrorBoundary = ({ children, label, className }: MinimalErrorBoundaryProps) => {
   // Stabil komponenttype, ellers blir meldingen (og åpen modal) remountet hver gang forelderen rendres.
   const errorFallback = useCallback(
     ({ error, reset }: ErrorBoundaryFallbackProps) => (
@@ -61,9 +59,5 @@ export const MinimalErrorBoundary = ({ children, label, handledBy, className }: 
     ),
     [label, className],
   );
-  return (
-    <ErrorBoundary handledBy={handledBy} errorFallback={errorFallback}>
-      {children}
-    </ErrorBoundary>
-  );
+  return <ErrorBoundary errorFallback={errorFallback}>{children}</ErrorBoundary>;
 };

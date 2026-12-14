@@ -32,12 +32,8 @@ const rapportert = () => {
   return { error, context: options?.context };
 };
 
-const renderMedFeil = async (children: ReactNode, handledBy?: string) => {
-  render(
-    <ErrorBoundary handledBy={handledBy} errorFallback={() => <p>Feilvisning</p>}>
-      {children}
-    </ErrorBoundary>,
-  );
+const renderMedFeil = async (children: ReactNode) => {
+  render(<ErrorBoundary errorFallback={() => <p>Feilvisning</p>}>{children}</ErrorBoundary>);
   await screen.findByText('Feilvisning');
 };
 
@@ -70,9 +66,9 @@ describe('<ErrorBoundary> rapportering til apm', () => {
   });
 
   it('sender ikke komponentstakken som eget context-felt', async () => {
-    await renderMedFeil(<Kaster />, 'TestKomponent');
+    await renderMedFeil(<Kaster />);
 
-    expect(rapportert().context).toEqual({ handledBy: 'TestKomponent', handled: 'true' });
+    expect(rapportert().context).toEqual({});
   });
 
   it('beholder cause fra opprinnelig feil i context', async () => {
