@@ -82,7 +82,12 @@ export const enrichApmErrorContext = (
  * Feilen merkes med handled=true i context, slik at den kan skilles fra uhåndterte feil i Grafana.
  */
 export const captureHandledException = (error: Error, context?: Record<string, string>): void => {
-  captureException(error, { context: { ...context, handled: 'true' } });
+  if (shouldNotReportToApm(error)) {
+    return;
+  }
+  captureException(new Error('En håndtert feil oppstod'), {
+    context: { ...enrichApmErrorContext(context, error), handled: 'true' },
+  });
 };
 
 const beforeSend: NonNullable<InitOptions['beforeSend']> = item => {

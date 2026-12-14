@@ -65,6 +65,7 @@ export const DokumentIndex = ({ behandlingId, behandlingVersjon, fagsak, saksnum
     <DokumenterSakIndexV2
       documents={sorterteDokumenter}
       behandlingId={behandlingId}
+      behandlingVersjon={behandlingVersjon}
       fagsak={kodeverkKonvertertFagsak}
       saksnummer={saksnummer}
       behandlingUuid={behandlingUuid}

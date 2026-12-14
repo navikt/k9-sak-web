@@ -197,6 +197,7 @@ const ModiaLenke = ({
 interface OwnProps {
   documents: DokumentDto[];
   behandlingId?: number;
+  behandlingVersjon?: number;
   fagsakPerson?: FagsakPerson;
   saksnummer: number;
   behandlingUuid?: string;
@@ -222,6 +223,7 @@ interface DokumentTypeOption {
 const DocumentList = ({
   documents,
   behandlingId,
+  behandlingVersjon,
   saksnummer,
   behandlingUuid,
   sakstype,
@@ -304,9 +306,10 @@ const DocumentList = ({
     fagsakYtelsesType.OPPLÆRINGSPENGER,
   ].some(t => t === sakstype);
 
-  const { data: inntektsmeldingerIBruk, isError: inntektsmeldingerIBrukFeilet } = useQuery(
-    inntektsmeldingerIBrukQueryOptions(api, behandlingUuid, erStøttetFagsakYtelseType),
+  const { data: vurderinger, isError: inntektsmeldingerIBrukFeilet } = useQuery(
+    inntektsmeldingerIBrukQueryOptions(api, behandlingUuid, behandlingVersjon, erStøttetFagsakYtelseType),
   );
+  const inntektsmeldingerIBruk = inntektsmeldingerIBrukFeilet ? undefined : vurderinger;
 
   if (documents.length === 0) {
     return (
@@ -357,13 +360,15 @@ const DocumentList = ({
         </HStack>
         <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
       </div>
-      {inntektsmeldingerIBrukFeilet && (
-        <InfoCard data-color="danger" size="small" className={styles.feilmelding}>
-          <InfoCard.Message icon={<XMarkOctagonFillIcon aria-hidden color="var(--ax-text-danger-decoration)" />}>
-            Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen
-          </InfoCard.Message>
-        </InfoCard>
-      )}
+      <div role="status">
+        {inntektsmeldingerIBrukFeilet && (
+          <InfoCard data-color="danger" size="small" className={styles.feilmelding}>
+            <InfoCard.Message icon={<XMarkOctagonFillIcon aria-hidden color="var(--ax-text-danger-decoration)" />}>
+              Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen
+            </InfoCard.Message>
+          </InfoCard>
+        )}
+      </div>
       <Table className="w-full">
         <Table.Header>
           <Table.Row>

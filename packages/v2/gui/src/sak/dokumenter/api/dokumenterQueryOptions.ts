@@ -7,10 +7,11 @@ import type { DokumenterApi } from './DokumenterApi.js';
 export const inntektsmeldingerIBrukQueryOptions = (
   api: DokumenterApi | null,
   behandlingUuid: string | undefined,
+  behandlingVersjon: number | undefined,
   enabled: boolean,
 ) =>
   queryOptions({
-    queryKey: ['kompletthet', behandlingUuid],
+    queryKey: ['kompletthet', behandlingUuid, behandlingVersjon, enabled, api?.backend],
     queryFn: async ({ signal }) => {
       if (!api || !behandlingUuid) {
         throw new Error('DokumenterApiContext eller behandlingUuid mangler');

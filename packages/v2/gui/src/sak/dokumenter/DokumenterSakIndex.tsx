@@ -6,6 +6,7 @@ import type { Fagsak } from './types/Fagsak';
 interface OwnProps {
   documents: DokumentDto[];
   behandlingId?: number;
+  behandlingVersjon?: number;
   fagsak: Fagsak;
   saksnummer: number;
   /** Settes bare for behandlinger som tilhører k9-sak. */
@@ -17,6 +18,7 @@ interface OwnProps {
 const DokumenterSakIndex = ({
   documents,
   behandlingId,
+  behandlingVersjon,
   fagsak,
   saksnummer,
   behandlingUuid,
@@ -26,6 +28,7 @@ const DokumenterSakIndex = ({
   <DocumentList
     documents={documents}
     behandlingId={behandlingId}
+    behandlingVersjon={behandlingVersjon}
     fagsakPerson={fagsak.person}
     saksnummer={saksnummer}
     behandlingUuid={behandlingUuid}

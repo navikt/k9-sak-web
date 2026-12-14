@@ -1,9 +1,10 @@
 import { k9_kodeverk_dokument_Kommunikasjonsretning as Kommunikasjonsretning } from '@k9-sak-web/backend/k9sak/generated/types.js';
 import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
+import { Vurdering } from '@k9-sak-web/backend/k9sak/kontrakt/kompletthet/inntektsmelding/Vurdering.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useQueryClient } from '@tanstack/react-query';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import DokumenterSakIndex from './DokumenterSakIndex';
-import { withQueryClientProvider } from '../../storybook/decorators/withQueryClientProvider.js';
 import withK9Kodeverkoppslag from '../../storybook/decorators/withK9Kodeverkoppslag.js';
 import { DokumentfilterGruppe } from '@k9-sak-web/backend/k9sak/kodeverk/dokument/DokumentfilterGruppe.js';
 import { withFakeDokumenterApi } from './mock/withFakeDokumenterApi.js';
@@ -97,7 +98,7 @@ const fagsak = {
 const meta = {
   title: 'gui/sak/dokumenter/DokumenterSakIndex.tsx',
   component: DokumenterSakIndex,
-  decorators: [withQueryClientProvider(), withK9Kodeverkoppslag(), withFakeDokumenterApi()],
+  decorators: [withK9Kodeverkoppslag(), withFakeDokumenterApi()],
 } satisfies Meta<typeof DokumenterSakIndex>;
 
 export default meta;
@@ -153,6 +154,9 @@ export const InntektsmeldingerIBrukFeiler: Story = {
     await expect(
       await canvas.findByText('Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen'),
     ).toBeInTheDocument();
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen',
+    );
     await expect(antallHentinger).toBe(1);
     await expect(canvas.getByRole('link', { name: 'Inntektsmelding' })).toBeInTheDocument();
     await expect(canvas.getByRole('link', { name: 'Inntektsmelding (tidligere behandling)' })).toBeInTheDocument();
@@ -160,6 +164,58 @@ export const InntektsmeldingerIBrukFeiler: Story = {
     await expect(canvas.queryByTitle('Brukes i behandlingen')).not.toBeInTheDocument();
   },
   render,
+};
+
+const hentVurderingerSomFeilerVedNyHenting = fn();
+
+const vurderingerIBruk = {
+  vurderinger: [
+    {
+      periode: { fom: '2020-01-01', tom: '2020-01-31' },
+      vurderinger: [
+        {
+          arbeidsgiver: { arbeidsforhold: '', arbeidsgiver: {} },
+          eksternReferanse: '1',
+          erstattetAv: [],
+          journalpostId: '1',
+          mottatt: '2020-01-01',
+          vurdering: Vurdering.I_BRUK,
+        },
+      ],
+    },
+  ],
+};
+
+const DokumenterMedNyHenting: NonNullable<Story['render']> = props => {
+  const queryClient = useQueryClient();
+  return (
+    <>
+      <button type="button" onClick={() => void queryClient.invalidateQueries({ queryKey: ['kompletthet'] })}>
+        Hent på nytt
+      </button>
+      <DokumenterSakIndex {...props} />
+    </>
+  );
+};
+
+export const InntektsmeldingerIBrukFeilerEtterVellykketHenting: Story = {
+  args: { ...defaultArgs, documents: inntektsmeldinger },
+  decorators: [withFakeDokumenterApi(hentVurderingerSomFeilerVedNyHenting)],
+  beforeEach: () => {
+    hentVurderingerSomFeilerVedNyHenting
+      .mockReset()
+      .mockResolvedValueOnce(vurderingerIBruk)
+      .mockRejectedValue(new Error('k9-sak er utilgjengelig'));
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByTitle('Brukes i behandlingen')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Hent på nytt' }));
+    await expect(
+      await canvas.findByText('Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen'),
+    ).toBeInTheDocument();
+    await expect(canvas.queryByTitle('Brukes i behandlingen')).not.toBeInTheDocument();
+  },
+  render: DokumenterMedNyHenting,
 };
 
 export const FiltrerInntektsmeldinger: Story = {
