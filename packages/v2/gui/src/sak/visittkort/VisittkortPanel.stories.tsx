@@ -146,7 +146,7 @@ export const FagsakMerknaderFeiler: StoryObj<typeof VisittkortPanel> = {
 };
 
 let behandlingMerknaderHarFeilet = false;
-export const MerknaderFeilerOgPrøvPåNytt: StoryObj<typeof VisittkortPanel> = {
+export const MerknaderFeilerFørsteGang: StoryObj<typeof VisittkortPanel> = {
   args: MerknaderFeiler.args,
   beforeEach: () => {
     behandlingMerknaderHarFeilet = false;
