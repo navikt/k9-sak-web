@@ -111,11 +111,9 @@ export const ResetKnappUtenforErrorBoundary: Story = {
   args: utenforErrorBoundary(
     new UserFriendlyError(
       'Midlertidig feil',
-      <BodyLong>Noe gikk galt.</BodyLong>,
-      {
-        info: <BodyLong>Prøv på nytt.</BodyLong>,
-        button: { label: 'Tilbakestill', icon: null, intent: 'reset' },
-      },
+      'Noe gikk galt.',
+      'Prøv på nytt.',
+      { label: 'Tilbakestill', icon: 'ArrowsSquarepath', intent: 'reset' },
       null,
     ),
   ),

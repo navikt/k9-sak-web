@@ -1,12 +1,6 @@
-import {
-  ArrowCirclepathIcon,
-  ArrowCirclepathReverseIcon,
-  ArrowsCirclepathIcon,
-  ArrowsSquarepathIcon,
-} from '@navikt/aksel-icons';
+import { ArrowCirclepathIcon, ArrowCirclepathReverseIcon, ArrowsCirclepathIcon } from '@navikt/aksel-icons';
 import { BodyLong } from '@navikt/ds-react';
 import type { ReactNode } from 'react';
-import type { UserFriendlyErrorFixAction } from '../UserFriendlyError.js';
 
 export type ErrorFixButton = Readonly<
   {
@@ -45,19 +39,6 @@ export const retryAction = (callback: () => void): ErrorFixAction => {
       callback,
     },
   };
-};
-
-export const resetIntentAction: UserFriendlyErrorFixAction = {
-  info: (
-    <>
-      <BodyLong>Prøv igjen om litt, eller meld feil i porten hvis det ikke løser seg etter hvert.</BodyLong>
-    </>
-  ),
-  button: {
-    label: 'Prøv igjen',
-    icon: <ArrowsSquarepathIcon />,
-    intent: 'reset',
-  },
 };
 
 export const reloadAction: ErrorFixAction = {

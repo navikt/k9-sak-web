@@ -29,9 +29,8 @@ export class FeilutbetalingFaktaApiErrorHandler implements FeilutbetalingFaktaAp
           .withInfo(
             'Fakta om feilutbetaling ble ikke funnet. Kan skyldes feil ved henting av kravgrunnlag fra økonomi.',
           )
-          .withFixAction({
-            info: 'Hvis problemet vedvarer: Meld feil i Porten',
-          })
+          .withFixInfo('Hvis problemet vedvarer: Meld feil i Porten')
+          .withoutFixButton()
           .build();
       }
       throw e;

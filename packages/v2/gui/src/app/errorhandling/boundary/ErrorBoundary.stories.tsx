@@ -159,11 +159,9 @@ const FailOnceWithResetFixChild = ({ hasFailedRef }: { hasFailedRef: React.RefOb
     hasFailedRef.current = true;
     throw new UserFriendlyError(
       'Midlertidig feil',
-      <p>Noe gikk galt.</p>,
-      {
-        info: <p>Prøv på nytt.</p>,
-        button: { label: 'Tilbakestill', icon: null, intent: 'reset' },
-      },
+      'Noe gikk galt.',
+      'Prøv på nytt.',
+      { label: 'Tilbakestill', icon: 'ArrowsSquarepath', intent: 'reset' },
       null,
     );
   }

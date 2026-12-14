@@ -1,16 +1,27 @@
 import type { ReactNode } from 'react';
-import { type ErrorFixAction, reloadAction } from './ErrorFixAction.js';
+import { type ErrorFixAction, type ErrorFixButton, reloadAction } from './ErrorFixAction.js';
 import { BodyLong, BodyShort } from '@navikt/ds-react';
 import { ExtendedApiError } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
 import { resolveApiErrorViewProps } from './resolveApiErrorViewProps.js';
 import { AuthAbortedError } from '@k9-sak-web/backend/shared/auth/AuthAbortedError.js';
-import { EnterIcon } from '@navikt/aksel-icons';
+import {
+  ArrowCirclepathIcon,
+  ArrowCirclepathReverseIcon,
+  ArrowsCirclepathIcon,
+  ArrowsSquarepathIcon,
+  EnterIcon,
+} from '@navikt/aksel-icons';
 import { AxiosError } from 'axios';
 import { resolveAxiosErrorView } from './resolveAxiosErrorView.js';
 import TimeoutError from '../legacycompat/TimeoutError.js';
 import { resolveTimeoutErrorView } from './resolveTimeoutErrorView.js';
 import { AppError } from '../AppError.js';
-import { UserFriendlyError, type UserFriendlyErrorFixAction } from '../UserFriendlyError.js';
+import {
+  type ErrorFixIcon,
+  type ErrorFixIntentButton,
+  UserFriendlyError,
+  type UserFriendlyErrorFixButton,
+} from '../UserFriendlyError.js';
 
 export type ErrorViewProps = Readonly<{
   error: Error;
@@ -49,32 +60,65 @@ const authAbortedViewProps = (error: AuthAbortedError): ErrorViewProps => {
   };
 };
 
-// Gjør fikseknapp med intent om til vanlig knapp med callback. Bruker reloadAction hvis reset ikke er tilgjengelig.
-const resolveFixAction = (fixAction: UserFriendlyErrorFixAction, reset: (() => void) | null): ErrorFixAction => {
-  const { info, button } = fixAction;
-  if (button == null || !('intent' in button)) {
-    return { info, button };
-  }
-  const { label, icon, intent } = button;
-  switch (intent) {
+const errorFixIcons: Readonly<Record<ErrorFixIcon, ReactNode>> = {
+  ArrowCirclepath: <ArrowCirclepathIcon />,
+  ArrowCirclepathReverse: <ArrowCirclepathReverseIcon />,
+  ArrowsCirclepath: <ArrowsCirclepathIcon />,
+  ArrowsSquarepath: <ArrowsSquarepathIcon />,
+  Enter: <EnterIcon />,
+};
+
+// Viser hver tekst som eget avsnitt.
+const tilAvsnitt = (tekster: readonly string[]): ReactNode => (
+  <>
+    {tekster.map((tekst, index) => (
+      <BodyLong key={index}>{tekst}</BodyLong>
+    ))}
+  </>
+);
+
+// Gjør fikseknapp med intent om til vanlig knapp med callback. Gir null hvis hensikten ikke kan utføres der feilen vises.
+const resolveIntentButton = (button: ErrorFixIntentButton, reset: (() => void) | null): ErrorFixButton | null => {
+  const label = button.label;
+  const icon = errorFixIcons[button.icon];
+  switch (button.intent) {
     case 'reset':
-      return reset != null ? { info, button: { label, icon, callback: reset } } : reloadAction;
+      return reset != null ? { label, icon, callback: reset } : null;
   }
 };
 
-// Brukes når fixAction verken er satt eller kan utledes fra cause. Viser ingen forslag og ingen fikseknapp.
-const utenFixAction: ErrorFixAction = { info: null };
+// Setter sammen fixAction fra fixInfo og fixButton. Det som er null hentes fra fixAction utledet fra cause.
+// Kan fikseknappen ikke utføres der feilen vises, brukes reloadAction i stedet for både info og knapp.
+const resolveFixAction = (
+  fixInfo: readonly string[] | null,
+  fixButton: UserFriendlyErrorFixButton | null,
+  fraCause: ErrorFixAction | null,
+  reset: (() => void) | null,
+): ErrorFixAction => {
+  const info = fixInfo != null ? tilAvsnitt(fixInfo) : (fraCause?.info ?? null);
+  if (fixButton === 'none') {
+    return { info };
+  }
+  const button = fixButton == null ? fraCause?.button : resolveIntentButton(fixButton, reset);
+  if (button != null) {
+    return { info, button };
+  }
+  return fixButton == null ? { info } : reloadAction;
+};
 
-// Bruker errorInfo og fixAction fra feilen. Det som er null utledes fra cause, ellers blir errorInfo null og fixAction utenFixAction.
+// Bruker errorInfo, fixInfo og fixButton fra feilen. Det som er null utledes fra cause, ellers blir det ingen info og
+// ingen fikseknapp.
 const resolveUserFriendlyErrorViewProps = (error: UserFriendlyError, reset: (() => void) | null): ErrorViewProps => {
+  const { errorInfo, fixInfo, fixButton } = error;
   const cause = error.cause instanceof Error ? error.cause : null;
   const fraCause =
-    cause != null && (error.errorInfo == null || error.fixAction == null) ? resolveErrorViewProps(cause, reset) : null;
+    cause != null && (errorInfo == null || fixInfo == null || fixButton == null)
+      ? resolveErrorViewProps(cause, reset)
+      : null;
   return {
     title: error.title,
-    errorInfo: error.errorInfo ?? fraCause?.errorInfo ?? null,
-    fixAction:
-      error.fixAction != null ? resolveFixAction(error.fixAction, reset) : (fraCause?.fixAction ?? utenFixAction),
+    errorInfo: errorInfo != null ? tilAvsnitt(errorInfo) : (fraCause?.errorInfo ?? null),
+    fixAction: resolveFixAction(fixInfo, fixButton, fraCause?.fixAction ?? null, reset),
     error: cause ?? error,
   };
 };

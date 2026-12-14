@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-import type { ErrorFixButton } from './ui/ErrorFixAction.js';
 import { ensureError } from './ensureError.js';
 
 // Hensikter som utføres av komponenten som viser feilen, i stedet for en callback eller lenke.
@@ -7,30 +5,54 @@ import { ensureError } from './ensureError.js';
 // TopErrorPanel), brukes reloadAction i stedet, som laster hele siden på nytt.
 export type ErrorFixIntent = 'reset';
 
+// Ikoner som kan brukes på fikseknapp. resolveErrorViewProps gjør navnet om til tilsvarende ikon fra @navikt/aksel-icons.
+export type ErrorFixIcon =
+  'ArrowCirclepath' | 'ArrowCirclepathReverse' | 'ArrowsCirclepath' | 'ArrowsSquarepath' | 'Enter';
+
 // Fikseknapp som utfører en ErrorFixIntent. resolveErrorViewProps gjør den om til en vanlig ErrorFixButton med
 // callback, eller erstatter fixAction med en annen hvis hensikten ikke kan utføres der feilen vises.
 export type ErrorFixIntentButton = Readonly<{
   label: string;
-  icon: ReactNode;
+  icon: ErrorFixIcon;
   intent: ErrorFixIntent;
 }>;
 
-export type UserFriendlyErrorFixAction = Readonly<{
-  info: ReactNode;
-  button?: ErrorFixButton | ErrorFixIntentButton;
-}>;
+// Fikseknapp på UserFriendlyError. 'none' betyr eksplisitt ingen knapp, også når cause har en.
+export type UserFriendlyErrorFixButton = ErrorFixIntentButton | 'none';
+
+// Standard fiksinfo og fikseknapp for feil der det kan hjelpe å prøve igjen.
+export const resetIntent: Readonly<{ info: readonly string[]; button: ErrorFixIntentButton }> = {
+  info: ['Prøv igjen om litt, eller meld feil i porten hvis det ikke løser seg etter hvert.'],
+  button: {
+    label: 'Prøv igjen',
+    icon: 'ArrowsSquarepath',
+    intent: 'reset',
+  },
+};
 
 // Returneres av UserFriendlyError.wrap(e). Tittel må settes før resten av builderen blir tilgjengelig.
 export type UserFriendlyErrorWrapBuilder = Readonly<{
   withTitle: (title: string) => UserFriendlyErrorBuilder;
 }>;
 
-// withInfo og withFixAction er valgfrie. Det som ikke er satt utledes fra cause av resolveErrorViewProps.
+// Resten er valgfritt. Det som ikke er satt utledes fra cause av resolveErrorViewProps.
+// withInfo og withFixInfo kan kalles flere ganger. Hvert kall legger til avsnitt.
 export type UserFriendlyErrorBuilder = Readonly<{
-  withInfo: (errorInfo: ReactNode) => UserFriendlyErrorBuilder;
-  withFixAction: (fixAction: UserFriendlyErrorFixAction) => UserFriendlyErrorBuilder;
+  withInfo: (errorInfo: string | readonly string[]) => UserFriendlyErrorBuilder;
+  withFixInfo: (fixInfo: string | readonly string[]) => UserFriendlyErrorBuilder;
+  withFixButton: (fixButton: ErrorFixIntentButton) => UserFriendlyErrorBuilder;
+  // Ingen fikseknapp, heller ikke fra cause.
+  withoutFixButton: () => UserFriendlyErrorBuilder;
   build: () => UserFriendlyError;
 }>;
+
+const tilListe = (tekst: string | readonly string[]): readonly string[] =>
+  typeof tekst === 'string' ? [tekst] : tekst;
+
+const leggTil = (eksisterende: readonly string[] | null, tekst: string | readonly string[]): readonly string[] => [
+  ...(eksisterende ?? []),
+  ...tilListe(tekst),
+];
 
 /**
  * Brukes for å kaste feil som spesifikt beskriver hva standardkomponentene for feilvisning skal vise når feilen blir fanget.
@@ -38,27 +60,37 @@ export type UserFriendlyErrorBuilder = Readonly<{
  * I catch brukes helst wrap, slik at original feil alltid blir med som cause:
  *
  * <pre>
- * throw UserFriendlyError.wrap(e).withTitle('Henting feilet').withInfo('...').withFixAction(resetIntentAction).build();
+ * throw UserFriendlyError.wrap(e)
+ *   .withTitle('Henting feilet')
+ *   .withInfo('...')
+ *   .withFixInfo(resetIntent.info)
+ *   .withFixButton(resetIntent.button)
+ *   .build();
  * </pre>
  *
- * Når errorInfo eller fixAction er null, utleder resolveErrorViewProps dem fra cause. Uten cause blir errorInfo null, og fixAction blir uten info og fikseknapp.
+ * errorInfo og fixInfo er tekster der hvert element vises som eget avsnitt.
+ * Når errorInfo, fixInfo eller fixButton er null, utleder resolveErrorViewProps hver av dem fra cause. Uten cause blir
+ * det ingen info og ingen fikseknapp.
  */
 export class UserFriendlyError extends Error {
   #title: string;
-  #errorInfo: ReactNode | null;
-  #fixAction: UserFriendlyErrorFixAction | null;
+  #errorInfo: readonly string[] | null;
+  #fixInfo: readonly string[] | null;
+  #fixButton: UserFriendlyErrorFixButton | null;
 
   constructor(
     title: string,
-    errorInfo: ReactNode | null,
-    fixAction: UserFriendlyErrorFixAction | null,
+    errorInfo: string | readonly string[] | null,
+    fixInfo: string | readonly string[] | null,
+    fixButton: UserFriendlyErrorFixButton | null,
     cause: Error | null,
   ) {
     const options = cause != null ? { cause } : undefined;
     super(title, options);
     this.#title = title;
-    this.#errorInfo = errorInfo;
-    this.#fixAction = fixAction;
+    this.#errorInfo = errorInfo != null ? tilListe(errorInfo) : null;
+    this.#fixInfo = fixInfo != null ? tilListe(fixInfo) : null;
+    this.#fixButton = fixButton;
 
     this.name = this.constructor.name;
   }
@@ -68,18 +100,27 @@ export class UserFriendlyError extends Error {
     const error = ensureError(cause);
     return {
       withTitle: title => {
-        let errorInfo: ReactNode | null = null;
-        let fixAction: UserFriendlyErrorFixAction | null = null;
+        let errorInfo: readonly string[] | null = null;
+        let fixInfo: readonly string[] | null = null;
+        let fixButton: UserFriendlyErrorFixButton | null = null;
         const builder: UserFriendlyErrorBuilder = {
           withInfo: info => {
-            errorInfo = info;
+            errorInfo = leggTil(errorInfo, info);
             return builder;
           },
-          withFixAction: action => {
-            fixAction = action;
+          withFixInfo: info => {
+            fixInfo = leggTil(fixInfo, info);
             return builder;
           },
-          build: () => new UserFriendlyError(title, errorInfo, fixAction, error),
+          withFixButton: button => {
+            fixButton = button;
+            return builder;
+          },
+          withoutFixButton: () => {
+            fixButton = 'none';
+            return builder;
+          },
+          build: () => new UserFriendlyError(title, errorInfo, fixInfo, fixButton, error),
         };
         return builder;
       },
@@ -91,12 +132,17 @@ export class UserFriendlyError extends Error {
   }
 
   // null betyr at info skal utledes fra cause, hvis den finnes.
-  get errorInfo(): ReactNode | null {
+  get errorInfo(): readonly string[] | null {
     return this.#errorInfo;
   }
 
-  // null betyr at fixAction skal utledes fra cause, hvis den finnes.
-  get fixAction(): UserFriendlyErrorFixAction | null {
-    return this.#fixAction;
+  // null betyr at fixInfo skal utledes fra cause, hvis den finnes.
+  get fixInfo(): readonly string[] | null {
+    return this.#fixInfo;
+  }
+
+  // null betyr at fixButton skal utledes fra cause, hvis den finnes.
+  get fixButton(): UserFriendlyErrorFixButton | null {
+    return this.#fixButton;
   }
 }
