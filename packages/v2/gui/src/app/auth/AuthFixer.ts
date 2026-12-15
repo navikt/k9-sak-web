@@ -127,6 +127,9 @@ export class AuthFixer implements AuthFixConnectedApi {
             'warn',
             `autentisering popup window proxy null. Vil ikke kunne ha kontroll med det gjennom prosessen.`,
           );
+          // Nettlesaren blokkerte truleg popup. Utan avbrot ville dette kallet, og alle kall som ventar på innlogging,
+          // blitt hengande. Avbrutt resultat gir AuthAbortedError, og brukaren får «Logg inn»-knapp.
+          internalCanceller.abort(intentionalAbortReason);
         }
       } else {
         internalCanceller.abort(new Error(`loginURL ble ikke utledet, kan ikke utføre autentisering med popup`));

@@ -43,12 +43,16 @@ export const getLocationWithDefaultProsessStegAndFakta = (location: Location): L
  */
 export const getPathToK9Los = v2GetPathToK9Los;
 
+// Midlertidig vertsnavn under flytting til GCP. Fjernes etter byttet.
+const punsjDevHosts = ['k9.intern.dev.nav.no', 'k9-sak-web.intern.dev.nav.no'];
+const punsjProdHosts = ['app.adeo.no', 'k9.intern.nav.no', 'k9-sak-web.intern.nav.no'];
+
 export const getPathToK9Punsj = (): string | null => {
   const { host } = window.location;
-  if (host === 'k9.intern.dev.nav.no') {
+  if (punsjDevHosts.includes(host)) {
     return 'https://k9-punsj-frontend.intern.dev.nav.no/';
   }
-  if (host === 'app.adeo.no' || host === 'k9.intern.nav.no') {
+  if (punsjProdHosts.includes(host)) {
     return 'https://k9-punsj-frontend.intern.nav.no/';
   }
   return null;

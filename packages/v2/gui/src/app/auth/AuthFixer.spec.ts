@@ -382,6 +382,19 @@ describe('AuthFixer process behaviour', () => {
       }
     });
 
+    it('aborted when browser blocks the popup, so that waiting calls are not left hanging', async () => {
+      const mockedOpen = vi.spyOn(window, 'open').mockReturnValue(null);
+      try {
+        const authenticatePromise = fixer.authenticate(response, new AbortController().signal);
+        const donePromise = fixer.authenticationDone(new AbortController().signal);
+        await expect(authenticatePromise).resolves.toEqual(abortedAuthResult);
+        await expect(donePromise).resolves.toEqual(undefined);
+        expect(fixer.isAuthenticating).toBe(false);
+      } finally {
+        mockedOpen.mockRestore();
+      }
+    });
+
     it('aborted and close popup when abortsignal of last pending authenticate is sent before done', async () => {
       const windowCloseSpy = vi.fn();
       const mockedOpen = vi

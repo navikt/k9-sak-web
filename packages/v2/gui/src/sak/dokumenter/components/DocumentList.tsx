@@ -74,9 +74,21 @@ const getDirectionText = (document: DokumentDto): string => {
   return 'Intern';
 };
 
-const modiaDevHosts = new Set(['k9.intern.dev.nav.no', 'ung.intern.dev.nav.no', 'aktivitetspenger.intern.dev.nav.no']);
+const modiaDevHosts = new Set([
+  'k9.intern.dev.nav.no',
+  'ung.intern.dev.nav.no',
+  'aktivitetspenger.intern.dev.nav.no',
+  // Midlertidig vertsnavn under flytting til GCP. Fjernes etter byttet.
+  'k9-sak-web.intern.dev.nav.no',
+]);
 
-const modiaProdHosts = new Set(['k9.intern.nav.no', 'ung.intern.nav.no', 'aktivitetspenger.intern.nav.no']);
+const modiaProdHosts = new Set([
+  'k9.intern.nav.no',
+  'ung.intern.nav.no',
+  'aktivitetspenger.intern.nav.no',
+  // Midlertidig vertsnavn under flytting til GCP. Fjernes etter byttet.
+  'k9-sak-web.intern.nav.no',
+]);
 
 const getModiaPath = () => {
   const { host } = window.location;
