@@ -7,13 +7,14 @@ import { ErrorBoundary, type ErrorBoundaryFallbackProps } from './ErrorBoundary.
 import styles from './minimalErrorBoundary.module.css';
 
 interface MinimalErrorMessageProps extends ErrorBoundaryFallbackProps {
-  label: string;
+  title?: string;
   className?: string;
 }
 
-const MinimalErrorMessage = ({ error, reset, label, className }: MinimalErrorMessageProps) => {
+const MinimalErrorMessage = ({ error, reset, title, className }: MinimalErrorMessageProps) => {
   const [visDetaljer, setVisDetaljer] = useState(false);
-  const errorViewProps = resolveErrorViewProps(error, reset);
+  const resolved = resolveErrorViewProps(error, reset);
+  const errorViewProps = { ...resolved, title: title ?? resolved.title };
   // Feil uten en mer spesifikk løsning kan prøves på nytt lokalt, uten å laste hele siden på nytt.
   const fixAction = errorViewProps.fixAction === reloadAction ? retryAction(reset) : errorViewProps.fixAction;
   return (
@@ -27,7 +28,7 @@ const MinimalErrorMessage = ({ error, reset, label, className }: MinimalErrorMes
           className={className ? `${styles.notbutton} ${className}` : styles.notbutton}
           onClick={() => setVisDetaljer(true)}
         >
-          {label}
+          {errorViewProps.title}
         </InlineMessage>
       </Tooltip>
       <ErrorModal
@@ -40,8 +41,11 @@ const MinimalErrorMessage = ({ error, reset, label, className }: MinimalErrorMes
 
 export interface MinimalErrorBoundaryProps {
   children: ReactNode;
-  /** Feilmeldingen som vises, f.eks. hva som ikke kunne hentes. */
-  label: string;
+  /**
+   * Feilmeldingen som vises, f.eks. hva som ikke kunne hentes. Erstatter tittelen fra resolveErrorViewProps, også i
+   * modalen med detaljer. Hvis ikke satt, brukes tittelen fra resolveErrorViewProps.
+   */
+  title?: string;
   /** Settes på feilmeldingen, f.eks. for å justere plassering i forhold til elementene rundt. */
   className?: string;
 }
@@ -51,13 +55,13 @@ export interface MinimalErrorBoundaryProps {
  * Hele meldingen er en knapp som åpner ErrorModal med detaljer, mulighet for å melde feil og prøve på nytt.
  * Brukes for data som ikke skal stoppe saksbehandlingen når den ikke kan hentes.
  */
-export const MinimalErrorBoundary = ({ children, label, className }: MinimalErrorBoundaryProps) => {
+export const MinimalErrorBoundary = ({ children, title, className }: MinimalErrorBoundaryProps) => {
   // Stabil komponenttype, ellers blir meldingen (og åpen modal) remountet hver gang forelderen rendres.
   const errorFallback = useCallback(
     ({ error, reset }: ErrorBoundaryFallbackProps) => (
-      <MinimalErrorMessage error={error} reset={reset} label={label} className={className} />
+      <MinimalErrorMessage error={error} reset={reset} title={title} className={className} />
     ),
-    [label, className],
+    [title, className],
   );
   return <ErrorBoundary errorFallback={errorFallback}>{children}</ErrorBoundary>;
 };
