@@ -1,7 +1,9 @@
 import { Kodeverk, Periode } from '@k9-sak-web/types';
+import type { Kodeverk as GenericKodeverk } from '@k9-sak-web/backend/shared/Kodeverk.js';
+import type { BehandlingÅrsakType } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/BehandlingÅrsakType.js';
 
 export type ÅrsakOgPerioder = Readonly<{
-  årsak: Kodeverk;
+  årsak: GenericKodeverk<BehandlingÅrsakType, string>;
   perioder: Periode[];
 }>;
 
