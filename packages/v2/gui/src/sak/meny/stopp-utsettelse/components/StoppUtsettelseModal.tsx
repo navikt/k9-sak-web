@@ -30,13 +30,11 @@ const konsekvenserVedStopp = [
   'Ingen søknader blir utsatt i denne behandlingen, verken de som er mottatt eller de som kommer inn mens behandlingen er åpen.',
   'Hvis behandlingen har søknader som er utsatt, blir den kjørt på nytt fra starten med alle søknadene. Aksjonspunkter kan bli åpnet igjen og må da vurderes på nytt.',
   'I senere behandlinger er utsettelse slått på igjen.',
-  'Begrunnelsen blir lagret i historikken.',
 ];
 
 const konsekvenserVedGjenopptak = [
   'Søknader som kan utsettes, blir igjen utsatt til en senere behandling. Det gjelder også søknader som kommer inn mens behandlingen er åpen.',
   'Hvis behandlingen har søknader som kan utsettes, blir behandlingen kjørt på nytt fra starten uten disse søknadene. Aksjonspunkter kan bli åpnet igjen og må da vurderes på nytt.',
-  'Begrunnelsen blir lagret i historikken.',
 ];
 
 export const StoppUtsettelseModal = ({
