@@ -39,6 +39,7 @@ Paneler som er fullstendig migrert – bruker v2 direkte uten feature toggle.
 - [x] `prosess/avregning`
 - [x] `fakta/feilutbetaling`
 - [x] `fakta/deling-av-dager`
+- [x] `prosess/unntak`
 
 ---
 
@@ -50,8 +51,6 @@ Paneler der v1 og v2 eksisterer parallelt, styrt av feature toggle.
 
 - [ ] `prosess-tilkjent-ytelse` → `BRUK_V2_TILKJENT_YTELSE`
       I v1 bruker vi egen tidslinje, mens v2 bruker aksel sin. Dette måtte revertes da saksbehandlerne var misfornøyde med Aksel sin. Må avklares hva veien videre blir. Se tråd: https://nav-it.slack.com/archives/C02M0NEFHNZ/p1763718652362509
-- [ ] `prosess-unntak` → `BRUK_V2_PROSESS_UNNTAK`
-      V2 er ferdig implementert og i bruk i Q. Prod bruker fortsatt v1.
 - [ ] `fakta-om-barnet` → `BRUK_V2_OM_BARNET`
       V2 (`fakta/om-barnet`) er koblet til i både pleiepenger og opplæringspenger og slått på i Q. Prod bruker fortsatt v1. Ikke verifisert mot reelt aksjonspunkt 9202 i Q ennå.
 - [ ] `fakta-omsorgen-for` → `BRUK_OMSORGEN_FOR_V2`
