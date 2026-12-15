@@ -13,7 +13,7 @@ export type FixIntent = Readonly<{
   action: FixAction | null;
 }>;
 
-// Standard fiksinfo og fikseknapp for feil der det kan hjelpe å prøve igjen.
+// Standard fiksinfo og fikseknapp for feil der det kan hjelpe å prøve igjen. Brukes når fix ikke er satt.
 export const reloadIntent = {
   info: [
     'Prøv igjen om en liten stund for å se om problemet er løst.',
@@ -22,15 +22,15 @@ export const reloadIntent = {
   action: 'reload',
 } satisfies FixIntent;
 
-const ingenFix: FixIntent = { info: null, action: null };
-
 // Returneres av UserFriendlyError.wrap(e). Tittel må settes før resten av builderen blir tilgjengelig.
 export type UserFriendlyErrorWrapBuilder = Readonly<{
   withTitle: (title: string) => UserFriendlyErrorBuilder;
 }>;
 
-// Resten er valgfritt. Det som ikke er satt utledes fra cause av resolveErrorViewProps.
-// withInfo og withFixInfo kan kalles flere ganger. Hvert kall legger til avsnitt.
+// Resten er valgfritt. errorInfo som ikke er satt utledes fra cause av resolveErrorViewProps. fix arves fra cause når den
+// er en UserFriendlyError, ellers brukes reloadIntent.
+// withInfo og withFixInfo kan kalles flere ganger. Hvert kall legger til avsnitt. Første kall til withFixInfo erstatter
+// arvet info.
 export type UserFriendlyErrorBuilder = Readonly<{
   withInfo: (errorInfo: string | readonly string[]) => UserFriendlyErrorBuilder;
   withFixInfo: (fixInfo: string | readonly string[]) => UserFriendlyErrorBuilder;
@@ -62,6 +62,7 @@ const leggTil = (eksisterende: readonly string[] | null, tekst: string | readonl
  * </pre>
  *
  * errorInfo og fix.info er tekster der hvert element vises som eget avsnitt eller punkt.
+ * fix er reloadIntent hvis ikke annet er satt. Med wrap arves fix fra cause når den er en UserFriendlyError.
  * Når errorInfo, fix.info eller fix.action er null, utleder resolveErrorViewProps hver av dem fra cause. Uten cause
  * blir det ingen info og ingen fikseknapp.
  */
@@ -75,7 +76,7 @@ export class UserFriendlyError extends Error {
     super(title, options);
     this.#title = title;
     this.#errorInfo = errorInfo != null ? tilListe(errorInfo) : null;
-    this.#fix = fix ?? ingenFix;
+    this.#fix = fix ?? reloadIntent;
 
     this.name = this.constructor.name;
   }
@@ -86,15 +87,18 @@ export class UserFriendlyError extends Error {
     return {
       withTitle: title => {
         let errorInfo: readonly string[] | null = null;
-        let fixInfo: readonly string[] | null = null;
-        let fixAction: FixAction | null = null;
+        const arvetFix: FixIntent = error instanceof UserFriendlyError ? error.fix : reloadIntent;
+        let fixInfo = arvetFix.info;
+        let fixAction = arvetFix.action;
+        let fixInfoErSatt = false;
         const builder: UserFriendlyErrorBuilder = {
           withInfo: info => {
             errorInfo = leggTil(errorInfo, info);
             return builder;
           },
           withFixInfo: info => {
-            fixInfo = leggTil(fixInfo, info);
+            fixInfo = leggTil(fixInfoErSatt ? fixInfo : null, info);
+            fixInfoErSatt = true;
             return builder;
           },
           withFixAction: action => {
@@ -104,6 +108,7 @@ export class UserFriendlyError extends Error {
           withFix: fix => {
             fixInfo = fix.info;
             fixAction = fix.action;
+            fixInfoErSatt = true;
             return builder;
           },
           build: () => new UserFriendlyError(title, errorInfo, { info: fixInfo, action: fixAction }, error),

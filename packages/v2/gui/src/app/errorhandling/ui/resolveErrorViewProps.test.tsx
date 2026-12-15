@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { reloadIntent, UserFriendlyError } from '../UserFriendlyError.js';
 import { resolveErrorViewProps } from './resolveErrorViewProps.js';
-import { reloadAction } from './ErrorFixAction.js';
 
 // Returnerer tekstinnholdet i hvert avsnitt eller listepunkt.
 const avsnitt = (node: ReactNode): string[] => {
@@ -17,7 +16,7 @@ const indreFeil = () =>
   new UserFriendlyError('Indre tittel', 'Indre info', { info: ['Indre fiksinfo'], action: 'reload' }, null);
 
 describe('resolveErrorViewProps med UserFriendlyError laget med wrap', () => {
-  it('henter info, fix.info og fix.action fra cause når de ikke er satt', () => {
+  it('henter info fra cause og arver fix fra UserFriendlyError som pakkes inn', () => {
     const reset = vi.fn();
     const cause = indreFeil();
     const props = resolveErrorViewProps(UserFriendlyError.wrap(cause).withTitle('Ytre tittel').build(), reset);
@@ -41,7 +40,7 @@ describe('resolveErrorViewProps med UserFriendlyError laget med wrap', () => {
     expect(avsnitt(props.fixAction.info)).toEqual(['Fiks 1', 'Fiks 2']);
   });
 
-  it('henter fix.action fra cause når bare fix.info er satt', () => {
+  it('erstatter arvet fix.info ved første withFixInfo og beholder arvet fix.action', () => {
     const reset = vi.fn();
     const error = UserFriendlyError.wrap(indreFeil()).withTitle('Ytre').withFixInfo('Ytre fiksinfo').build();
     const props = resolveErrorViewProps(error, reset);
@@ -56,11 +55,11 @@ describe('resolveErrorViewProps med UserFriendlyError laget med wrap', () => {
     expect(props.fixAction.button).toBeUndefined();
   });
 
-  it('bruker satt fix.action og henter fix.info fra cause', () => {
+  it('bruker reloadIntent som fix når cause ikke er UserFriendlyError', () => {
     const reset = vi.fn();
-    const error = UserFriendlyError.wrap(new Error('indre')).withTitle('Ytre').withFixAction('reload').build();
+    const error = UserFriendlyError.wrap(new Error('indre')).withTitle('Ytre').build();
     const props = resolveErrorViewProps(error, reset);
-    expect(avsnitt(props.fixAction.info)).toEqual(avsnitt(reloadAction.info));
+    expect(avsnitt(props.fixAction.info)).toEqual(reloadIntent.info);
     expect(props.fixAction.button?.label).toBe('Prøv igjen');
     expect(props.fixAction.button?.callback).toBe(reset);
   });
@@ -88,16 +87,17 @@ describe('resolveErrorViewProps med UserFriendlyError laget med wrap', () => {
     const props = resolveErrorViewProps(UserFriendlyError.wrap('streng kastet').withTitle('Ytre').build(), null);
     expect(props.error).toBeInstanceOf(Error);
     expect(props.error.message).toBe('streng kastet');
-    expect(props.fixAction).toEqual(reloadAction);
+    expect(avsnitt(props.fixAction.info)).toEqual(reloadIntent.info);
   });
 });
 
 describe('resolveErrorViewProps med UserFriendlyError uten cause', () => {
-  it('gir ingen info og ingen fikseknapp når de ikke er satt', () => {
+  it('gir ingen info og bruker reloadIntent som fix når de ikke er satt', () => {
     const error = new UserFriendlyError('Tittel', null, null, null);
     const props = resolveErrorViewProps(error, null);
     expect(props.errorInfo).toBeNull();
-    expect(props.fixAction).toEqual({ info: null });
+    expect(avsnitt(props.fixAction.info)).toEqual(reloadIntent.info);
+    expect(props.fixAction.button?.label).toBe('Prøv igjen');
     expect(props.error).toBe(error);
   });
 });

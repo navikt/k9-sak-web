@@ -36,7 +36,6 @@ export default class K9StatusBackendClient implements K9StatusBackendApiType {
         )
         .withFixInfo('Du kan fortsette å behandle saken så lenge du ikke er avhengig av evt merknader på saken.')
         .withFixInfo(reloadIntent.info)
-        .withFixAction(reloadIntent.action)
         .build();
     }
   }
@@ -52,7 +51,6 @@ export default class K9StatusBackendClient implements K9StatusBackendApiType {
         )
         .withFixInfo('Du kan fortsette å behandle saken så lenge du ikke er avhengig av evt merknader på saken.')
         .withFixInfo(reloadIntent.info)
-        .withFixAction(reloadIntent.action)
         .build();
     }
   }
