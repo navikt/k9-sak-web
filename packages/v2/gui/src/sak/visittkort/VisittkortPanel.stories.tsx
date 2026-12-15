@@ -15,7 +15,7 @@ import type { MerknaderBackendApi } from '../../shared/statusstriper/MerknaderBa
 import VisittkortPanel from './VisittkortPanel';
 import type { Personopplysninger } from './types/Personopplysninger';
 import diskresjonskodeType from './types/diskresjonskodeType';
-import { resetIntent, UserFriendlyError } from '../../app/errorhandling/UserFriendlyError.js';
+import { reloadIntent, UserFriendlyError } from '../../app/errorhandling/UserFriendlyError.js';
 
 const fagsakPerson = {
   erDod: false,
@@ -325,16 +325,10 @@ export const HarRelatertFagsakFlereSøkere: StoryObj<typeof VisittkortPanel> = {
   },
 };
 
-// Knappene under MaksimaltInnhold setter neste henting til å feile én gang, så "Prøv igjen" (reset) henter på nytt.
+// Knappene under MaksimaltInnhold setter neste henting til å feile én gang, så "Prøv igjen" (reload) henter på nytt.
 const feilNesteHenting = { behandling: false, fagsak: false };
 const testFeil = () =>
-  new UserFriendlyError(
-    'Test feil tittel!',
-    'Jadda, her er beskrivelse av feil',
-    resetIntent.info,
-    resetIntent.button,
-    null,
-  );
+  new UserFriendlyError('Test feil tittel!', 'Jadda, her er beskrivelse av feil', reloadIntent, null);
 const merknaderApiSomKanFeile = {
   getMerknader: () => {
     if (feilNesteHenting.behandling) {

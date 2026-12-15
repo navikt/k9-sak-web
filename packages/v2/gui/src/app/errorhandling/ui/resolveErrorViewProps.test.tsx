@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { resetIntent, UserFriendlyError } from '../UserFriendlyError.js';
+import { reloadIntent, UserFriendlyError } from '../UserFriendlyError.js';
 import { resolveErrorViewProps } from './resolveErrorViewProps.js';
 import { reloadAction } from './ErrorFixAction.js';
 
@@ -13,10 +13,11 @@ const avsnitt = (node: ReactNode): string[] => {
 };
 
 // Indre feil med fikseknapp, slik at det går an å se om knappen hentes fra cause.
-const indreFeil = () => new UserFriendlyError('Indre tittel', 'Indre info', 'Indre fiksinfo', resetIntent.button, null);
+const indreFeil = () =>
+  new UserFriendlyError('Indre tittel', 'Indre info', { info: ['Indre fiksinfo'], action: 'reload' }, null);
 
 describe('resolveErrorViewProps med UserFriendlyError laget med wrap', () => {
-  it('henter info, fixInfo og fixButton fra cause når de ikke er satt', () => {
+  it('henter info, fix.info og fix.action fra cause når de ikke er satt', () => {
     const reset = vi.fn();
     const cause = indreFeil();
     const props = resolveErrorViewProps(UserFriendlyError.wrap(cause).withTitle('Ytre tittel').build(), reset);
@@ -40,7 +41,7 @@ describe('resolveErrorViewProps med UserFriendlyError laget med wrap', () => {
     expect(avsnitt(props.fixAction.info)).toEqual(['Fiks 1', 'Fiks 2']);
   });
 
-  it('henter fixButton fra cause når bare fixInfo er satt', () => {
+  it('henter fix.action fra cause når bare fix.info er satt', () => {
     const reset = vi.fn();
     const error = UserFriendlyError.wrap(indreFeil()).withTitle('Ytre').withFixInfo('Ytre fiksinfo').build();
     const props = resolveErrorViewProps(error, reset);
@@ -48,32 +49,39 @@ describe('resolveErrorViewProps med UserFriendlyError laget med wrap', () => {
     expect(props.fixAction.button?.callback).toBe(reset);
   });
 
-  it('viser ingen fikseknapp med withoutFixButton, selv om cause har en', () => {
-    const error = UserFriendlyError.wrap(indreFeil()).withTitle('Ytre').withoutFixButton().build();
+  it('viser ingen fikseknapp med action none, selv om cause har en', () => {
+    const error = UserFriendlyError.wrap(indreFeil()).withTitle('Ytre').withFixAction('none').build();
     const props = resolveErrorViewProps(error, vi.fn());
     expect(avsnitt(props.fixAction.info)).toEqual(['Indre fiksinfo']);
     expect(props.fixAction.button).toBeUndefined();
   });
 
-  it('bruker satt fixButton og henter fixInfo fra cause', () => {
+  it('bruker satt fix.action og henter fix.info fra cause', () => {
     const reset = vi.fn();
-    const error = UserFriendlyError.wrap(new Error('indre'))
-      .withTitle('Ytre')
-      .withFixButton(resetIntent.button)
-      .build();
+    const error = UserFriendlyError.wrap(new Error('indre')).withTitle('Ytre').withFixAction('reload').build();
     const props = resolveErrorViewProps(error, reset);
     expect(avsnitt(props.fixAction.info)).toEqual(avsnitt(reloadAction.info));
-    expect(props.fixAction.button?.label).toBe(resetIntent.button.label);
+    expect(props.fixAction.button?.label).toBe('Prøv igjen');
     expect(props.fixAction.button?.callback).toBe(reset);
   });
 
-  it('bruker reloadAction når fikseknappen ikke kan utføres der feilen vises', () => {
+  it('beholder fix.info og gir knapp som laster siden på nytt når reset ikke finnes', () => {
+    const error = UserFriendlyError.wrap(indreFeil()).withTitle('Ytre').withFix(reloadIntent).build();
+    const props = resolveErrorViewProps(error, null);
+    expect(avsnitt(props.fixAction.info)).toEqual(reloadIntent.info);
+    expect(props.fixAction.button?.label).toBe('Prøv igjen');
+    expect(props.fixAction.button?.callback).toBeTypeOf('function');
+  });
+
+  it('erstatter tidligere satt fixInfo med withFix, og henter info fra cause når fix.info er null', () => {
     const error = UserFriendlyError.wrap(indreFeil())
       .withTitle('Ytre')
-      .withFixInfo(resetIntent.info)
-      .withFixButton(resetIntent.button)
+      .withFixInfo('Forkastet')
+      .withFix({ info: null, action: 'none' })
       .build();
-    expect(resolveErrorViewProps(error, null).fixAction).toBe(reloadAction);
+    const props = resolveErrorViewProps(error, vi.fn());
+    expect(avsnitt(props.fixAction.info)).toEqual(['Indre fiksinfo']);
+    expect(props.fixAction.button).toBeUndefined();
   });
 
   it('gjør verdier som ikke er Error om til Error som brukes som cause', () => {
@@ -86,7 +94,7 @@ describe('resolveErrorViewProps med UserFriendlyError laget med wrap', () => {
 
 describe('resolveErrorViewProps med UserFriendlyError uten cause', () => {
   it('gir ingen info og ingen fikseknapp når de ikke er satt', () => {
-    const error = new UserFriendlyError('Tittel', null, null, null, null);
+    const error = new UserFriendlyError('Tittel', null, null, null);
     const props = resolveErrorViewProps(error, null);
     expect(props.errorInfo).toBeNull();
     expect(props.fixAction).toEqual({ info: null });

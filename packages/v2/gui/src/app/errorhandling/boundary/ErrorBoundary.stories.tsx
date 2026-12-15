@@ -160,8 +160,7 @@ const FailOnceWithResetFixChild = ({ hasFailedRef }: { hasFailedRef: React.RefOb
     throw new UserFriendlyError(
       'Midlertidig feil',
       'Noe gikk galt.',
-      'Prøv på nytt.',
-      { label: 'Tilbakestill', icon: 'ArrowsSquarepath', intent: 'reset' },
+      { info: ['Prøv på nytt.'], action: 'reload' },
       null,
     );
   }
@@ -178,7 +177,7 @@ export const ResetFromFixButton: StoryObj = {
     );
   },
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Tilbakestill' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Prøv igjen' }));
     await expect(await canvas.findByText('Barn-komponent rendrar normalt etter reset')).toBeInTheDocument();
   },
 };

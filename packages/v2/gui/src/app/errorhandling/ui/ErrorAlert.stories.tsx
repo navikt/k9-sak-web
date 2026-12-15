@@ -106,20 +106,15 @@ export const UtenFikseknapp: Story = {
   },
 };
 
-/** Fikseknapp med intent 'reset' erstattes med reloadAction når feilen ikke vises av en ErrorBoundary. */
+/** Fikseknapp med action 'reload' laster hele siden på nytt når feilen ikke vises av en ErrorBoundary. */
 export const ResetKnappUtenforErrorBoundary: Story = {
   args: utenforErrorBoundary(
-    new UserFriendlyError(
-      'Midlertidig feil',
-      'Noe gikk galt.',
-      'Prøv på nytt.',
-      { label: 'Tilbakestill', icon: 'ArrowsSquarepath', intent: 'reset' },
-      null,
-    ),
+    new UserFriendlyError('Midlertidig feil', 'Noe gikk galt.', { info: ['Prøv på nytt.'], action: 'reload' }, null),
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole('button', { name: 'Tilbakestill' })).not.toBeInTheDocument();
-    await expect(canvas.getByRole('button', { name: 'Last siden på nytt' })).toBeInTheDocument();
+    await expect(canvas.getByText('Prøv på nytt.')).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Prøv igjen' })).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Last siden på nytt' })).not.toBeInTheDocument();
   },
 };
 
