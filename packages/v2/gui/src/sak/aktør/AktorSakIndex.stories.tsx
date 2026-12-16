@@ -1,4 +1,7 @@
-import { k9_kodeverk_behandling_FagsakYtelseType as FagsakDtoSakstype } from '@k9-sak-web/backend/k9sak/generated/types.js';
+import {
+  k9_kodeverk_behandling_FagsakStatus as FagsakStatus,
+  k9_kodeverk_behandling_FagsakYtelseType as FagsakDtoSakstype,
+} from '@k9-sak-web/backend/k9sak/generated/types.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import withKodeverkContext from '../../storybook/decorators/withKodeverkContext.js';
@@ -7,6 +10,7 @@ import AktorSakIndex from './AktorSakIndex';
 const fagsak = {
   saksnummer: '35425245',
   sakstype: FagsakDtoSakstype.PLEIEPENGER_SYKT_BARN,
+  status: FagsakStatus.OPPRETTET,
 };
 
 const meta = {
@@ -39,7 +43,7 @@ export const visSakerOpprettetPaAktor: Story = {
     },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Pleiepenger sykt barn (35425245)')).toBeVisible();
+    await expect(canvas.getByText('Pleiepenger sykt barn (35425245) Opprettet')).toBeVisible();
   },
 };
 export const visningAvUgyldigAktorId: Story = {
