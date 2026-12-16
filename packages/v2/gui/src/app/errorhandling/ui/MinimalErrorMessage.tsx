@@ -1,6 +1,5 @@
 import { InlineMessage, Tooltip } from '@navikt/ds-react';
 import { useState } from 'react';
-import { reloadAction, retryAction } from './ErrorFixAction.js';
 import { ErrorModal } from './ErrorModal.js';
 import { resolveErrorViewProps } from './resolveErrorViewProps.js';
 import styles from './minimalErrorMessage.module.css';
@@ -28,12 +27,10 @@ export const MinimalErrorMessage = ({ error, reset, title, prependFixInfo, class
   const [visDetaljer, setVisDetaljer] = useState(false);
   const resolved = resolveErrorViewProps(error, reset);
   const errorViewProps = { ...resolved, title: title ?? resolved.title };
-  // Feil uten en mer spesifikk løsning kan prøves på nytt lokalt, uten å laste hele siden på nytt.
-  const resolvedFixAction = errorViewProps.fixAction === reloadAction ? retryAction(reset) : errorViewProps.fixAction;
   const fixAction =
     prependFixInfo != null
-      ? { ...resolvedFixAction, info: [prependFixInfo, ...resolvedFixAction.info] }
-      : resolvedFixAction;
+      ? { ...errorViewProps.fixAction, info: [prependFixInfo, ...errorViewProps.fixAction.info] }
+      : errorViewProps.fixAction;
   return (
     <>
       <Tooltip content="Vis detaljer om feilen" describesChild>

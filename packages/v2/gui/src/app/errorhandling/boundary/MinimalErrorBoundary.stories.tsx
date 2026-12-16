@@ -30,7 +30,7 @@ export const IngenFeil: Story = {
   },
 };
 
-/** Uten props vises tittelen fra resolveErrorViewProps. Generelle feil kan prøves på nytt fra modalen. */
+/** Uten props vises tittelen og fikseknappen fra resolveErrorViewProps. */
 export const Standard: Story = {
   args: {
     children: <Feiler error={new Error('Klarte ikke hente data')} />,
@@ -38,7 +38,7 @@ export const Standard: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole('button', { name: /Klarte ikke hente data/ }));
     const modal = await finnModal();
-    await expect(modal.getByRole('button', { name: 'Prøv på nytt' })).toBeInTheDocument();
+    await expect(modal.getByRole('button', { name: 'Last siden på nytt' })).toBeInTheDocument();
   },
 };
 
@@ -103,12 +103,12 @@ export const UserFriendlyErrorUtenFikseknapp: Story = {
 let skalFeile = true;
 const FeilerTilRettet = () => {
   if (skalFeile) {
-    throw new Error('Midlertidig feil');
+    throw new UserFriendlyError('Midlertidig feil', null, null, null);
   }
   return <p>Innholdet ble hentet på nytt.</p>;
 };
 
-/** "Prøv på nytt" i modalen nullstiller grensen, slik at innholdet rendres på nytt. */
+/** UserFriendlyError har reloadIntent som standard fix. Knappen i modalen nullstiller grensen, og innholdet rendres på nytt. */
 export const PrøvPåNytt: Story = {
   args: {
     title: 'Får ikke hentet data',
@@ -121,7 +121,7 @@ export const PrøvPåNytt: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: /Får ikke hentet data/ }));
     const modal = await finnModal();
     skalFeile = false;
-    await userEvent.click(modal.getByRole('button', { name: 'Prøv på nytt' }));
+    await userEvent.click(modal.getByRole('button', { name: 'Last på nytt' }));
     await expect(await canvas.findByText('Innholdet ble hentet på nytt.')).toBeInTheDocument();
   },
 };
