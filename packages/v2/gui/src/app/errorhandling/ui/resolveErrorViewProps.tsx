@@ -60,7 +60,7 @@ const resolveActionButton = (action: Exclude<FixAction, 'none'>, reset: (() => v
   switch (action) {
     case 'reload':
       return {
-        label: 'Prøv igjen',
+        label: 'Last på nytt',
         icon: <ArrowsCirclepathIcon />,
         callback: reset ?? (() => window.location.reload()),
       };

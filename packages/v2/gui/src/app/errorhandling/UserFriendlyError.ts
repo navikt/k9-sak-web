@@ -16,7 +16,7 @@ export type FixIntent = Readonly<{
 // Standard fiksinfo og fikseknapp for feil der det kan hjelpe å prøve igjen. Brukes når fix ikke er satt.
 export const reloadIntent = {
   info: [
-    'Prøv igjen om en liten stund for å se om problemet er løst.',
+    'Last på nytt om en liten stund for å se om problemet er løst.',
     'Meld feil i porten hvis det ikke løser seg etter hvert.',
   ],
   action: 'reload',
