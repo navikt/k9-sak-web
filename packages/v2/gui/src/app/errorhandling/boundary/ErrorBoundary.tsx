@@ -1,4 +1,4 @@
-import { QueryClientContext, useQueryErrorResetBoundary } from '@tanstack/react-query';
+import { QueryClientContext, QueryErrorResetBoundary } from '@tanstack/react-query';
 import { Component, type ErrorInfo, type FC, type ReactNode, useContext } from 'react';
 import { ensureError } from '../ensureError.js';
 import { DefaultErrorView } from './DefaultErrorView.js';
@@ -18,8 +18,6 @@ export interface ErrorBoundaryProps {
   errorCallback?: (error: Error) => void;
   // If set the component given will be rendered instead of children
   errorFallback?: FC<ErrorBoundaryFallbackProps>;
-  // If set, this ErrorBoundary will only catch errors for which the function returns true. Others will propagate to the next boundary.
-  filter?: (error: Error) => boolean;
 }
 
 interface ErrorBoundaryClassProps extends ErrorBoundaryProps {
@@ -109,13 +107,9 @@ class ErrorBoundaryClass extends Component<ErrorBoundaryClassProps, State> {
       this.retryingOnMount = false;
       return;
     }
-    const { errorCallback, filter } = this.props;
+    const { errorCallback } = this.props;
     const { error } = this.state;
     if (error != null) {
-      // Viss filter er sett og returnerer false, ikkje kall callback — feilen blir kasta vidare i render()
-      if (filter != null && !filter(error)) {
-        return;
-      }
       this.errorCount++;
       // Send feil til nais apm, så den blir prosessert i beforeSend med originalError satt
       const { reported, context } = errorForApm(error, errorInfo);
@@ -127,20 +121,9 @@ class ErrorBoundaryClass extends Component<ErrorBoundaryClassProps, State> {
   }
 
   override render(): ReactNode {
-    const {
-      errorFallback: ErrorFallback,
-      children,
-      errorCallback,
-      maxErrorCount = 16,
-      filter,
-      resetQueries,
-    } = this.props;
+    const { errorFallback: ErrorFallback, children, errorCallback, maxErrorCount = 16, resetQueries } = this.props;
     const { error } = this.state;
     if (error != null) {
-      // Viss filter er sett og returnerer false for denne feilen, kast den vidare til neste ErrorBoundary
-      if (filter != null && !filter(error)) {
-        throw error;
-      }
       const reset = () => {
         this.errorCount = 0;
         // Feilede queries skal hentes på nytt når children rendres igjen, i stedet for å kaste feilen i cache.
@@ -166,11 +149,11 @@ class ErrorBoundaryClass extends Component<ErrorBoundaryClassProps, State> {
  * Fanger feil i children og viser feilvisning. Feilede TanStack-queries under grensen hentes på nytt når reset()
  * kalles fra feilvisningen, og én gang når grensen mountes med en feil fra en query i cache.
  *
- * Bruker felles QueryErrorResetBoundary-scope (TanStack sin standard) i stedet for et eget per grense. Da når
- * reset() i en ytre grense også queries under en indre grense som sender feilen videre med filter.
+ * Hver grense har eget QueryErrorResetBoundary-scope. Ellers kan en query som mountes samtidig et annet sted,
+ * nullstille reset-flagget før grensen rendres på nytt etter nytt forsøk ved mount, slik at feilen fra cache kastes
+ * igjen. Siden grensen fanger alle feil under seg, havner en feilet query alltid i grensen som eier scopet dens.
  */
 export const ErrorBoundary = (props: ErrorBoundaryProps) => {
-  const { reset } = useQueryErrorResetBoundary();
   // useContext i stedet for useQueryClient, siden ErrorBoundary også brukes uten QueryClientProvider.
   const queryClient = useContext(QueryClientContext);
   const isFailedQueryError = (error: Error): boolean =>
@@ -178,7 +161,11 @@ export const ErrorBoundary = (props: ErrorBoundaryProps) => {
       ?.getQueryCache()
       .getAll()
       .some(query => query.state.status === 'error' && query.state.error === error) ?? false;
-  return <ErrorBoundaryClass {...props} resetQueries={reset} isFailedQueryError={isFailedQueryError} />;
+  return (
+    <QueryErrorResetBoundary>
+      {({ reset }) => <ErrorBoundaryClass {...props} resetQueries={reset} isFailedQueryError={isFailedQueryError} />}
+    </QueryErrorResetBoundary>
+  );
 };
 
 export default ErrorBoundary;
