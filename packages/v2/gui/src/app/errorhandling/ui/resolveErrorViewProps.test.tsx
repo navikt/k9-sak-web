@@ -60,7 +60,7 @@ describe('resolveErrorViewProps med UserFriendlyError laget med wrap', () => {
     const error = UserFriendlyError.wrap(new Error('indre')).withTitle('Ytre').build();
     const props = resolveErrorViewProps(error, reset);
     expect(props.fixAction.info).toEqual(reloadIntent.info);
-    expect(props.fixAction.button?.label).toBe('Prøv igjen');
+    expect(props.fixAction.button?.label).toBe('Last på nytt');
     expect(props.fixAction.button?.callback).toBe(reset);
   });
 
@@ -68,7 +68,7 @@ describe('resolveErrorViewProps med UserFriendlyError laget med wrap', () => {
     const error = UserFriendlyError.wrap(indreFeil()).withTitle('Ytre').withFix(reloadIntent).build();
     const props = resolveErrorViewProps(error, null);
     expect(props.fixAction.info).toEqual(reloadIntent.info);
-    expect(props.fixAction.button?.label).toBe('Prøv igjen');
+    expect(props.fixAction.button?.label).toBe('Last på nytt');
     expect(props.fixAction.button?.callback).toBeTypeOf('function');
   });
 
@@ -97,7 +97,7 @@ describe('resolveErrorViewProps med UserFriendlyError uten cause', () => {
     const props = resolveErrorViewProps(error, null);
     expect(props.errorInfo).toBeNull();
     expect(props.fixAction.info).toEqual(reloadIntent.info);
-    expect(props.fixAction.button?.label).toBe('Prøv igjen');
+    expect(props.fixAction.button?.label).toBe('Last på nytt');
     expect(props.error).toBe(error);
   });
 });

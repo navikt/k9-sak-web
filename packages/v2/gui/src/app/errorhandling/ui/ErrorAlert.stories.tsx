@@ -113,7 +113,7 @@ export const ResetKnappUtenforErrorBoundary: Story = {
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Prøv på nytt.')).toBeInTheDocument();
-    await expect(canvas.getByRole('button', { name: 'Prøv igjen' })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Last på nytt' })).toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: 'Last siden på nytt' })).not.toBeInTheDocument();
   },
 };

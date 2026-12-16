@@ -177,7 +177,7 @@ export const ResetFromFixButton: StoryObj = {
     );
   },
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Prøv igjen' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Last på nytt' }));
     await expect(await canvas.findByText('Barn-komponent rendrar normalt etter reset')).toBeInTheDocument();
   },
 };
