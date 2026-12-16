@@ -27,6 +27,7 @@ const MerknadTags = ({ saksnummer, behandlingUuid }: MerknadTagsProps) => (
     <MinimalErrorBoundary
       key={saksnummer}
       title="Får ikke sjekket om saken er utenlandssak"
+      prependFixInfo="Du kan fortsette å behandle saken så lenge du ikke er avhengig av eventuelt manglende merknad."
       className={tagStyles.feilmelding}
     >
       <Suspense fallback={null}>
@@ -37,6 +38,7 @@ const MerknadTags = ({ saksnummer, behandlingUuid }: MerknadTagsProps) => (
       <MinimalErrorBoundary
         key={behandlingUuid}
         title="Får ikke sjekket om behandlingen er hastesak"
+        prependFixInfo="Du kan fortsette å behandle saken så lenge du ikke er avhengig av eventuelt manglende merknad."
         className={tagStyles.feilmelding}
       >
         <Suspense fallback={null}>
