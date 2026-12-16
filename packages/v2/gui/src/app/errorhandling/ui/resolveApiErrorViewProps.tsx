@@ -17,7 +17,7 @@ export const resolveApiErrorViewProps = (error: ExtendedApiError): ErrorViewProp
   if (error.isUnauthorized) {
     const loginUrl = withRedirectToCurrentLocation(resolveLoginURL(error.location))?.toString() ?? '/';
     fixAction = {
-      info: 'Prøv å logge inn på nytt. Meld feil i Porten hvis du ikke får løst den selv.',
+      info: ['Prøv å logge inn på nytt.', 'Meld feil i Porten hvis du ikke får løst den selv.'],
       button: {
         label: 'Logg inn',
         icon: <EnterIcon />,
@@ -41,26 +41,17 @@ export const resolveApiErrorViewProps = (error: ExtendedApiError): ErrorViewProp
       );
     fixAction = {
       ...restartAction,
-      info: (
-        <>
-          <BodyLong>
-            Hvis du mener at du skal ha rolle/rettighet til dette, tar du kontakt med din ident-ansvarlig.
-          </BodyLong>
-          <BodyLong>Hvis du vet at du har den nødvendige tilgangen, melder du feilen i Porten.</BodyLong>
-        </>
-      ),
+      info: [
+        'Hvis du mener at du skal ha rolle/rettighet til dette, tar du kontakt med din ident-ansvarlig.',
+        'Hvis du vet at du har den nødvendige tilgangen, melder du feilen i Porten.',
+      ],
     };
   } else if (error.isNotFound) {
     title = 'Finner ikke det du spør om';
     errorInfo = 'Systemet finner ikke det du ber om.';
     fixAction = {
       ...restartAction,
-      info: (
-        <>
-          <BodyLong>Prøv å starte på nytt fra forsiden.</BodyLong>
-          <BodyLong>Meld feil i Porten hvis du ikke får løst den selv.</BodyLong>
-        </>
-      ),
+      info: ['Prøv å starte på nytt fra forsiden.', 'Meld feil i Porten hvis du ikke får løst den selv.'],
     };
   } else if (error.isBadRequest) {
     const feilmelding = error.bodyFeilmelding;
@@ -73,19 +64,15 @@ export const resolveApiErrorViewProps = (error: ExtendedApiError): ErrorViewProp
       <BodyLong>Et eller flere av feltene er enten fylt inn feil eller mangler utfylling.</BodyLong>
     );
     fixAction = {
-      info: harFeilmelding ? (
-        <>
-          <BodyLong>
-            Korriger feil rapportert i feilmeldingen over. Prøv deretter å utføre handlingen som feilet på nytt.
-          </BodyLong>
-          <BodyLong>Meld feil i porten hvis du ikke får løst det.</BodyLong>
-        </>
-      ) : (
-        <>
-          <BodyLong>Se over feltene og vær sikker på at du har fylt dem inn riktig, før du prøver på nytt.</BodyLong>
-          <BodyLong>Meld feil i porten hvis du ikke får løst det.</BodyLong>
-        </>
-      ),
+      info: harFeilmelding
+        ? [
+            'Korriger feil rapportert i feilmeldingen over. Prøv deretter å utføre handlingen som feilet på nytt.',
+            'Meld feil i porten hvis du ikke får løst det.',
+          ]
+        : [
+            'Se over feltene og vær sikker på at du har fylt dem inn riktig, før du prøver på nytt.',
+            'Meld feil i porten hvis du ikke får løst det.',
+          ],
     };
   } else if (error.isConflict) {
     title = 'Saksinformasjonen er utdatert';
@@ -106,12 +93,10 @@ export const resolveApiErrorViewProps = (error: ExtendedApiError): ErrorViewProp
     errorInfo = 'Noe gikk galt i bakgrunnsprosess knyttet til saken. Feilen kan være midlertidig.';
     fixAction = {
       ...reloadAction,
-      info: (
-        <>
-          <BodyLong>Prøv å laste siden på nytt eller komme tilbake til saken litt senere.</BodyLong>
-          <BodyLong>Meld feilen i Porten hvis du ikke får løst det.</BodyLong>
-        </>
-      ),
+      info: [
+        'Prøv å laste siden på nytt eller komme tilbake til saken litt senere.',
+        'Meld feilen i Porten hvis du ikke får løst det.',
+      ],
     };
   } else if (error.pollingStatus?.status === 'DELAYED') {
     const { eta } = error.pollingStatus;
@@ -125,12 +110,10 @@ export const resolveApiErrorViewProps = (error: ExtendedApiError): ErrorViewProp
     );
     fixAction = {
       ...reloadAction,
-      info: (
-        <>
-          <BodyLong>Prøv å laste siden på nytt.</BodyLong>
-          <BodyLong>Sjekk driftsmeldinger eller meld feil i Porten, hvis den ikke løser seg etter hvert.</BodyLong>
-        </>
-      ),
+      info: [
+        'Prøv å laste siden på nytt.',
+        'Sjekk driftsmeldinger eller meld feil i Porten, hvis den ikke løser seg etter hvert.',
+      ],
     };
   }
 

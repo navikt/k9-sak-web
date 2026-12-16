@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { type ErrorFixAction, type ErrorFixButton, reloadAction } from './ErrorFixAction.js';
-import { BodyLong, BodyShort, List } from '@navikt/ds-react';
+import { BodyLong, BodyShort } from '@navikt/ds-react';
 import { ExtendedApiError } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
 import { resolveApiErrorViewProps } from './resolveApiErrorViewProps.js';
 import { AuthAbortedError } from '@k9-sak-web/backend/shared/auth/AuthAbortedError.js';
@@ -35,11 +35,7 @@ const authAbortedViewProps = (error: AuthAbortedError): ErrorViewProps => {
       </>
     ),
     fixAction: {
-      info: (
-        <BodyShort>
-          Hvis du ønsker å logge inn, prøv på nytt med <i>Logg inn</i> knappen.
-        </BodyShort>
-      ),
+      info: ['Hvis du ønsker å logge inn, prøv på nytt med «Logg inn»-knappen.'],
       button: {
         label: 'Logg inn',
         icon: <EnterIcon />,
@@ -56,15 +52,6 @@ const tilAvsnitt = (tekster: readonly string[]): ReactNode => (
       <BodyLong key={index}>{tekst}</BodyLong>
     ))}
   </>
-);
-
-// Viser hver tekst som punkt i en punktliste.
-const tilPunktliste = (tekster: readonly string[]): ReactNode => (
-  <List as="ul">
-    {tekster.map((tekst, index) => (
-      <List.Item key={index}>{tekst}</List.Item>
-    ))}
-  </List>
 );
 
 // Gjør action om til knapp med callback. reload kaller reset() i ErrorBoundary, eller laster hele siden på nytt når
@@ -86,7 +73,7 @@ const resolveFixAction = (
   fraCause: ErrorFixAction | null,
   reset: (() => void) | null,
 ): ErrorFixAction => {
-  const info = fix.info != null ? tilPunktliste(fix.info) : (fraCause?.info ?? null);
+  const info = fix.info ?? fraCause?.info ?? [];
   if (fix.action === 'none') {
     return { info };
   }

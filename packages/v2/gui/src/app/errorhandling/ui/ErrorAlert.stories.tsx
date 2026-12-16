@@ -78,7 +78,7 @@ export const DefaultStory: Story = {
       </>
     ),
     fixAction: {
-      info: <BodyLong>Fix info. (More text about how to resolve problem)</BodyLong>,
+      info: ['Fix info. (More text about how to resolve problem)'],
       button: {
         label: 'Fix action label',
         icon: <RocketIcon />,
@@ -95,7 +95,7 @@ export const UtenFikseknapp: Story = {
     error: new AppError({ message: 'Lorem ipsum error' }),
     errorInfo: <BodyLong>Et eller flere av feltene er enten fylt inn feil eller mangler utfylling.</BodyLong>,
     fixAction: {
-      info: <BodyLong>Se over feltene og prøv på nytt. Meld feil i porten hvis du ikke får løst det.</BodyLong>,
+      info: ['Se over feltene og prøv på nytt. Meld feil i porten hvis du ikke får løst det.'],
     },
   },
   play: async ({ canvas }) => {
