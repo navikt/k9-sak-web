@@ -22,7 +22,7 @@ import type {
   VilkårsavklaringerDto,
   VilkårsavklaringVurderingerDto,
 } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VilkårsavklaringerDto.js';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { FakeAktivitetspengerApi, fakeAktivitetspengerApi } from '../../storybook/mocks/FakeAktivitetspengerApi.js';
 import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/AktivitetspengerApi.js';
 
@@ -203,15 +203,13 @@ export const BeslutterPåVent: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('tab', { name: 'Beslutter' })).toHaveAttribute('aria-selected', 'true');
-    const radioer = canvas.getAllByRole('radio');
-    await expect(radioer).toHaveLength(4);
-    for (const radio of radioer) {
-      await expect(radio).toBeDisabled();
-    }
-    const godkjentRadioer = canvas.getAllByRole('radio', { name: 'Godkjent' });
-    await expect(godkjentRadioer).toHaveLength(2);
-    for (const radio of godkjentRadioer) {
-      await expect(radio).toBeChecked();
+    const radiogrupper = canvas.getAllByRole('radiogroup', { name: /Vurder om vilkåret er godkjent/ });
+    await expect(radiogrupper).toHaveLength(2);
+    for (const radiogruppe of radiogrupper) {
+      await expect(radiogruppe).toHaveAttribute('aria-readonly', 'true');
+      const gruppe = within(radiogruppe);
+      await userEvent.click(gruppe.getByRole('radio', { name: 'Vurder på nytt' }));
+      await expect(gruppe.getByRole('radio', { name: 'Godkjent' })).toBeChecked();
     }
     await expect(canvas.queryByRole('button', { name: 'Bekreft' })).not.toBeInTheDocument();
     await expect(canvas.queryByText('Saken er sendt til beslutter.')).not.toBeInTheDocument();

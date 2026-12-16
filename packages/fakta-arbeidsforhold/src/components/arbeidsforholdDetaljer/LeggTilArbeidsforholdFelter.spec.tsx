@@ -1,6 +1,8 @@
 import { renderWithIntlAndReduxForm } from '@fpsak-frontend/utils-test/test-utils';
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
+import { InjectedFormProps, reduxForm } from 'redux-form';
 import messages from '../../../i18n/nb_NO.json';
 import CustomArbeidsforhold from '../../typer/CustomArbeidsforholdTsType';
 import LeggTilArbeidsforholdFelter from './LeggTilArbeidsforholdFelter';
@@ -53,5 +55,26 @@ describe('<LeggTilArbeidsforholdFelter>', () => {
       { id: 'PersonArbeidsforholdDetailForm.DateNotBeforeOrEqual' },
       { dato: '01.01.2019' },
     ]);
+  });
+  it('Skal kreve sluttdato ved innsending', async () => {
+    const onSubmit = vi.fn();
+    const Skjema = reduxForm({ form: 'leggTilTest' })(({ handleSubmit }: InjectedFormProps) => (
+      <form onSubmit={handleSubmit}>
+        <LeggTilArbeidsforholdFelter readOnly={false} formName="leggTilTest" behandlingId={1} behandlingVersjon={1} />
+        <button type="submit">Send</button>
+      </form>
+    ));
+    renderWithIntlAndReduxForm(
+      <Skjema
+        onSubmit={onSubmit}
+        initialValues={{ navn: 'Arbeidsgiver AS', fomDato: '2019-01-01', stillingsprosent: 100, yrkestittel: 'Ukjent' }}
+      />,
+      { messages },
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    expect(await screen.findByText('Feltet må fylles ut')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

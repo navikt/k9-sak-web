@@ -245,9 +245,7 @@ export const OpphørVilkårsvurdering = ({
   });
   const erBrevAvklartUtenOpphør = skalOpphøre === 'nei' && skalSendeVedtaksbrevUtenOpphør === 'ja';
   const skalViseBrevfelt = skalOpphøre === 'ja' || erBrevAvklartUtenOpphør;
-  const spørsmålsbeskrivelse = erAvslag
-    ? 'Skal du endre perioden som skal avslås, gå tilbake til «Årsak og varsel» og endre datoene.'
-    : 'Skal du opphøre fra en annen dato, gå tilbake til «Årsak og varsel» og endre datoen.';
+
   const radioAlternativer = (
     <>
       <Radio value="ja">
@@ -358,7 +356,6 @@ export const OpphørVilkårsvurdering = ({
                   ) : (
                     <RadioGroup
                       legend={tekster.spørsmål}
-                      description={spørsmålsbeskrivelse}
                       value={valgtVilkårsperiode?.utfall === Utfall.OPPFYLT ? 'nei' : 'ja'}
                       readOnly
                       size="small"
@@ -386,7 +383,6 @@ export const OpphørVilkårsvurdering = ({
                     name={`perioder.${selectedId}.skalOpphøre`}
                     validate={[required]}
                     readOnly={isFormLocked || isPending}
-                    description={spørsmålsbeskrivelse}
                     onChange={value => {
                       if (value === 'ja') {
                         formHook.setValue(`perioder.${selectedId}.skalSendeVedtaksbrevUtenOpphør`, '');

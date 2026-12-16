@@ -22,7 +22,6 @@ const årskvantum: ÅrskvantumForbrukteDager = {
     innsendingstidspunkt: '123',
     benyttetRammemelding: true,
   },
-  rammevedtak: [],
   barna: [],
 };
 

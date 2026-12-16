@@ -10,7 +10,6 @@ import {
   VilkårEnum,
   VurderteVilkår,
 } from '@k9-sak-web/types';
-import { Rammevedtak, RammevedtakEnum } from '@k9-sak-web/types/src/omsorgspenger/Rammevedtak';
 import { FraværÅrsakEnum } from '@k9-sak-web/types/src/omsorgspenger/Uttaksperiode';
 import { action } from 'storybook/actions';
 import Aktivitet from './dto/Aktivitet';
@@ -89,11 +88,6 @@ const avslåttPeriode: Uttaksperiode = {
   ],
 };
 
-const uidentifisertRammevedtak: Rammevedtak = {
-  type: RammevedtakEnum.UIDENTIFISERT,
-  fritekst: 'utolkbart blabla',
-};
-
 const orgNr1 = '456';
 
 const arbForhId1 = '123456789';
@@ -135,7 +129,6 @@ const årskvantumMedPerioder = (perioder: Uttaksperiode[]): ÅrskvantumForbrukte
     innsendingstidspunkt: '123',
     benyttetRammemelding: true,
   },
-  rammevedtak: [],
   barna: [],
 });
 
@@ -182,10 +175,7 @@ const arbeidsgivere = {
 
 export const aksjonspunktUidentifiserteRammevedtak = () => (
   <ÅrskvantumIndex
-    årskvantum={{
-      ...årskvantumMedPerioder([innvilgetPeriode, uavklartPeriode(VilkårEnum.UIDENTIFISERT_RAMMEVEDTAK)]),
-      rammevedtak: [uidentifisertRammevedtak],
-    }}
+    årskvantum={årskvantumMedPerioder([innvilgetPeriode, uavklartPeriode(VilkårEnum.UIDENTIFISERT_RAMMEVEDTAK)])}
     alleKodeverk={alleKodeverk as any}
     behandling={behandling}
     isAksjonspunktOpen
