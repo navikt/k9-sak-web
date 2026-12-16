@@ -1,5 +1,7 @@
 import { k9_kodeverk_behandling_FagsakYtelseType as FagsakDtoSakstype } from '@k9-sak-web/backend/k9sak/generated/types.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
+import withKodeverkContext from '../../storybook/decorators/withKodeverkContext.js';
 import AktorSakIndex from './AktorSakIndex';
 
 const fagsak = {
@@ -10,6 +12,7 @@ const fagsak = {
 const meta = {
   title: 'gui/sak/aktør',
   component: AktorSakIndex,
+  decorators: [withKodeverkContext()],
 } satisfies Meta<typeof AktorSakIndex>;
 
 export default meta;
@@ -34,6 +37,9 @@ export const visSakerOpprettetPaAktor: Story = {
         erKvinne: false,
       },
     },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Pleiepenger sykt barn (35425245)')).toBeVisible();
   },
 };
 export const visningAvUgyldigAktorId: Story = {
