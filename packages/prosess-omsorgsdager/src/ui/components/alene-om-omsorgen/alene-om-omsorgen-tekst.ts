@@ -18,7 +18,16 @@ const tekst = {
   feilIngenÅrsak: 'Årsak må oppgis.',
   foreldreBorSammen: 'Foreldre bor sammen',
   avltaleOmDeltBosted: 'Avtale om delt bosted gjelder barnet',
-  annet: 'Annet'
+  annet: 'Annet',
+};
+
+export const opphørstekst = {
+  aksjonspunkt: 'Vurder opphør eller endring av perioden med rett til ekstra omsorgsdager.',
+  spørsmål: 'Hvordan skal perioden endres?',
+  opphør: 'Opphør',
+  endrePeriode: 'Endre hele perioden',
+  opphørsdato: 'Til og med',
+  begrunnelse: 'Begrunn vurderingen',
 };
 
 export default tekst;

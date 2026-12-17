@@ -1,3 +1,4 @@
+import { BehandlingÅrsakType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingÅrsakType.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AleneOmOmsorgenProps } from '../../../types/AleneOmOmsorgenProps';
 import AleneOmOmsorgen from './AleneOmOmsorgen';
@@ -66,6 +67,53 @@ export const ÅpentAksjonspunktRevurdering: Story = {
       tilDato: '',
     },
   },
+};
+
+export const VurderOpphør: Story = {
+  args: {
+    erBehandlingstypeRevurdering: true,
+    behandlingÅrsakTyper: [BehandlingÅrsakType.RE_OPPLYSNINGER_OM_ALENE_OMSORG],
+    redigerFraDatoVedRevurdering: true,
+    tilDatoFraVilkar: '2035-12-31',
+  },
+};
+
+export const OpphørFraDato: Story = {
+  args: VurderOpphør.args,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: 'Opphør' }));
+  },
+};
+
+export const EndreHelePerioden: Story = {
+  args: VurderOpphør.args,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: 'Endre hele perioden' }));
+  },
+};
+
+export const OpphørForVeileder: Story = {
+  args: { ...VurderOpphør.args, lesemodus: true, readOnly: true, aksjonspunktÅpent: true },
+};
+
+export const LagretOpphør: Story = {
+  args: {
+    ...VurderOpphør.args,
+    lesemodus: true,
+    aksjonspunktLost: true,
+    aksjonspunktÅpent: false,
+    informasjonTilLesemodus: {
+      begrunnelse: 'Retten opphører ved utgangen av året.',
+      vilkarOppfylt: true,
+      avslagsårsakKode: '',
+      fraDato: '2024-01-15',
+      tilDato: '2026-12-31',
+    },
+  },
+};
+
+export const OpphørForBeslutter: Story = {
+  args: { ...LagretOpphør.args, readOnly: true },
 };
 
 export const Lesemodus: Story = {

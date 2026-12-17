@@ -4,16 +4,20 @@ import { InformasjonOmVurdertVilkar } from './InformasjonOmVurdertVilkar';
 export interface AleneOmOmsorgenProps {
   behandlingsID: string;
   lesemodus?: boolean;
+  readOnly?: boolean;
   aksjonspunktLost: boolean;
+  aksjonspunktÅpent?: boolean;
   fraDatoFraVilkar: string;
+  tilDatoFraVilkar?: string;
   fraDatoFraSoknad?: string;
   tomDato: string;
   informasjonTilLesemodus?: AleneOmOmsorgenAksjonspunktObjekt;
   vedtakFattetVilkarOppfylt: boolean;
   erBehandlingstypeRevurdering: boolean;
-  kanRedigereFraDato?: boolean;
+  behandlingÅrsakTyper?: readonly string[];
+  redigerFraDatoVedRevurdering?: boolean;
   informasjonOmVilkar?: InformasjonOmVurdertVilkar;
-  losAksjonspunkt?: (AleneOmOmsorgenAksjonspunktObjekt) => void;
+  losAksjonspunkt?: (data: AleneOmOmsorgenAksjonspunktObjekt) => void | Promise<void>;
   formState: FormStateType;
 }
 

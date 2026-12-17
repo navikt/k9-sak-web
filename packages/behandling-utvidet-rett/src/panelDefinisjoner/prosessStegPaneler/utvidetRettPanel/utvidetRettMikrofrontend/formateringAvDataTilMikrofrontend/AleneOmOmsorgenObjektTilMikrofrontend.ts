@@ -5,6 +5,7 @@ import { KomponenterEnum } from '@k9-sak-web/prosess-omsorgsdager';
 import BehandlingType from '@fpsak-frontend/kodeverk/src/behandlingType';
 import aksjonspunktCodes from '@fpsak-frontend/kodeverk/src/aksjonspunktCodes';
 import { VilkårUtfallMerknad } from '@k9-sak-web/backend/k9sak/kodeverk/vilkår/VilkårUtfallMerknad.js';
+import { BehandlingÅrsakType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingÅrsakType.js';
 import { generereInfoForVurdertVilkar } from '../../../UtvidetRettOmsorgenForMikrofrontendFelles';
 import UtvidetRettSoknad from '../../../../../types/UtvidetRettSoknad';
 import {
@@ -23,17 +24,21 @@ interface OwnProps {
   skalVilkarsUtfallVises: boolean;
   submitCallback;
   soknad: UtvidetRettSoknad;
-  kanRedigereFraDato?: boolean;
+  redigerFraDatoVedRevurdering: boolean;
+  readOnly: boolean;
+  aksjonspunktÅpent: boolean;
 }
 
-const finnRelevantVilkarperiode = (vilkar: Vilkar): Vilkarperiode | undefined => {
+const finnRelevantVilkarperiode = (vilkar: Vilkar, visOpphørsskjema: boolean): Vilkarperiode | undefined => {
   const perioder = vilkar?.perioder.filter(p => p.merknad?.kode !== VilkårUtfallMerknad.VM_9016);
   const perioderForBehandlingen = perioder?.filter(p => p.vurderesIBehandlingen);
   const relevantePerioder = perioderForBehandlingen?.length ? perioderForBehandlingen : perioder;
   const uvurdertPeriode = relevantePerioder?.find(p => p.vilkarStatus.kode === vilkarUtfallType.IKKE_VURDERT);
   const sistePeriode = relevantePerioder?.at(-1);
+  const oppfyltePerioder = relevantePerioder?.filter(p => p.vilkarStatus.kode === vilkarUtfallType.OPPFYLT);
+  const oppfyltPeriode = visOpphørsskjema && oppfyltePerioder?.length === 1 ? oppfyltePerioder[0] : undefined;
 
-  return uvurdertPeriode ?? sistePeriode;
+  return uvurdertPeriode ?? oppfyltPeriode ?? sistePeriode;
 };
 
 const formatereLesemodusObjekt = (
@@ -92,16 +97,23 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
   skalVilkarsUtfallVises,
   submitCallback,
   soknad,
-  kanRedigereFraDato = false,
+  redigerFraDatoVedRevurdering,
+  readOnly,
+  aksjonspunktÅpent,
 }: OwnProps): {
   visKomponent: KomponenterEnum.ALENE_OM_OMSORGEN;
   props: AleneOmOmsorgenProps;
 } => {
   const erBehandlingRevurdering: boolean = behandling.type.kode === BehandlingType.REVURDERING;
+  const behandlingÅrsakTyper = behandling.behandlingÅrsaker?.map(årsak => årsak.behandlingArsakType.kode);
   const angittBarn = soknad.angittePersoner.filter(person => person.rolle === 'BARN');
   const barnetsFodselsdato = new Date(angittBarn[0].fødselsdato);
   const åretBarnetFyller18 = `${barnetsFodselsdato.getFullYear() + 18}-12-31`;
-  const periode = finnRelevantVilkarperiode(vilkar);
+  const visOpphørsskjema =
+    redigerFraDatoVedRevurdering &&
+    erBehandlingRevurdering &&
+    !!behandlingÅrsakTyper?.includes(BehandlingÅrsakType.RE_OPPLYSNINGER_OM_ALENE_OMSORG);
+  const periode = finnRelevantVilkarperiode(vilkar, visOpphørsskjema);
 
   const vilkaretVurderesManuelltMedAksjonspunkt =
     aksjonspunkt && vilkar && aksjonspunkt.definisjon.kode === aksjonspunktCodes.UTVIDET_RETT;
@@ -118,12 +130,16 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
       props: {
         behandlingsID: behandling.id.toString(),
         lesemodus,
+        readOnly,
+        aksjonspunktÅpent,
         aksjonspunktLost,
         fraDatoFraVilkar: periode.periode.fom,
+        tilDatoFraVilkar: periode.periode.tom,
         fraDatoFraSoknad: soknad.søknadsperiode?.fom,
         vedtakFattetVilkarOppfylt: skalVilkarsUtfallVises,
         erBehandlingstypeRevurdering: erBehandlingRevurdering,
-        kanRedigereFraDato,
+        behandlingÅrsakTyper,
+        redigerFraDatoVedRevurdering,
         informasjonOmVilkar: generereInfoForVurdertVilkar(
           skalVilkarsUtfallVises,
           vilkar,
@@ -133,7 +149,7 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
         ),
         informasjonTilLesemodus: formatereLesemodusObjekt(periode, aksjonspunkt),
         losAksjonspunkt: ({ begrunnelse, vilkarOppfylt, avslagsårsakKode, fraDato, tilDato }) => {
-          submitCallback([
+          return submitCallback([
             formatereLosAksjonspunktObjekt(
               aksjonspunkt.definisjon.kode,
               begrunnelse,
@@ -156,9 +172,12 @@ const AleneOmOmsorgenObjektTilMikrofrontend = ({
         behandlingsID: behandling.id.toString(),
         aksjonspunktLost: false,
         fraDatoFraVilkar: periode.periode.fom,
+        tilDatoFraVilkar: periode.periode.tom,
         fraDatoFraSoknad: soknad.søknadsperiode?.fom,
         vedtakFattetVilkarOppfylt: true,
         erBehandlingstypeRevurdering: erBehandlingRevurdering,
+        behandlingÅrsakTyper,
+        redigerFraDatoVedRevurdering,
         informasjonOmVilkar: generereInfoForVurdertVilkar(true, vilkar, '', 'Utvidet Rett', periode),
         formState: FormState,
       } as AleneOmOmsorgenProps,

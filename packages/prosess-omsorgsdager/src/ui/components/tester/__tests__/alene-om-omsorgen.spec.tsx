@@ -1,3 +1,4 @@
+import { BehandlingÅrsakType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingÅrsakType.js';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
@@ -7,63 +8,108 @@ import FormStateTilTest from '../dataTilTest/FormStateTilTest';
 import './axe-setup';
 
 describe('<AleneOmOmsorgen>', () => {
-  test.each([false, true])('viser åpent aksjonspunkt og FOM (redigering: %s)', async kanRedigereFraDato => {
-    const user = userEvent.setup();
-    const props = {
-      behandlingsID: '123',
-      aksjonspunktLost: false,
-      lesemodus: false,
-      fraDatoFraVilkar: '2026-10-27',
-      fraDatoFraSoknad: '2026-11-21',
-      vedtakFattetVilkarOppfylt: false,
-      informasjonOmVilkar: {
-        begrunnelse: 'begrunnelse',
-        navnPåAksjonspunkt: 'Utvidet rett',
-        vilkarOppfylt: true,
-        vilkar: '§ 9-3 vilkar',
-      },
-      informasjonTilLesemodus: {
-        begrunnelse: '',
-        avslagsårsakKode: '',
-        vilkarOppfylt: true,
-        fraDato: '',
-        tilDato: '22.12.2020',
-      },
+  const aleneomsorgÅrsak = BehandlingÅrsakType.RE_OPPLYSNINGER_OM_ALENE_OMSORG;
+  const annenÅrsak = BehandlingÅrsakType.RE_FEIL_I_LOVANDVENDELSE;
+
+  test.each([
+    {
+      navn: 'revurdering med nye opplysninger om aleneomsorg blant årsakene og toggle på',
       erBehandlingstypeRevurdering: true,
-      kanRedigereFraDato,
-      losAksjonspunkt: () => {
-        console.log('losAksjonspunkt alene om omsorgen');
-      },
-      formState: FormStateTilTest,
-    } satisfies AleneOmOmsorgenProps;
+      redigerFraDatoVedRevurdering: true,
+      behandlingÅrsakTyper: [annenÅrsak, aleneomsorgÅrsak],
+      fraDatoDeaktivert: false,
+      visOpphørsskjema: true,
+    },
+    {
+      navn: 'revurdering med nye opplysninger om aleneomsorg og toggle av',
+      erBehandlingstypeRevurdering: true,
+      redigerFraDatoVedRevurdering: false,
+      behandlingÅrsakTyper: [aleneomsorgÅrsak],
+      fraDatoDeaktivert: true,
+      visOpphørsskjema: false,
+    },
+    {
+      navn: 'revurdering med en annen årsak og toggle på',
+      erBehandlingstypeRevurdering: true,
+      redigerFraDatoVedRevurdering: true,
+      behandlingÅrsakTyper: [annenÅrsak],
+      fraDatoDeaktivert: true,
+      visOpphørsskjema: false,
+    },
+    {
+      navn: 'førstegangsbehandling med toggle på',
+      erBehandlingstypeRevurdering: false,
+      redigerFraDatoVedRevurdering: true,
+      behandlingÅrsakTyper: [aleneomsorgÅrsak],
+      fraDatoDeaktivert: false,
+      visOpphørsskjema: false,
+    },
+  ])(
+    'viser åpent aksjonspunkt og Fra-dato for $navn',
+    async ({
+      erBehandlingstypeRevurdering,
+      redigerFraDatoVedRevurdering,
+      behandlingÅrsakTyper,
+      fraDatoDeaktivert,
+      visOpphørsskjema,
+    }) => {
+      const user = userEvent.setup();
+      const losAksjonspunkt = vi.fn();
+      const props = {
+        behandlingsID: '123',
+        aksjonspunktLost: false,
+        lesemodus: false,
+        fraDatoFraVilkar: '2026-10-27',
+        tilDatoFraVilkar: '2040-12-31',
+        fraDatoFraSoknad: '2026-11-21',
+        vedtakFattetVilkarOppfylt: false,
+        informasjonOmVilkar: {
+          begrunnelse: 'begrunnelse',
+          navnPåAksjonspunkt: 'Utvidet rett',
+          vilkarOppfylt: true,
+          vilkar: '§ 9-3 vilkar',
+        },
+        informasjonTilLesemodus: {
+          begrunnelse: '',
+          avslagsårsakKode: '',
+          vilkarOppfylt: true,
+          fraDato: '',
+          tilDato: '22.12.2020',
+        },
+        erBehandlingstypeRevurdering,
+        redigerFraDatoVedRevurdering,
+        behandlingÅrsakTyper,
+        losAksjonspunkt,
+        formState: FormStateTilTest,
+      } satisfies AleneOmOmsorgenProps;
 
-    render(<AleneOmOmsorgen {...props} />);
+      render(<AleneOmOmsorgen {...props} />);
 
-    const aksjonspunkt = 'Vurder om vilkår for alene om omsorgen er oppfylt.';
-    const oppgittPeriodeText = 'Fra dato oppgitt';
+      if (visOpphørsskjema) {
+        expect(screen.getByText('Hvordan skal perioden endres?')).toBeInTheDocument();
+        expect(screen.queryByRole('radio', { name: 'Ja' })).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('Fra')).not.toBeInTheDocument();
+        return;
+      }
 
-    const begrunnelseText = 'Vurder om vilkåret for alene om omsorgen er oppfylt';
-    const vilkarOppfyltText = 'Er vilkåret om alene om omsorgen er oppfylt?';
+      expect(
+        screen.getByText(
+          visOpphørsskjema
+            ? 'Vurder om vedtaket om aleneomsorg skal opphøre.'
+            : 'Vurder om vilkår for alene om omsorgen er oppfylt.',
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Fra dato oppgitt')).toBeInTheDocument();
+      expect(screen.getByText('Er vilkåret om alene om omsorgen er oppfylt?')).toBeInTheDocument();
+      expect(screen.getByText('21.11.2026')).toBeInTheDocument();
+      expect(screen.queryByText('27.10.2026')).not.toBeInTheDocument();
+      expect(screen.queryByText('Fra dato i søknaden')).not.toBeInTheDocument();
 
-    const hentetAksjonspunkt = screen.getByText(aksjonspunkt);
-    expect(hentetAksjonspunkt).toBeInTheDocument();
-
-    const hentetOppgittPeriodeText = screen.getByText(oppgittPeriodeText);
-    expect(hentetOppgittPeriodeText).toBeInTheDocument();
-
-    const hentetBegrunnelseText = screen.getByText(begrunnelseText);
-    expect(hentetBegrunnelseText).toBeInTheDocument();
-
-    const hentetVilkarOppfyltText = screen.getByText(vilkarOppfyltText);
-    expect(hentetVilkarOppfyltText).toBeInTheDocument();
-    expect(screen.getByText('21.11.2026')).toBeInTheDocument();
-    expect(screen.queryByText('27.10.2026')).not.toBeInTheDocument();
-    expect(screen.queryByText('Fra dato i søknaden')).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('radio', { name: 'Ja' }));
-    expect(screen.getByLabelText('Fra')).toHaveValue('27.10.2026');
-    expect(screen.getByLabelText('Fra')).toHaveProperty('disabled', !kanRedigereFraDato);
-  });
+      await user.click(screen.getByRole('radio', { name: 'Ja' }));
+      expect(screen.getByLabelText('Fra')).toHaveValue('27.10.2026');
+      expect(screen.getByLabelText('Fra')).toHaveProperty('disabled', fraDatoDeaktivert);
+    },
+  );
 
   test('AleneOmOmsorgen viser åpen aksjonspunkt med informasjon fra tidigare lost vilkar (kommer tillbake etter totrinnskontroll)', () => {
     const props = {

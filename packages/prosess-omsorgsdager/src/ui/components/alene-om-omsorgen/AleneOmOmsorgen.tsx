@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import React, { useEffect } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
+import { BehandlingÅrsakType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingÅrsakType.js';
 import { Alert, Button, Fieldset, HStack, RadioGroup, Select } from '@navikt/ds-react';
 import { AleneOmOmsorgenProps } from '../../../types/AleneOmOmsorgenProps';
 import {
@@ -24,6 +25,7 @@ import styleRadioknapper from '../styles/radioknapper/radioknapper.module.css';
 import styles from '../vilkar-midlertidig-alene/vilkarMidlertidigAlene.module.css';
 import VilkarStatus from '../vilkar-status/VilkarStatus';
 import tekst from './alene-om-omsorgen-tekst';
+import AleneOmOmsorgenOpphør from './AleneOmOmsorgenOpphør';
 
 type FormData = {
   begrunnelse: string;
@@ -40,7 +42,27 @@ export enum AvslagskoderAleneOmOmsorgen {
   ANNET = '1077',
 }
 
-const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
+const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = props => {
+  const visOpphørsskjema =
+    props.redigerFraDatoVedRevurdering &&
+    props.erBehandlingstypeRevurdering &&
+    props.behandlingÅrsakTyper?.includes(BehandlingÅrsakType.RE_OPPLYSNINGER_OM_ALENE_OMSORG);
+  return visOpphørsskjema ? (
+    <AleneOmOmsorgenOpphør
+      key={JSON.stringify([
+        props.behandlingsID,
+        props.fraDatoFraVilkar,
+        props.tilDatoFraVilkar,
+        props.informasjonTilLesemodus,
+      ])}
+      {...props}
+    />
+  ) : (
+    <AleneOmOmsorgenVilkår {...props} />
+  );
+};
+
+const AleneOmOmsorgenVilkår: React.FunctionComponent<AleneOmOmsorgenProps> = ({
   behandlingsID,
   aksjonspunktLost,
   lesemodus,
@@ -49,7 +71,6 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
   informasjonTilLesemodus,
   vedtakFattetVilkarOppfylt,
   erBehandlingstypeRevurdering,
-  kanRedigereFraDato = false,
   informasjonOmVilkar,
   losAksjonspunkt,
   formState,
@@ -85,16 +106,10 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
   const { erDatoFyltUt, erDatoGyldig } = valideringsFunksjoner(getValues, 'erSokerenAleneOmOmsorgen');
 
   useEffect(() => {
-    if (tekstTilBoolean(erSokerAleneOmOmsorgen) && !(erBehandlingstypeRevurdering && kanRedigereFraDato)) {
+    if (tekstTilBoolean(erSokerAleneOmOmsorgen)) {
       setValue('fraDato', formatereDato(fraDatoFraVilkar));
     }
-  }, [erSokerAleneOmOmsorgen, fraDatoFraVilkar, erBehandlingstypeRevurdering, kanRedigereFraDato, setValue]);
-
-  useEffect(() => {
-    if (erBehandlingstypeRevurdering && kanRedigereFraDato) {
-      setValue('fraDato', formatereDato(fraDatoFraVilkar));
-    }
-  }, [fraDatoFraVilkar, erBehandlingstypeRevurdering, kanRedigereFraDato, setValue]);
+  }, [erSokerAleneOmOmsorgen, fraDatoFraVilkar, setValue]);
 
   const settTilDatoFraÅr = (e: any) => {
     setValue('tilDato', e.target.value === 'false' ? 'false' : `${e.target.value}.12.31`);
@@ -261,7 +276,7 @@ const AleneOmOmsorgen: React.FunctionComponent<AleneOmOmsorgenProps> = ({
                     titel="Fra"
                     navn="fraDato"
                     valideringsFunksjoner={{ erDatoFyltUt, erDatoGyldig }}
-                    disabled={erBehandlingstypeRevurdering && !kanRedigereFraDato}
+                    disabled={erBehandlingstypeRevurdering}
                   />
 
                   {erBehandlingstypeRevurdering && (

@@ -19,7 +19,7 @@ const KartleggePropertyTilUtvidetRettMikrofrontendKomponent = (
   behandling: Behandling,
   aksjonspunktInformasjon: AksjonspunktInformasjon,
   vilkarInformasjon: VilkarInformasjon,
-  kanRedigereFraDato = false,
+  redigerFraDatoVedRevurdering = false,
 ) => {
   const { soknad, fagsaksType, personopplysninger } = saksInformasjon;
   const { aksjonspunkter, isAksjonspunktOpen } = aksjonspunktInformasjon;
@@ -78,7 +78,9 @@ const KartleggePropertyTilUtvidetRettMikrofrontendKomponent = (
           skalVilkarsUtfallVises,
           submitCallback,
           soknad,
-          kanRedigereFraDato,
+          redigerFraDatoVedRevurdering,
+          readOnly: isReadOnly,
+          aksjonspunktÅpent: isAksjonspunktOpen,
         });
       default:
         break;
