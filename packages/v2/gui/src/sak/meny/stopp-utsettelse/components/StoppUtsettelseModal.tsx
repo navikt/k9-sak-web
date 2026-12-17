@@ -24,7 +24,7 @@ interface StoppUtsettelseModalProps {
   lagretSaksbehandler?: string;
   lagrer: boolean;
   lagringsfeil?: Error;
-  lagre: (verdier: { stoppUtsettelse: boolean; begrunnelse: string }) => void;
+  lagre: (verdier: { stoppUtsettelse: boolean; begrunnelse?: string }) => void;
   lukkModal: () => void;
 }
 
@@ -35,8 +35,8 @@ const konsekvenserVedStopp = [
 ];
 
 const konsekvenserVedGjenopptak = [
-  'Søknader som kan utsettes, blir igjen utsatt til en senere behandling. Det gjelder også søknader som kommer inn mens behandlingen er åpen.',
-  'Hvis behandlingen har søknader som kan utsettes, blir behandlingen kjørt på nytt fra starten uten disse søknadene. Aksjonspunkter kan bli åpnet igjen og må da vurderes på nytt.',
+  'Søknader som kan utsettes blir utsatt til en senere behandling.',
+  'Behandlingen starter på nytt uten de utsatte søknadene, dette kan føre til at aksjonspunkter åpnes og må vurderes på nytt.',
 ];
 
 export const StoppUtsettelseModal = ({
@@ -54,19 +54,27 @@ export const StoppUtsettelseModal = ({
   });
   const { field: utsettSøknaderFelt } = useController({ control: formMethods.control, name: 'utsettSøknader' });
   const utsettSøknader = useWatch({ control: formMethods.control, name: 'utsettSøknader' });
-  // Begrunnelse og knapp for å bekrefte vises bare når bryteren er satt bort fra lagret tilstand.
+  // Konsekvenser og knapp for å bekrefte vises bare når bryteren er satt bort fra lagret tilstand.
   const erEndret = utsettSøknader === erUtsettelseStoppet;
+  // Begrunnelse kreves bare når utsettelse slås av.
+  const visBegrunnelse = erEndret && !utsettSøknader;
   const konsekvenser = utsettSøknader ? konsekvenserVedGjenopptak : konsekvenserVedStopp;
-  const handling = utsettSøknader ? 'Slå på utsettelse igjen' : 'Slå av utsettelse';
+  const handling = utsettSøknader ? 'Slå på utsettelse' : 'Slå av utsettelse';
   const konsekvensSpørsmål = utsettSøknader
-    ? 'Hva skjer hvis du slår på utsettelse igjen?'
+    ? 'Hva skjer når du slår på utsettelse igjen?'
     : 'Hva skjer når du slår av utsettelse?';
-  const feiloverskrift = utsettSøknader ? 'Utsettelse ble ikke slått på igjen' : 'Utsettelse ble ikke slått av';
+  const feiloverskrift = utsettSøknader ? 'Utsettelse ble ikke slått på' : 'Utsettelse ble ikke slått av';
 
   return (
     <RhfForm<FormValues>
       formMethods={formMethods}
-      onSubmit={values => lagre({ stoppUtsettelse: !values.utsettSøknader, begrunnelse: values.begrunnelse.trim() })}
+      onSubmit={values =>
+        lagre(
+          values.utsettSøknader
+            ? { stoppUtsettelse: false }
+            : { stoppUtsettelse: true, begrunnelse: values.begrunnelse.trim() },
+        )
+      }
     >
       <Modal open onClose={lukkModal} aria-label={tittel} width="38.375rem" header={{ heading: tittel, size: 'small' }}>
         <Modal.Body>
@@ -82,7 +90,7 @@ export const StoppUtsettelseModal = ({
               </BodyShort>{' '}
               (på som standard)
             </Switch>
-            {erUtsettelseStoppet && (
+            {erUtsettelseStoppet && !erEndret && (
               <Box background="neutral-soft" padding="space-16" borderRadius="8">
                 <VStack gap="space-16">
                   <HStack gap="space-8" align="start" wrap={false}>
@@ -117,15 +125,17 @@ export const StoppUtsettelseModal = ({
                     </List>
                   </InfoCard.Message>
                 </InfoCard>
-                <RhfTextarea
-                  control={formMethods.control}
-                  name="begrunnelse"
-                  label="Begrunnelse"
-                  description="Begrunnelsen blir lagret i historikken."
-                  validate={[required, maxLengthBegrunnelse, hasValidTextLegacy]}
-                  maxLength={begrunnelseMaxLength}
-                  size="small"
-                />
+                {visBegrunnelse && (
+                  <RhfTextarea
+                    control={formMethods.control}
+                    name="begrunnelse"
+                    label="Begrunnelse"
+                    description="Begrunnelsen blir lagret i historikken."
+                    validate={[required, maxLengthBegrunnelse, hasValidTextLegacy]}
+                    maxLength={begrunnelseMaxLength}
+                    size="small"
+                  />
+                )}
                 <NestedErrorModal error={lagringsfeil} heading={feiloverskrift} />
               </>
             )}

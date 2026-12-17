@@ -134,16 +134,14 @@ export const UtsettelseErStoppet: Story = {
 
     await step('Slår på utsettelse igjen', async () => {
       await userEvent.click(bryter);
-      await expect(
-        dialog.getByText(/Søknader som kan utsettes, blir igjen utsatt til en senere behandling\./),
-      ).toBeInTheDocument();
-      await userEvent.type(dialog.getByLabelText('Begrunnelse'), 'Utsettelse skal gjelde likevel');
-      await userEvent.click(dialog.getByRole('button', { name: 'Slå på utsettelse igjen' }));
+      await expect(dialog.getByText('Hva skjer når du slår på utsettelse igjen?')).toBeInTheDocument();
+      await expect(dialog.queryByText('Hanne Jansen slo av utsettelse av søknader.')).not.toBeInTheDocument();
+      await expect(dialog.queryByLabelText('Begrunnelse')).not.toBeInTheDocument();
+      await userEvent.click(dialog.getByRole('button', { name: 'Slå på utsettelse' }));
       await waitFor(() =>
         expect(utsettelseStoppet.settStoppUtsettelse).toHaveBeenLastCalledWith({
           behandlingUuid: 'behandling-uuid',
           stoppUtsettelse: false,
-          begrunnelse: 'Utsettelse skal gjelde likevel',
         }),
       );
       await waitFor(() => expect(args.onLagret).toHaveBeenCalled());
