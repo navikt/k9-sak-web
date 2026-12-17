@@ -1,9 +1,10 @@
 import { $StoppUtsettelseRequest } from '@k9-sak-web/backend/k9sak/kontrakt/søknad/StoppUtsettelseDto.js';
 import { NestedErrorModal } from '@k9-sak-web/gui/app/errorhandling/ui/NestedErrorModal.js';
+import { useSaksbehandlerOppslag } from '@k9-sak-web/gui/shared/hooks/useSaksbehandlerOppslag.js';
 import { LabelledContent } from '@k9-sak-web/gui/shared/labelled-content/LabelledContent.js';
 import { hasValidTextLegacy } from '@k9-sak-web/gui/utils/validation/validators.js';
 import { InformationSquareFillIcon } from '@navikt/aksel-icons';
-import { BodyShort, Button, InfoCard, List, Modal, Switch, VStack } from '@navikt/ds-react';
+import { BodyShort, Box, Button, HStack, InfoCard, List, Modal, Switch, VStack } from '@navikt/ds-react';
 import { RhfForm, RhfTextarea } from '@navikt/ft-form-hooks';
 import { maxLength, required } from '@navikt/ft-form-validators';
 import { useController, useForm, useWatch } from 'react-hook-form';
@@ -20,6 +21,7 @@ interface FormValues {
 interface StoppUtsettelseModalProps {
   erUtsettelseStoppet: boolean;
   lagretBegrunnelse?: string;
+  lagretSaksbehandler?: string;
   lagrer: boolean;
   lagringsfeil?: Error;
   lagre: (verdier: { stoppUtsettelse: boolean; begrunnelse: string }) => void;
@@ -27,9 +29,9 @@ interface StoppUtsettelseModalProps {
 }
 
 const konsekvenserVedStopp = [
-  'Ingen søknader blir utsatt i denne behandlingen, verken de som er mottatt eller de som kommer inn mens behandlingen er åpen.',
-  'Hvis behandlingen har søknader som er utsatt, blir den kjørt på nytt fra starten med alle søknadene. Aksjonspunkter kan bli åpnet igjen og må da vurderes på nytt.',
-  'I senere behandlinger er utsettelse slått på igjen.',
+  'Alle utsatte søknader tas med i behandlingen igjen.',
+  'Behandlingen starter på nytt, og tidligere utsatte søknader kan føre til at nye aksjonspunkter åpnes.',
+  'Utsettelse slås på igjen i neste behandling.',
 ];
 
 const konsekvenserVedGjenopptak = [
@@ -40,11 +42,13 @@ const konsekvenserVedGjenopptak = [
 export const StoppUtsettelseModal = ({
   erUtsettelseStoppet,
   lagretBegrunnelse,
+  lagretSaksbehandler,
   lagrer,
   lagringsfeil,
   lagre,
   lukkModal,
 }: StoppUtsettelseModalProps) => {
+  const { hentSaksbehandlerNavn } = useSaksbehandlerOppslag();
   const formMethods = useForm<FormValues>({
     defaultValues: { utsettSøknader: !erUtsettelseStoppet, begrunnelse: '' },
   });
@@ -56,7 +60,7 @@ export const StoppUtsettelseModal = ({
   const handling = utsettSøknader ? 'Slå på utsettelse igjen' : 'Slå av utsettelse';
   const konsekvensSpørsmål = utsettSøknader
     ? 'Hva skjer hvis du slår på utsettelse igjen?'
-    : 'Hva skjer hvis du slår av utsettelse?';
+    : 'Hva skjer når du slår av utsettelse?';
   const feiloverskrift = utsettSøknader ? 'Utsettelse ble ikke slått på igjen' : 'Utsettelse ble ikke slått av';
 
   return (
@@ -79,14 +83,23 @@ export const StoppUtsettelseModal = ({
               (på som standard)
             </Switch>
             {erUtsettelseStoppet && (
-              <VStack gap="space-8">
-                <BodyShort size="small">
-                  En saksbehandler har slått av utsettelse av søknader i denne behandlingen.
-                </BodyShort>
-                {lagretBegrunnelse && (
-                  <LabelledContent label="Saksbehandlers begrunnelse" content={lagretBegrunnelse} />
-                )}
-              </VStack>
+              <Box background="neutral-soft" padding="space-16" borderRadius="8">
+                <VStack gap="space-16">
+                  <HStack gap="space-8" align="start" wrap={false}>
+                    <InformationSquareFillIcon
+                      aria-hidden
+                      color="var(--ax-text-info-decoration)"
+                      fontSize="1.25rem"
+                      className="shrink-0"
+                    />
+                    <BodyShort size="small">
+                      {lagretSaksbehandler ? hentSaksbehandlerNavn(lagretSaksbehandler) : 'En saksbehandler'} slo av
+                      utsettelse av søknader.
+                    </BodyShort>
+                  </HStack>
+                  {lagretBegrunnelse && <LabelledContent label="Begrunnelse" content={lagretBegrunnelse} />}
+                </VStack>
+              </Box>
             )}
             {erEndret && (
               <>

@@ -1,6 +1,7 @@
 import type { StoppUtsettelseDto } from '@k9-sak-web/backend/k9sak/kontrakt/søknad/StoppUtsettelseDto.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { SaksbehandlernavnContext } from '../../../shared/SaksbehandlernavnContext/SaksbehandlernavnContext.js';
 import { withFakeStoppUtsettelseApi } from '../../../storybook/decorators/withFakeStoppUtsettelseApi.js';
 import { backendNavn } from '../../../utils/BackendTilhørighet.js';
 import type { StoppUtsettelseBackendApiType } from './api/StoppUtsettelseBackendApiType.js';
@@ -67,8 +68,8 @@ export const UtsettelseErPå: Story = {
 
     await step('Slår av bryteren og ser hva som skjer', async () => {
       await userEvent.click(bryter);
-      await expect(dialog.getByText('Hva skjer hvis du slår av utsettelse?')).toBeInTheDocument();
-      await expect(dialog.getByText('I senere behandlinger er utsettelse slått på igjen.')).toBeInTheDocument();
+      await expect(dialog.getByText('Hva skjer når du slår av utsettelse?')).toBeInTheDocument();
+      await expect(dialog.getByText('Utsettelse slås på igjen i neste behandling.')).toBeInTheDocument();
     });
 
     await step('Begrunnelse er påkrevd', async () => {
@@ -103,6 +104,7 @@ export const UtsettelseErPå: Story = {
 const utsettelseStoppet = lagFakeApi(async () => ({
   stoppUtsettelse: true,
   begrunnelse: 'Søker har bedt om at alle søknadene behandles nå',
+  saksbehandler: 'Z123456',
 }));
 
 export const UtsettelseErStoppet: Story = {
@@ -110,18 +112,23 @@ export const UtsettelseErStoppet: Story = {
     lukkModal: fn(),
     onLagret: fn(),
   },
-  decorators: [withFakeStoppUtsettelseApi(utsettelseStoppet.api)],
+  decorators: [
+    withFakeStoppUtsettelseApi(utsettelseStoppet.api),
+    Story => (
+      <SaksbehandlernavnContext.Provider value={{ Z123456: 'Hanne Jansen' }}>
+        <Story />
+      </SaksbehandlernavnContext.Provider>
+    ),
+  ],
   play: async ({ canvas, args, step }) => {
     await canvas.findByRole('checkbox', { name: bryterNavn });
     const dialog = within(await canvas.findByRole('dialog', { name: 'Utsettelse av søknader i denne behandlingen' }));
     const bryter = await dialog.findByRole('checkbox', { name: bryterNavn });
 
-    await step('Viser at en saksbehandler har slått av utsettelse, med begrunnelsen', async () => {
+    await step('Viser hvem som slo av utsettelse, med begrunnelsen', async () => {
       await expect(bryter).not.toBeChecked();
-      await expect(
-        dialog.getByText('En saksbehandler har slått av utsettelse av søknader i denne behandlingen.'),
-      ).toBeInTheDocument();
-      await expect(dialog.getByText('Saksbehandlers begrunnelse')).toBeInTheDocument();
+      await expect(dialog.getByText('Hanne Jansen slo av utsettelse av søknader.')).toBeInTheDocument();
+      await expect(dialog.getByText('Begrunnelse')).toBeInTheDocument();
       await expect(dialog.getByText('Søker har bedt om at alle søknadene behandles nå')).toBeInTheDocument();
     });
 
