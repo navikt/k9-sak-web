@@ -46,6 +46,7 @@ const { data } = useSuspenseQuery(
 
 - Prefer `useSuspenseQuery`. A `<Suspense>` boundary must wrap the component, otherwise React crashes, and an `<ErrorBoundary>` must catch errors, so the saksbehandler always gets feedback on loading and errors
 - Use `useQuery` when the component must render `isLoading`/`isError` itself or when fetching must be conditional via `enabled`. The `enabled` guidance above applies only to `useQuery`; `useSuspenseQuery` does not support it. For conditional Suspense queries, mount the querying component conditionally or include the condition in the key and return `null` from `queryFn` without calling the backend when disabled
+- `useSuspenseQuery` only throws when the query has no data, so a failed refetch (e.g. after invalidation) silently keeps showing old data. Where stale data is misleading, use `useSuspenseQueryStrict` from `utils/useSuspenseQueryStrict.ts`, which throws the refetch error to the nearest `<ErrorBoundary>`. Example: `sak/visittkort/MerknadTags.tsx`
 - In v1 shells, the boundary goes in the behandling `*Fakta.tsx`; see the `v2-migration` skill
 
 ## Mutations

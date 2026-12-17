@@ -18,7 +18,7 @@ const serializeNode = (node: ReactNode): string => {
 
 // Lagar ein nøkkel som identifiserer feil som «like» for visning: same feiltype, same tittel og same errorInfo.
 const dedupKey = (error: Error): string => {
-  const { title, errorInfo } = resolveErrorViewProps(error);
+  const { title, errorInfo } = resolveErrorViewProps(error, null);
   const typeName = error.constructor?.name ?? 'Error';
   return `${typeName}::${title}::${serializeNode(errorInfo)}`;
 };

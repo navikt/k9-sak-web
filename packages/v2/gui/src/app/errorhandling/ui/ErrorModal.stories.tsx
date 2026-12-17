@@ -19,7 +19,7 @@ const withSaksdataDecorator = (): Decorator => Story => {
 };
 
 /** Løyser ErrorViewProps for ein feil og returnerer errorProps for ErrorModal */
-const resolvedArgs = (error: Error) => ({ errorProps: resolveErrorViewProps(error) });
+const resolvedArgs = (error: Error) => ({ errorProps: resolveErrorViewProps(error, null) });
 
 const meta = {
   title: 'gui/app/errorhandling/ui/ErrorModal',

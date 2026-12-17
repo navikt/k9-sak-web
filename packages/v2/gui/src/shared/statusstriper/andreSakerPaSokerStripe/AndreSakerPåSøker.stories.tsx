@@ -7,6 +7,7 @@ import alleKodeverkV2 from '@k9-sak-web/lib/kodeverk/mocks/alleKodeverkV2.json';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent } from 'storybook/test';
 import { delay } from '../../../utils/delay';
+import { withFakeK9StatusApi } from '../../../storybook/decorators/withFakeK9StatusApi.js';
 import type { AndreSakerPåSøkerBackendApi } from './AndreSakerPåSøkerStripe.js';
 import AndreSakerPåSøkerStripe from './AndreSakerPåSøkerStripe';
 
@@ -42,22 +43,28 @@ const createMockApi = (responseData: MatchFagsakerResponse = [], shouldFail = fa
 export const IngenAndreSaker: Story = {
   args: {
     saksnummer: '1',
-    api: createMockApi([{ saksnummer: '1', ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN }]),
   },
+  decorators: [
+    withFakeK9StatusApi(createMockApi([{ saksnummer: '1', ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN }])),
+  ],
 };
 
 export const EnAnnenSak: Story = {
   args: {
     saksnummer: '12',
-    api: createMockApi([
-      {
-        saksnummer: '5YC1S',
-        ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
-        status: fagsakStatus.LØPENDE,
-        gyldigPeriode: { fom: '2022-04-13', tom: '2025-09-27' },
-      },
-    ]),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi([
+        {
+          saksnummer: '5YC1S',
+          ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
+          status: fagsakStatus.LØPENDE,
+          gyldigPeriode: { fom: '2022-04-13', tom: '2025-09-27' },
+        },
+      ]),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await expect(canvas.getByText('1 annen sak knyttet til søker')).toBeInTheDocument();
@@ -72,27 +79,31 @@ export const EnAnnenSak: Story = {
 export const FlereAndreSaker: Story = {
   args: {
     saksnummer: '5BAAAE',
-    api: createMockApi([
-      {
-        saksnummer: 'J04PS',
-        ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
-        status: fagsakStatus.LØPENDE,
-        gyldigPeriode: { fom: '2023-01-01', tom: '2023-12-31' },
-      },
-      {
-        saksnummer: 'BIBIBI',
-        ytelseType: fagsakYtelsesType.OPPLÆRINGSPENGER,
-        status: fagsakStatus.LØPENDE,
-        gyldigPeriode: { fom: '2023-01-01', tom: '2023-12-31' },
-      },
-      {
-        saksnummer: '12LBY',
-        ytelseType: fagsakYtelsesType.PLEIEPENGER_NÆRSTÅENDE,
-        status: fagsakStatus.LØPENDE,
-        gyldigPeriode: { fom: '2023-01-01', tom: '2023-12-31' },
-      },
-    ]),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi([
+        {
+          saksnummer: 'J04PS',
+          ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
+          status: fagsakStatus.LØPENDE,
+          gyldigPeriode: { fom: '2023-01-01', tom: '2023-12-31' },
+        },
+        {
+          saksnummer: 'BIBIBI',
+          ytelseType: fagsakYtelsesType.OPPLÆRINGSPENGER,
+          status: fagsakStatus.LØPENDE,
+          gyldigPeriode: { fom: '2023-01-01', tom: '2023-12-31' },
+        },
+        {
+          saksnummer: '12LBY',
+          ytelseType: fagsakYtelsesType.PLEIEPENGER_NÆRSTÅENDE,
+          status: fagsakStatus.LØPENDE,
+          gyldigPeriode: { fom: '2023-01-01', tom: '2023-12-31' },
+        },
+      ]),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await userEvent.click(canvas.getByRole('button', { name: 'Se saker' }));
@@ -105,8 +116,8 @@ export const FlereAndreSaker: Story = {
 export const MedFeil: Story = {
   args: {
     saksnummer: '1',
-    api: createMockApi([], true),
   },
+  decorators: [withFakeK9StatusApi(createMockApi([], true))],
   play: async ({ canvas }) => {
     await delay(100);
     await expect(canvas.getByText('Får ikke hentet andre saker knyttet til søker')).toBeInTheDocument();
@@ -116,12 +127,16 @@ export const MedFeil: Story = {
 export const SaksnummerFiltrering: Story = {
   args: {
     saksnummer: '24', // Dette saksnummeret filtreres bort fra resultatet
-    api: createMockApi([
-      { saksnummer: '1124', ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN, status: fagsakStatus.LØPENDE },
-      { saksnummer: '24', ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN, status: fagsakStatus.LØPENDE },
-      { saksnummer: '335', ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN, status: fagsakStatus.LØPENDE },
-    ]),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi([
+        { saksnummer: '1124', ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN, status: fagsakStatus.LØPENDE },
+        { saksnummer: '24', ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN, status: fagsakStatus.LØPENDE },
+        { saksnummer: '335', ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN, status: fagsakStatus.LØPENDE },
+      ]),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await userEvent.click(canvas.getByRole('button', { name: 'Se saker' }));
@@ -134,11 +149,15 @@ export const SaksnummerFiltrering: Story = {
 export const OmsorgsdagerFiltreresBort: Story = {
   args: {
     saksnummer: '1',
-    api: createMockApi([
-      { saksnummer: '2', ytelseType: fagsakYtelsesType.OMSORGSPENGER, status: fagsakStatus.LØPENDE },
-      { saksnummer: '3', ytelseType: fagsakYtelsesType.OMSORGSPENGER_KS, status: fagsakStatus.LØPENDE },
-    ]),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi([
+        { saksnummer: '2', ytelseType: fagsakYtelsesType.OMSORGSPENGER, status: fagsakStatus.LØPENDE },
+        { saksnummer: '3', ytelseType: fagsakYtelsesType.OMSORGSPENGER_KS, status: fagsakStatus.LØPENDE },
+      ]),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await expect(canvas.queryByText('Andre saker knyttet til søker')).not.toBeInTheDocument();
@@ -148,15 +167,19 @@ export const OmsorgsdagerFiltreresBort: Story = {
 export const HistoriskSak: Story = {
   args: {
     saksnummer: '1',
-    api: createMockApi([
-      {
-        saksnummer: '2',
-        ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
-        status: fagsakStatus.HISTORISK,
-        gyldigPeriode: { fom: '2020-01-01', tom: '2020-06-30' },
-      },
-    ]),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi([
+        {
+          saksnummer: '2',
+          ytelseType: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
+          status: fagsakStatus.HISTORISK,
+          gyldigPeriode: { fom: '2020-01-01', tom: '2020-06-30' },
+        },
+      ]),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await userEvent.click(canvas.getByRole('button', { name: 'Se saker' }));
@@ -168,15 +191,19 @@ export const HistoriskSak: Story = {
 export const SakUtenSluttdato: Story = {
   args: {
     saksnummer: '1',
-    api: createMockApi([
-      {
-        saksnummer: '2',
-        ytelseType: fagsakYtelsesType.OPPLÆRINGSPENGER,
-        status: fagsakStatus.LØPENDE,
-        gyldigPeriode: { fom: '2026-03-12', tom: '9999-12-31' },
-      },
-    ]),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi([
+        {
+          saksnummer: '2',
+          ytelseType: fagsakYtelsesType.OPPLÆRINGSPENGER,
+          status: fagsakStatus.LØPENDE,
+          gyldigPeriode: { fom: '2026-03-12', tom: '9999-12-31' },
+        },
+      ]),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await userEvent.click(canvas.getByRole('button', { name: 'Se saker' }));

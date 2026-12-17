@@ -3,10 +3,10 @@ import { ErrorAlert } from '../ui/ErrorAlert.js';
 import { resolveErrorViewProps } from '../ui/resolveErrorViewProps.js';
 import { Box } from '@navikt/ds-react';
 
-export const DefaultErrorView = ({ error }: ErrorBoundaryFallbackProps) => {
+export const DefaultErrorView = ({ error, reset }: ErrorBoundaryFallbackProps) => {
   return (
     <Box padding="space-16">
-      <ErrorAlert {...resolveErrorViewProps(error)} />
+      <ErrorAlert {...resolveErrorViewProps(error, reset)} />
     </Box>
   );
 };
