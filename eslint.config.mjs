@@ -50,6 +50,8 @@ const config = tseslint.config(
     rules: {
       '@typescript-eslint/no-explicit-any': OFF,
       '@typescript-eslint/no-floating-promises': ['error'],
+      // Bare Error-instanser kan kastes.
+      '@typescript-eslint/only-throw-error': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
         {
@@ -142,6 +144,12 @@ const config = tseslint.config(
     rules: {
       // Advarsel til eksisterende any i v2 er fjernet. Skal deretter bli ERROR.
       '@typescript-eslint/no-explicit-any': WARN,
+      // I v2 skal alle feil kastes som Error. Videresending av fanget feil med throw er fortsatt lov (allowRethrowing).
+      '@typescript-eslint/only-throw-error': ['error', { allowThrowingAny: false, allowThrowingUnknown: false }],
+      '@typescript-eslint/prefer-promise-reject-errors': [
+        'error',
+        { allowThrowingAny: false, allowThrowingUnknown: false },
+      ],
     },
   },
   {

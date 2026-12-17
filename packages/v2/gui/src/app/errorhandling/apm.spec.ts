@@ -1,5 +1,6 @@
+import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
-import { maskerAktørIdITelemetri } from './apm.js';
+import { enrichApmErrorContext, maskerAktørIdITelemetri } from './apm.js';
 
 describe('maskerAktørIdITelemetri', () => {
   it('maskerer aktørruten i sidemetadata og aktørparameteren i nøstede spor', () => {
@@ -31,5 +32,20 @@ describe('maskerAktørIdITelemetri', () => {
     });
 
     expect(maskert.message).toBe('GET "/k9/web/aktoer/[redacted]" feilet; tilbake til /k9/web/fagsak/ABC123');
+  });
+});
+
+describe('enrichApmErrorContext', () => {
+  it('finner status fra AxiosError som er pakket inn som cause', () => {
+    const axiosError = new AxiosError('Feil', 'ERR_BAD_RESPONSE', undefined, undefined, {
+      status: 500,
+      statusText: 'Internal Server Error',
+      data: null,
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    });
+    const innpakket = new Error(axiosError.message, { cause: axiosError });
+
+    expect(enrichApmErrorContext(undefined, innpakket)).toMatchObject({ status: '500' });
   });
 });

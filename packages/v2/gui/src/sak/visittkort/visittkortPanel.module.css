@@ -5,8 +5,15 @@
 
 .pushRight {
   display: flex;
+
+  /* Lar taggene krympe, slik at lange feilmeldinger kuttes i stedet for å gå utenfor visittkortet. */
+  min-width: 0;
   margin-left: auto;
   margin-right: 2.3125rem;
+}
+
+.tags {
+  min-width: 0;
 }
 
 .flexContainer {

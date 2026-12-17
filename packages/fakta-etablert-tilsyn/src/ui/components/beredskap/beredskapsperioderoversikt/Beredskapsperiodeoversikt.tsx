@@ -24,7 +24,6 @@ const Beredskapsperiodeoversikt = ({ beredskapData }: BeredskapsperiodeoversiktP
   } = React.useContext(ContainerContext) || {};
 
   const perioderTilVurdering = beredskapData.finnPerioderTilVurdering();
-  const vurderteBeredskapsperioder = beredskapData.finnVurdertePerioder();
 
   const velgPeriode = (periode: Vurderingsperiode | null) => {
     setValgtPeriode(periode);
@@ -42,13 +41,15 @@ const Beredskapsperiodeoversikt = ({ beredskapData }: BeredskapsperiodeoversiktP
       <BeredskapsperiodeoversiktMessages
         beredskapData={beredskapData}
         skalViseFortsettUtenEndring={!readOnly && harUløstAksjonspunktForBeredskap}
-        fortsettUtenEndring={() => lagreBeredskapvurdering(beredskapData.vurderinger)}
+        fortsettUtenEndring={() =>
+          lagreBeredskapvurdering({ vurderinger: beredskapData.vurderinger.filter(v => !v.ikkeRelevant) })
+        }
       />
       <NavigationWithDetailView
         navigationSection={() => (
           <Periodenavigasjon
             perioderTilVurdering={perioderTilVurdering}
-            vurdertePerioder={vurderteBeredskapsperioder}
+            perioderTilVisning={beredskapData.finnPerioderTilVisning()}
             onPeriodeValgt={velgPeriode}
             harValgtPeriode={valgtPeriode !== null}
           />

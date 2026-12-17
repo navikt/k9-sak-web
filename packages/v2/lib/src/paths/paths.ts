@@ -14,11 +14,11 @@ const LOS_PROD_URL = 'https://k9-los-web.intern.nav.no';
 
 // Record krever at alle kjente hosts har en LOS-url, så nye hosts må legges til her
 const losUrlForHost: Record<Hosts, string> = {
-  'k9.intern.dev.nav.no': LOS_DEV_URL,
-  'ung.intern.dev.nav.no': LOS_DEV_URL,
+  'k9.intern.dev.nav.no': `${LOS_DEV_URL}/k9`,
+  'ung.intern.dev.nav.no': `${LOS_DEV_URL}/ung`,
   'aktivitetspenger.intern.dev.nav.no': `${LOS_DEV_URL}/avp`,
-  'k9.intern.nav.no': LOS_PROD_URL,
-  'ung.intern.nav.no': LOS_PROD_URL,
+  'k9.intern.nav.no': `${LOS_PROD_URL}/k9`,
+  'ung.intern.nav.no': `${LOS_PROD_URL}/ung`,
   'aktivitetspenger.intern.nav.no': `${LOS_PROD_URL}/avp`,
 };
 
