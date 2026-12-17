@@ -28,6 +28,7 @@ const rootFeatureToggles = {
   BRUK_V2_VERGE: false,
   NATTEVAAK_BEREDSKAP_OVERSTYRING: false,
   VIS_ENDRINGSMELDING_PSB_TILGANG: false,
+  UTSETTELSE_AV_SOKNADER: false,
 } satisfies { [K: `${Uppercase<string>}`]: false }; // Alle toggles skal vere false i utgangspunktet
 
 /**

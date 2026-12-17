@@ -255,16 +255,18 @@ export const BehandlingMenuIndex = ({
         new MenyData(erK9SakBehandling, 'Marker behandling').medModal(lukkModal => (
           <MenyMarkerBehandlingV2 behandlingUuid={behandling?.uuid ?? ''} lukkModal={lukkModal} />
         )),
-        new MenyData(behandlingRettigheter?.behandlingKanEndreUtsettelseAvSoknader, 'Utsettelse av søknader').medModal(
-          lukkModal =>
-            behandling ? (
-              <MenyStoppUtsettelseIndex
-                behandlingUuid={behandling.uuid}
-                behandlingVersjon={behandlingVersjon ?? behandling.versjon}
-                lukkModal={lukkModal}
-                onLagret={() => void oppfriskBehandling()}
-              />
-            ) : null,
+        new MenyData(
+          featureToggles.UTSETTELSE_AV_SOKNADER && behandlingRettigheter?.behandlingKanEndreUtsettelseAvSoknader,
+          'Utsettelse av søknader',
+        ).medModal(lukkModal =>
+          behandling ? (
+            <MenyStoppUtsettelseIndex
+              behandlingUuid={behandling.uuid}
+              behandlingVersjon={behandlingVersjon ?? behandling.versjon}
+              lukkModal={lukkModal}
+              onLagret={() => void oppfriskBehandling()}
+            />
+          ) : null,
         ),
         new MenyData(behandlingRettigheter?.behandlingKanHenlegges, 'Henlegg behandlingen og avslutt').medModal(
           lukkModal => (
