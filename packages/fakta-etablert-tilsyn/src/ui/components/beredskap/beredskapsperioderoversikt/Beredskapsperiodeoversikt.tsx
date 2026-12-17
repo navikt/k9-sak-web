@@ -41,7 +41,9 @@ const Beredskapsperiodeoversikt = ({ beredskapData }: BeredskapsperiodeoversiktP
       <BeredskapsperiodeoversiktMessages
         beredskapData={beredskapData}
         skalViseFortsettUtenEndring={!readOnly && harUløstAksjonspunktForBeredskap}
-        fortsettUtenEndring={() => lagreBeredskapvurdering(beredskapData.vurderinger.filter(v => !v.ikkeRelevant))}
+        fortsettUtenEndring={() =>
+          lagreBeredskapvurdering({ vurderinger: beredskapData.vurderinger.filter(v => !v.ikkeRelevant) })
+        }
       />
       <NavigationWithDetailView
         navigationSection={() => (
