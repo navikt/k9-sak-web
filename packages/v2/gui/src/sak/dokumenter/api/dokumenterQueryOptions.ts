@@ -22,10 +22,7 @@ export const inntektsmeldingerIBrukQueryOptions = (
           vurderingPåPeriode.vurderinger.filter(vurdering => vurdering.vurdering === Vurdering.I_BRUK),
         );
       } catch (error) {
-        // Avbrutte kall, f.eks. når saksbehandler bytter fane, er ikke feil
-        if (!signal.aborted) {
-          captureHandledException(ensureError(error), { handledBy: 'DocumentList' });
-        }
+        captureHandledException(ensureError(error), { handledBy: 'DocumentList' });
         throw error;
       }
     },

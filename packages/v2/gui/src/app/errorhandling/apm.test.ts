@@ -28,4 +28,10 @@ describe('captureHandledException', () => {
 
     expect(captureException).not.toHaveBeenCalled();
   });
+
+  it('rapporterer ikke avbrutte kall', () => {
+    captureHandledException(new DOMException('The operation was aborted.', 'AbortError'));
+
+    expect(captureException).not.toHaveBeenCalled();
+  });
 });
