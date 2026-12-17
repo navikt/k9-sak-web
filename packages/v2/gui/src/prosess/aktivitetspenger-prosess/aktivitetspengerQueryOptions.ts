@@ -4,6 +4,7 @@ import { AsyncPollingStatusStatus } from '@k9-sak-web/backend/ungsak/kontrakt/As
 import type { BehandlingDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingDto.js';
 import type { VilkårsavklaringVurderingerDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/VilkårsavklaringerDto.js';
 import { queryOptions } from '@tanstack/react-query';
+import { ensureError } from '../../app/errorhandling/ensureError.js';
 import { TimeoutError } from '../../app/errorhandling/legacycompat/TimeoutError.js';
 import { delay } from '../../utils/delay.js';
 import type { AktivitetspengerApi } from './AktivitetspengerApi.js';
@@ -30,7 +31,7 @@ export const ventTilBehandlingErKlar = async (
       // Som i RequestRunner: ved HALTED/DELAYED hentes behandlingen likevel, og feilen meldes til bruker.
       const pollingStatus = error instanceof ExtendedApiError ? error.pollingStatus?.status : undefined;
       if (pollingStatus === AsyncPollingStatusStatus.HALTED || pollingStatus === AsyncPollingStatusStatus.DELAYED) {
-        void Promise.reject(error);
+        void Promise.reject(ensureError(error));
         return undefined;
       }
       throw error;

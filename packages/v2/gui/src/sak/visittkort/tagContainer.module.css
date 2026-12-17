@@ -1,3 +1,8 @@
 .tag:global(.aksel-tag) {
   margin-top: 1.25rem;
 }
+
+/* Samme forskyvning som taggene, slik at feilmeldinger står på linje med dem. */
+.feilmelding {
+  margin-top: 1.25rem;
+}

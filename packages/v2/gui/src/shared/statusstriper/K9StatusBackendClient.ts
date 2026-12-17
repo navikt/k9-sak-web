@@ -11,15 +11,11 @@ import type {
 } from '@k9-sak-web/backend/k9sak/generated/types.js';
 import type { MerknadResponse } from '@k9-sak-web/backend/k9sak/kontrakt/los/MerknadResponse.js';
 import type { OppgaveÅrsak } from '@k9-sak-web/backend/k9sak/kontrakt/oppgave/OppgaveÅrsak.js';
-import type { AndreSakerPåSøkerBackendApi } from './andreSakerPaSokerStripe/AndreSakerPåSøkerStripe.js';
-import type { GosysoppgaverBackendApi } from './gosysstripe/Gosysstripe.js';
-import type { MerknaderBackendApi } from './MerknaderBackendApi.js';
-import type { PunsjoppgaverBackendApi } from './punsjstripe/Punsjstripe.js';
+import type { K9StatusBackendApiType } from './K9StatusBackendApiType.js';
+import { UserFriendlyError } from '../../app/errorhandling/UserFriendlyError.js';
 
-export default class K9StatusBackendClient
-  implements AndreSakerPåSøkerBackendApi, GosysoppgaverBackendApi, MerknaderBackendApi, PunsjoppgaverBackendApi
-{
-  constructor() {}
+export default class K9StatusBackendClient implements K9StatusBackendApiType {
+  readonly backend = 'k9sak';
 
   async getAndreSakerPåSøker(saksnummer: string): Promise<MatchFagsakerResponse> {
     return (await fagsak_hentSøkersRelaterteSaker({ query: { saksnummer: { saksnummer } } })).data;
@@ -30,11 +26,29 @@ export default class K9StatusBackendClient
   }
 
   async getMerknader(behandlingUuid: string): Promise<MerknadResponse> {
-    return (await los_getMerknad({ query: { behandlingUuid } })).data;
+    try {
+      return (await los_getMerknad({ query: { behandlingUuid } })).data;
+    } catch (e) {
+      throw UserFriendlyError.wrap(e)
+        .withTitle('Henting av merknader på behandling feilet')
+        .withInfo(
+          'Henting av eventuelle merknader knyttet til behandlingen feilet. Det er derfor uvisst om denne sak feks er merket som hastesak.',
+        )
+        .build();
+    }
   }
 
   async getFagsakMerknader(saksnummer: string): Promise<MerknadResponse> {
-    return (await los_getFagsakMerknad({ query: { saksnummer: { saksnummer } } })).data;
+    try {
+      return (await los_getFagsakMerknad({ query: { saksnummer: { saksnummer } } })).data;
+    } catch (e) {
+      throw UserFriendlyError.wrap(e)
+        .withTitle('Henting av merknader på fagsak feilet')
+        .withInfo(
+          'Henting av eventuelle merknader knyttet til fagsaken feilet. Det er derfor uvisst om denne sak feks er merket som utenlandssak.',
+        )
+        .build();
+    }
   }
 
   async getÅpneGosysOppgaver(saksnummer: string): Promise<OppgaveÅrsak[]> {

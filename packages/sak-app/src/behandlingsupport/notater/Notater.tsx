@@ -22,7 +22,9 @@ const Notater = ({ fagsak, navAnsatt }: OwnProps) => {
   }
   return (
     <ErrorBoundary
-      errorFallback={({ error }) => <ErrorAlert {...resolveErrorViewProps(error)} title="Notatskjema feilet" />}
+      errorFallback={({ error, reset }) => (
+        <ErrorAlert {...resolveErrorViewProps(error, reset)} title="Notatskjema feilet" />
+      )}
     >
       <NotaterIndex
         fagsakId={fagsak.saksnummer}

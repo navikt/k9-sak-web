@@ -65,7 +65,7 @@ import type { FagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/Fagsa
 
 ### Exhaustive switch
 
-When switching over a union, add a `never` check so a new value fails to compile:
+When switching over a union, add a `never` check so a new value fails to compile, unless the switch is last return of function, so that compilation would fail anyways for unknown value:
 
 ```typescript
 default: {
