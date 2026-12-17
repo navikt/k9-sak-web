@@ -8,6 +8,7 @@ import DokumenterSakIndex from './DokumenterSakIndex';
 import withK9Kodeverkoppslag from '../../storybook/decorators/withK9Kodeverkoppslag.js';
 import { DokumentfilterGruppe } from '@k9-sak-web/backend/k9sak/kodeverk/dokument/DokumentfilterGruppe.js';
 import { withFakeDokumenterApi } from './mock/withFakeDokumenterApi.js';
+import { UserFriendlyError } from '../../app/errorhandling/UserFriendlyError.js';
 
 const behandlingId = 1;
 
@@ -138,10 +139,16 @@ const inntektsmeldinger = dokumenter.map(dokument =>
   dokument.brevkode === 'INNTEKTSMELDING' ? { ...dokument, brevkode: '4936' } : dokument,
 );
 
+// Som K9SakDokumenterBackendClient, som pakker feilen inn i UserFriendlyError.
+const hentingFeilet = () =>
+  UserFriendlyError.wrap(new Error('k9-sak er utilgjengelig'))
+    .withTitle('Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen')
+    .build();
+
 let antallHentinger = 0;
 const feilendeHenting = () => {
   antallHentinger++;
-  return Promise.reject(new Error('k9-sak er utilgjengelig'));
+  return Promise.reject(hentingFeilet());
 };
 
 export const InntektsmeldingerIBrukFeiler: Story = {
@@ -162,6 +169,13 @@ export const InntektsmeldingerIBrukFeiler: Story = {
     await expect(canvas.getByRole('link', { name: 'Inntektsmelding (tidligere behandling)' })).toBeInTheDocument();
     await expect(canvas.getByRole('link', { name: 'Søknad om pleiepenger' })).toBeInTheDocument();
     await expect(canvas.queryByTitle('Brukes i behandlingen')).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Vis detaljer' }));
+    const modal = within(await screen.findByRole('alertdialog'));
+    await expect(
+      modal.getByText('Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen'),
+    ).toBeInTheDocument();
+    await userEvent.click(modal.getByRole('button', { name: 'Last på nytt' }));
+    await waitFor(() => expect(antallHentinger).toBe(2));
   },
   render,
 };
@@ -205,7 +219,7 @@ export const InntektsmeldingerIBrukFeilerEtterVellykketHenting: Story = {
     hentVurderingerSomFeilerVedNyHenting
       .mockReset()
       .mockResolvedValueOnce(vurderingerIBruk)
-      .mockRejectedValue(new Error('k9-sak er utilgjengelig'));
+      .mockRejectedValue(hentingFeilet());
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByTitle('Brukes i behandlingen')).toBeInTheDocument();

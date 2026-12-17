@@ -6,7 +6,7 @@ import {
 import { type FagsakYtelsesType, fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
 import type { DokumentDto } from '@k9-sak-web/backend/k9sak/kontrakt/dokument/DokumentDto.js';
 import { getBackendUrl } from '@k9-sak-web/lib/paths/paths.js';
-import { ExternalLinkIcon, StarFillIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
+import { ExternalLinkIcon, StarFillIcon } from '@navikt/aksel-icons';
 import {
   BodyLong,
   BodyShort,
@@ -14,7 +14,6 @@ import {
   CopyButton,
   Dialog,
   HStack,
-  InfoCard,
   Label,
   Link,
   Table,
@@ -23,6 +22,7 @@ import {
 } from '@navikt/ds-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useContext, useRef, useState } from 'react';
+import { ErrorInfoCard } from '../../../app/errorhandling/ui/ErrorInfoCard.js';
 import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9KodeverkoppslagContext';
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
 import type { DokumenterApi } from '../api/DokumenterApi.js';
@@ -306,10 +306,12 @@ const DocumentList = ({
     fagsakYtelsesType.OPPLÆRINGSPENGER,
   ].some(t => t === sakstype);
 
-  const { data: vurderinger, isError: inntektsmeldingerIBrukFeilet } = useQuery(
-    inntektsmeldingerIBrukQueryOptions(api, behandlingUuid, behandlingVersjon, erStøttetFagsakYtelseType),
-  );
-  const inntektsmeldingerIBruk = inntektsmeldingerIBrukFeilet ? undefined : vurderinger;
+  const {
+    data: vurderinger,
+    error: inntektsmeldingerIBrukFeil,
+    refetch: hentInntektsmeldingerIBrukPåNytt,
+  } = useQuery(inntektsmeldingerIBrukQueryOptions(api, behandlingUuid, behandlingVersjon, erStøttetFagsakYtelseType));
+  const inntektsmeldingerIBruk = inntektsmeldingerIBrukFeil ? undefined : vurderinger;
 
   if (documents.length === 0) {
     return (
@@ -361,12 +363,12 @@ const DocumentList = ({
         <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
       </div>
       <div role="status">
-        {inntektsmeldingerIBrukFeilet && (
-          <InfoCard data-color="danger" size="small" className={styles.feilmelding}>
-            <InfoCard.Message icon={<XMarkOctagonFillIcon aria-hidden color="var(--ax-text-danger-decoration)" />}>
-              Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen
-            </InfoCard.Message>
-          </InfoCard>
+        {inntektsmeldingerIBrukFeil && (
+          <ErrorInfoCard
+            error={inntektsmeldingerIBrukFeil}
+            reset={() => void hentInntektsmeldingerIBrukPåNytt()}
+            className={styles.feilmelding}
+          />
         )}
       </div>
       <Table className="w-full">
