@@ -97,7 +97,7 @@ Wrap errors in the BackendClient in `UserFriendlyError`, so the error views get 
 }
 ```
 
-`resolveErrorViewProps` only calls `reset` from the "Last på nytt" button for a `UserFriendlyError`. For other errors the button reloads the whole page. Do not wrap aborted requests; rethrow them when `isAbortedFetchError` is true, as in `packages/v2/gui/src/sak/dokumenter/api/K9SakDokumenterBackendClient.ts`.
+`resolveErrorViewProps` only calls `reset` from the "Last på nytt" button for a `UserFriendlyError`. For other errors the button reloads the whole page.
 
 ## Reporting to apm
 
