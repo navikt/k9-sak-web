@@ -23,6 +23,8 @@ class BehandlingEventHandler {
   opprettVerge = params => this.handler.opprettVerge(params);
 
   fjernVerge = params => this.handler.fjernVerge(params);
+
+  oppfriskBehandling = () => this.handler.oppfriskBehandling(undefined);
 }
 
 export default new BehandlingEventHandler();
