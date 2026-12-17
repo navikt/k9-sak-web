@@ -1,23 +1,20 @@
 import { XMarkOctagonFillIcon } from '@navikt/aksel-icons';
 import { Button, HStack, InfoCard } from '@navikt/ds-react';
-import { useState } from 'react';
+import { type FC, useState } from 'react';
 import { ErrorModal } from './ErrorModal.js';
-import { resolveErrorViewProps } from './resolveErrorViewProps.js';
-
-export interface ErrorInfoCardProps {
-  readonly error: Error;
-  /** Kalles fra "Last på nytt" i modalen, f.eks. refetch() fra en query. */
-  readonly reset: () => void;
-  readonly className?: string;
-}
+import { type ErrorMessageProps, resolveErrorMessageViewProps } from './ErrorMessageProps.js';
 
 /**
- * Feilmelding som InfoCard, for steder med mer plass enn MinimalErrorMessage. "Vis detaljer" åpner ErrorModal med
- * detaljer, mulighet for å melde feil og prøve på nytt.
+ * Feilmelding som InfoCard, for steder med mer plass enn MinimalErrorMessage. Brukes for feil som ikke kastes til en
+ * ErrorBoundary, f.eks. fra useQuery med throwOnError: false. "Vis detaljer" åpner ErrorModal med detaljer, mulighet
+ * for å melde feil og prøve på nytt.
+ *
+ * Rapporterer ikke feilen til apm. Det gjør ErrorBoundary for kastede feil, ellers må queryen gjøre det.
  */
-export const ErrorInfoCard = ({ error, reset, className }: ErrorInfoCardProps) => {
+export const ErrorInfoCard: FC<ErrorMessageProps> = props => {
   const [visDetaljer, setVisDetaljer] = useState(false);
-  const errorViewProps = resolveErrorViewProps(error, reset);
+  const { className } = props;
+  const errorViewProps = resolveErrorMessageViewProps(props);
   return (
     <>
       <InfoCard data-color="danger" size="small" className={className}>

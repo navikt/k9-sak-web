@@ -1,6 +1,6 @@
 ---
 name: data-fetching
-description: 'Fetching and changing backend data in v2 components with TanStack Query: queryOptions, query keys, staleTime/enabled, useSuspenseQuery vs useQuery, mutations, cache invalidation, Suspense and ErrorBoundary. USE FOR: adding or reviewing a query or mutation, confirming aksjonspunkter, navigation or full-page reload after saving, choosing query keys, data that is stale after saving, loading and error states, a component fetching its own data instead of receiving props. DO NOT USE FOR: creating or changing the BackendClient, BackendApiType or ApiContext (use backend-client).'
+description: 'Fetching and changing backend data in v2 components with TanStack Query: queryOptions, query keys, staleTime/enabled, useSuspenseQuery vs useQuery, mutations, cache invalidation and Suspense. USE FOR: adding or reviewing a query or mutation, confirming aksjonspunkter, navigation or full-page reload after saving, choosing query keys, data that is stale after saving, loading states, a component fetching its own data instead of receiving props. DO NOT USE FOR: creating or changing the BackendClient, BackendApiType or ApiContext (use backend-client), or showing, handling and reporting errors from queries and mutations, ErrorBoundary and throwOnError (use error-handling).'
 ---
 
 # Data fetching
@@ -44,10 +44,8 @@ const { data } = useSuspenseQuery(
 );
 ```
 
-- Prefer `useSuspenseQuery`. A `<Suspense>` boundary must wrap the component, otherwise React crashes, and an `<ErrorBoundary>` must catch errors, so the saksbehandler always gets feedback on loading and errors
-- Use `useQuery` when the component must render `isLoading`/`isError` itself or when fetching must be conditional via `enabled`. The `enabled` guidance above applies only to `useQuery`; `useSuspenseQuery` does not support it. For conditional Suspense queries, mount the querying component conditionally or include the condition in the key and return `null` from `queryFn` without calling the backend when disabled
-- `useSuspenseQuery` only throws when the query has no data, so a failed refetch (e.g. after invalidation) silently keeps showing old data. Where stale data is misleading, use `useSuspenseQueryStrict` from `utils/useSuspenseQueryStrict.ts`, which throws the refetch error to the nearest `<ErrorBoundary>`. Example: `sak/visittkort/MerknadTags.tsx`
-- In v1 shells, the boundary goes in the behandling `*Fakta.tsx`; see the `v2-migration` skill
+- Prefer `useSuspenseQuery`. A `<Suspense>` boundary must wrap the component, otherwise React crashes. Errors are thrown to the nearest `<ErrorBoundary>`; when to use a boundary or handle the error locally is in the `error-handling` skill
+- Use `useQuery` when the component must render `isLoading` itself, handle the error locally (see the `error-handling` skill) or when fetching must be conditional via `enabled`. The `enabled` guidance above applies only to `useQuery`; `useSuspenseQuery` does not support it. For conditional Suspense queries, mount the querying component conditionally or include the condition in the key and return `null` from `queryFn` without calling the backend when disabled
 
 ## Mutations
 
@@ -57,7 +55,7 @@ Use `useMutation` and call the client method. After a mutation that makes cached
 
 - Never use `window.location.reload()` to refresh data or advance after saving an aksjonspunkt.
 - Use `onAksjonspunktBekreftet` from `useBehandlingContext()` as the awaited `onSuccess` callback. The shared flow waits for the updated behandling through the existing polling, sets it and selects the next step. Do not duplicate the polling or navigate before the update completes.
-- Keep the submit button loading until both saving and updating the behandling have completed. Propagate errors to the application's error handling; do not navigate on failure.
+- Keep the submit button loading until both saving and updating the behandling have completed. Let errors propagate (see the `error-handling` skill); do not navigate on failure.
 - When saving should keep the user on the current step, await `refetchBehandling()` from the same context instead.
 
 ## Reference implementations

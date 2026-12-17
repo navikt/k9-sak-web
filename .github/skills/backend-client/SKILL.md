@@ -96,7 +96,7 @@ try {
 }
 ```
 
-`ExtendedApiError` is in `@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js`. Do not use `throwOnError: ignore404Errors` in queries instead.
+`ExtendedApiError` is in `@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js`. Do not use `throwOnError: ignore404Errors` in queries instead. How other errors are wrapped so the saksbehandler gets a useful message is in the `error-handling` skill.
 
 ## 5. API context
 

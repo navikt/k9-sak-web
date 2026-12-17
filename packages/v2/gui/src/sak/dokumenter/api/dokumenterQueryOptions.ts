@@ -1,7 +1,6 @@
 import { Vurdering } from '@k9-sak-web/backend/k9sak/kontrakt/kompletthet/inntektsmelding/Vurdering.js';
+import { captureException } from '@nais/apm';
 import { queryOptions } from '@tanstack/react-query';
-import { captureHandledException } from '../../../app/errorhandling/apm.js';
-import { ensureError } from '../../../app/errorhandling/ensureError.js';
 import type { DokumenterApi } from './DokumenterApi.js';
 
 export const inntektsmeldingerIBrukQueryOptions = (
@@ -22,12 +21,13 @@ export const inntektsmeldingerIBrukQueryOptions = (
           vurderingPåPeriode.vurderinger.filter(vurdering => vurdering.vurdering === Vurdering.I_BRUK),
         );
       } catch (error) {
-        captureHandledException(ensureError(error), { handledBy: 'DocumentList' });
+        // Feilen kastes ikke til en ErrorBoundary, så den rapporteres her. Avbrutte kall filtreres bort i beforeSend.
+        captureException(error);
         throw error;
       }
     },
     enabled: enabled && !!behandlingUuid && !!api,
-    // Feilen vises i DocumentList
+    // Feilen vises med ErrorInfoCard i DocumentList
     throwOnError: false,
     // Hvert feilet kall rapporteres, så nye forsøk ville gitt flere rapporter for samme feil
     retry: false,

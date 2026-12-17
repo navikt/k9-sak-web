@@ -42,7 +42,7 @@ Use the inline `import(...)` so the guard needs no top-level import.
 ## 4. API provider and Suspense
 
 - [ ] Add the API context provider in `AppConfigResolver`, as described in the `backend-client` skill
-- [ ] Wrap the `<ErrorBoundary>` in each behandling `*Fakta.tsx` that renders the panel in `<Suspense>` (see the `data-fetching` skill). The existing pleiepenger, opplæringspenger and pleiepenger sluttfase shells already have it:
+- [ ] Wrap the `<ErrorBoundary>` in each behandling `*Fakta.tsx` that renders the panel in `<Suspense>` (see the `data-fetching` and `error-handling` skills). The existing pleiepenger, opplæringspenger and pleiepenger sluttfase shells already have it:
 
 ```tsx
 <Suspense fallback={<LoadingPanel />}>

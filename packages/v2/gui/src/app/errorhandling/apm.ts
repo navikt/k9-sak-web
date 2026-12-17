@@ -1,6 +1,6 @@
 import { ExtendedApiError } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
 import { isAbortedFetchError } from '@k9-sak-web/backend/shared/isAbortedFetchError.js';
-import { captureException, init, type InitOptions } from '@nais/apm';
+import { init, type InitOptions } from '@nais/apm';
 import { AxiosError } from 'axios';
 
 // Sidan vi legger til preserveOriginalError i initApm skal feilhendelser rapportert ha originalError satt.
@@ -27,7 +27,7 @@ export const hasOriginalError = (
 
 // Vi ønsker ikkje å rapportere alle feil til apm, feks viss har utgått sesjon eller kallet vart avbrote (feks ved
 // bytte av fane). Legg til fleire her ved behov.
-const shouldNotReportToApm = (error: Error | null): boolean => {
+export const shouldNotReportToApm = (error: Error | null): boolean => {
   if (isAbortedFetchError(error)) {
     return true;
   }
@@ -91,19 +91,6 @@ export const enrichApmErrorContext = (
     }
   }
   return enriched;
-};
-
-/**
- * Rapporterer en feil som er fanget og håndtert lokalt (f.eks. vist som feilmelding i komponenten) til apm.
- * Feilen merkes med handled=true i context, slik at den kan skilles fra uhåndterte feil i Grafana.
- */
-export const captureHandledException = (error: Error, context?: Record<string, string>): void => {
-  if (shouldNotReportToApm(error)) {
-    return;
-  }
-  captureException(new Error('En håndtert feil oppstod'), {
-    context: { ...enrichApmErrorContext(context, error), handled: 'true' },
-  });
 };
 
 const beforeSend: NonNullable<InitOptions['beforeSend']> = item => {
