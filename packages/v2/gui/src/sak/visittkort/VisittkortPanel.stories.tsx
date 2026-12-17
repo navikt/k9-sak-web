@@ -303,12 +303,12 @@ const merknaderApiSomKanFeile = {
   },
 } satisfies MerknaderBackendApi;
 
-// resetQueries fjerner data, slik at useSuspenseQuery kaster feilen i stedet for å beholde gamle data.
+// invalidateQueries beholder data, som etter lagring i MarkerBehandlingModal. Feilen skal likevel vises.
 const MerknadFeilKnapper = () => {
   const queryClient = useQueryClient();
   const feil = (merknad: keyof typeof feilNesteHenting, queryKey: string[]) => {
     feilNesteHenting[merknad] = true;
-    void queryClient.resetQueries({ queryKey });
+    void queryClient.invalidateQueries({ queryKey });
   };
   return (
     <HStack gap="space-8" marginBlock="space-16">
@@ -406,6 +406,23 @@ export const MaksimaltInnhold: StoryObj<typeof VisittkortPanel> = {
     await expect(canvas.getByText('Testbarn Maximilian Utvikler-Testesen')).toBeInTheDocument();
     await expect(canvas.getByText(/^Død /)).toBeInTheDocument();
     await expect(canvas.getByText('Andre parter (3):')).toBeInTheDocument();
+  },
+};
+
+// Merknader er hentet, men ny henting etter invalidering feiler. Feilen vises i stedet for den utdaterte merknaden.
+export const MerknaderFeilerVedNyHenting: typeof MaksimaltInnhold = {
+  ...MaksimaltInnhold,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Feil ved henting av hastesak' }));
+    await expect(await canvas.findByText('Får ikke sjekket om behandlingen er hastesak')).toBeInTheDocument();
+    await expect(canvas.queryByText('Hastesak')).not.toBeInTheDocument();
+    await expect(canvas.getByText('Utenlandssak')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: /Får ikke sjekket om behandlingen er hastesak/ }));
+    const modal = within(await within(document.body).findByRole('alertdialog'));
+    await userEvent.click(modal.getByRole('button', { name: 'Last på nytt' }));
+    await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
+    await expect(canvas.queryByText('Får ikke sjekket om behandlingen er hastesak')).not.toBeInTheDocument();
   },
 };
 
