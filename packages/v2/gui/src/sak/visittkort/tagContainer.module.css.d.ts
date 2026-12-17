@@ -7,12 +7,15 @@
  */
 
 declare const tag: string;
+declare const feilmelding: string;
 
 export {
-	tag
+	tag,
+	feilmelding
 };
 
 declare const __default_export__: {
 	tag: typeof tag;
+	feilmelding: typeof feilmelding;
 };
 export default __default_export__;

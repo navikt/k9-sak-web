@@ -2,6 +2,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 
 import { expect } from 'storybook/test';
 import { delay } from '../../../utils/delay';
+import { withFakeK9StatusApi } from '../../../storybook/decorators/withFakeK9StatusApi.js';
 import Punsjstripe from './Punsjstripe';
 import type { PunsjoppgaverBackendApi } from './Punsjstripe.js';
 
@@ -26,22 +27,30 @@ export const IngenOppgaver: Story = {
   args: {
     saksnummer: '123456789',
     pathToLos: '/los',
-    api: createMockApi({
-      journalpostIder: [],
-      journalpostIderBarn: [],
-    }),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi({
+        journalpostIder: [],
+        journalpostIderBarn: [],
+      }),
+    ),
+  ],
 };
 
 export const EnOppgaveTilSøker: Story = {
   args: {
     saksnummer: '123456789',
     pathToLos: '/los',
-    api: createMockApi({
-      journalpostIder: [{ journalpostId: '456789123' }],
-      journalpostIderBarn: [],
-    }),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi({
+        journalpostIder: [{ journalpostId: '456789123' }],
+        journalpostIderBarn: [],
+      }),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await expect(canvas.getByText('Det er 1 uløst oppgave tilknyttet søkeren i Punsj.')).toBeInTheDocument();
@@ -53,11 +62,19 @@ export const FlereOppgaverTilSøker: Story = {
   args: {
     saksnummer: '123456789',
     pathToLos: '/los',
-    api: createMockApi({
-      journalpostIder: [{ journalpostId: '456789123' }, { journalpostId: '456789124' }, { journalpostId: '456789125' }],
-      journalpostIderBarn: [],
-    }),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi({
+        journalpostIder: [
+          { journalpostId: '456789123' },
+          { journalpostId: '456789124' },
+          { journalpostId: '456789125' },
+        ],
+        journalpostIderBarn: [],
+      }),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await expect(canvas.getByText('Det er 3 uløste oppgaver tilknyttet søkeren i Punsj.')).toBeInTheDocument();
@@ -71,11 +88,15 @@ export const EnOppgaveTilBarn: Story = {
   args: {
     saksnummer: '123456789',
     pathToLos: '/los',
-    api: createMockApi({
-      journalpostIder: [],
-      journalpostIderBarn: [{ journalpostId: '456789126' }],
-    }),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi({
+        journalpostIder: [],
+        journalpostIderBarn: [{ journalpostId: '456789126' }],
+      }),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await expect(canvas.getByText('Det er 1 uløst oppgave tilknyttet barnet i Punsj.')).toBeInTheDocument();
@@ -87,11 +108,15 @@ export const OppgaverTilBådeSøkerOgBarn: Story = {
   args: {
     saksnummer: '123456789',
     pathToLos: '/los',
-    api: createMockApi({
-      journalpostIder: [{ journalpostId: '456789123' }],
-      journalpostIderBarn: [{ journalpostId: '456789126' }],
-    }),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi({
+        journalpostIder: [{ journalpostId: '456789123' }],
+        journalpostIderBarn: [{ journalpostId: '456789126' }],
+      }),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await expect(canvas.getByText('Det er 1 uløst oppgave tilknyttet barnet i Punsj.')).toBeInTheDocument();
@@ -104,11 +129,15 @@ export const FlereOppgaverTilBådeSøkerOgBarn: Story = {
   args: {
     saksnummer: '123456789',
     pathToLos: '/los',
-    api: createMockApi({
-      journalpostIder: [{ journalpostId: '456789123' }, { journalpostId: '456789124' }],
-      journalpostIderBarn: [{ journalpostId: '456789126' }, { journalpostId: '456789127' }],
-    }),
   },
+  decorators: [
+    withFakeK9StatusApi(
+      createMockApi({
+        journalpostIder: [{ journalpostId: '456789123' }, { journalpostId: '456789124' }],
+        journalpostIderBarn: [{ journalpostId: '456789126' }, { journalpostId: '456789127' }],
+      }),
+    ),
+  ],
   play: async ({ canvas }) => {
     await delay(100);
     await expect(canvas.getByText('Det er 2 uløste oppgaver tilknyttet barnet i Punsj.')).toBeInTheDocument();
@@ -124,8 +153,8 @@ export const MedFeil: Story = {
   args: {
     saksnummer: '123456789',
     pathToLos: '/los',
-    api: createMockApi({}, true),
   },
+  decorators: [withFakeK9StatusApi(createMockApi({}, true))],
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('Får ikke kontakt med K9-Punsj')).toBeInTheDocument();
   },
