@@ -50,6 +50,17 @@ type WithContext = {
   context?: Record<string, string>;
 };
 
+// Følger cause-kjeden, siden feilen kan være pakket inn (f.eks. med React-komponentstakk fra ErrorBoundary).
+const findAxiosError = (error: unknown): AxiosError | null => {
+  if (error instanceof AxiosError) {
+    return error;
+  }
+  if (error instanceof Error && error.cause != null) {
+    return findAxiosError(error.cause);
+  }
+  return null;
+};
+
 /**
  * Lagar ein ny context med ekstra informasjon lagt til. Alle exception innslag får loadedErrorId, og viss
  * vi har originalError hentar vi i tillegg ut nyttig informasjon frå den (status og navCallid frå api-kall).
@@ -62,6 +73,7 @@ export const enrichApmErrorContext = (
 ): Record<string, string> => {
   const enriched: Record<string, string> = { ...context, loadedErrorId };
   const extendedApiError = ExtendedApiError.findInError(error);
+  const axiosError = findAxiosError(error);
   if (extendedApiError != null) {
     if (extendedApiError.navCallid != null) {
       enriched['navCallid'] = extendedApiError.navCallid;
@@ -69,9 +81,9 @@ export const enrichApmErrorContext = (
     if (extendedApiError.status !== undefined) {
       enriched['status'] = `${extendedApiError.status}`;
     }
-  } else if (error instanceof AxiosError) {
-    if (error.response?.status != null) {
-      enriched['status'] = `${error.response.status}`;
+  } else if (axiosError != null) {
+    if (axiosError.response?.status != null) {
+      enriched['status'] = `${axiosError.response.status}`;
     }
   }
   return enriched;

@@ -8,6 +8,7 @@
 
 declare const container: string;
 declare const pushRight: string;
+declare const tags: string;
 declare const flexContainer: string;
 declare const label: string;
 declare const d_dsdatoLabel: string;
@@ -15,6 +16,7 @@ declare const d_dsdatoLabel: string;
 export {
 	container,
 	pushRight,
+	tags,
 	flexContainer,
 	label
 };
@@ -22,6 +24,7 @@ export {
 declare const __default_export__: {
 	container: typeof container;
 	pushRight: typeof pushRight;
+	tags: typeof tags;
 	flexContainer: typeof flexContainer;
 	label: typeof label;
 	"dødsdatoLabel": typeof d_dsdatoLabel;

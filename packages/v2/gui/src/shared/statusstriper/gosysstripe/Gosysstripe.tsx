@@ -3,6 +3,7 @@ import { BodyShort, InfoCard, Label, Link, VStack } from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { getGosysUrl } from '@k9-sak-web/lib/paths/paths.js';
+import { useK9StatusApi } from '../K9StatusApiContext.js';
 import styles from './gosysstripe.module.css';
 import { ExclamationmarkTriangleIcon, InformationSquareFillIcon } from '@navikt/aksel-icons';
 
@@ -12,7 +13,6 @@ export interface GosysoppgaverBackendApi {
 
 interface GosysstripeProps {
   saksnummer: string;
-  api: GosysoppgaverBackendApi;
 }
 
 // Endepunktet (k9-sak OppgaveRestTjeneste) filtrerer til kun disse fire oppgavetypene,
@@ -24,7 +24,8 @@ const oppgaveÅrsakNavn: Partial<Record<OppgaveÅrsak, string>> = {
   [OppgaveÅrsak.VURDER_HENVENDELSE]: 'Vurder henvendelse',
 };
 
-const Gosysstripe: React.FC<GosysstripeProps> = ({ saksnummer, api }) => {
+const Gosysstripe: React.FC<GosysstripeProps> = ({ saksnummer }) => {
+  const api = useK9StatusApi();
   const {
     data: oppgavetyper,
     error,

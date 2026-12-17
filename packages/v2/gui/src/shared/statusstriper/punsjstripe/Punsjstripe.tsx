@@ -5,6 +5,7 @@ import type {
 import { Alert, Link } from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import { useK9StatusApi } from '../K9StatusApiContext.js';
 import styles from './punsjstripe.module.css';
 
 export interface PunsjoppgaverBackendApi {
@@ -14,10 +15,10 @@ export interface PunsjoppgaverBackendApi {
 interface PunsjstripeProps {
   saksnummer: string;
   pathToLos: string;
-  api: PunsjoppgaverBackendApi;
 }
 
-const Punsjstripe: React.FC<PunsjstripeProps> = ({ saksnummer, pathToLos, api }) => {
+const Punsjstripe: React.FC<PunsjstripeProps> = ({ saksnummer, pathToLos }) => {
+  const api = useK9StatusApi();
   const { data: punsjoppgaver, error } = useQuery({
     queryKey: ['punsjoppgaver', saksnummer],
     queryFn: async () => {

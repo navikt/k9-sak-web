@@ -3,14 +3,19 @@ import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtel
 import type { EndringsmeldingPsbTilgangDto } from '@k9-sak-web/backend/k9sak/kontrakt/endringsmeldingpsb/EndringsmeldingPsbTilgangDto.js';
 import { EndringsmeldingPsbTilgangStatus } from '@k9-sak-web/backend/k9sak/kontrakt/endringsmeldingpsb/EndringsmeldingPsbTilgangStatus.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button, HStack } from '@navikt/ds-react';
 import { useQueryClient } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import { type ComponentProps, type PropsWithChildren, useEffect } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import { withFakeEndringsmeldingPsbTilgangApi } from '../../storybook/decorators/withFakeEndringsmeldingPsbTilgangApi.js';
+import { withFakeK9StatusApi } from '../../storybook/decorators/withFakeK9StatusApi.js';
 import withFeatureToggles from '../../storybook/decorators/withFeatureToggles.js';
+import type { MerknaderBackendApi } from '../../shared/statusstriper/MerknaderBackendApi.js';
 import VisittkortPanel from './VisittkortPanel';
 import type { Personopplysninger } from './types/Personopplysninger';
 import diskresjonskodeType from './types/diskresjonskodeType';
+import { reloadIntent, UserFriendlyError } from '../../app/errorhandling/UserFriendlyError.js';
 
 const fagsakPerson = {
   erDod: false,
@@ -51,6 +56,7 @@ const personopplysningerSoker: Personopplysninger = {
 const meta = {
   title: 'gui/sak/visittkort/VisittkortPanel',
   component: VisittkortPanel,
+  decorators: [withFakeK9StatusApi()],
 } satisfies Meta<typeof VisittkortPanel>;
 
 export default meta;
@@ -79,16 +85,69 @@ export const ManglerPersonOpplysninger: StoryObj<typeof VisittkortPanel> = {
   },
 };
 
+const ingenMerknad = { aktiv: false };
+const merknaderApi = {
+  getMerknader: () =>
+    Promise.resolve({ hastesak: { aktiv: true }, utenlandssak: ingenMerknad, direkteutbetaling: ingenMerknad }),
+  getFagsakMerknader: () =>
+    Promise.resolve({ hastesak: ingenMerknad, utenlandssak: { aktiv: true }, direkteutbetaling: ingenMerknad }),
+} satisfies MerknaderBackendApi;
+
 export const ManglerPersonopplysningerMedMerknader: StoryObj<typeof VisittkortPanel> = {
   args: {
     ...Default.args,
     personopplysninger: undefined,
-    erUtenlandssak: true,
+    saksnummer: '123',
+    behandlingUuid: 'behandling-uuid',
     erPbSak: true,
   },
+  decorators: [withFakeK9StatusApi(merknaderApi)],
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Utenlandssak')).toBeInTheDocument();
+    await expect(await canvas.findByText('Utenlandssak')).toBeInTheDocument();
+    await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
     await expect(canvas.getByText('PB-sak')).toBeInTheDocument();
+  },
+};
+
+export const MerknaderFeiler: StoryObj<typeof VisittkortPanel> = {
+  args: {
+    ...Default.args,
+    personopplysninger: {
+      ...personopplysningerSoker,
+      annenPart: {
+        ...personopplysningerSoker,
+        navn: 'Annen Part Utvikler',
+        navBrukerKjonn: navBrukerKjonn.MANN,
+        aktoerId: 'annen-part-aktoer-id',
+        fnr: '10987654321',
+      },
+      barnSoktFor: [
+        {
+          ...personopplysningerSoker,
+          navn: 'Testbarn Utvikler',
+          navBrukerKjonn: navBrukerKjonn.MANN,
+          aktoerId: 'barn-aktoer-id',
+          fnr: '12345678901',
+          fodselsdato: dayjs().subtract(3, 'year').format('YYYY-MM-DD'),
+        },
+      ],
+    },
+    saksnummer: '123',
+    behandlingUuid: 'behandling-uuid',
+  },
+  decorators: [
+    withFakeK9StatusApi({
+      ...merknaderApi,
+      getMerknader: () => Promise.reject(new Error('k9-sak er utilgjengelig')),
+    }),
+  ],
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Annen Part Utvikler')).toBeInTheDocument();
+    await expect(canvas.getByText('Testbarn Utvikler')).toBeInTheDocument();
+    await expect(await canvas.findByText('Får ikke sjekket om behandlingen er hastesak')).toBeInTheDocument();
+    await expect(await canvas.findByText('Utenlandssak')).toBeInTheDocument();
+    await expect(canvas.queryByText('Får ikke sjekket om saken er utenlandssak')).not.toBeInTheDocument();
+    await expect(canvas.getByText(personopplysningerSoker.navn)).toBeInTheDocument();
   },
 };
 
@@ -223,6 +282,150 @@ export const HarRelatertFagsakFlereSøkere: StoryObj<typeof VisittkortPanel> = {
   },
 };
 
+// Knappene under MaksimaltInnhold setter neste henting til å feile én gang, så "Prøv igjen" (reload) henter på nytt.
+const feilNesteHenting = { behandling: false, fagsak: false };
+const testFeil = () =>
+  new UserFriendlyError('Test feil tittel!', 'Jadda, her er beskrivelse av feil', reloadIntent, null);
+const merknaderApiSomKanFeile = {
+  getMerknader: () => {
+    if (feilNesteHenting.behandling) {
+      feilNesteHenting.behandling = false;
+      return Promise.reject(testFeil());
+    }
+    return merknaderApi.getMerknader();
+  },
+  getFagsakMerknader: () => {
+    if (feilNesteHenting.fagsak) {
+      feilNesteHenting.fagsak = false;
+      return Promise.reject(testFeil());
+    }
+    return merknaderApi.getFagsakMerknader();
+  },
+} satisfies MerknaderBackendApi;
+
+// invalidateQueries beholder data, som etter lagring i MarkerBehandlingModal. Feilen skal likevel vises.
+const MerknadFeilKnapper = () => {
+  const queryClient = useQueryClient();
+  const feil = (merknad: keyof typeof feilNesteHenting, queryKey: string[]) => {
+    feilNesteHenting[merknad] = true;
+    void queryClient.invalidateQueries({ queryKey });
+  };
+  return (
+    <HStack gap="space-8" marginBlock="space-16">
+      <Button size="small" variant="secondary" onClick={() => feil('behandling', ['merknader', 'behandling-uuid'])}>
+        Feil ved henting av hastesak
+      </Button>
+      <Button size="small" variant="secondary" onClick={() => feil('fagsak', ['merknader', 'fagsak'])}>
+        Feil ved henting av utenlandssak
+      </Button>
+    </HStack>
+  );
+};
+
+/**
+ * Så fullt visittkort som mulig i en ekte k9-sak, for å se at alt får plass. Pleiepenger sykt barn gir flest
+ * elementer samtidig:
+ * - Søkeren kan ha kode 6, verge og være under 18 år. Dødsdato ville skjult kode og verge.
+ * - Pleietrengende barn vises, og kan være død. Annen part (annenPart) vises ikke, siden k9-sak bare setter den for
+ *   ytelser uten pleietrengende (OMP_MA).
+ * - Flere relaterte søkere for samme barn.
+ * - Merkelappene Fra Infotrygd, PB-sak, Utenlandssak og Hastesak. I programmet, Utmeldt og Ikke-digital bruker
+ *   gjelder bare ung-sak.
+ */
+export const MaksimaltInnhold: StoryObj<typeof VisittkortPanel> = {
+  args: {
+    fagsakPerson: { ...fagsakPerson, navn: 'Olga Kristine Utvikler-Testesen', alder: 17 },
+    språkkode: 'NN',
+    personopplysninger: {
+      ...personopplysningerSoker,
+      navn: 'Olga Kristine Utvikler-Testesen',
+      fodselsdato: dayjs().subtract(17, 'year').format('YYYY-MM-DD'),
+      diskresjonskode: diskresjonskodeType.KODE6,
+      harVerge: true,
+      barnSoktFor: [
+        {
+          ...personopplysningerSoker,
+          navn: 'Testbarn Maximilian Utvikler-Testesen',
+          navBrukerKjonn: navBrukerKjonn.MANN,
+          aktoerId: 'barn-aktoer-id',
+          fnr: '12345678901',
+          fodselsdato: dayjs().subtract(11, 'month').format('YYYY-MM-DD'),
+          dodsdato: dayjs().subtract(2, 'day').format('YYYY-MM-DD'),
+          diskresjonskode: diskresjonskodeType.KODE6,
+        },
+      ],
+    },
+    relaterteFagsaker: {
+      relaterteSøkere: [
+        {
+          søkerIdent: '10987654321',
+          søkerNavn: 'Kreps Svein-Bernhard Utvikler-Testesen',
+          saksnummer: '5YD1W',
+          åpenBehandling: true,
+        },
+        {
+          søkerIdent: '10987654322',
+          søkerNavn: 'Sjøløve Anine Elisabeth',
+          saksnummer: '5YD2E',
+          åpenBehandling: false,
+        },
+        { søkerIdent: '10987654323', søkerNavn: 'Hummer Hilde Magnussen', saksnummer: '5YD3R', åpenBehandling: true },
+      ],
+    },
+    direkteOvergangFraInfotrygd: { skjæringstidspunkter: ['2021-03-01'] },
+    erPbSak: true,
+    saksnummer: '5YD0i',
+    behandlingUuid: 'behandling-uuid',
+    sakstype: fagsakYtelsesType.PLEIEPENGER_SYKT_BARN,
+  },
+  beforeEach: () => {
+    feilNesteHenting.behandling = false;
+    feilNesteHenting.fagsak = false;
+  },
+  decorators: [
+    Story => (
+      <>
+        <Story />
+        <MerknadFeilKnapper />
+      </>
+    ),
+    withFakeK9StatusApi(merknaderApiSomKanFeile),
+    withFakeEndringsmeldingPsbTilgangApi({
+      status: EndringsmeldingPsbTilgangStatus.KAN_BRUKE,
+      tekst: 'Ja, har tilgang',
+    }),
+  ],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
+    await expect(await canvas.findByText('Utenlandssak')).toBeInTheDocument();
+    await expect(canvas.getByText('Fra Infotrygd')).toBeInTheDocument();
+    await expect(canvas.getByText('PB-sak')).toBeInTheDocument();
+    await expect(canvas.getByText('Kode 6')).toBeInTheDocument();
+    await expect(canvas.getByText('Verge')).toBeInTheDocument();
+    await expect(canvas.getByText('Under 18')).toBeInTheDocument();
+    await expect(canvas.getByText('Testbarn Maximilian Utvikler-Testesen')).toBeInTheDocument();
+    await expect(canvas.getByText(/^Død /)).toBeInTheDocument();
+    await expect(canvas.getByText('Andre parter (3):')).toBeInTheDocument();
+  },
+};
+
+// Merknader er hentet, men ny henting etter invalidering feiler. Feilen vises i stedet for den utdaterte merknaden.
+export const MerknaderFeilerVedNyHenting: typeof MaksimaltInnhold = {
+  ...MaksimaltInnhold,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Feil ved henting av hastesak' }));
+    await expect(await canvas.findByText('Får ikke sjekket om behandlingen er hastesak')).toBeInTheDocument();
+    await expect(canvas.queryByText('Hastesak')).not.toBeInTheDocument();
+    await expect(canvas.getByText('Utenlandssak')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: /Får ikke sjekket om behandlingen er hastesak/ }));
+    const modal = within(await within(document.body).findByRole('alertdialog'));
+    await userEvent.click(modal.getByRole('button', { name: 'Last på nytt' }));
+    await expect(await canvas.findByText('Hastesak')).toBeInTheDocument();
+    await expect(canvas.queryByText('Får ikke sjekket om behandlingen er hastesak')).not.toBeInTheDocument();
+  },
+};
+
 const endringsmeldingPsbArgs = {
   ...Default.args,
   saksnummer: '5YD0i',
@@ -348,5 +551,15 @@ export const EndringsmeldingPsbAnnenYtelse: StoryObj<typeof VisittkortPanel> = {
     await åpnePopup(canvas);
     await expect(canvas.getByText('Bostedsadresse')).toBeInTheDocument();
     await expect(canvas.queryByText('Endringsmelding')).not.toBeInTheDocument();
+  },
+};
+
+// Uventede feil, her manglende EndringsmeldingPsbTilgangApiContext, fanges av boundaryen rundt visittkortet.
+export const UventetFeil: StoryObj<typeof VisittkortPanel> = {
+  args: endringsmeldingPsbArgs,
+  decorators: [withFeatureToggles({ VIS_ENDRINGSMELDING_PSB_TILGANG: true })],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Uventet feil')).toBeInTheDocument();
+    await expect(canvas.queryByText(personopplysningerSoker.navn)).not.toBeInTheDocument();
   },
 };
