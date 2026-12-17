@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react';
-import { type ErrorFixAction, reloadAction } from './ErrorFixAction.js';
+import { type ErrorFixAction, type ErrorFixButton, reloadAction } from './ErrorFixAction.js';
 import { BodyLong, BodyShort } from '@navikt/ds-react';
 import { ExtendedApiError } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
 import { resolveApiErrorViewProps } from './resolveApiErrorViewProps.js';
 import { AuthAbortedError } from '@k9-sak-web/backend/shared/auth/AuthAbortedError.js';
-import { EnterIcon } from '@navikt/aksel-icons';
+import { ArrowsCirclepathIcon, EnterIcon } from '@navikt/aksel-icons';
 import { AxiosError } from 'axios';
 import { resolveAxiosErrorView } from './resolveAxiosErrorView.js';
 import TimeoutError from '../legacycompat/TimeoutError.js';
 import { resolveTimeoutErrorView } from './resolveTimeoutErrorView.js';
 import { AppError } from '../AppError.js';
-import { UserFriendlyError } from '../UserFriendlyError.js';
+import { type FixAction, type FixIntent, UserFriendlyError } from '../UserFriendlyError.js';
 
 export type ErrorViewProps = Readonly<{
   error: Error;
@@ -35,11 +35,7 @@ const authAbortedViewProps = (error: AuthAbortedError): ErrorViewProps => {
       </>
     ),
     fixAction: {
-      info: (
-        <BodyShort>
-          Hvis du ønsker å logge inn, prøv på nytt med <i>Logg inn</i> knappen.
-        </BodyShort>
-      ),
+      info: ['Hvis du ønsker å logge inn, prøv på nytt med «Logg inn»-knappen.'],
       button: {
         label: 'Logg inn',
         icon: <EnterIcon />,
@@ -49,11 +45,65 @@ const authAbortedViewProps = (error: AuthAbortedError): ErrorViewProps => {
   };
 };
 
+// Viser hver tekst som eget avsnitt.
+const tilAvsnitt = (tekster: readonly string[]): ReactNode => (
+  <>
+    {tekster.map((tekst, index) => (
+      <BodyLong key={index}>{tekst}</BodyLong>
+    ))}
+  </>
+);
+
+// Gjør action om til knapp med callback. reload kaller reset() i ErrorBoundary, eller laster hele siden på nytt når
+// feilen ikke vises av en ErrorBoundary.
+const resolveActionButton = (action: Exclude<FixAction, 'none'>, reset: (() => void) | null): ErrorFixButton => {
+  switch (action) {
+    case 'reload':
+      return {
+        label: 'Last på nytt',
+        icon: <ArrowsCirclepathIcon />,
+        callback: reset ?? (() => window.location.reload()),
+      };
+  }
+};
+
+// Setter sammen fixAction fra FixIntent. Det som er null hentes fra fixAction utledet fra cause.
+const resolveFixAction = (
+  fix: FixIntent,
+  fraCause: ErrorFixAction | null,
+  reset: (() => void) | null,
+): ErrorFixAction => {
+  const info = fix.info ?? fraCause?.info ?? [];
+  if (fix.action === 'none') {
+    return { info };
+  }
+  const button = fix.action == null ? fraCause?.button : resolveActionButton(fix.action, reset);
+  return button != null ? { info, button } : { info };
+};
+
+// Bruker errorInfo og fix fra feilen. Det som er null utledes fra cause, ellers blir det ingen info og
+// ingen fikseknapp.
+const resolveUserFriendlyErrorViewProps = (error: UserFriendlyError, reset: (() => void) | null): ErrorViewProps => {
+  const { errorInfo, fix } = error;
+  const cause = error.cause instanceof Error ? error.cause : null;
+  const fraCause =
+    cause != null && (errorInfo == null || fix.info == null || fix.action == null)
+      ? resolveErrorViewProps(cause, reset)
+      : null;
+  return {
+    title: error.title,
+    errorInfo: errorInfo != null ? tilAvsnitt(errorInfo) : (fraCause?.errorInfo ?? null),
+    fixAction: resolveFixAction(fix, fraCause?.fixAction ?? null, reset),
+    error: cause ?? error,
+  };
+};
+
 // Utleder tekst og handling for å hjelpe bruker handtere ulike feil som kan oppstå.
 // Returverdi passer inn i diverse gui komponenter for visning av feil.
-export const resolveErrorViewProps = (error: Error): ErrorViewProps => {
+// reset er reset() fra ErrorBoundary som viser feilen, eller null hvis feilen ikke vises av en ErrorBoundary.
+export const resolveErrorViewProps = (error: Error, reset: (() => void) | null): ErrorViewProps => {
   if (error instanceof UserFriendlyError) {
-    return error.toErrorViewProps();
+    return resolveUserFriendlyErrorViewProps(error, reset);
   }
   if (error instanceof ExtendedApiError) {
     return resolveApiErrorViewProps(error);

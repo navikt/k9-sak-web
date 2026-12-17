@@ -27,7 +27,6 @@ export const qFeatureToggles = initQFeatureToggles(k9SpecificFeatureToggles)({
   DELVIS_REVURDERING_MEDISINSK_VILKAR: true,
   VIS_INNLEGGELSE_FOR_PILS: true,
   BRUK_OMSORGEN_FOR_V2: true,
-  BRUK_V2_PROSESS_UNNTAK: true,
   BRUK_V2_OM_BARNET: true,
   BRUK_V2_BARN_OMS: true,
   NATTEVAAK_BEREDSKAP_OVERSTYRING: true,

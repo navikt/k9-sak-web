@@ -56,6 +56,7 @@ export default {
     'unit-allowed-list': [
       'em',
       'ex',
+      'ch',
       'rem', // Font-relative lengths
       'pt',
       'px', // Absolute lengths

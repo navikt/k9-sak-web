@@ -117,7 +117,7 @@ export const GlobalUnhandledErrorCatcher: FC<GlobalUnhandledErrorCatcherProps> =
     }
   }, [globalErrors, lastClosedError]);
 
-  const lastErrorModalProps = modalError != null ? resolveErrorViewProps(modalError) : undefined;
+  const lastErrorModalProps = modalError != null ? resolveErrorViewProps(modalError, null) : undefined;
 
   if (globalErrors.length > maxErrorCount) {
     const lastError = globalErrors.at(-1);

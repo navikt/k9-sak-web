@@ -55,7 +55,7 @@ export const MenyStoppUtsettelseIndex = (props: MenyStoppUtsettelseIndexProps) =
   const { lukkModal } = props;
   return (
     <ErrorBoundary
-      errorFallback={({ error }) => (
+      errorFallback={({ error, reset }) => (
         <Modal
           open
           onClose={lukkModal}
@@ -64,7 +64,7 @@ export const MenyStoppUtsettelseIndex = (props: MenyStoppUtsettelseIndexProps) =
           header={{ heading: tittel, size: 'small', closeButton: false }}
         >
           <Modal.Body>
-            <ErrorAlert {...resolveErrorViewProps(error)} />
+            <ErrorAlert {...resolveErrorViewProps(error, reset)} />
           </Modal.Body>
           <Modal.Footer>
             <Button size="small" variant="secondary" type="button" onClick={lukkModal}>

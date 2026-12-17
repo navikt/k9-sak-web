@@ -55,6 +55,8 @@ import { StoppUtsettelseApiContext } from '@k9-sak-web/gui/sak/meny/stopp-utsett
 import { K9SakDokumenterBackendClient } from '@k9-sak-web/gui/sak/dokumenter/api/K9SakDokumenterBackendClient.js';
 import NotatBackendClient from '@k9-sak-web/gui/sak/notat/NotatBackendClient.js';
 import { NotatBackendClientContext } from '@k9-sak-web/gui/sak/notat/NotatBackendClientContext.js';
+import { K9StatusApiContext } from '@k9-sak-web/gui/shared/statusstriper/K9StatusApiContext.js';
+import K9StatusBackendClient from '@k9-sak-web/gui/shared/statusstriper/K9StatusBackendClient.js';
 import { InnloggetAnsattProvider } from '@k9-sak-web/gui/saksbehandler/InnloggetAnsattProvider.js';
 import { K9SakInnloggetAnsattBackendClient } from '@k9-sak-web/gui/saksbehandler/K9SakInnloggetAnsattBackendClient.js';
 import { IntlProvider } from 'react-intl';
@@ -138,7 +140,9 @@ const AppConfigResolver = ({ children }: OwnProps) => {
                                                       value={new K9SakStoppUtsettelseBackendClient()}
                                                     >
                                                       <VergeApiContext value={new K9TilbakeVergeBackendClient()}>
-                                                        {harFeilet || erFerdig ? children : <LoadingPanel />}
+                                                        <K9StatusApiContext value={new K9StatusBackendClient()}>
+                                                          {harFeilet || erFerdig ? children : <LoadingPanel />}
+                                                        </K9StatusApiContext>
                                                       </VergeApiContext>
                                                     </StoppUtsettelseApiContext>
                                                   </BarnOmsApiContext>

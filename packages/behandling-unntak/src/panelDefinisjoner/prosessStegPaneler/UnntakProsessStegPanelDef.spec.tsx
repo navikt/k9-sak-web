@@ -1,15 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Provider } from 'react-redux';
-import { combineReducers, createStore } from 'redux';
-import { reducer } from 'redux-form';
 import UnntakProsessStegPanelDef from './UnntakProsessStegPanelDef';
 
 const periode = { fom: '2025-01-01', tom: '2025-12-31' };
 const annenPeriode = { fom: '2026-01-01', tom: '2026-12-31' };
 
 interface PropsOpsjoner {
-  featureToggles?: { BRUK_V2_PROSESS_UNNTAK: boolean };
   resultatKode?: string;
   begrunnelse?: string;
   perioder?: { fom: string; tom: string }[];
@@ -21,7 +17,6 @@ interface PropsOpsjoner {
 }
 
 const lagProps = ({
-  featureToggles = { BRUK_V2_PROSESS_UNNTAK: true },
   resultatKode = 'IKKE_FASTSATT',
   begrunnelse = 'Lagret begrunnelse',
   perioder = [periode],
@@ -31,29 +26,21 @@ const lagProps = ({
   aksjonspunkter = [],
   erOverstyrer = false,
 }: PropsOpsjoner = {}) => ({
-  featureToggles,
   behandling: {
-    id: 1,
-    versjon: 1,
-    språkkode: { kode: 'NB', kodeverk: 'SPRAAK_KODE' },
     behandlingsresultat: {
       type: { kode: resultatKode },
       vilkårResultat: { K9_VILKÅRET: perioder.map(p => ({ periode: p, utfall: 'OPPFYLT' })) },
     },
   },
-  alleKodeverk: {},
   aksjonspunkter,
   erOverstyrer,
   vilkar: [{ vilkarType: { kode: 'FP_VK_0' }, perioder: [{ periode: perioder[0], begrunnelse }] }],
   isReadOnly,
   readOnlySubmitButton,
-  previewCallback: vi.fn(),
   submitCallback,
 });
 
-type Props = Omit<ReturnType<typeof lagProps>, 'featureToggles'> & {
-  featureToggles?: { BRUK_V2_PROSESS_UNNTAK: boolean };
-};
+type Props = ReturnType<typeof lagProps>;
 
 const hentKomponent = (props: Props) => {
   const [panelDef] = new UnntakProsessStegPanelDef().getPanelDefinisjoner();
@@ -64,10 +51,8 @@ const hentKomponent = (props: Props) => {
 };
 
 const renderPanel = (props: Props) => {
-  const store = createStore(combineReducers({ form: reducer }));
-  const wrap = (p: Props) => <Provider store={store}>{hentKomponent(p)}</Provider>;
-  const result = render(wrap(props));
-  return { ...result, rerenderPanel: (p: Props) => result.rerender(wrap(p)) };
+  const result = render(hentKomponent(props));
+  return { ...result, rerenderPanel: (p: Props) => result.rerender(hentKomponent(p)) };
 };
 
 const lagreKnapp = () => screen.getByRole('button', { name: 'Bekreft og fortsett' });
@@ -75,72 +60,7 @@ const innvilget = () => screen.getByRole('radio', { name: 'Innvilget eller endri
 const avslått = () => screen.getByRole('radio', { name: 'Avslå eller ingen endring' });
 const notat = () => screen.getByRole('textbox', { name: 'Notat' });
 
-describe('UnntakProsessStegPanelDef med BRUK_V2_PROSESS_UNNTAK av', () => {
-  it.each([{ BRUK_V2_PROSESS_UNNTAK: false }, undefined])('viser V1 når featureToggles er %o', featureToggles => {
-    const props = { ...lagProps(), featureToggles };
-    renderPanel(props);
-    expect(screen.getByRole('heading', { name: 'Vurder Vilkår' })).toBeInTheDocument();
-    expect(notat()).toHaveValue('Lagret begrunnelse');
-  });
-
-  it('sender V1-payload med avslagsårsak og utfall for innvilget resultat', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
-    renderPanel(lagProps({ featureToggles: { BRUK_V2_PROSESS_UNNTAK: false }, submitCallback }));
-
-    await userEvent.click(innvilget());
-    await userEvent.click(lagreKnapp());
-
-    await waitFor(() =>
-      expect(submitCallback).toHaveBeenCalledWith([
-        {
-          periode,
-          avslagsårsak: undefined,
-          utfall: 'OPPFYLT',
-          behandlingResultatType: 'INNVILGET',
-          begrunnelse: 'Lagret begrunnelse',
-          kode: '6016',
-        },
-      ]),
-    );
-  });
-
-  it('sender V1-payload for avslått resultat og forhåndsvelger lagret resultat', async () => {
-    const submitCallback = vi.fn().mockResolvedValue(undefined);
-    renderPanel(
-      lagProps({ featureToggles: { BRUK_V2_PROSESS_UNNTAK: false }, resultatKode: 'AVSLÅTT', submitCallback }),
-    );
-
-    expect(avslått()).toBeChecked();
-    await userEvent.click(lagreKnapp());
-
-    await waitFor(() =>
-      expect(submitCallback).toHaveBeenCalledWith([
-        expect.objectContaining({ behandlingResultatType: 'AVSLÅTT', begrunnelse: 'Lagret begrunnelse', kode: '6016' }),
-      ]),
-    );
-  });
-
-  it('viser V1 skrivebeskyttet uten lagreknapp', () => {
-    renderPanel(
-      lagProps({ featureToggles: { BRUK_V2_PROSESS_UNNTAK: false }, isReadOnly: true, resultatKode: 'INNVILGET' }),
-    );
-    expect(screen.queryByRole('button', { name: 'Bekreft og fortsett' })).not.toBeInTheDocument();
-    expect(innvilget()).toBeDisabled();
-    expect(avslått()).toBeDisabled();
-  });
-
-  it('deaktiverer V1-lagreknappen når den ikke kan sendes inn og skjemaet er urørt', () => {
-    renderPanel(lagProps({ featureToggles: { BRUK_V2_PROSESS_UNNTAK: false }, readOnlySubmitButton: true }));
-    expect(lagreKnapp()).toBeDisabled();
-  });
-});
-
-describe('UnntakProsessStegPanelDef med BRUK_V2_PROSESS_UNNTAK på', () => {
-  it('viser V2', () => {
-    renderPanel(lagProps());
-    expect(screen.getByRole('heading', { name: 'Vurder vilkår' })).toBeInTheDocument();
-  });
-
+describe('UnntakProsessStegPanelDef', () => {
   it('sender innvilget resultat, lagret begrunnelse og eneste periode', async () => {
     const submitCallback = vi.fn().mockResolvedValue(undefined);
     renderPanel(lagProps({ submitCallback }));
@@ -325,25 +245,22 @@ describe('UnntakProsessStegPanelDef varsel om overstyrerrolle', () => {
     expect(hentData(false).erOverstyrer).toBe(false);
   });
 
-  describe.each([
-    { versjon: 'V1', featureToggles: { BRUK_V2_PROSESS_UNNTAK: false } },
-    { versjon: 'V2', featureToggles: { BRUK_V2_PROSESS_UNNTAK: true } },
-  ])('$versjon', ({ featureToggles }) => {
-    it('viser varsel under overskriften for saksbehandler uten overstyrerrolle når aksjonspunktet er overstyring', () => {
-      renderPanel(lagProps({ featureToggles, aksjonspunkter: [lagAksjonspunkt('OVST', 'OPPR')], erOverstyrer: false }));
-      const overskrift = screen.getByRole('heading', { name: /Vurder vilkår/i });
-      const varsel = screen.getByText(/^Overstyring av .* må vurderes\.$/);
-      expect(overskrift.compareDocumentPosition(varsel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    });
+  const varseltekst = /^Overstyring av .* må vurderes\.$/;
 
-    it('viser ikke varsel for overstyrer', () => {
-      renderPanel(lagProps({ featureToggles, aksjonspunkter: [lagAksjonspunkt('OVST', 'OPPR')], erOverstyrer: true }));
-      expect(screen.queryByText(/overstyrerrolle/)).not.toBeInTheDocument();
-    });
+  it('viser varsel under overskriften for saksbehandler uten overstyrerrolle når aksjonspunktet er overstyring', () => {
+    renderPanel(lagProps({ aksjonspunkter: [lagAksjonspunkt('OVST', 'OPPR')], erOverstyrer: false }));
+    const overskrift = screen.getByRole('heading', { name: /Vurder vilkår/i });
+    const varsel = screen.getByText(varseltekst);
+    expect(overskrift.compareDocumentPosition(varsel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 
-    it('viser ikke varsel når aksjonspunktet ikke er overstyring', () => {
-      renderPanel(lagProps({ featureToggles, aksjonspunkter: [lagAksjonspunkt('MANU', 'OPPR')], erOverstyrer: false }));
-      expect(screen.queryByText(/overstyrerrolle/)).not.toBeInTheDocument();
-    });
+  it('viser ikke varsel for overstyrer', () => {
+    renderPanel(lagProps({ aksjonspunkter: [lagAksjonspunkt('OVST', 'OPPR')], erOverstyrer: true }));
+    expect(screen.queryByText(varseltekst)).not.toBeInTheDocument();
+  });
+
+  it('viser ikke varsel når aksjonspunktet ikke er overstyring', () => {
+    renderPanel(lagProps({ aksjonspunkter: [lagAksjonspunkt('MANU', 'OPPR')], erOverstyrer: false }));
+    expect(screen.queryByText(varseltekst)).not.toBeInTheDocument();
   });
 });

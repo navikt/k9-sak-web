@@ -55,7 +55,7 @@ export const NestedErrorModal = ({ error, heading, width = '38.375rem' }: Nested
       header={{ heading, size: 'small', closeButton: false }}
     >
       <Modal.Body>
-        <ErrorAlert {...resolveErrorViewProps(error)} />
+        <ErrorAlert {...resolveErrorViewProps(error, null)} />
       </Modal.Body>
       <Modal.Footer>
         <Button size="small" variant="secondary" type="button" onClick={lukkFeilmodal}>

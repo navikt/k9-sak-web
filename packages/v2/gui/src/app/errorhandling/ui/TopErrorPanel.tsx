@@ -47,7 +47,7 @@ export const TopErrorPanelUI = ({
   if (currentError == null) {
     return null;
   }
-  const { title, errorInfo, fixAction } = resolveErrorViewProps(currentError);
+  const { title, errorInfo, fixAction } = resolveErrorViewProps(currentError, null);
 
   const reportLink = makeErrorReportLinkForJira(allErrors, aktivFagsakId);
 
