@@ -178,12 +178,108 @@ export const IkkeRelevantePerioder: Story = {
         const panel = within(canvas.getByRole('tabpanel', { name: navn }));
         await userEvent.click(panel.getByRole('button', { name: 'Fortsett' }));
         await expect(lagre).toHaveBeenCalledTimes(1);
-        await expect(lagre).toHaveBeenCalledWith([
-          expect.objectContaining({ resultat: Vurderingsresultat.IKKE_OPPFYLT }),
-          expect.objectContaining({ resultat: Vurderingsresultat.OPPFYLT }),
-        ]);
+        await expect(lagre).toHaveBeenCalledWith({
+          vurderinger: [
+            expect.objectContaining({ resultat: Vurderingsresultat.IKKE_OPPFYLT }),
+            expect.objectContaining({ resultat: Vurderingsresultat.OPPFYLT }),
+          ],
+        });
       });
     }
+  },
+};
+
+const lagDataForIkkeRelevantePerioder = (readOnly: boolean, harÅpentAksjonspunkt: boolean) => ({
+  readOnly,
+  endpoints: {
+    tilsyn: `${mockUrlPrepend}/mock/tilsyn`,
+    sykdom: `${mockUrlPrepend}/mock/sykdom`,
+    sykdomInnleggelse: `${mockUrlPrepend}/mock/sykdomInnleggelse`,
+  },
+  lagreBeredskapvurdering: fn(),
+  lagreNattevåkvurdering: fn(),
+  harUløstAksjonspunktForBeredskap: harÅpentAksjonspunkt,
+  harUløstAksjonspunktForNattevåk: harÅpentAksjonspunkt,
+  harLøstAksjonspunktForBeredskap: !harÅpentAksjonspunkt,
+  harLøstAksjonspunktForNattevåk: !harÅpentAksjonspunkt,
+  kanRedigereBeredskap: !readOnly,
+  kanRedigereNattevåk: !readOnly,
+});
+
+const forventIkkeRelevantPeriodeUtenSkjema = async (canvas: ReturnType<typeof within>, visFortsett: boolean) => {
+  for (const navn of ['Beredskap', 'Nattevåk']) {
+    await userEvent.click(canvas.getByRole('tab', { name: navn }));
+    const panel = within(await canvas.findByRole('tabpanel', { name: navn }));
+    await userEvent.click(panel.getByRole('button', { name: /Trenger ikke vurdering.*11\.07\.2021/ }));
+    await expect(
+      panel.getByText('Perioden er ikke vurdert fordi den er avslått på grunn av andre vilkår.'),
+    ).toBeVisible();
+    await expect(panel.queryByRole('textbox')).not.toBeInTheDocument();
+
+    if (visFortsett) {
+      await expect(panel.getByRole('button', { name: 'Fortsett' })).toBeInTheDocument();
+    } else {
+      await expect(panel.queryByRole('button', { name: 'Fortsett' })).not.toBeInTheDocument();
+    }
+  }
+};
+
+const ikkeRelevantePerioderHandlers = [
+  http.get(`${mockUrlPrepend}/mock/tilsyn`, () =>
+    HttpResponse.json({
+      ...mockedTilsyn,
+      beredskap: {
+        ...mockedTilsyn.beredskap,
+        vurderinger: markerUvurdertePerioderSomIkkeRelevante(mockedTilsyn.beredskap.vurderinger),
+      },
+      nattevåk: {
+        ...mockedTilsyn.nattevåk,
+        vurderinger: markerUvurdertePerioderSomIkkeRelevante(mockedTilsyn.nattevåk.vurderinger),
+      },
+    }),
+  ),
+  ...handlers,
+];
+
+export const IkkeRelevantePerioderÅpentReadOnly: Story = {
+  args: {
+    data: lagDataForIkkeRelevantePerioder(true, true),
+  },
+  parameters: {
+    msw: {
+      handlers: ikkeRelevantePerioderHandlers,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await forventIkkeRelevantPeriodeUtenSkjema(within(canvasElement), false);
+  },
+};
+
+export const IkkeRelevantePerioderLøst: Story = {
+  args: {
+    data: lagDataForIkkeRelevantePerioder(false, false),
+  },
+  parameters: {
+    msw: {
+      handlers: ikkeRelevantePerioderHandlers,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await forventIkkeRelevantPeriodeUtenSkjema(within(canvasElement), false);
+  },
+};
+
+export const IkkeRelevantePerioderLøstReadOnly: Story = {
+  args: {
+    data: lagDataForIkkeRelevantePerioder(true, false),
+  },
+  parameters: {
+    msw: {
+      handlers: ikkeRelevantePerioderHandlers,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await forventIkkeRelevantPeriodeUtenSkjema(within(canvasElement), false);
   },
 };
 

@@ -40,7 +40,9 @@ const Nattevåksperiodeoversikt = ({ nattevåkData }: NattevåksperiodeoversiktP
       <NattevåksperiodeoversiktMessages
         nattevåkData={nattevåkData}
         skalViseFortsettUtenEndring={!readOnly && harUløstAksjonspunktForNattevåk}
-        fortsettUtenEndring={() => lagreNattevåkvurdering(nattevåkData.vurderinger.filter(v => !v.ikkeRelevant))}
+        fortsettUtenEndring={() =>
+          lagreNattevåkvurdering({ vurderinger: nattevåkData.vurderinger.filter(v => !v.ikkeRelevant) })
+        }
       />
       <NavigationWithDetailView
         navigationSection={() => (
