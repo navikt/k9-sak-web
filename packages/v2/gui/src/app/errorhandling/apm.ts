@@ -10,6 +10,29 @@ type WithOriginalError = {
 /** Typen på innslaget beforeSend får inn frå faro. */
 type BeforeSendItem = Parameters<NonNullable<InitOptions['beforeSend']>>[0];
 
+export const maskerAktørIdITelemetri = <T extends object>(telemetri: T): T => {
+  const kopi = structuredClone(telemetri);
+  const besøkt = new WeakSet<object>();
+  const masker = (objekt: object) => {
+    if (besøkt.has(objekt)) return;
+    besøkt.add(objekt);
+
+    for (const [nøkkel, verdi] of Object.entries(objekt)) {
+      if (typeof verdi === 'string') {
+        const maskert = verdi
+          .replace(/(\/k9\/web\/aktoer\/)[^/?#\s"'<>[\]\\]+/g, '$1[redacted]')
+          .replace(/([?&]aktoerId=)[^&#\s"'<>[\]\\]+/gi, '$1[redacted]');
+        if (maskert !== verdi) Reflect.set(objekt, nøkkel, maskert);
+      } else if (verdi !== null && typeof verdi === 'object') {
+        masker(verdi);
+      }
+    }
+  };
+
+  masker(kopi);
+  return kopi;
+};
+
 /**
  * Sjekkar om payload på eit beforeSend innslag har originalError satt, slik at vi kan bruke den opphavlege Error
  * instansen (feks for å sjekke om feilen skal rapporterast).
@@ -44,11 +67,6 @@ const randomErrorId = (): string =>
  * bruker har fått sidan sist reload ved oppslag på denne id i nais apm.
  */
 export const loadedErrorId = randomErrorId();
-
-/** Den delen av eit exception payload vi legg ekstra informasjon på. */
-type WithContext = {
-  context?: Record<string, string>;
-};
 
 // Følger cause-kjeden, siden feilen kan være pakket inn (f.eks. med React-komponentstakk fra ErrorBoundary).
 const findAxiosError = (error: unknown): AxiosError | null => {
@@ -90,15 +108,21 @@ export const enrichApmErrorContext = (
 };
 
 const beforeSend: NonNullable<InitOptions['beforeSend']> = item => {
+  let payload = item.payload;
   if (item.type === 'exception') {
-    const originalError = hasOriginalError(item) ? item.payload.originalError : null;
+    let originalError: Error | null = null;
+    if (hasOriginalError(item)) {
+      const { originalError: feil, ...feilpayload } = item.payload;
+      originalError = feil;
+      payload = feilpayload;
+    }
     if (shouldNotReportToApm(originalError)) {
       return null;
     }
-    const payload = item.payload as WithContext; // Caster her sidan item er dårleg typa, union uten god discriminant.
-    payload.context = enrichApmErrorContext(payload.context, originalError);
+    const context = 'context' in payload ? payload.context : undefined;
+    payload = { ...payload, context: enrichApmErrorContext(context, originalError) };
   }
-  return item;
+  return maskerAktørIdITelemetri({ ...item, payload });
 };
 
 /** Nais app namn for frontend appane våre */
