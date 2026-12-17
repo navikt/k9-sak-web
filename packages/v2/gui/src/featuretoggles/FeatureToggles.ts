@@ -22,7 +22,6 @@ const rootFeatureToggles = {
   VIS_GLOBAL_ERRORMODAL: false,
   BRUK_V2_ARBEID_OG_INNTEKT: false,
   BRUK_OMSORGEN_FOR_V2: false,
-  BRUK_V2_PROSESS_UNNTAK: false,
   BRUK_V2_OM_BARNET: false,
   BRUK_V2_BARN_OMS: false,
   BRUK_V2_VERGE: false,
