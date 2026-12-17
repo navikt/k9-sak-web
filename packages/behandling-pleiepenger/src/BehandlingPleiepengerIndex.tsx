@@ -149,6 +149,7 @@ const BehandlingPleiepengerIndex = ({
       opprettVerge: params =>
         opprettVerge(params).then(behandlingResOpprettVerge => setBehandling(behandlingResOpprettVerge)),
       fjernVerge: params => fjernVerge(params).then(behandlingResFjernVerge => setBehandling(behandlingResFjernVerge)),
+      oppfriskBehandling: () => hentBehandling({ behandlingId }, true),
     });
 
     requestPleiepengerApi.setRequestPendingHandler(setRequestPendingMessage);

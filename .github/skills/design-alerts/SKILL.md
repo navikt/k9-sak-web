@@ -34,5 +34,5 @@ import { InfoCard } from '@navikt/ds-react';
 
 ## Exceptions
 
-- If the alert needs a title, several paragraphs or buttons, use `InfoCard` with `InfoCard.Header`/`InfoCard.Title` and `InfoCard.Content`.
+- If the alert needs a heading in the page's heading structure, several paragraphs or buttons, use `InfoCard` with `InfoCard.Header`/`InfoCard.Title` and `InfoCard.Content`. A bold lead sentence or a list alone is not a reason to leave `InfoCard.Message`.
 - Error messages that belong to a form field are shown on the field itself (the `error` prop), not in a separate alert.

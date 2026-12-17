@@ -31,6 +31,7 @@ export const qFeatureToggles = initQFeatureToggles(k9SpecificFeatureToggles)({
   BRUK_V2_BARN_OMS: true,
   NATTEVAAK_BEREDSKAP_OVERSTYRING: true,
   VIS_ENDRINGSMELDING_PSB_TILGANG: true,
+  UTSETTELSE_AV_SOKNADER: true,
 });
 
 /**

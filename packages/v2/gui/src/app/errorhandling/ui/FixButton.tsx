@@ -11,7 +11,8 @@ export const FixButton: FC<FixButtonProps> = ({ fixAction: { button } }) => {
     return null;
   }
   const { label, icon, href, callback } = button;
-  const variableProps = callback != null ? ({ onClick: callback } as const) : ({ href, as: 'a' } as const);
+  const variableProps =
+    callback != null ? ({ onClick: callback, type: 'button' } as const) : ({ href, as: 'a' } as const);
   return (
     <Button variant="primary" data-color="neutral" size="small" icon={icon} iconPosition="right" {...variableProps}>
       {label}
