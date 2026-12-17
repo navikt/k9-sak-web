@@ -32,7 +32,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const bryterNavn = /Utsett søknader i denne behandlingen/;
+const bryterNavn = /Utsett søknader/;
 
 const utsettelsePå = lagFakeApi(async () => ({ stoppUtsettelse: false }));
 
@@ -53,11 +53,13 @@ export const UtsettelseErPå: Story = {
   decorators: [withFakeStoppUtsettelseApi(utsettelsePå.api)],
   play: async ({ canvas, args, step }) => {
     await canvas.findByRole('checkbox', { name: bryterNavn });
-    const dialog = within(await canvas.findByRole('dialog', { name: 'Utsettelse av søknader' }));
+    const dialog = within(await canvas.findByRole('dialog', { name: 'Utsettelse av søknader i denne behandlingen' }));
     const bryter = await dialog.findByRole('checkbox', { name: bryterNavn });
 
     await step('Viser lagret tilstand uten skjema', async () => {
-      await expect(dialog.getByRole('heading', { name: 'Utsettelse av søknader' })).toBeInTheDocument();
+      await expect(
+        dialog.getByRole('heading', { name: 'Utsettelse av søknader i denne behandlingen' }),
+      ).toBeInTheDocument();
       await expect(bryter).toBeChecked();
       await expect(dialog.queryByLabelText('Begrunnelse')).not.toBeInTheDocument();
       await expect(dialog.queryByRole('button', { name: 'Slå av utsettelse' })).not.toBeInTheDocument();
@@ -111,7 +113,7 @@ export const UtsettelseErStoppet: Story = {
   decorators: [withFakeStoppUtsettelseApi(utsettelseStoppet.api)],
   play: async ({ canvas, args, step }) => {
     await canvas.findByRole('checkbox', { name: bryterNavn });
-    const dialog = within(await canvas.findByRole('dialog', { name: 'Utsettelse av søknader' }));
+    const dialog = within(await canvas.findByRole('dialog', { name: 'Utsettelse av søknader i denne behandlingen' }));
     const bryter = await dialog.findByRole('checkbox', { name: bryterNavn });
 
     await step('Viser at en saksbehandler har slått av utsettelse, med begrunnelsen', async () => {
@@ -176,7 +178,7 @@ export const LagringFeiler: Story = {
   decorators: [withFakeStoppUtsettelseApi(lagringFeiler.api)],
   play: async ({ canvas, args, step }) => {
     await canvas.findByRole('checkbox', { name: bryterNavn });
-    const skjema = within(await canvas.findByRole('dialog', { name: 'Utsettelse av søknader' }));
+    const skjema = within(await canvas.findByRole('dialog', { name: 'Utsettelse av søknader i denne behandlingen' }));
 
     await step('Lagrer', async () => {
       await userEvent.click(await skjema.findByRole('checkbox', { name: bryterNavn }));

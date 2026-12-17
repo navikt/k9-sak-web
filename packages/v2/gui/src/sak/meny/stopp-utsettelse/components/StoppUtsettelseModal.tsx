@@ -8,7 +8,7 @@ import { RhfForm, RhfTextarea } from '@navikt/ft-form-hooks';
 import { maxLength, required } from '@navikt/ft-form-validators';
 import { useController, useForm, useWatch } from 'react-hook-form';
 
-const tittel = 'Utsettelse av søknader';
+const tittel = 'Utsettelse av søknader i denne behandlingen';
 const begrunnelseMaxLength = $StoppUtsettelseRequest.properties.begrunnelse.maxLength;
 const maxLengthBegrunnelse = maxLength(begrunnelseMaxLength);
 
@@ -71,9 +71,12 @@ export const StoppUtsettelseModal = ({
               size="small"
               checked={utsettSøknaderFelt.value}
               onChange={event => utsettSøknaderFelt.onChange(event.target.checked)}
-              description="Slått på som standard. Søknader som gjelder nye perioder, eller som er sendt inn for tidlig, blir behandlet i en senere behandling. Da kan det som er klart, behandles nå uten å vente på inntektsmelding for perioder som ligger lenger fram."
+              description="Søknader om nye perioder blir automatisk utsatt til en senere behandling når det kommer inn endringer i en allerede behandlet periode."
             >
-              Utsett søknader i denne behandlingen
+              <BodyShort as="span" size="small" weight="semibold">
+                Utsett søknader
+              </BodyShort>{' '}
+              (på som standard)
             </Switch>
             {erUtsettelseStoppet && (
               <VStack gap="space-8">

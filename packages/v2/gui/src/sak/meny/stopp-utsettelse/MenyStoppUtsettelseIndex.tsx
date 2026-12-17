@@ -10,7 +10,7 @@ import { useStoppUtsettelseApi } from './api/StoppUtsettelseApiContext.js';
 import { stoppUtsettelseQueryOptions } from './api/stoppUtsettelseQueryOptions.js';
 import { StoppUtsettelseModal } from './components/StoppUtsettelseModal.js';
 
-const tittel = 'Utsettelse av søknader';
+const tittel = 'Utsettelse av søknader i denne behandlingen';
 
 interface MenyStoppUtsettelseIndexProps {
   behandlingUuid: string;
