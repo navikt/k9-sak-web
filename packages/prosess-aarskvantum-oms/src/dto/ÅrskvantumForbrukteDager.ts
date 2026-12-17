@@ -1,4 +1,3 @@
-import { Rammevedtak } from '@k9-sak-web/types/src/omsorgspenger/Rammevedtak';
 import UttaksplanType from './UttaksplanType';
 import BarnDto from './BarnDto';
 
@@ -16,7 +15,6 @@ interface ÅrskvantumForbrukteDager {
   antallDagerInfotrygd?: number;
   smitteverndager?: Duration;
   sisteUttaksplan?: UttaksplanType;
-  rammevedtak: Rammevedtak[];
   barna: BarnDto[];
 }
 

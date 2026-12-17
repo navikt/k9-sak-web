@@ -1,7 +1,8 @@
 import { BehandlingType } from '@k9-sak-web/backend/combined/kodeverk/behandling/BehandlingType.js';
 import { behandlingÅrsakType as tilbakekrevingBehandlingÅrsakType } from '@k9-sak-web/backend/k9tilbake/kodeverk/behandling/BehandlingÅrsakType.js';
+import { BehandlingÅrsakType } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/BehandlingÅrsakType.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { BehandlingOppretting } from './NyBehandlingModal.js';
 import { NyBehandlingModalAktivitetspenger } from './NyBehandlingModalAktivitetspenger.js';
 
@@ -19,7 +20,10 @@ const behandlingOppretting: BehandlingOppretting[] = [
   {
     behandlingType: BehandlingType.REVURDERING,
     kanOppretteBehandling: true,
-    gyldigePerioderPerÅrsak: [{ årsak: 'ENDRET-BOSTED', perioder: [] }],
+    gyldigePerioderPerÅrsak: [
+      { årsak: BehandlingÅrsakType.ENDRET_AKTIVITET, perioder: [] },
+      { årsak: BehandlingÅrsakType.ENDRET_BOSTED, perioder: [] },
+    ],
   },
 ];
 
@@ -85,10 +89,13 @@ export const OpprettRevurdering: Story = {
         canvas.getByRole('combobox', { name: 'Hva slags behandling ønsker du å opprette?' }),
         BehandlingType.REVURDERING,
       );
-      await userEvent.selectOptions(
-        canvas.getByRole('combobox', { name: 'Vilkår som skal føre til opphør eller avslag' }),
-        'ENDRET-BOSTED',
-      );
+      const vilkår = canvas.getByRole('combobox', { name: 'Vilkår som skal føre til opphør eller avslag' });
+      const alternativer = within(vilkår).getAllByRole('option', { name: /^§/ });
+      await expect(alternativer.map(alternativ => alternativ.getAttribute('value'))).toEqual([
+        BehandlingÅrsakType.ENDRET_BOSTED,
+        BehandlingÅrsakType.ENDRET_AKTIVITET,
+      ]);
+      await userEvent.selectOptions(vilkår, BehandlingÅrsakType.ENDRET_BOSTED);
       await userEvent.click(canvas.getByRole('button', { name: 'Opprett behandling' }));
     });
 

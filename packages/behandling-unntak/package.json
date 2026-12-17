@@ -14,7 +14,6 @@
     "@fpsak-frontend/prosess-vedtak": "1.0.0",
     "@fpsak-frontend/utils": "1.0.0",
     "@k9-sak-web/behandling-felles": "1.0.0",
-    "@k9-sak-web/fakta-barn-og-overfoeringsdager": "1.0.0",
     "@k9-sak-web/fakta-barn-oms": "1.0.0",
     "@k9-sak-web/konstanter": "1.0.0",
     "@k9-sak-web/prosess-unntak": "1.0.0",
