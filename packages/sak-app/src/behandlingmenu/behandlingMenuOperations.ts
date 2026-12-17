@@ -11,6 +11,8 @@ export const resumeBehandling = (params: any) => behandlingEventHandler.taBehand
 
 export const nyBehandlendeEnhet = (params: any) => behandlingEventHandler.endreBehandlendeEnhet(params);
 
+export const oppfriskBehandling = () => behandlingEventHandler.oppfriskBehandling();
+
 export const opprettVerge =
   (location: Location, push, saksnummer: string, behandlingId: number, versjon: number) => () =>
     behandlingEventHandler

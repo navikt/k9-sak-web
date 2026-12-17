@@ -39,6 +39,7 @@ import MenyKodeverk from './MenyKodeverk';
 import {
   fjernVerge,
   nyBehandlendeEnhet,
+  oppfriskBehandling,
   opprettVerge,
   resumeBehandling,
   setBehandlingOnHold,
@@ -259,9 +260,9 @@ export const BehandlingMenuIndex = ({
             behandling ? (
               <MenyStoppUtsettelseIndex
                 behandlingUuid={behandling.uuid}
-                behandlingVersjon={behandling.versjon}
+                behandlingVersjon={behandlingVersjon ?? behandling.versjon}
                 lukkModal={lukkModal}
-                onLagret={() => window.location.reload()}
+                onLagret={() => void oppfriskBehandling()}
               />
             ) : null,
         ),
