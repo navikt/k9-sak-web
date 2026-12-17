@@ -1,8 +1,11 @@
 /* eslint-disable no-console */
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { HttpResponse, http } from 'msw';
 import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { handlers } from '../../mock/api-mock';
 import { mockUrlPrepend } from '../../mock/constants';
+import mockedTilsyn from '../../mock/mocked-data/mockedTilsyn';
+import Vurderingsresultat from '../types/Vurderingsresultat';
 import EtablertTilsynContainer from './EtablertTilsynContainer';
 
 const meta = {
@@ -122,6 +125,65 @@ export const EtablertTilsyn: Story = {
 EtablertTilsyn.parameters = {
   msw: {
     handlers,
+  },
+};
+
+const markerUvurdertePerioderSomIkkeRelevante = (vurderinger: typeof mockedTilsyn.nattevåk.vurderinger) =>
+  vurderinger.map(vurdering => ({
+    ...vurdering,
+    ikkeRelevant: vurdering.resultat === Vurderingsresultat.IKKE_VURDERT,
+  }));
+
+export const IkkeRelevantePerioder: Story = {
+  name: 'Ikke relevante perioder',
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(`${mockUrlPrepend}/mock/tilsyn`, () =>
+          HttpResponse.json({
+            ...mockedTilsyn,
+            beredskap: {
+              ...mockedTilsyn.beredskap,
+              vurderinger: markerUvurdertePerioderSomIkkeRelevante(mockedTilsyn.beredskap.vurderinger),
+            },
+            nattevåk: {
+              ...mockedTilsyn.nattevåk,
+              vurderinger: markerUvurdertePerioderSomIkkeRelevante(mockedTilsyn.nattevåk.vurderinger),
+            },
+          }),
+        ),
+        ...handlers,
+      ],
+    },
+  },
+  play: async ({ canvas, step, args }) => {
+    const faner = [
+      { navn: 'Beredskap', lagre: args.data.lagreBeredskapvurdering },
+      { navn: 'Nattevåk', lagre: args.data.lagreNattevåkvurdering },
+    ];
+    for (const { navn, lagre } of faner) {
+      await step(`${navn}: ikke relevant periode vises med infoikon og trenger ikke vurdering`, async () => {
+        await userEvent.click(canvas.getByRole('tab', { name: navn }));
+        const panel = within(await canvas.findByRole('tabpanel', { name: navn }));
+        await expect(panel.getByRole('button', { name: /Vilkåret er oppfylt.*11\.05\.2021/ })).toBeInTheDocument();
+
+        await userEvent.click(panel.getByRole('button', { name: /Trenger ikke vurdering.*11\.07\.2021/ }));
+        await expect(
+          panel.getByText('Perioden er ikke vurdert fordi den er avslått på grunn av andre vilkår.'),
+        ).toBeVisible();
+        await expect(panel.queryByRole('textbox')).not.toBeInTheDocument();
+      });
+
+      await step(`${navn}: Fortsett sender ikke perioder som ikke er relevante`, async () => {
+        const panel = within(canvas.getByRole('tabpanel', { name: navn }));
+        await userEvent.click(panel.getByRole('button', { name: 'Fortsett' }));
+        await expect(lagre).toHaveBeenCalledTimes(1);
+        await expect(lagre).toHaveBeenCalledWith([
+          expect.objectContaining({ resultat: Vurderingsresultat.IKKE_OPPFYLT }),
+          expect.objectContaining({ resultat: Vurderingsresultat.OPPFYLT }),
+        ]);
+      });
+    }
   },
 };
 

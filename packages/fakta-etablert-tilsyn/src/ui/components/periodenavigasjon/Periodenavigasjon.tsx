@@ -9,14 +9,14 @@ import styles from './periodenavigasjon.module.css';
 
 interface PeriodenavigasjonProps {
   perioderTilVurdering: Vurderingsperiode[];
-  vurdertePerioder: Vurderingsperiode[];
+  perioderTilVisning: Vurderingsperiode[];
   onPeriodeValgt: (periode: Vurderingsperiode) => void;
   harValgtPeriode?: boolean;
 }
 
 const Periodenavigasjon = ({
   perioderTilVurdering,
-  vurdertePerioder,
+  perioderTilVisning,
   onPeriodeValgt,
   harValgtPeriode,
 }: PeriodenavigasjonProps): JSX.Element => {
@@ -30,16 +30,16 @@ const Periodenavigasjon = ({
     }
   }, [harValgtPeriode, previousHarValgtPeriode]);
 
-  const vurdertePerioderElements = vurdertePerioder.map(({ periode, resultat, kilde }) => (
-    <VurderingsperiodeElement periode={periode} resultat={resultat} kilde={kilde} />
+  const visningsperiodeElements = perioderTilVisning.map(({ periode, resultat, kilde, ikkeRelevant }) => (
+    <VurderingsperiodeElement periode={periode} resultat={resultat} kilde={kilde} ikkeRelevant={ikkeRelevant} />
   ));
 
   const periodeTilVurderingElements = perioderTilVurdering.map(({ periode }) => (
     <PeriodeSomSkalVurderes periode={periode} />
   ));
 
-  const perioder = [...perioderTilVurdering, ...vurdertePerioder];
-  const elements = [...periodeTilVurderingElements, ...vurdertePerioderElements];
+  const perioder = [...perioderTilVurdering, ...perioderTilVisning];
+  const elements = [...periodeTilVurderingElements, ...visningsperiodeElements];
   const antallPerioder = elements.length;
 
   return (

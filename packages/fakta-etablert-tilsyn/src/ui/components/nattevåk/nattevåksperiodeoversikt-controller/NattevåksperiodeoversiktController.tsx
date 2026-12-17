@@ -4,6 +4,7 @@ import NattevåksperiodeVurderingsdetaljer from '../nattevåksperiode-vurderings
 import VurderingAvNattevåksperioderForm from '../vurdering-av-nattevåksperioder-form/VurderingAvNattevåksperioderForm';
 import Beskrivelse from '../../../../types/Beskrivelse';
 import Vurderingsresultat from '../../../../types/Vurderingsresultat';
+import { PeriodeIkkeVurdert } from '../../vurderingsperiode/PeriodeIkkeVurdert';
 
 interface NattevåksperiodeoversiktControllerProps {
   valgtPeriode: Vurderingsperiode;
@@ -20,6 +21,9 @@ const NattevåksperiodeoversiktController = ({
   onCancelClick,
   beskrivelser,
 }: NattevåksperiodeoversiktControllerProps) => {
+  if (valgtPeriode.ikkeRelevant && !valgtPeriode.erVurdert()) {
+    return <PeriodeIkkeVurdert />;
+  }
   if (valgtPeriode.resultat !== Vurderingsresultat.IKKE_VURDERT && !editMode) {
     return (
       <NattevåksperiodeVurderingsdetaljer

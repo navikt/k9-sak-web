@@ -15,10 +15,10 @@ class Vurderingsperiode {
   id: number;
 
   opprettetAv: string;
-
   opprettetTidspunkt: string;
+  readonly #ikkeRelevant: boolean;
 
-  constructor({ periode, kilde, resultat, begrunnelse, id, opprettetAv, opprettetTidspunkt }: Vurdering) {
+  constructor({ periode, kilde, resultat, begrunnelse, id, opprettetAv, opprettetTidspunkt, ikkeRelevant }: Vurdering) {
     this.periode = new Period(periode.fom, periode.tom);
     this.kilde = kilde;
     this.resultat = resultat;
@@ -26,10 +26,15 @@ class Vurderingsperiode {
     this.id = id;
     this.opprettetAv = opprettetAv;
     this.opprettetTidspunkt = opprettetTidspunkt;
+    this.#ikkeRelevant = ikkeRelevant === true;
+  }
+
+  get ikkeRelevant() {
+    return this.#ikkeRelevant;
   }
 
   skalVurderes() {
-    return this.resultat === Vurderingsresultat.IKKE_VURDERT;
+    return !this.ikkeRelevant && this.resultat === Vurderingsresultat.IKKE_VURDERT;
   }
 
   erVurdert() {
