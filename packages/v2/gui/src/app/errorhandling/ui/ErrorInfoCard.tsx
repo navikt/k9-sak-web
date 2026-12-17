@@ -19,7 +19,8 @@ export const ErrorInfoCard: FC<ErrorMessageProps> = props => {
     <>
       <InfoCard data-color="danger" size="small" className={className}>
         <InfoCard.Message icon={<XMarkOctagonFillIcon aria-hidden color="var(--ax-text-danger-decoration)" />}>
-          <HStack gap="space-8" align="center" justify="space-between" wrap={false}>
+          {/* Knappen brytes til ny linje før tittelen, slik at tittelen holdes på én linje så langt det er plass */}
+          <HStack gap="space-4 space-8" align="center" justify="space-between" wrap>
             <span>{errorViewProps.title}</span>
             <Button type="button" variant="tertiary" size="xsmall" onClick={() => setVisDetaljer(true)}>
               Vis detaljer

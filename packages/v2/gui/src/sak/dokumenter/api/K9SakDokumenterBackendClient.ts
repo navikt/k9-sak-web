@@ -25,7 +25,7 @@ export class K9SakDokumenterBackendClient implements DokumenterApi {
         throw e;
       }
       throw UserFriendlyError.wrap(e)
-        .withTitle('Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen')
+        .withTitle('Får ikke markert inntektsmeldinger i bruk')
         .withInfo(
           'Det er derfor uvisst hvilke inntektsmeldinger som brukes i behandlingen. Dokumentlisten vises likevel, men uten markering.',
         )

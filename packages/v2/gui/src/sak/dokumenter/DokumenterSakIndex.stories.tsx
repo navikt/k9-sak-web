@@ -142,7 +142,7 @@ const inntektsmeldinger = dokumenter.map(dokument =>
 // Som K9SakDokumenterBackendClient, som pakker feilen inn i UserFriendlyError.
 const hentingFeilet = () =>
   UserFriendlyError.wrap(new Error('k9-sak er utilgjengelig'))
-    .withTitle('Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen')
+    .withTitle('Får ikke markert inntektsmeldinger i bruk')
     .build();
 
 let antallHentinger = 0;
@@ -158,12 +158,8 @@ export const InntektsmeldingerIBrukFeiler: Story = {
     antallHentinger = 0;
   },
   play: async ({ canvas }) => {
-    await expect(
-      await canvas.findByText('Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen'),
-    ).toBeInTheDocument();
-    await expect(canvas.getByRole('status')).toHaveTextContent(
-      'Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen',
-    );
+    await expect(await canvas.findByText('Får ikke markert inntektsmeldinger i bruk')).toBeInTheDocument();
+    await expect(canvas.getByRole('status')).toHaveTextContent('Får ikke markert inntektsmeldinger i bruk');
     await expect(antallHentinger).toBe(1);
     await expect(canvas.getByRole('link', { name: 'Inntektsmelding' })).toBeInTheDocument();
     await expect(canvas.getByRole('link', { name: 'Inntektsmelding (tidligere behandling)' })).toBeInTheDocument();
@@ -171,9 +167,7 @@ export const InntektsmeldingerIBrukFeiler: Story = {
     await expect(canvas.queryByTitle('Brukes i behandlingen')).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Vis detaljer' }));
     const modal = within(await screen.findByRole('alertdialog'));
-    await expect(
-      modal.getByText('Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen'),
-    ).toBeInTheDocument();
+    await expect(modal.getByText('Får ikke markert inntektsmeldinger i bruk')).toBeInTheDocument();
     await userEvent.click(modal.getByRole('button', { name: 'Last på nytt' }));
     await waitFor(() => expect(antallHentinger).toBe(2));
   },
@@ -224,9 +218,7 @@ export const InntektsmeldingerIBrukFeilerEtterVellykketHenting: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByTitle('Brukes i behandlingen')).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Hent på nytt' }));
-    await expect(
-      await canvas.findByText('Får ikke markert hvilke inntektsmeldinger som brukes i behandlingen'),
-    ).toBeInTheDocument();
+    await expect(await canvas.findByText('Får ikke markert inntektsmeldinger i bruk')).toBeInTheDocument();
     await expect(canvas.queryByTitle('Brukes i behandlingen')).not.toBeInTheDocument();
   },
   render: DokumenterMedNyHenting,
