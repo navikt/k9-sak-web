@@ -23,7 +23,6 @@ const Nattevåksperiodeoversikt = ({ nattevåkData }: NattevåksperiodeoversiktP
   } = React.useContext(ContainerContext) || {};
 
   const perioderTilVurdering = nattevåkData.finnPerioderTilVurdering();
-  const vurderteNattevåksperioder = nattevåkData.finnVurdertePerioder();
 
   const velgPeriode = (periode: Vurderingsperiode | null) => {
     setValgtPeriode(periode);
@@ -41,13 +40,15 @@ const Nattevåksperiodeoversikt = ({ nattevåkData }: NattevåksperiodeoversiktP
       <NattevåksperiodeoversiktMessages
         nattevåkData={nattevåkData}
         skalViseFortsettUtenEndring={!readOnly && harUløstAksjonspunktForNattevåk}
-        fortsettUtenEndring={() => lagreNattevåkvurdering(nattevåkData.vurderinger)}
+        fortsettUtenEndring={() =>
+          lagreNattevåkvurdering({ vurderinger: nattevåkData.vurderinger.filter(v => !v.ikkeRelevant) })
+        }
       />
       <NavigationWithDetailView
         navigationSection={() => (
           <Periodenavigasjon
             perioderTilVurdering={perioderTilVurdering}
-            vurdertePerioder={vurderteNattevåksperioder}
+            perioderTilVisning={nattevåkData.finnPerioderTilVisning()}
             onPeriodeValgt={velgPeriode}
             harValgtPeriode={valgtPeriode !== null}
           />

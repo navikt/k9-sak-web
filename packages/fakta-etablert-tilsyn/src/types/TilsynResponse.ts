@@ -1,4 +1,5 @@
 import { Period } from '@fpsak-frontend/utils';
+import type { k9_sak_kontrakt_tilsyn_VurderingDto } from '@navikt/k9-sak-typescript-client/types';
 import Kilde from './Kilde';
 import Vurderingsresultat from './Vurderingsresultat';
 
@@ -51,7 +52,7 @@ interface Periode {
   tom: string;
 }
 
-export interface Vurdering {
+export interface Vurdering extends Pick<k9_sak_kontrakt_tilsyn_VurderingDto, 'ikkeRelevant'> {
   id: number;
   periode: Periode;
   begrunnelse: string;

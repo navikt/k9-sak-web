@@ -22,8 +22,8 @@ class BeredskapType {
     return this.vurderinger.filter(vurdering => vurdering.skalVurderes());
   }
 
-  finnVurdertePerioder() {
-    return this.vurderinger.filter(vurdering => vurdering.erVurdert());
+  finnPerioderTilVisning() {
+    return this.vurderinger.filter(vurdering => vurdering.ikkeRelevant || vurdering.erVurdert());
   }
 
   harPerioderTilVurdering() {
