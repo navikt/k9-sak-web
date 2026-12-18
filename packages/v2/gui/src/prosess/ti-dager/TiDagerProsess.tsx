@@ -6,6 +6,7 @@ import type {
   RettFraDagEnVisningDto_JournalpostVisningDto as JournalpostVisningDto,
   RettFraDagEnVisningDto,
 } from '@k9-sak-web/backend/k9sak/kontrakt/inngangsvilkår/RettFraDagEnVisningDto.js';
+import { KravDokumentType } from '@k9-sak-web/backend/k9sak/kontrakt/krav/KravDokumentType.js';
 import { CheckmarkCircleFillIcon, FileIcon, PencilIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
 import {
   Bleed,
@@ -83,6 +84,21 @@ function formatArbeidsgiverNavn(
 function booleanTilJaNei(value: boolean | null | undefined): 'ja' | 'nei' | undefined {
   if (value == null) return undefined;
   return value ? 'ja' : 'nei';
+}
+
+function kravDokumentTypeTilNavn(type: JournalpostVisningDto['kravDokumentType']): string {
+  if (type === undefined) return 'Dokument';
+
+  switch (type) {
+    case KravDokumentType.INNTEKTSMELDING:
+      return 'Inntektsmelding';
+    case KravDokumentType.SØKNAD:
+      return 'Søknad';
+    default: {
+      const exhaustiveCheck: never = type;
+      throw new Error(`Ukjent kravdokumenttype: ${exhaustiveCheck}`);
+    }
+  }
 }
 
 export const TiDagerProsess = ({
@@ -195,6 +211,7 @@ export const TiDagerProsess = ({
             />
             {fields.map((field, index) => {
               const journalpost = opplysninger.journalposter.find(jp => jp.journalpostId === field.journalpostId);
+              const dokumentTypeNavn = journalpost ? kravDokumentTypeTilNavn(journalpost.kravDokumentType) : 'Dokument';
               return (
                 <Box key={field.id} borderWidth="1" borderRadius="8" padding="space-12">
                   <VStack gap="space-8">
@@ -214,8 +231,8 @@ export const TiDagerProsess = ({
                         data-color="accent"
                       >
                         <HStack align="center" gap="space-4">
-                          <FileIcon title="Inntektsmelding" width={24} height={24} />
-                          {`Inntektsmelding (${journalpost.journalpostId})`}
+                          <FileIcon title={dokumentTypeNavn} width={24} height={24} />
+                          {`${dokumentTypeNavn} (${journalpost.journalpostId})`}
                         </HStack>
                       </Link>
                     )}
