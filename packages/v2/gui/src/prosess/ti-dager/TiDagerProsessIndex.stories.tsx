@@ -1,6 +1,7 @@
 import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/combined/kodeverk/behandling/aksjonspunkt/AksjonspunktDefinisjon.js';
 import { aksjonspunktStatus } from '@k9-sak-web/backend/k9sak/kodeverk/AksjonspunktStatus.js';
 import type { RettFraDagEnVisningDto } from '@k9-sak-web/backend/k9sak/kontrakt/inngangsvilkår/RettFraDagEnVisningDto.js';
+import { KravDokumentType } from '@k9-sak-web/backend/k9sak/kontrakt/krav/KravDokumentType.js';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent } from 'storybook/test';
 import { asyncAction } from '../../storybook/asyncAction.js';
@@ -17,6 +18,19 @@ const opplysningerEnArbeidsgiver: RettFraDagEnVisningDto = {
       arbeidsgiver: { arbeidsgiverOrgnr: '910909088' },
       foersteOppgitteFravaersdag: '2026-04-07',
       harUtbetaltPliktigeDager: undefined,
+      kravDokumentType: KravDokumentType.INNTEKTSMELDING,
+    },
+  ],
+};
+
+const opplysningerMedSøknad: RettFraDagEnVisningDto = {
+  journalposter: [
+    {
+      journalpostId: 'JP-001',
+      dokumentId: 'DOK-001',
+      arbeidsgiver: { arbeidsgiverOrgnr: '910909088' },
+      foersteOppgitteFravaersdag: '2026-04-07',
+      kravDokumentType: KravDokumentType.SØKNAD,
     },
   ],
 };
@@ -144,6 +158,16 @@ type Story = StoryObj<typeof meta>;
 
 export const EnArbeidsgiver: Story = {
   decorators: [withFakeTiDagerBackend(opplysningerEnArbeidsgiver)],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Inntektsmelding (JP-001)')).toBeInTheDocument();
+  },
+};
+
+export const Søknad: Story = {
+  decorators: [withFakeTiDagerBackend(opplysningerMedSøknad)],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Søknad (JP-001)')).toBeInTheDocument();
+  },
 };
 
 export const FlereArbeidsgivere: Story = {

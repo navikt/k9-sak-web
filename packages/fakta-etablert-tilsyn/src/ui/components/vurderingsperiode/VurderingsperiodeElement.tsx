@@ -1,5 +1,12 @@
 import { Period } from '@fpsak-frontend/utils';
-import { CheckmarkCircleFillIcon, PersonFillIcon, PersonIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
+import {
+  CheckmarkCircleFillIcon,
+  InformationSquareFillIcon,
+  PersonFillIcon,
+  PersonIcon,
+  XMarkOctagonFillIcon,
+} from '@navikt/aksel-icons';
+import { Tooltip } from '@navikt/ds-react';
 import React, { type JSX } from 'react';
 import Kilde from '../../../types/Kilde';
 import Vurderingsresultat from '../../../types/Vurderingsresultat';
@@ -9,10 +16,11 @@ interface VurderingsperiodeElementProps {
   periode: Period;
   resultat: Vurderingsresultat | null;
   kilde: Kilde;
+  ikkeRelevant: boolean;
   renderAfterElement?: () => React.ReactNode;
 }
 
-const renderStatusIcon = (resultat: Vurderingsresultat | null) => {
+const renderStatusIcon = (resultat: Vurderingsresultat | null, ikkeRelevant: boolean) => {
   if (resultat === Vurderingsresultat.OPPFYLT) {
     return (
       <CheckmarkCircleFillIcon
@@ -31,6 +39,13 @@ const renderStatusIcon = (resultat: Vurderingsresultat | null) => {
       />
     );
   }
+  if (ikkeRelevant) {
+    return (
+      <Tooltip content="Trenger ikke vurdering">
+        <InformationSquareFillIcon fontSize="1.75rem" color="var(--ax-text-info-decoration)" />
+      </Tooltip>
+    );
+  }
   return null;
 };
 
@@ -46,11 +61,12 @@ const VurderingsperiodeElement = ({
   periode,
   resultat,
   kilde,
+  ikkeRelevant,
   renderAfterElement,
 }: VurderingsperiodeElementProps): JSX.Element => (
   <div className={styles.vurderingsperiodeElement}>
     <span className={styles.visuallyHidden}>Type</span>
-    <div className={styles.vurderingsperiodeElement__texts__statusIcon}>{renderStatusIcon(resultat)}</div>
+    <div className={styles.vurderingsperiodeElement__texts__statusIcon}>{renderStatusIcon(resultat, ikkeRelevant)}</div>
     <div className={styles.vurderingsperiodeElement__texts}>
       <p className={styles.vurderingsperiodeElement__texts__period}>
         <span className={styles.visuallyHidden}>Periode</span>

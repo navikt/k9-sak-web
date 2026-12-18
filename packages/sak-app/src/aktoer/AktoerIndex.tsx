@@ -5,6 +5,7 @@ import { KodeverkMedNavn } from '@k9-sak-web/types';
 import { KodeverkProvider } from '@k9-sak-web/gui/kodeverk/index.js';
 import AktorSakIndex from '@k9-sak-web/gui/sak/aktør/AktorSakIndex.js';
 import { Aktørinfo } from '@k9-sak-web/gui/sak/aktør/Aktørinfo.js';
+import { konverterKodeverkTilKode } from '@k9-sak-web/lib/kodeverk/konverterKodeverkTilKode.js';
 import useTrackRouteParam from '../app/useTrackRouteParam';
 import { K9sakApiKeys, restApiHooks } from '../data/k9sakApi';
 
@@ -31,9 +32,13 @@ const AktoerIndex = () => {
     return <LoadingPanel />;
   }
 
+  const fagsaker = structuredClone(data?.fagsaker);
+  konverterKodeverkTilKode(fagsaker, false);
+  const aktorInfo = data && { ...data, fagsaker };
+
   return (
     <KodeverkProvider behandlingType={undefined} kodeverk={alleKodeverk}>
-      <AktorSakIndex valgtAktorId={selectedAktoerId} aktorInfo={data} />
+      <AktorSakIndex valgtAktorId={selectedAktoerId} aktorInfo={aktorInfo} />
     </KodeverkProvider>
   );
 };

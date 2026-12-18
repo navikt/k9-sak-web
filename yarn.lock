@@ -1611,9 +1611,9 @@ __metadata:
   resolution: "@k9-sak-web/backend@workspace:packages/v2/backend"
   dependencies:
     "@navikt/k9-klage-typescript-client": "npm:3.1.20261021094520"
-    "@navikt/k9-sak-typescript-client": "npm:^3.0.20261208105359"
-    "@navikt/k9-tilbake-typescript-client": "npm:1.1.20261125153555"
-    "@navikt/ung-sak-typescript-client": "npm:2.0.20261204100028"
+    "@navikt/k9-sak-typescript-client": "npm:^3.0.20261218073035"
+    "@navikt/k9-tilbake-typescript-client": "npm:1.1.20261210162858"
+    "@navikt/ung-sak-typescript-client": "npm:2.0.20261217120152"
     "@navikt/ung-tilbake-typescript-client": "npm:3.0.20261119102704"
   languageName: unknown
   linkType: soft
@@ -2028,7 +2028,6 @@ __metadata:
     "@k9-sak-web/behandling-felles": "npm:1.0.0"
     "@k9-sak-web/fakta-barn-oms": "npm:1.0.0"
     "@k9-sak-web/konstanter": "npm:1.0.0"
-    "@k9-sak-web/prosess-unntak": "npm:1.0.0"
     "@k9-sak-web/rest-api": "npm:1.0.0"
     "@k9-sak-web/rest-api-hooks": "npm:1.0.0"
     "@k9-sak-web/types": "npm:1.0.0"
@@ -2292,27 +2291,6 @@ __metadata:
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     react-hook-form: "npm:7.93.0"
-  languageName: unknown
-  linkType: soft
-
-"@k9-sak-web/prosess-unntak@npm:1.0.0, @k9-sak-web/prosess-unntak@workspace:packages/prosess-unntak":
-  version: 0.0.0-use.local
-  resolution: "@k9-sak-web/prosess-unntak@workspace:packages/prosess-unntak"
-  dependencies:
-    "@fpsak-frontend/form": "npm:1.0.0"
-    "@fpsak-frontend/kodeverk": "npm:1.0.0"
-    "@fpsak-frontend/shared-components": "npm:1.0.0"
-    "@fpsak-frontend/utils": "npm:1.0.0"
-    "@fpsak-frontend/utils-test": "npm:1.0.0"
-    "@k9-sak-web/prosess-felles": "npm:1.0.0"
-    "@k9-sak-web/types": "npm:1.0.0"
-    "@types/react": "npm:19.3.0"
-    react: "npm:19.3.1"
-    react-intl: "npm:12.2.3"
-    react-redux: "npm:9.3.1"
-    redux: "npm:5.0.1"
-    redux-form: "npm:8.3.10"
-    reselect: "npm:5.3.0"
   languageName: unknown
   linkType: soft
 
@@ -2790,24 +2768,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@navikt/k9-sak-typescript-client@npm:^3.0.20261208105359":
-  version: 3.0.20261208105359
-  resolution: "@navikt/k9-sak-typescript-client@npm:3.0.20261208105359::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fk9-sak-typescript-client%2F3.0.20261208105359%2F8aedd9f4e067f236860db9bba7dfa8c1acd12195"
-  checksum: 10/951a76c95fd24f2e5dddf8119aae398f7094da0fe8342783feb6d32689adb272059b783d97ff3f1e215e4eb72cb950ea9da40e310f7b62bd9898f0db30194f7e
+"@navikt/k9-sak-typescript-client@npm:^3.0.20261218073035":
+  version: 3.0.20261218073035
+  resolution: "@navikt/k9-sak-typescript-client@npm:3.0.20261218073035::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fk9-sak-typescript-client%2F3.0.20261218073035%2F0fc21741a9bd892af0d45d5bce8e1893a43202f8"
+  checksum: 10/652df1878ed1f7bc33e7b3381fe866f4a64de1cc962eaaa2bcfaf5aede8c0822ccc5da8c38f92ecf1eb6773c32ce1f2eb434316867ded567a838f751ecd9d346
   languageName: node
   linkType: hard
 
-"@navikt/k9-tilbake-typescript-client@npm:1.1.20261125153555":
-  version: 1.1.20261125153555
-  resolution: "@navikt/k9-tilbake-typescript-client@npm:1.1.20261125153555::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fk9-tilbake-typescript-client%2F1.1.20261125153555%2Ff64ac4d5af7f5fa0bbc65ac6799884cd1b8f9991"
-  checksum: 10/95a5b53f245ff0cf159caee354630dcc75ebc22f11e49bcae129aeb0e4ea10340b82032cb524c147d9e6822417cee6a7e58a1cff6d4e22c97ad4598735a09d41
+"@navikt/k9-tilbake-typescript-client@npm:1.1.20261210162858":
+  version: 1.1.20261210162858
+  resolution: "@navikt/k9-tilbake-typescript-client@npm:1.1.20261210162858::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fk9-tilbake-typescript-client%2F1.1.20261210162858%2F16ee2941850902a93b510fb0d14f9dbf8ed2214d"
+  checksum: 10/9ab49b7ead4f0cb228ac6b15390b29acda32e254a951cb0cd14058a3765178690381e9d5265bd13e23ff3a4f48c3dd46fbeadf72a9b7ab728f6716f351da9ed8
   languageName: node
   linkType: hard
 
-"@navikt/ung-sak-typescript-client@npm:2.0.20261204100028":
-  version: 2.0.20261204100028
-  resolution: "@navikt/ung-sak-typescript-client@npm:2.0.20261204100028::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fung-sak-typescript-client%2F2.0.20261204100028%2F92c1cde8f9d78adf1e5fd6bd7fb5bad572b76dc4"
-  checksum: 10/4f85cb0264fb86789886891ff90f2870bc0a03c529ea456030d2c23ff7c4ba2cbd4fd6fd46110b354daf612207c620730d37c79900cd3594beb6b1f150ac3e46
+"@navikt/ung-sak-typescript-client@npm:2.0.20261217120152":
+  version: 2.0.20261217120152
+  resolution: "@navikt/ung-sak-typescript-client@npm:2.0.20261217120152::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40navikt%2Fung-sak-typescript-client%2F2.0.20261217120152%2Fb13e823d6b85a9763cdd8d419a48eb844d5377fd"
+  checksum: 10/a5699b7059723c2b2ec4d642ad6370f03ed9147dbcc39d3460ecf2c7645c07873fa3e433586b5107a2a40ee10ae36471a96fd1d3c0652bf40946430b9f92ee78
   languageName: node
   linkType: hard
 
