@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
-import { enrichApmErrorContext, maskerAktørIdITelemetri } from './apm.js';
+import { enrichApmErrorContext, maskerAktørIdITelemetri, shouldNotReportToApm } from './apm.js';
 
 describe('maskerAktørIdITelemetri', () => {
   it('maskerer aktørruten i sidemetadata og aktørparameteren i nøstede spor', () => {
@@ -47,5 +47,11 @@ describe('enrichApmErrorContext', () => {
     const innpakket = new Error(axiosError.message, { cause: axiosError });
 
     expect(enrichApmErrorContext(undefined, innpakket)).toMatchObject({ status: '500' });
+  });
+});
+
+describe('shouldNotReportToApm', () => {
+  it('rapporterer ikke avbrutte kall', () => {
+    expect(shouldNotReportToApm(new DOMException('The operation was aborted.', 'AbortError'))).toBe(true);
   });
 });

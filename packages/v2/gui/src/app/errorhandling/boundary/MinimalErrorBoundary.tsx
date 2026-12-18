@@ -1,8 +1,9 @@
 import { type ReactNode, useCallback } from 'react';
-import { MinimalErrorMessage, type MinimalErrorMessageProps } from '../ui/MinimalErrorMessage.js';
+import type { ErrorMessageProps } from '../ui/ErrorMessageProps.js';
+import { MinimalErrorMessage } from '../ui/MinimalErrorMessage.js';
 import { ErrorBoundary, type ErrorBoundaryFallbackProps } from './ErrorBoundary.js';
 
-export type MinimalErrorBoundaryProps = Pick<MinimalErrorMessageProps, 'title' | 'prependFixInfo' | 'className'> & {
+export type MinimalErrorBoundaryProps = Pick<ErrorMessageProps, 'title' | 'prependFixInfo' | 'className'> & {
   children: ReactNode;
 };
 

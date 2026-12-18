@@ -20,6 +20,7 @@ Code in `packages/v2/` follows stricter TypeScript rules and different conventio
 | Stable re-exports of generated DTOs and kodeverk | `generated-types` |
 | BackendClient, BackendApiType, API context and provider | `backend-client` |
 | queryOptions, query keys, mutations, `useSuspenseQuery` | `data-fetching` |
+| ErrorBoundary vs local error handling, error views, reporting to apm | `error-handling` |
 | Kodeverk constants and name lookups | `kodeverk` |
 | Showing and solving an aksjonspunkt: form vs read-only view | `aksjonspunkt` |
 | Validating form fields, per field type and across fields | `form-validation` |

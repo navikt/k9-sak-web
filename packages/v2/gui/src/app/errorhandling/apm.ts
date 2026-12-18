@@ -1,4 +1,5 @@
 import { ExtendedApiError } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
+import { isAbortedFetchError } from '@k9-sak-web/backend/shared/isAbortedFetchError.js';
 import { init, type InitOptions } from '@nais/apm';
 import { AxiosError } from 'axios';
 
@@ -47,9 +48,12 @@ export const hasOriginalError = (
   return originalError instanceof Error;
 };
 
-// Vi ønsker ikkje å rapportere alle feil til apm, feks viss har utgått sesjon.
-// Legg til fleire her ved behov.
-const shouldNotReportToApm = (error: Error | null): boolean => {
+// Vi ønsker ikkje å rapportere alle feil til apm, feks viss har utgått sesjon eller kallet vart avbrote (feks ved
+// bytte av fane). Legg til fleire her ved behov.
+export const shouldNotReportToApm = (error: Error | null): boolean => {
+  if (isAbortedFetchError(error)) {
+    return true;
+  }
   const apiError = ExtendedApiError.findInError(error);
   if (apiError != null) {
     return apiError.isUnauthorized;

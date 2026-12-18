@@ -22,6 +22,7 @@ import {
 } from '@navikt/ds-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useContext, useRef, useState } from 'react';
+import { ErrorInfoCard } from '../../../app/errorhandling/ui/ErrorInfoCard.js';
 import { K9KodeverkoppslagContext } from '../../../kodeverk/oppslag/K9KodeverkoppslagContext';
 import DateTimeLabel from '../../../shared/dateTimeLabel/DateTimeLabel';
 import type { DokumenterApi } from '../api/DokumenterApi.js';
@@ -196,9 +197,10 @@ const ModiaLenke = ({
 interface OwnProps {
   documents: DokumentDto[];
   behandlingId?: number;
+  behandlingVersjon?: number;
   fagsakPerson?: FagsakPerson;
   saksnummer: number;
-  behandlingUuid: string;
+  behandlingUuid?: string;
   sakstype: FagsakYtelsesType;
   // Ung har ikke tilgang til k9-sak-kodeverket, og dokumentene har ikke dokumentgruppe
   visDokumentgrupper?: boolean;
@@ -221,6 +223,7 @@ interface DokumentTypeOption {
 const DocumentList = ({
   documents,
   behandlingId,
+  behandlingVersjon,
   saksnummer,
   behandlingUuid,
   sakstype,
@@ -303,9 +306,12 @@ const DocumentList = ({
     fagsakYtelsesType.OPPLÆRINGSPENGER,
   ].some(t => t === sakstype);
 
-  const { data: inntektsmeldingerIBruk } = useQuery(
-    inntektsmeldingerIBrukQueryOptions(api, behandlingUuid, erStøttetFagsakYtelseType),
-  );
+  const {
+    data: vurderinger,
+    error: inntektsmeldingerIBrukFeil,
+    refetch: hentInntektsmeldingerIBrukPåNytt,
+  } = useQuery(inntektsmeldingerIBrukQueryOptions(api, behandlingUuid, behandlingVersjon, erStøttetFagsakYtelseType));
+  const inntektsmeldingerIBruk = inntektsmeldingerIBrukFeil ? undefined : vurderinger;
 
   if (documents.length === 0) {
     return (
@@ -355,6 +361,15 @@ const DocumentList = ({
           />
         </HStack>
         <ModiaLenke saksnummer={saksnummer} fødselsnummer={fagsakPerson?.personnummer} åpneFane={åpneModiaFane} />
+      </div>
+      <div role="status">
+        {inntektsmeldingerIBrukFeil && (
+          <ErrorInfoCard
+            error={inntektsmeldingerIBrukFeil}
+            reset={() => void hentInntektsmeldingerIBrukPåNytt()}
+            className={styles.feilmelding}
+          />
+        )}
       </div>
       <Table className="w-full">
         <Table.Header>
