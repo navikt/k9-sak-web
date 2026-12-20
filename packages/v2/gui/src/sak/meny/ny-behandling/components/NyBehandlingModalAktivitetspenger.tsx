@@ -10,6 +10,9 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { getBehandlingTyper, getEnabledBehandlingstyper, type BehandlingOppretting } from './NyBehandlingModal';
 
+// TODO: Bruk BehandlingÅrsakType når ung-sak-typescript-client er releaset med verdien.
+const ENDRET_FORUTGÅENDE_MEDLEMSKAP = 'ENDRET-FORUTGÅENDE-MEDLEMSKAP';
+
 export type FormValues = {
   behandlingType: string;
   vilkårRevurdering: string;
@@ -51,8 +54,12 @@ const createOptions = (bt: KodeverkObject, enabledBehandlingstyper: KodeverkObje
   return <option key={bt.kode} value={bt.kode} disabled={!isEnabled}>{` ${navn} `}</option>;
 };
 
-const årsakEtiketter = new Map<BehandlingÅrsakType, string>([
+const årsakEtiketter = new Map<
+  BehandlingÅrsakType | typeof ENDRET_FORUTGÅENDE_MEDLEMSKAP,
+  string
+>([
   [BehandlingÅrsakType.ENDRET_BOSTED, '§ 2 - Ikke lenger bosatt i Trondheim kommune'],
+  [ENDRET_FORUTGÅENDE_MEDLEMSKAP, '§ TODO - Ikke lenger oppfylt krav til forutgående medlemskap'],
   [BehandlingÅrsakType.ENDRET_LIVSOPPHOLDSYTELSE, '§ 4 - Mottar andre livsoppholdytelser'],
   [BehandlingÅrsakType.ENDRET_BISTANDSBEHOV, '§ 6 - Ikke lenger behov for bistand'],
   [BehandlingÅrsakType.ENDRET_AKTIVITET, '§ 8 - Ikke i aktivitet'],
@@ -126,7 +133,7 @@ export const NyBehandlingModalAktivitetspenger = ({
       .find(bo => bo.behandlingType === BehandlingType.REVURDERING)
       ?.gyldigePerioderPerÅrsak?.map(g => g.årsak) ?? [];
   const revurderingVilkårOptions = [...årsakEtiketter]
-    .filter(([årsak]) => årsakerTilRevurdering.includes(årsak))
+    .filter(([årsak]) => årsakerTilRevurdering.some(valgtÅrsak => valgtÅrsak === årsak))
     .map(([årsak, etikett]) => (
       <option key={årsak} value={årsak}>
         {etikett}
