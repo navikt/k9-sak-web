@@ -39,6 +39,7 @@ import { UngSakApiKeys, restApiHooks } from '../data/ungsakApi';
 import { useNavAnsattForYtelse } from '../data/useNavAnsattForYtelse.js';
 import { useVisForhandsvisningAvMelding } from '../data/useVisForhandsvisningAvMelding';
 import MenyKodeverk from './MenyKodeverk';
+import VurderForutgaendeMedlemskapPaaNyttModal from './VurderForutgaendeMedlemskapPaaNyttModal';
 import {
   nyBehandlendeEnhet,
   resumeBehandling,
@@ -164,6 +165,9 @@ export const BehandlingMenuIndex = ({
   const { startRequest: hentMottakere } = restApiHooks.useRestApiRunner<KlagePart[] | undefined | null>(
     UngSakApiKeys.PARTER_MED_KLAGERETT,
   );
+  const { startRequest: vurderForutgaendeMedlemskapPaaNytt } = restApiHooks.useRestApiRunner<boolean>(
+    UngSakApiKeys.VURDER_FORUTGAENDE_MEDLEMSKAP_PA_NYTT,
+  );
   const menyEndreFristClient = use(MenyEndreFristApiContext);
   const { data: etterlysninger = [] } = useQuery({
     queryKey: ['etterlysninger', behandling?.uuid],
@@ -237,6 +241,17 @@ export const BehandlingMenuIndex = ({
             behandlingId={behandlingId}
             behandlingVersjon={behandlingVersjon}
             taBehandlingAvVent={resumeBehandling}
+            lukkModal={lukkModal}
+          />
+        )),
+        new MenyData(
+          behandlingRettigheter?.behandlingKanVurdereForutgaendeMedlemskapPaaNytt,
+          'Vurder forutgående medlemskap på nytt',
+        ).medModal(lukkModal => (
+          <VurderForutgaendeMedlemskapPaaNyttModal
+            behandlingUuid={behandling?.uuid ?? ''}
+            leggTilAarsak={vurderForutgaendeMedlemskapPaaNytt}
+            oppfriskBehandlinger={oppfriskBehandlinger}
             lukkModal={lukkModal}
           />
         )),
