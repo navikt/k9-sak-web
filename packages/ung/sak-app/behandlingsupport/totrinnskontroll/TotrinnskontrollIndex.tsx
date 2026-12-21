@@ -1,3 +1,4 @@
+import { erTilbakekrevingType } from '@fpsak-frontend/kodeverk/src/behandlingType';
 import {
   BehandlingResultatType,
   isBehandlingResultatType,
@@ -56,7 +57,9 @@ const TotrinnskontrollIndex = ({ fagsak, alleBehandlinger, behandlingId, api, ur
     [behandling],
   );
 
-  const { brukernavn, kanVeilede, kanBeslutte } = useNavAnsattForYtelse(fagsak.sakstype);
+  const { brukernavn, kanVeilede, kanBeslutte } = useNavAnsattForYtelse(fagsak.sakstype, {
+    erTilbakekreving: erTilbakekrevingType(behandling.type),
+  });
 
   const totrinnsÅrsakerQuery = useQuery({
     queryKey: ['totrinnskontroll', 'årsaker', behandling.uuid, behandling.status.kode, api.backend],
