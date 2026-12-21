@@ -265,7 +265,7 @@ export const BehandlingMenuIndex = ({
             />
           )),
         new MenyData(!sakRettigheter.sakSkalTilInfotrygd && skalKunneOppretteNyBehandling(), 'Opprett ny behandling')
-          .somSakshandling()
+          .visUnderSkillelinje()
           .medIkon(<PlusIcon />)
           .medModal(lukkModal => (
             <MenyNyBehandlingIndexV2

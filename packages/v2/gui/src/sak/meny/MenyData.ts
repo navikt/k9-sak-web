@@ -7,7 +7,7 @@ class MenyData {
 
   ikon: ReactNode = null;
 
-  erSakshandling = false;
+  skalVisesUnderSkillelinje = false;
 
   modal: (lukkModal: () => void) => ReactNode = () => null;
 
@@ -26,9 +26,9 @@ class MenyData {
     return this;
   };
 
-  // Valg som gjelder hele saken vises under en skillelinje, utenfor gruppen "Valg for behandling"
-  somSakshandling = () => {
-    this.erSakshandling = true;
+  // Plasserer valget under skillelinjen, utenfor gruppen «Valg for behandling». Brukes for valg som gjelder hele saken.
+  visUnderSkillelinje = () => {
+    this.skalVisesUnderSkillelinje = true;
     return this;
   };
 

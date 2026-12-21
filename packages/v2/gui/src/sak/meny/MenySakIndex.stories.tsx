@@ -27,7 +27,7 @@ const lagMeny = (erPaVent: boolean) => {
     new MenyData(true, 'Utsett søknader').medIkon(<ArrowForwardIcon />).medModal(modal('Utsett søknader')),
     new MenyData(true, 'Henlegg').medIkon(<CircleSlashIcon />).medModal(modal('Henlegg')),
     new MenyData(true, 'Opprett ny behandling')
-      .somSakshandling()
+      .visUnderSkillelinje()
       .medIkon(<PlusIcon />)
       .medModal(modal('Opprett ny behandling')),
   ];
