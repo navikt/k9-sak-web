@@ -157,9 +157,9 @@ describe('BehandlingMenuIndex', () => {
     const knapp = await screen.findByRole('button', { name: 'Behandlingsmeny' });
     expect(await knapp).not.toBeNull();
 
-    expect(screen.queryByText('Fortsett behandlingen')).toBeNull();
-    expect(screen.queryByText('Sett behandlingen på vent')).not.toBeInTheDocument();
-    expect(screen.queryByText('Henlegg behandlingen og avslutt')).not.toBeInTheDocument();
+    expect(screen.queryByText('Fortsett')).toBeNull();
+    expect(screen.queryByText('Sett på vent')).not.toBeInTheDocument();
+    expect(screen.queryByText('Henlegg')).not.toBeInTheDocument();
     expect(screen.queryByText('Opprett ny behandling')).not.toBeInTheDocument();
     expect(screen.queryByText('Opprett verge/fullmektig')).not.toBeInTheDocument();
 
@@ -170,9 +170,9 @@ describe('BehandlingMenuIndex', () => {
       await userEvent.click(knapp);
     });
 
-    expect(screen.queryByText('Fortsett behandlingen')).toBeNull();
-    expect(screen.getByRole('menuitem', { name: 'Sett behandlingen på vent' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Henlegg behandlingen og avslutt' })).toBeInTheDocument();
+    expect(screen.queryByText('Fortsett')).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Sett på vent' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Henlegg' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Opprett ny behandling' })).toBeInTheDocument();
   });
 
@@ -185,7 +185,7 @@ describe('BehandlingMenuIndex', () => {
       await userEvent.click(knapp);
     });
 
-    expect(screen.getByRole('menuitem', { name: 'Sett behandlingen på vent' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Sett på vent' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Opprett ny behandling' })).not.toBeInTheDocument();
   });
 
