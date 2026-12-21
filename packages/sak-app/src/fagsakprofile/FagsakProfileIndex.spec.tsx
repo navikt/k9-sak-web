@@ -158,7 +158,6 @@ describe('<FagsakProfileIndex>', () => {
     requestApi.mock(K9sakApiKeys.KODEVERK_TILBAKE, {});
     requestApi.mock(K9sakApiKeys.KODEVERK_KLAGE, {});
     requestApi.mock(K9sakApiKeys.KONTROLLRESULTAT, {});
-    requestApi.mock(K9sakApiKeys.BEHANDLENDE_ENHETER, {});
     requestApi.mock(K9sakApiKeys.NAV_ANSATT, {});
     requestApi.mock(K9sakApiKeys.INIT_FETCH_TILBAKE, {});
     requestApi.mock(K9sakApiKeys.INIT_FETCH_KLAGE, {});
@@ -199,7 +198,6 @@ describe('<FagsakProfileIndex>', () => {
     requestApi.mock(K9sakApiKeys.KODEVERK_TILBAKE, {});
     requestApi.mock(K9sakApiKeys.KODEVERK_KLAGE, {});
     requestApi.mock(K9sakApiKeys.KONTROLLRESULTAT, {});
-    requestApi.mock(K9sakApiKeys.BEHANDLENDE_ENHETER, {});
     requestApi.mock(K9sakApiKeys.NAV_ANSATT, {});
     requestApi.mock(K9sakApiKeys.INIT_FETCH_TILBAKE, {});
     requestApi.mock(K9sakApiKeys.INIT_FETCH_KLAGE, {});

@@ -91,9 +91,6 @@ const BehandlingUtvidetRettIndex = ({
   const { startRequest: settBehandlingPaVent } = restApiUtvidetRettHooks.useRestApiRunner(
     UtvidetRettBehandlingApiKeys.BEHANDLING_ON_HOLD,
   );
-  const { startRequest: nyBehandlendeEnhet } = restApiUtvidetRettHooks.useRestApiRunner(
-    UtvidetRettBehandlingApiKeys.BEHANDLING_NY_BEHANDLENDE_ENHET,
-  );
   const { startRequest: henleggBehandling } = restApiUtvidetRettHooks.useRestApiRunner(
     UtvidetRettBehandlingApiKeys.HENLEGG_BEHANDLING,
   );
@@ -113,7 +110,6 @@ const BehandlingUtvidetRettIndex = ({
 
   useEffect(() => {
     behandlingEventHandler.setHandler({
-      endreBehandlendeEnhet: params => nyBehandlendeEnhet(params).then(() => hentBehandling({ behandlingId }, true)),
       settBehandlingPaVent: params => settBehandlingPaVent(params).then(() => hentBehandling({ behandlingId }, true)),
       taBehandlingAvVent: params =>
         taBehandlingAvVent(params).then(behandlingResTaAvVent => setBehandling(behandlingResTaAvVent)),

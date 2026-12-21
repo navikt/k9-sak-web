@@ -26,7 +26,6 @@ export enum OmsorgspengerBehandlingApiKeys {
   VERGE = 'VERGE',
   OPPTJENING = 'OPPTJENING',
   SEND_VARSEL_OM_REVURDERING = 'SEND_VARSEL_OM_REVURDERING',
-  BEHANDLING_NY_BEHANDLENDE_ENHET = 'BEHANDLING_NY_BEHANDLENDE_ENHET',
   HENLEGG_BEHANDLING = 'HENLEGG_BEHANDLING',
   RESUME_BEHANDLING = 'RESUME_BEHANDLING',
   BEHANDLING_ON_HOLD = 'BEHANDLING_ON_HOLD',
@@ -91,7 +90,6 @@ const endpoints = new RestApiConfigBuilder()
     '/k9/sak/api/behandling/uttak/stonadskontoerGittUttaksperioder',
     OmsorgspengerBehandlingApiKeys.STONADSKONTOER_GITT_UTTAKSPERIODER,
   )
-  .withPost('/k9/sak/api/behandlinger/bytt-enhet', OmsorgspengerBehandlingApiKeys.BEHANDLING_NY_BEHANDLENDE_ENHET)
   .withPost('/k9/sak/api/behandlinger/henlegg', OmsorgspengerBehandlingApiKeys.HENLEGG_BEHANDLING)
   .withAsyncPost('/k9/sak/api/behandlinger/gjenoppta', OmsorgspengerBehandlingApiKeys.RESUME_BEHANDLING)
   .withPost('/k9/sak/api/behandlinger/sett-pa-vent', OmsorgspengerBehandlingApiKeys.BEHANDLING_ON_HOLD)

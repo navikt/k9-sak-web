@@ -20,7 +20,6 @@ export enum K9sakApiKeys {
   KODEVERK_KLAGE = 'KODEVERK_KLAGE',
   NAV_ANSATT = 'NAV_ANSATT',
   HENT_SAKSBEHANDLERE = 'HENT_SAKSBEHANDLERE',
-  BEHANDLENDE_ENHETER = 'BEHANDLENDE_ENHETER',
   SEARCH_FAGSAK = 'SEARCH_FAGSAK',
   MATCH_FAGSAK = 'MATCH_FAGSAK',
   FETCH_FAGSAK = 'FETCH_FAGSAK',
@@ -75,7 +74,6 @@ const endpoints = new RestApiConfigBuilder()
   .withRel('kodeverk', K9sakApiKeys.KODEVERK)
   .withRel('tilbake-kodeverk', K9sakApiKeys.KODEVERK_TILBAKE)
   .withRel('klage-kodeverk', K9sakApiKeys.KODEVERK_KLAGE)
-  .withRel('behandlende-enheter', K9sakApiKeys.BEHANDLENDE_ENHETER)
   .withRel('arbeidsgivere', K9sakApiKeys.ARBEIDSGIVERE)
   .withPost('/k9/sak/api/brev/mottaker-info/ereg', K9sakApiKeys.BREV_MOTTAKER_ORGANISASJON)
 

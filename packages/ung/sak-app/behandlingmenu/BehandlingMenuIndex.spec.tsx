@@ -106,7 +106,6 @@ describe('BehandlingMenuIndex', () => {
   const renderMeny = (fagsakForTest: Omit<typeof fagsak, 'sakstype'> & { sakstype: string }) => {
     queryClient.setQueryData(innloggetAnsattUngV2QueryOptions.queryKey, navAnsattV2);
     requestApi.mock(UngSakApiKeys.INIT_FETCH_TILBAKE, {});
-    requestApi.mock(UngSakApiKeys.BEHANDLENDE_ENHETER, []);
 
     requestApi.mock(UngSakApiKeys.SAK_BRUKER, []);
     requestApi.mock(UngSakApiKeys.KODEVERK, {});
@@ -125,7 +124,6 @@ describe('BehandlingMenuIndex', () => {
       behandlingFraBeslutter: false,
       behandlingKanSendeMelding: true,
       behandlingTilGodkjenning: false,
-      behandlingKanBytteEnhet: true,
       behandlingKanHenlegges: true,
       behandlingKanGjenopptas: false,
       behandlingKanOpnesForEndringer: true,
@@ -146,12 +144,6 @@ describe('BehandlingMenuIndex', () => {
               oppfriskBehandlinger={vi.fn()}
               behandlingRettigheter={behandlingRettigheter}
               sakRettigheter={sakRettigheter}
-              behandlendeEnheter={[
-                {
-                  enhetId: 'TEST',
-                  enhetNavn: 'TEST',
-                },
-              ]}
             />
           </MenyEndreFristApiContext>
         </QueryClientProvider>
@@ -168,7 +160,6 @@ describe('BehandlingMenuIndex', () => {
     expect(screen.queryByText('Fortsett behandlingen')).toBeNull();
     expect(screen.queryByText('Sett behandlingen på vent')).not.toBeInTheDocument();
     expect(screen.queryByText('Henlegg behandlingen og avslutt')).not.toBeInTheDocument();
-    expect(screen.queryByText('Endre behandlende enhet')).not.toBeInTheDocument();
     expect(screen.queryByText('Opprett ny behandling')).not.toBeInTheDocument();
     expect(screen.queryByText('Opprett verge/fullmektig')).not.toBeInTheDocument();
 
@@ -182,7 +173,6 @@ describe('BehandlingMenuIndex', () => {
     expect(screen.queryByText('Fortsett behandlingen')).toBeNull();
     expect(screen.getByRole('menuitem', { name: 'Sett behandlingen på vent' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Henlegg behandlingen og avslutt' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Endre behandlende enhet' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Opprett ny behandling' })).toBeInTheDocument();
   });
 

@@ -12,8 +12,6 @@ class BehandlingEventHandler {
     this.handler = undefined;
   };
 
-  endreBehandlendeEnhet = params => this.handler.endreBehandlendeEnhet(params);
-
   settBehandlingPaVent = params => this.handler.settBehandlingPaVent(params);
 
   taBehandlingAvVent = params => this.handler.taBehandlingAvVent(params);

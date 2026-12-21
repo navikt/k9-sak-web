@@ -164,7 +164,6 @@ describe('<FagsakIndex>', () => {
     requestApi.mock(UngSakApiKeys.HENT_SAKSBEHANDLERE, {});
     requestApi.mock(UngSakApiKeys.LOS_HENTE_MERKNAD, []);
     requestApi.mock(UngSakApiKeys.KONTROLLRESULTAT, {});
-    requestApi.mock(UngSakApiKeys.BEHANDLENDE_ENHETER, {});
 
     renderWithIntlAndReactQueryClient(
       <QueryClientProvider

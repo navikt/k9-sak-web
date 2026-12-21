@@ -75,7 +75,6 @@ const renderMeny = (behandlinger: typeof alleBehandlinger) => {
   requestApi.mock(K9sakApiKeys.INIT_FETCH_TILBAKE, {});
   requestApi.mock(K9sakApiKeys.INIT_FETCH_KLAGE, {});
   requestApi.mock(K9sakApiKeys.NAV_ANSATT, navAnsatt);
-  requestApi.mock(K9sakApiKeys.BEHANDLENDE_ENHETER, []);
 
   requestApi.mock(K9sakApiKeys.SAK_BRUKER, []);
   requestApi.mock(K9sakApiKeys.KODEVERK, {});
@@ -94,7 +93,6 @@ const renderMeny = (behandlinger: typeof alleBehandlinger) => {
     behandlingFraBeslutter: false,
     behandlingKanSendeMelding: true,
     behandlingTilGodkjenning: false,
-    behandlingKanBytteEnhet: true,
     behandlingKanHenlegges: true,
     behandlingKanGjenopptas: false,
     behandlingKanOpnesForEndringer: true,
@@ -112,12 +110,6 @@ const renderMeny = (behandlinger: typeof alleBehandlinger) => {
         oppfriskBehandlinger={vi.fn()}
         behandlingRettigheter={behandlingRettigheter}
         sakRettigheter={sakRettigheter}
-        behandlendeEnheter={[
-          {
-            enhetId: 'TEST',
-            enhetNavn: 'TEST',
-          },
-        ]}
       />
     </MemoryRouter>,
   );
@@ -137,7 +129,6 @@ describe('BehandlingMenuIndex', () => {
     expect(screen.queryByText('Fortsett behandlingen')).toBeNull();
     expect(screen.queryByText('Sett behandlingen på vent')).not.toBeInTheDocument();
     expect(screen.queryByText('Henlegg behandlingen og avslutt')).not.toBeInTheDocument();
-    expect(screen.queryByText('Endre behandlende enhet')).not.toBeInTheDocument();
     // expect(screen.queryByText('Marker behandling')).not.toBeVisible();
     expect(screen.queryByText('Opprett ny behandling')).not.toBeInTheDocument();
     expect(screen.queryByText('Opprett verge/fullmektig')).not.toBeInTheDocument();
@@ -152,7 +143,6 @@ describe('BehandlingMenuIndex', () => {
     expect(screen.queryByText('Fortsett behandlingen')).toBeNull();
     expect(screen.getByRole('menuitem', { name: 'Sett behandlingen på vent' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Henlegg behandlingen og avslutt' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Endre behandlende enhet' })).toBeInTheDocument();
     // expect(screen.queryByRole('button', { name: 'Marker behandling' })).toBeVisible();
     expect(screen.getByRole('menuitem', { name: 'Opprett ny behandling' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Opprett verge/fullmektig' })).toBeInTheDocument();
