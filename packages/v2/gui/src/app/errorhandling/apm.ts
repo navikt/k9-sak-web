@@ -1,7 +1,8 @@
-import { ExtendedApiError } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
+import { ExtendedApiError, isNavCallid } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
+import { navCallidHeaderName } from '@k9-sak-web/backend/shared/instrumentation/navCallid.js';
 import { isAbortedFetchError } from '@k9-sak-web/backend/shared/isAbortedFetchError.js';
 import { init, type InitOptions } from '@nais/apm';
-import { AxiosError } from 'axios';
+import { AxiosError, AxiosHeaders } from 'axios';
 
 // Sidan vi legger til preserveOriginalError i initApm skal feilhendelser rapportert ha originalError satt.
 type WithOriginalError = {
@@ -107,8 +108,32 @@ export const enrichApmErrorContext = (
     if (axiosError.response?.status != null) {
       enriched['status'] = `${axiosError.response.status}`;
     }
+    const navCallid = AxiosHeaders.from(axiosError.config?.headers).get(navCallidHeaderName);
+    if (typeof navCallid === 'string' && isNavCallid(navCallid)) {
+      enriched['navCallid'] = navCallid;
+    }
   }
   return enriched;
+};
+
+const traceparentRegex = /^[0-9a-f]{2}-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}$/;
+
+/**
+ * Finner trace-konteksten til api-kallet som feilet, slik at exception kan kobles til tracen for kallet.
+ * Tracing-instrumenteringen legger traceparent direkte på Request-objektet som sendes med fetch. XHR-kall (axios)
+ * har ikke lesbare request-headere, så de får ikke trace-kontekst.
+ */
+export const findTraceContext = (error: Error | null): { trace_id: string; span_id: string } | undefined => {
+  const request: unknown = ExtendedApiError.findInError(error)?.request ?? findAxiosError(error)?.request;
+  if (!(request instanceof Request)) {
+    return undefined;
+  }
+  const match = traceparentRegex.exec(request.headers.get('traceparent') ?? '');
+  const [, traceId, spanId] = match ?? [];
+  if (traceId == null || spanId == null) {
+    return undefined;
+  }
+  return { trace_id: traceId, span_id: spanId };
 };
 
 const beforeSend: NonNullable<InitOptions['beforeSend']> = item => {
@@ -124,7 +149,12 @@ const beforeSend: NonNullable<InitOptions['beforeSend']> = item => {
       return null;
     }
     const context = 'context' in payload ? payload.context : undefined;
-    payload = { ...payload, context: enrichApmErrorContext(context, originalError) };
+    const trace = findTraceContext(originalError);
+    payload = {
+      ...payload,
+      context: enrichApmErrorContext(context, originalError),
+      ...(trace != null ? { trace } : {}),
+    };
   }
   return maskerAktørIdITelemetri({ ...item, payload });
 };
