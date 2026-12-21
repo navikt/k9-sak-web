@@ -1,6 +1,7 @@
+import { ExtendedApiError } from '@k9-sak-web/backend/shared/errorhandling/ExtendedApiError.js';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
-import { enrichApmErrorContext, maskerAktørIdITelemetri, shouldNotReportToApm } from './apm.js';
+import { enrichApmErrorContext, findTraceContext, maskerAktørIdITelemetri, shouldNotReportToApm } from './apm.js';
 
 describe('maskerAktørIdITelemetri', () => {
   it('maskerer aktørruten i sidemetadata og aktørparameteren i nøstede spor', () => {
@@ -47,6 +48,49 @@ describe('enrichApmErrorContext', () => {
     const innpakket = new Error(axiosError.message, { cause: axiosError });
 
     expect(enrichApmErrorContext(undefined, innpakket)).toMatchObject({ status: '500' });
+  });
+
+  it('henter navCallid og url fra AxiosError', () => {
+    const axiosError = new AxiosError('Feil', 'ERR_BAD_REQUEST', {
+      url: '/k9/sak/api/behandlinger',
+      headers: new AxiosHeaders({ 'Nav-Callid': 'CallId_123_456' }),
+    });
+
+    expect(enrichApmErrorContext(undefined, axiosError)).toMatchObject({
+      navCallid: 'CallId_123_456',
+      url: '/k9/sak/api/behandlinger',
+    });
+  });
+
+  it('henter url fra ExtendedApiError', () => {
+    const request = new Request('https://k9.example/k9/formidling/api/brev/maler?sakstype=PSB');
+    const feil = new ExtendedApiError(request, new Response(null, { status: 500 }), '', null);
+
+    expect(enrichApmErrorContext(undefined, feil)).toMatchObject({
+      url: 'https://k9.example/k9/formidling/api/brev/maler?sakstype=PSB',
+      status: '500',
+    });
+  });
+});
+
+describe('findTraceContext', () => {
+  const traceId = '4182df54fb68a9644651e7ac6dc1acaf';
+  const spanId = '00f067aa0ba902b7';
+
+  it('henter trace-kontekst fra traceparent på requesten til api-feilen', () => {
+    const request = new Request('https://k9.example/k9/sak/api/noe', {
+      headers: { traceparent: `00-${traceId}-${spanId}-01` },
+    });
+    const feil = new ExtendedApiError(request, new Response(null, { status: 500 }), '', null);
+
+    expect(findTraceContext(new Error('Innpakket', { cause: feil }))).toEqual({ trace_id: traceId, span_id: spanId });
+  });
+
+  it('gir ingen trace-kontekst når requesten mangler gyldig traceparent', () => {
+    const request = new Request('https://k9.example/k9/sak/api/noe', { headers: { traceparent: 'ugyldig' } });
+    const feil = new ExtendedApiError(request, new Response(null, { status: 500 }), '', null);
+
+    expect(findTraceContext(feil)).toBeUndefined();
   });
 });
 

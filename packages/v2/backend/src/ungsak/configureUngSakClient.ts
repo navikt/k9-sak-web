@@ -38,9 +38,9 @@ export const configureUngSakClient = (authFixer: AuthFixApi) => {
     const navCallid = getNavCallidFromHeader(request);
     const options = error instanceof Error ? { cause: error } : undefined;
     if (error !== null && (typeof error === 'string' || typeof error === 'object')) {
-      return new UngSakApiError(request, response, error, navCallid, options);
+      return new UngSakApiError(sharedConfigurator.latestRequest(request), response, error, navCallid, options);
     } else {
-      return new UngSakApiError(request, response, JSON.stringify(error), navCallid, options);
+      return new UngSakApiError(sharedConfigurator.latestRequest(request), response, JSON.stringify(error), navCallid, options);
     }
   });
 };
