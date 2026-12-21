@@ -98,6 +98,7 @@ export const enrichApmErrorContext = (
   const extendedApiError = ExtendedApiError.findInError(error);
   const axiosError = findAxiosError(error);
   if (extendedApiError != null) {
+    enriched['url'] = extendedApiError.url;
     if (extendedApiError.navCallid != null) {
       enriched['navCallid'] = extendedApiError.navCallid;
     }
@@ -105,6 +106,9 @@ export const enrichApmErrorContext = (
       enriched['status'] = `${extendedApiError.status}`;
     }
   } else if (axiosError != null) {
+    if (axiosError.config?.url != null) {
+      enriched['url'] = axiosError.config.url;
+    }
     if (axiosError.response?.status != null) {
       enriched['status'] = `${axiosError.response.status}`;
     }

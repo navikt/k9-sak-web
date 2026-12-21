@@ -50,12 +50,26 @@ describe('enrichApmErrorContext', () => {
     expect(enrichApmErrorContext(undefined, innpakket)).toMatchObject({ status: '500' });
   });
 
-  it('henter navCallid fra request-headerne til AxiosError', () => {
+  it('henter navCallid og url fra AxiosError', () => {
     const axiosError = new AxiosError('Feil', 'ERR_BAD_REQUEST', {
+      url: '/k9/sak/api/behandlinger',
       headers: new AxiosHeaders({ 'Nav-Callid': 'CallId_123_456' }),
     });
 
-    expect(enrichApmErrorContext(undefined, axiosError)).toMatchObject({ navCallid: 'CallId_123_456' });
+    expect(enrichApmErrorContext(undefined, axiosError)).toMatchObject({
+      navCallid: 'CallId_123_456',
+      url: '/k9/sak/api/behandlinger',
+    });
+  });
+
+  it('henter url fra ExtendedApiError', () => {
+    const request = new Request('https://k9.example/k9/formidling/api/brev/maler?sakstype=PSB');
+    const feil = new ExtendedApiError(request, new Response(null, { status: 500 }), '', null);
+
+    expect(enrichApmErrorContext(undefined, feil)).toMatchObject({
+      url: 'https://k9.example/k9/formidling/api/brev/maler?sakstype=PSB',
+      status: '500',
+    });
   });
 });
 
