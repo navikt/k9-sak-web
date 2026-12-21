@@ -2,7 +2,6 @@ import { AksjonspunktDefinisjon } from '@k9-sak-web/backend/ungsak/kodeverk/beha
 import { Utfall } from '@k9-sak-web/backend/ungsak/kodeverk/vilkår/Utfall.js';
 import type { BehandlingDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingDto.js';
 import { MedlemskapAvslagsÅrsakType } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/medlemskap/MedlemskapAvslagsÅrsakType.js';
-import type { MedlemskapPeriodeInfoDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/medlemskap/MedlemskapPeriodeInfoDto.js';
 import {
   FakeAktivitetspengerApi,
   fakeAktivitetspengerApi,
@@ -11,6 +10,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { AksjonspunktStatus } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/aksjonspunkt/AksjonspunktStatus.js';
 import { SaksbehandlernavnContext } from '@k9-sak-web/gui/shared/SaksbehandlernavnContext/SaksbehandlernavnContext.js';
+import type { MedlemskapPeriodeInfoDto } from './midlertidigeTyper.js';
 import { ForutgåendeMedlemskap } from './ForutgåendeMedlemskap';
 
 const fakeBehandling = {
@@ -133,12 +133,26 @@ export const AutomatiskVurdert: Story = {
 export const VurdertITidligereBehandling: Story = {
   args: {
     aksjonspunkt: undefined,
-    perioder: [lagPeriodeInfo(periode1, Utfall.OPPFYLT, 'Sverige', 'SWE', forutgåendePeriode1)],
+    perioder: [
+      {
+        ...lagPeriodeInfo(periode1, Utfall.OPPFYLT, 'Sverige', 'SWE', forutgåendePeriode1),
+        vurdertAv: 'Z54321',
+        vurdertTidspunkt: '2024-03-15T10:00:00',
+      },
+    ],
   },
+  decorators: [
+    Story => (
+      <SaksbehandlernavnContext.Provider value={{ Z54321: 'Tidligere Saksbehandler' }}>
+        <Story />
+      </SaksbehandlernavnContext.Provider>
+    ),
+  ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByText('Dette steget er ikke behandlet')).not.toBeInTheDocument();
     await expect(canvas.getByText(/Forutgående medlemskap er godkjent/)).toBeInTheDocument();
+    await expect(canvas.getByText('Vurdert av Tidligere Saksbehandler, 15.03.2024')).toBeInTheDocument();
   },
 };
 
