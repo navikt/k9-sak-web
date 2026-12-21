@@ -12,6 +12,7 @@ const { xJsonSerializerOptionHeader, xJsonSerializerOptionValue } = jsonSerializ
 export class ClientConfigHelper {
   #authFixer: AuthFixApi;
   #bodyRequestCloned = new WeakMap<Request, Request>();
+  #retriedRequests = new WeakMap<Request, Request>();
 
   constructor(authFixer: AuthFixApi) {
     this.#authFixer = authFixer;
@@ -32,6 +33,14 @@ export class ClientConfigHelper {
         style: 'form',
       },
     } as const;
+  }
+
+  /**
+   * Gir requesten som faktisk ble sendt sist. Etter 401 og ny autentisering for kall med body sendes en klonet request,
+   * og det er denne som har trace-kontekst for forsøket som feilet.
+   */
+  latestRequest(request: Request): Request {
+    return this.#retriedRequests.get(request) ?? request;
   }
 
   get requestInterceptor() {
@@ -67,6 +76,7 @@ export class ClientConfigHelper {
               // cloned instance created in request interceptor, if it is available.
               const clonedRequest = this.#bodyRequestCloned.get(request);
               if (clonedRequest != null) {
+                this.#retriedRequests.set(request, clonedRequest);
                 return await fetcher(clonedRequest);
               } else {
                 // If a cloned request was not found we cannot retry. Will then return original auth failed response.

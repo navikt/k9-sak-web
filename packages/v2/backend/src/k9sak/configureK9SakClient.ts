@@ -40,9 +40,9 @@ export const configureK9SakClient = (authFixer: AuthFixApi) => {
     const navCallid = getNavCallidFromHeader(request);
     const options = error instanceof Error ? { cause: error } : undefined;
     if (error !== null && (typeof error === 'string' || typeof error === 'object')) {
-      return new K9SakApiError(request, response, error, navCallid, options);
+      return new K9SakApiError(sharedConfigurator.latestRequest(request), response, error, navCallid, options);
     } else {
-      return new K9SakApiError(request, response, JSON.stringify(error), navCallid, options);
+      return new K9SakApiError(sharedConfigurator.latestRequest(request), response, JSON.stringify(error), navCallid, options);
     }
   });
 };
