@@ -13,6 +13,7 @@ type BehandlingRettigheter = Readonly<{
   behandlingKanGjenopptas: boolean;
   behandlingKanOpnesForEndringer: boolean;
   behandlingKanSettesPaVent: boolean;
+  behandlingKanVurdereForutgaendeMedlemskapPaaNytt?: boolean;
   behandlingKanEndreUtsettelseAvSoknader?: boolean;
   vergeBehandlingsmeny: VergeBehandlingmenyValg;
 }>;

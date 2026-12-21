@@ -26,6 +26,7 @@ export enum UngSakApiKeys {
   BEHANDLINGER_KLAGE = 'BEHANDLINGER_KLAGE',
   BEHANDLING_PERSONOPPLYSNINGER = 'BEHANDLING_PERSONOPPLYSNINGER',
   NEW_BEHANDLING_UNGSAK = 'NEW_BEHANDLING_UNGSAK',
+  VURDER_FORUTGAENDE_MEDLEMSKAP_PA_NYTT = 'VURDER_FORUTGAENDE_MEDLEMSKAP_PA_NYTT',
   NEW_BEHANDLING_TILBAKE = 'NEW_BEHANDLING_TILBAKE',
   NEW_BEHANDLING_KLAGE = 'NEW_BEHANDLING_KLAGE',
   BEHANDLINGER_TILBAKE = 'BEHANDLINGER_TILBAKE',
@@ -98,6 +99,10 @@ const endpoints = new RestApiConfigBuilder()
 
   .withAsyncPut('/ung/sak/api/behandlinger', UngSakApiKeys.NEW_BEHANDLING_UNGSAK)
   .withAsyncPut('/ung/sak/api/behandlinger', UngSakApiKeys.NEW_BEHANDLING_KLAGE)
+  .withAsyncPost(
+    '/ung/sak/api/behandling/legg-til-aarsak',
+    UngSakApiKeys.VURDER_FORUTGAENDE_MEDLEMSKAP_PA_NYTT,
+  )
 
   // Formidling
   .withPost('/ung/formidling/api/brev/forhaandsvis', UngSakApiKeys.PREVIEW_MESSAGE_FORMIDLING, { isResponseBlob: true })
