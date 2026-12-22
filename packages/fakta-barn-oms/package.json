@@ -9,11 +9,11 @@
     "@fpsak-frontend/shared-components": "1.0.0",
     "@fpsak-frontend/utils": "1.0.0",
     "@k9-sak-web/types": "1.0.0",
-    "@tanstack/react-query": "5.108.6",
+    "@tanstack/react-query": "5.108.9",
     "classnames": "2.5.1",
     "moment": "2.31.0",
     "react": "19.3.1",
-    "react-intl": "12.2.3"
+    "react-intl": "12.2.4"
   },
   "devDependencies": {
     "@fpsak-frontend/utils-test": "1.0.0",

@@ -23,8 +23,8 @@
     "moment": "2.31.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-hook-form": "7.93.0",
-    "react-intl": "12.2.3"
+    "react-hook-form": "7.94.0",
+    "react-intl": "12.2.4"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
