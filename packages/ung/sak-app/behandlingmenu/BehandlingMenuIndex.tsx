@@ -27,7 +27,7 @@ import {
   KodeverkMedNavn,
   Personopplysninger,
 } from '@k9-sak-web/types';
-import { ChevronDownIcon } from '@navikt/aksel-icons';
+import { CalendarIcon, ChevronDownIcon, CircleSlashIcon, HourglassIcon, PlayIcon, PlusIcon } from '@navikt/aksel-icons';
 import { Button } from '@navikt/ds-react';
 import { useQuery } from '@tanstack/react-query';
 import { use, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
@@ -218,17 +218,20 @@ export const BehandlingMenuIndex = ({
   return (
     <MenySakIndexV2
       data={[
-        new MenyData(behandlingRettigheter?.behandlingKanGjenopptas, 'Fortsett behandlingen').medModal(lukkModal => (
-          <MenyTaAvVentIndexV2
-            behandlingUuid={behandling?.uuid ?? ''}
-            behandlingId={behandlingId}
-            behandlingVersjon={behandlingVersjon}
-            taBehandlingAvVent={resumeBehandling}
-            lukkModal={lukkModal}
-          />
-        )),
-        new MenyData(behandlingRettigheter?.behandlingKanSettesPaVent, 'Sett behandlingen på vent').medModal(
-          lukkModal => (
+        new MenyData(behandlingRettigheter?.behandlingKanGjenopptas, 'Fortsett')
+          .medIkon(<PlayIcon />)
+          .medModal(lukkModal => (
+            <MenyTaAvVentIndexV2
+              behandlingUuid={behandling?.uuid ?? ''}
+              behandlingId={behandlingId}
+              behandlingVersjon={behandlingVersjon}
+              taBehandlingAvVent={resumeBehandling}
+              lukkModal={lukkModal}
+            />
+          )),
+        new MenyData(behandlingRettigheter?.behandlingKanSettesPaVent, 'Sett på vent')
+          .medIkon(<HourglassIcon />)
+          .medModal(lukkModal => (
             <MenySettPaVentIndexV2
               behandlingUuid={behandling?.uuid}
               behandlingId={behandlingId}
@@ -240,10 +243,10 @@ export const BehandlingMenuIndex = ({
               navigerEtterSattPåVent={gaaTilSokeside}
               fagsakYtelseType={fagsak.sakstype}
             />
-          ),
-        ),
-        new MenyData(behandlingRettigheter?.behandlingKanHenlegges, 'Henlegg behandlingen og avslutt').medModal(
-          lukkModal => (
+          )),
+        new MenyData(behandlingRettigheter?.behandlingKanHenlegges, 'Henlegg')
+          .medIkon(<CircleSlashIcon />)
+          .medModal(lukkModal => (
             <MenyHenleggIndexV2
               behandlingId={behandlingId}
               behandlingVersjon={behandlingVersjon}
@@ -260,65 +263,66 @@ export const BehandlingMenuIndex = ({
               arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}
               hentMottakere={hentMottakere}
             />
-          ),
-        ),
-        new MenyData(
-          !sakRettigheter.sakSkalTilInfotrygd && skalKunneOppretteNyBehandling(),
-          'Opprett ny behandling',
-        ).medModal(lukkModal => (
-          <MenyNyBehandlingIndexV2
-            saksnummer={fagsak.saksnummer}
-            behandlingId={behandlingId}
-            behandlingUuid={behandling?.uuid}
-            behandlingVersjon={behandlingVersjon}
-            behandlingType={behandling?.type.kode}
-            uuidForSistLukkede={uuidForSistLukkede}
-            behandlingOppretting={sakRettigheter.behandlingTypeKanOpprettes.map(b => ({
-              behandlingType: b.behandlingType.kode,
-              kanOppretteBehandling: b.kanOppretteBehandling,
-              gyldigePerioderPerÅrsak: b.gyldigePerioderPerÅrsak?.map(gpa => ({
-                årsak: gpa.årsak.kode,
-                perioder: gpa.perioder,
-              })),
-            }))}
-            kanTilbakekrevingOpprettes={{
-              kanBehandlingOpprettes,
-              kanRevurderingOpprettes,
-            }}
-            erTilbakekrevingAktivert={erTilbakekrevingAktivert}
-            behandlingstyper={menyKodeverk.getKodeverkForBehandlingstyper(
-              BEHANDLINGSTYPER_SOM_SKAL_KUNNE_OPPRETTES,
-              kodeverkTyper.BEHANDLING_TYPE,
-            )}
-            tilbakekrevingRevurderingArsaker={menyKodeverk.getKodeverkForBehandlingstype(
-              BehandlingType.TILBAKEKREVING_REVURDERING,
-              kodeverkTyper.BEHANDLING_AARSAK,
-            )}
-            revurderingArsaker={menyKodeverk.getKodeverkForBehandlingstype(
-              BehandlingType.REVURDERING,
-              kodeverkTyper.BEHANDLING_AARSAK,
-            )}
-            ytelseType={fagsak.sakstype}
-            lagNyBehandling={lagNyBehandling}
-            sjekkOmTilbakekrevingKanOpprettes={sjekkTilbakeKanOpprettes}
-            sjekkOmTilbakekrevingRevurderingKanOpprettes={sjekkTilbakeRevurdKanOpprettes}
-            lukkModal={lukkModal}
-            aktorId={fagsakPerson.aktørId}
-            gjeldendeVedtakBehandlendeEnhetId={alleBehandlinger.find(b => b.gjeldendeVedtak)?.behandlendeEnhetId}
-          />
-        )),
-        new MenyData(featureToggles.ENDRE_FRIST && harEtterlysningerMedFrist, 'Utsett frist').medModal(lukkModal => {
-          if (behandling && behandling.id && behandling.uuid) {
-            return (
-              <MenyEndreFristIndex
-                lukkModal={lukkModal}
-                behandlingId={behandling.id}
-                behandlingUuid={behandling?.uuid}
-                behandlingVersjon={behandling.versjon}
-              />
-            );
-          }
-        }),
+          )),
+        new MenyData(!sakRettigheter.sakSkalTilInfotrygd && skalKunneOppretteNyBehandling(), 'Opprett ny behandling')
+          .visUnderSkillelinje()
+          .medIkon(<PlusIcon />)
+          .medModal(lukkModal => (
+            <MenyNyBehandlingIndexV2
+              saksnummer={fagsak.saksnummer}
+              behandlingId={behandlingId}
+              behandlingUuid={behandling?.uuid}
+              behandlingVersjon={behandlingVersjon}
+              behandlingType={behandling?.type.kode}
+              uuidForSistLukkede={uuidForSistLukkede}
+              behandlingOppretting={sakRettigheter.behandlingTypeKanOpprettes.map(b => ({
+                behandlingType: b.behandlingType.kode,
+                kanOppretteBehandling: b.kanOppretteBehandling,
+                gyldigePerioderPerÅrsak: b.gyldigePerioderPerÅrsak?.map(gpa => ({
+                  årsak: gpa.årsak.kode,
+                  perioder: gpa.perioder,
+                })),
+              }))}
+              kanTilbakekrevingOpprettes={{
+                kanBehandlingOpprettes,
+                kanRevurderingOpprettes,
+              }}
+              erTilbakekrevingAktivert={erTilbakekrevingAktivert}
+              behandlingstyper={menyKodeverk.getKodeverkForBehandlingstyper(
+                BEHANDLINGSTYPER_SOM_SKAL_KUNNE_OPPRETTES,
+                kodeverkTyper.BEHANDLING_TYPE,
+              )}
+              tilbakekrevingRevurderingArsaker={menyKodeverk.getKodeverkForBehandlingstype(
+                BehandlingType.TILBAKEKREVING_REVURDERING,
+                kodeverkTyper.BEHANDLING_AARSAK,
+              )}
+              revurderingArsaker={menyKodeverk.getKodeverkForBehandlingstype(
+                BehandlingType.REVURDERING,
+                kodeverkTyper.BEHANDLING_AARSAK,
+              )}
+              ytelseType={fagsak.sakstype}
+              lagNyBehandling={lagNyBehandling}
+              sjekkOmTilbakekrevingKanOpprettes={sjekkTilbakeKanOpprettes}
+              sjekkOmTilbakekrevingRevurderingKanOpprettes={sjekkTilbakeRevurdKanOpprettes}
+              lukkModal={lukkModal}
+              aktorId={fagsakPerson.aktørId}
+              gjeldendeVedtakBehandlendeEnhetId={alleBehandlinger.find(b => b.gjeldendeVedtak)?.behandlendeEnhetId}
+            />
+          )),
+        new MenyData(featureToggles.ENDRE_FRIST && harEtterlysningerMedFrist, 'Utsett frist')
+          .medIkon(<CalendarIcon />)
+          .medModal(lukkModal => {
+            if (behandling && behandling.id && behandling.uuid) {
+              return (
+                <MenyEndreFristIndex
+                  lukkModal={lukkModal}
+                  behandlingId={behandling.id}
+                  behandlingUuid={behandling?.uuid}
+                  behandlingVersjon={behandling.versjon}
+                />
+              );
+            }
+          }),
       ]}
     />
   );
