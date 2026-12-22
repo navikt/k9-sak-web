@@ -89,9 +89,6 @@ const BehandlingUngdomsytelseIndex = ({
 
   const { legacyErrorNotifier } = useGlobalUnhandledErrors();
 
-  const { startRequest: nyBehandlendeEnhet } = restApiUngdomsytelseHooks.useRestApiRunner(
-    UngdomsytelseBehandlingApiKeys.BEHANDLING_NY_BEHANDLENDE_ENHET,
-  );
   const { startRequest: settBehandlingPaVent } = restApiUngdomsytelseHooks.useRestApiRunner(
     UngdomsytelseBehandlingApiKeys.BEHANDLING_ON_HOLD,
   );
@@ -107,7 +104,6 @@ const BehandlingUngdomsytelseIndex = ({
 
   useEffect(() => {
     behandlingEventHandler.setHandler({
-      endreBehandlendeEnhet: params => nyBehandlendeEnhet(params).then(() => hentBehandling({ behandlingId }, true)),
       settBehandlingPaVent: params => settBehandlingPaVent(params).then(() => hentBehandling({ behandlingId }, true)),
       taBehandlingAvVent: params =>
         taBehandlingAvVent(params).then(behandlingResTaAvVent => setBehandling(behandlingResTaAvVent)),

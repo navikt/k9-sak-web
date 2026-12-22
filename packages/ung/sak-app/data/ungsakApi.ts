@@ -18,7 +18,6 @@ export enum UngSakApiKeys {
   KODEVERK_KLAGE = 'KODEVERK_KLAGE',
   NAV_ANSATT = 'NAV_ANSATT',
   HENT_SAKSBEHANDLERE = 'HENT_SAKSBEHANDLERE',
-  BEHANDLENDE_ENHETER = 'BEHANDLENDE_ENHETER',
   SEARCH_FAGSAK = 'SEARCH_FAGSAK',
   FETCH_FAGSAK = 'FETCH_FAGSAK',
   SAK_BRUKER = 'SAK_BRUKER',
@@ -62,7 +61,6 @@ const endpoints = new RestApiConfigBuilder()
   .withRel('kodeverk', UngSakApiKeys.KODEVERK)
   .withRel('tilbake-kodeverk', UngSakApiKeys.KODEVERK_TILBAKE)
   .withRel('klage-kodeverk', UngSakApiKeys.KODEVERK_KLAGE)
-  .withRel('behandlende-enheter', UngSakApiKeys.BEHANDLENDE_ENHETER)
   .withRel('arbeidsgivere', UngSakApiKeys.ARBEIDSGIVERE)
 
   // Fagsak

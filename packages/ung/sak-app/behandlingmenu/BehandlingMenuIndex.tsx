@@ -8,7 +8,6 @@ import { ignore404Errors } from '@k9-sak-web/gui/app/errorhandling/ignore404Erro
 import FeatureTogglesContext from '@k9-sak-web/gui/featuretoggles/FeatureTogglesContext.js';
 import MenyData from '@k9-sak-web/gui/sak/meny/MenyData.js';
 import { MenySakIndex as MenySakIndexV2 } from '@k9-sak-web/gui/sak/meny/MenySakIndex.js';
-import MenyEndreBehandlendeEnhetIndexV2 from '@k9-sak-web/gui/sak/meny/endre-enhet/MenyEndreBehandlendeEnhetIndex.js';
 import { MenyEndreFristApiContext } from '@k9-sak-web/gui/sak/meny/endre-frist/MenyEndreFristApiContext.js';
 import { MenyEndreFristIndex } from '@k9-sak-web/gui/sak/meny/endre-frist/MenyEndreFristIndex.js';
 import MenyHenleggIndexV2 from '@k9-sak-web/gui/sak/meny/henlegg-behandling/MenyHenleggIndex.js';
@@ -39,12 +38,7 @@ import { UngSakApiKeys, restApiHooks } from '../data/ungsakApi';
 import { useNavAnsattForYtelse } from '../data/useNavAnsattForYtelse.js';
 import { useVisForhandsvisningAvMelding } from '../data/useVisForhandsvisningAvMelding';
 import MenyKodeverk from './MenyKodeverk';
-import {
-  nyBehandlendeEnhet,
-  resumeBehandling,
-  setBehandlingOnHold,
-  shelveBehandling,
-} from './behandlingMenuOperations';
+import { resumeBehandling, setBehandlingOnHold, shelveBehandling } from './behandlingMenuOperations';
 
 const BEHANDLINGSTYPER_SOM_SKAL_KUNNE_OPPRETTES = [
   BehandlingType.FORSTEGANGSSOKNAD,
@@ -75,11 +69,6 @@ const getUuidForSisteLukkedeForsteEllerRevurd = (behandlinger: BehandlingAppKont
 
 const EMPTY_ARRAY = [];
 
-export type BehandlendeEnheter = {
-  enhetId: string;
-  enhetNavn: string;
-}[];
-
 interface OwnProps {
   fagsak: Fagsak;
   alleBehandlinger: BehandlingAppKontekst[];
@@ -88,7 +77,6 @@ interface OwnProps {
   behandlingRettigheter: BehandlingRettigheter | undefined;
   sakRettigheter: SakRettigheter;
   oppfriskBehandlinger: () => void;
-  behandlendeEnheter: BehandlendeEnheter;
   personopplysninger?: Personopplysninger;
   arbeidsgiverOpplysningerPerId?: ArbeidsgiverOpplysningerPerId;
   showAsDisabled?: boolean;
@@ -102,7 +90,6 @@ export const BehandlingMenuIndex = ({
   sakRettigheter,
   behandlingRettigheter,
   oppfriskBehandlinger,
-  behandlendeEnheter,
   personopplysninger,
   arbeidsgiverOpplysningerPerId,
   showAsDisabled,
@@ -275,17 +262,6 @@ export const BehandlingMenuIndex = ({
             />
           ),
         ),
-        new MenyData(behandlingRettigheter?.behandlingKanBytteEnhet, 'Endre behandlende enhet').medModal(lukkModal => (
-          <MenyEndreBehandlendeEnhetIndexV2
-            behandlingId={behandlingId}
-            behandlingVersjon={behandlingVersjon}
-            behandlendeEnhetId={behandling?.behandlendeEnhetId}
-            behandlendeEnhetNavn={behandling?.behandlendeEnhetNavn}
-            nyBehandlendeEnhet={nyBehandlendeEnhet}
-            behandlendeEnheter={behandlendeEnheter}
-            lukkModal={lukkModal}
-          />
-        )),
         new MenyData(
           !sakRettigheter.sakSkalTilInfotrygd && skalKunneOppretteNyBehandling(),
           'Opprett ny behandling',

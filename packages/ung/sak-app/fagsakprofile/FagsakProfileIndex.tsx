@@ -17,8 +17,7 @@ import { Location } from 'history';
 import { useCallback, useMemo } from 'react';
 import { Navigate, useLocation, useMatch } from 'react-router';
 import { getLocationWithDefaultProsessStegAndFakta, pathToBehandling, pathToBehandlinger } from '../app/paths';
-import BehandlingMenuIndex, { BehandlendeEnheter } from '../behandlingmenu/BehandlingMenuIndex';
-import { UngSakApiKeys, restApiHooks } from '../data/ungsakApi';
+import BehandlingMenuIndex from '../behandlingmenu/BehandlingMenuIndex';
 import { useUngSakKodeverkMedNavn } from '../data/useKodeverk';
 import styles from './fagsakProfileIndex.module.css';
 
@@ -61,10 +60,6 @@ export const FagsakProfileIndex = ({
 }: OwnProps) => {
   const fagsakStatusMedNavn = useUngSakKodeverkMedNavn<KodeverkMedNavn>(fagsak.status);
 
-  const { data: behandlendeEnheter } = restApiHooks.useRestApi<BehandlendeEnheter>(UngSakApiKeys.BEHANDLENDE_ENHETER, {
-    ytelseType: fagsak.sakstype,
-  });
-
   const match = useMatch('/fagsak/:saksnummer/');
   const shouldRedirectToBehandlinger = !!match;
 
@@ -106,7 +101,7 @@ export const FagsakProfileIndex = ({
           fagsakYtelseType={fagsak.sakstype}
           fagsakStatus={fagsakStatusMedNavn?.kode ?? fagsak.status.kode}
           renderBehandlingMeny={() => {
-            if (!fagsakRettigheter || !behandlendeEnheter) {
+            if (!fagsakRettigheter) {
               return <LoadingPanel />;
             }
             return (
@@ -118,7 +113,6 @@ export const FagsakProfileIndex = ({
                 oppfriskBehandlinger={oppfriskBehandlinger}
                 behandlingRettigheter={behandlingRettigheter}
                 sakRettigheter={fagsakRettigheter}
-                behandlendeEnheter={behandlendeEnheter}
                 personopplysninger={personopplysninger}
                 arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}
               />

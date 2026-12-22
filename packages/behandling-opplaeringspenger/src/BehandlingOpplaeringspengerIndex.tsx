@@ -117,9 +117,6 @@ const BehandlingOpplaeringspengerIndex = ({
 
   const { legacyErrorNotifier } = useGlobalUnhandledErrors();
 
-  const { startRequest: nyBehandlendeEnhet } = restApiOpplaeringspengerHooks.useRestApiRunner(
-    OpplaeringspengerBehandlingApiKeys.BEHANDLING_NY_BEHANDLENDE_ENHET,
-  );
   const { startRequest: settBehandlingPaVent } = restApiOpplaeringspengerHooks.useRestApiRunner(
     OpplaeringspengerBehandlingApiKeys.BEHANDLING_ON_HOLD,
   );
@@ -141,7 +138,6 @@ const BehandlingOpplaeringspengerIndex = ({
 
   useEffect(() => {
     behandlingEventHandler.setHandler({
-      endreBehandlendeEnhet: params => nyBehandlendeEnhet(params).then(() => hentBehandling({ behandlingId }, true)),
       settBehandlingPaVent: params => settBehandlingPaVent(params).then(() => hentBehandling({ behandlingId }, true)),
       taBehandlingAvVent: params =>
         taBehandlingAvVent(params).then(behandlingResTaAvVent => setBehandling(behandlingResTaAvVent)),

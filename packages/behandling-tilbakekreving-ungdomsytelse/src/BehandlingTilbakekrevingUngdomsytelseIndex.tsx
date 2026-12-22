@@ -85,9 +85,6 @@ const BehandlingTilbakekrevingUngdomsytelseIndex = ({
   } = restApiTilbakekrevingHooks.useRestApiRunner<Behandling>(TilbakekrevingBehandlingApiKeys.BEHANDLING_TILBAKE);
   useSetBehandlingVedEndring(behandlingRes, setBehandling);
 
-  const { startRequest: nyBehandlendeEnhet } = restApiTilbakekrevingHooks.useRestApiRunner(
-    TilbakekrevingBehandlingApiKeys.BEHANDLING_NY_BEHANDLENDE_ENHET,
-  );
   const { startRequest: settBehandlingPaVent } = restApiTilbakekrevingHooks.useRestApiRunner(
     TilbakekrevingBehandlingApiKeys.BEHANDLING_ON_HOLD,
   );
@@ -109,7 +106,6 @@ const BehandlingTilbakekrevingUngdomsytelseIndex = ({
 
   useEffect(() => {
     behandlingEventHandler.setHandler({
-      endreBehandlendeEnhet: params => nyBehandlendeEnhet(params).then(() => hentBehandling(behandlingUuid, true)),
       settBehandlingPaVent: params => settBehandlingPaVent(params).then(() => hentBehandling(behandlingUuid, true)),
       taBehandlingAvVent: params =>
         taBehandlingAvVent(params).then(behandlingResTaAvVent => setBehandling(behandlingResTaAvVent)),

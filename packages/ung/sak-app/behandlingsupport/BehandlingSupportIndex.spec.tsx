@@ -60,7 +60,6 @@ describe('<BehandlingSupportIndex>', () => {
           navAnsatt={navAnsatt}
           featureToggles={prodFeatureToggles}
           behandlingRettigheter={{
-            behandlingKanBytteEnhet: false,
             behandlingKanHenlegges: false,
             behandlingKanGjenopptas: false,
             behandlingKanOpnesForEndringer: false,
@@ -83,7 +82,6 @@ describe('<BehandlingSupportIndex>', () => {
         behandlingFraBeslutter: true,
         behandlingKanSendeMelding: true,
         behandlingTilGodkjenning: true,
-        behandlingKanBytteEnhet: true,
         behandlingKanHenlegges: true,
         behandlingKanGjenopptas: false,
         behandlingKanOpnesForEndringer: true,
@@ -108,7 +106,6 @@ describe('<BehandlingSupportIndex>', () => {
         behandlingFraBeslutter: false,
         behandlingKanSendeMelding: false,
         behandlingTilGodkjenning: false,
-        behandlingKanBytteEnhet: true,
         behandlingKanHenlegges: true,
         behandlingKanGjenopptas: false,
         behandlingKanOpnesForEndringer: false,
@@ -130,7 +127,6 @@ describe('<BehandlingSupportIndex>', () => {
         behandlingFraBeslutter: true,
         behandlingKanSendeMelding: true,
         behandlingTilGodkjenning: false,
-        behandlingKanBytteEnhet: true,
         behandlingKanHenlegges: true,
         behandlingKanGjenopptas: false,
         behandlingKanOpnesForEndringer: true,

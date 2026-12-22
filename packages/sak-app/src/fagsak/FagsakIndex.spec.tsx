@@ -198,7 +198,6 @@ describe('<FagsakIndex>', () => {
     requestApi.mock(K9sakApiKeys.NAV_ANSATT, {});
     requestApi.mock(K9sakApiKeys.RISIKO_AKSJONSPUNKT, {});
     requestApi.mock(K9sakApiKeys.KONTROLLRESULTAT, {});
-    requestApi.mock(K9sakApiKeys.BEHANDLENDE_ENHETER, {});
 
     renderWithIntlAndReactQueryClient(
       <MemoryRouter>
