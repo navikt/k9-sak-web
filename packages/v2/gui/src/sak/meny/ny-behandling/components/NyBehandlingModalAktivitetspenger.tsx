@@ -8,7 +8,7 @@ import { RhfForm, RhfSelect } from '@navikt/ft-form-hooks';
 import { required } from '@navikt/ft-form-validators';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { getBehandlingTyper, getEnabledBehandlingstyper, type BehandlingOppretting } from './NyBehandlingModal';
+import { type BehandlingOppretting, getBehandlingTyper, getEnabledBehandlingstyper } from './NyBehandlingModal';
 
 // TODO: Bruk BehandlingÅrsakType når ung-sak-typescript-client er releaset med verdien.
 const ENDRET_FORUTGÅENDE_MEDLEMSKAP = 'ENDRET-FORUTGÅENDE-MEDLEMSKAP';
@@ -54,12 +54,9 @@ const createOptions = (bt: KodeverkObject, enabledBehandlingstyper: KodeverkObje
   return <option key={bt.kode} value={bt.kode} disabled={!isEnabled}>{` ${navn} `}</option>;
 };
 
-const årsakEtiketter = new Map<
-  BehandlingÅrsakType | typeof ENDRET_FORUTGÅENDE_MEDLEMSKAP,
-  string
->([
+const årsakEtiketter = new Map<BehandlingÅrsakType | typeof ENDRET_FORUTGÅENDE_MEDLEMSKAP, string>([
   [BehandlingÅrsakType.ENDRET_BOSTED, '§ 2 - Ikke lenger bosatt i Trondheim kommune'],
-  [ENDRET_FORUTGÅENDE_MEDLEMSKAP, '§ TODO - Ikke lenger oppfylt krav til forutgående medlemskap'],
+  [ENDRET_FORUTGÅENDE_MEDLEMSKAP, '§ 3 - Ikke lenger oppfylt krav til forutgående medlemskap'],
   [BehandlingÅrsakType.ENDRET_LIVSOPPHOLDSYTELSE, '§ 4 - Mottar andre livsoppholdytelser'],
   [BehandlingÅrsakType.ENDRET_BISTANDSBEHOV, '§ 6 - Ikke lenger behov for bistand'],
   [BehandlingÅrsakType.ENDRET_AKTIVITET, '§ 8 - Ikke i aktivitet'],
