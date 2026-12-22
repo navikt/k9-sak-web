@@ -186,9 +186,8 @@ export const ManueltVurdertMedNavn: Story = {
     aksjonspunkt: {
       definisjon: AksjonspunktDefinisjon.AVKLAR_GYLDIG_MEDLEMSKAP,
       status: AksjonspunktStatus.UTFØRT,
-      ansvarligSaksbehandler: 'Z12345',
     },
-    perioder: manueltVurdertIDenneBehandlingen,
+    perioder: manueltVurdertIDenneBehandlingen.map(periode => ({ ...periode, vurdertAv: 'Z12345' })),
   },
   decorators: [
     Story => (

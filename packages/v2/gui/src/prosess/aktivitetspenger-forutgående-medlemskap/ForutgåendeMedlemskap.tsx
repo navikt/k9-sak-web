@@ -31,7 +31,7 @@ const fritekstVurderingBrevMaxLength = $BekreftErMedlemVurderingDto.properties.f
 interface Props {
   api: AktivitetspengerApi;
   onAksjonspunktBekreftet: () => void;
-  aksjonspunkt: Pick<AksjonspunktDto, 'definisjon' | 'status' | 'ansvarligSaksbehandler'> | undefined;
+  aksjonspunkt: Pick<AksjonspunktDto, 'definisjon' | 'status'> | undefined;
   behandling: BehandlingDto;
   readOnly: boolean;
   perioder: MedlemskapPeriodeInfoDto[];
@@ -222,10 +222,7 @@ export const ForutgåendeMedlemskap = ({
           if (!valgtPeriodeInfo.erManueltVurdert) {
             return { Icon: CogIcon, tekst: 'Automatisk vurdert' };
           }
-          // TODO: Fjern fallback til aksjonspunktet når forutgående medlemskap er migrert til inngangsvilkårgrunnlaget i prod
-          const ident =
-            valgtPeriodeInfo.vurdertAv ??
-            (valgtPeriodeInfo.vurderesIBehandlingen ? aksjonspunkt?.ansvarligSaksbehandler : undefined);
+          const ident = valgtPeriodeInfo.vurdertAv;
           const navn = ident && (saksbehandlernavn[ident] || ident);
           const tidspunkt = valgtPeriodeInfo.vurdertTidspunkt
             ? `, ${formatDate(valgtPeriodeInfo.vurdertTidspunkt)}`
