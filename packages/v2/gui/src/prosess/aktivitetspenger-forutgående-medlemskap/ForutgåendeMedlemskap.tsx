@@ -23,7 +23,7 @@ import type { VilkårSplittPanelPeriod } from '../../shared/vilkårSplittPanel/V
 import { getPeriodStatus, sortPeriods, VilkårSplittPanel } from '../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { erVurderingReadOnly } from '../aktivitetspenger-felles/utils/utils.js';
 import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/AktivitetspengerApi';
-import type { MedlemskapPeriodeInfoDto } from './midlertidigeTyper.js';
+import type { MedlemskapPeriodeInfoDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/medlemskap/MedlemskapPeriodeInfoDto.js';
 
 const begrunnelseMaxLength = $BekreftErMedlemVurderingDto.properties.begrunnelse.maxLength;
 const fritekstVurderingBrevMaxLength = $BekreftErMedlemVurderingDto.properties.fritekstVurderingBrev.maxLength;
