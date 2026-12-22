@@ -7,6 +7,8 @@ import {
   k9_sak_kontrakt_dokument_DokumentDto as DokumentDto,
   k9_sak_kontrakt_fagsak_FagsakDto as FagsakDto,
 } from '@k9-sak-web/backend/k9sak/generated/types.js';
+import type { BehandlingAppKontekst } from '@k9-sak-web/types';
+import type { DokumentlisteBehandling } from '@k9-sak-web/gui/sak/dokumenter/components/NyDocumentList.js';
 import { useMemo } from 'react';
 import useBehandlingEndret from '../../behandling/useBehandlingEndret';
 import { UngSakApiKeys, restApiHooks } from '../../data/ungsakApi';
@@ -28,6 +30,7 @@ interface OwnProps {
   behandlingVersjon?: number;
   fagsak: FagsakDto;
   behandlingUuid: string;
+  alleBehandlinger?: BehandlingAppKontekst[];
 }
 
 const EMPTY_ARRAY = [];
@@ -37,7 +40,14 @@ const EMPTY_ARRAY = [];
  *
  * Container komponent. Har ansvar for å hente sakens dokumenter fra state og rendre det i en liste.
  */
-export const DokumentIndex = ({ behandlingId, behandlingVersjon, fagsak, saksnummer, behandlingUuid }: OwnProps) => {
+export const DokumentIndex = ({
+  behandlingId,
+  behandlingVersjon,
+  fagsak,
+  saksnummer,
+  behandlingUuid,
+  alleBehandlinger = EMPTY_ARRAY,
+}: OwnProps) => {
   const forrigeSaksnummer = usePrevious(saksnummer);
   const erBehandlingEndretFraUndefined = useBehandlingEndret(behandlingId, behandlingVersjon);
   const { data: alleDokumenter = EMPTY_ARRAY, state } = restApiHooks.useRestApi<DokumentDto[]>(
@@ -57,6 +67,17 @@ export const DokumentIndex = ({ behandlingId, behandlingVersjon, fagsak, saksnum
     return clonedFagsak;
   }, [fagsak]);
 
+  const behandlinger: DokumentlisteBehandling[] = useMemo(
+    () =>
+      alleBehandlinger.map(b => ({
+        id: b.id,
+        opprettet: b.opprettet,
+        type: b.type.kode,
+        visningsnavn: b.visningsnavn,
+      })),
+    [alleBehandlinger],
+  );
+
   if (state === RestApiState.LOADING) {
     return <LoadingPanel />;
   }
@@ -69,6 +90,7 @@ export const DokumentIndex = ({ behandlingId, behandlingVersjon, fagsak, saksnum
       fagsak={kodeverkKonvertertFagsak}
       saksnummer={saksnummer}
       behandlingUuid={behandlingUuid}
+      behandlinger={behandlinger}
       visDokumentgrupper={false}
     />
   );

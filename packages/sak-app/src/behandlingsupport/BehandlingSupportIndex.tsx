@@ -360,6 +360,7 @@ const BehandlingSupportIndex = ({
               behandlingVersjon={behandlingVersjon}
               fagsak={fagsak}
               behandlingUuid={erK9SakBehandlingType(behandlingTypeKode) ? behandling?.uuid : undefined}
+              alleBehandlinger={alleBehandlinger}
               featureToggles={featureToggles}
             />
           </Tabs.Panel>

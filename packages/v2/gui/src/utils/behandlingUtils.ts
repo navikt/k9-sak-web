@@ -3,6 +3,7 @@ import type { BehandlingDto } from '@k9-sak-web/backend/combined/kontrakt/behand
 import { behandlingType as BehandlingTypeK9Klage } from '@k9-sak-web/backend/k9klage/kodeverk/behandling/BehandlingType.js';
 import { behandlingType as BehandlingTypeK9Sak } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingType.js';
 import { BehandlingÅrsakType } from '@k9-sak-web/backend/ungsak/kodeverk/behandling/BehandlingÅrsakType.js';
+import { type KodeverkNavnFraKodeType, KodeverkType } from '@k9-sak-web/lib/kodeverk/types.js';
 
 export const erTilbakekreving = (behandlingType?: string): boolean =>
   !!behandlingType &&
@@ -48,4 +49,21 @@ export const finnKodeverkTypeForBehandlingType = (
     return 'kodeverkKlage';
   }
   return 'kodeverk';
+};
+
+// Behandlinger som ikke er førstegangsbehandling, klage eller tilbakekreving vises som viderebehandling
+export const getBehandlingNavn = (behandlingType: string, kodeverkNavnFraKode: KodeverkNavnFraKodeType): string => {
+  switch (behandlingType) {
+    case BehandlingTypeK9Sak.FØRSTEGANGSSØKNAD:
+    case BehandlingTypeK9Klage.KLAGE:
+    case BehandlingTypeK9Klage.TILBAKEKREVING:
+    case BehandlingTypeK9Klage.REVURDERING_TILBAKEKREVING:
+      return kodeverkNavnFraKode(
+        behandlingType,
+        KodeverkType.BEHANDLING_TYPE,
+        finnKodeverkTypeForBehandlingType(behandlingType),
+      );
+    default:
+      return 'Viderebehandling';
+  }
 };

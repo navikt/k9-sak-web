@@ -28,6 +28,7 @@ const rootFeatureToggles = {
   NATTEVAAK_BEREDSKAP_OVERSTYRING: false,
   VIS_ENDRINGSMELDING_PSB_TILGANG: false,
   UTSETTELSE_AV_SOKNADER: false,
+  BRUK_NY_DOKUMENTLISTE: false,
 } satisfies { [K: `${Uppercase<string>}`]: false }; // Alle toggles skal vere false i utgangspunktet
 
 /**
@@ -38,6 +39,7 @@ const rootFeatureToggles = {
 const baseQFeatureToggles = {
   isFor: 'Q',
   BRUK_V2_VERGE: true,
+  BRUK_NY_DOKUMENTLISTE: true,
   BRUK_V2_TILKJENT_YTELSE: true,
   UNNTAKSBEHANDLING: true,
   SINGLE_AUTHFIXER: true,

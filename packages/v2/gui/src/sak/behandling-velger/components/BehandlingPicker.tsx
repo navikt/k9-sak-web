@@ -1,9 +1,8 @@
-import { behandlingType as k9KlageBehandlingType } from '@k9-sak-web/backend/k9klage/kodeverk/behandling/BehandlingType.js';
 import { BehandlingStatus as BehandlingDtoStatus } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingStatus.js';
 import { behandlingType as BehandlingDtoType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/BehandlingType.js';
 import { BehandlingVisningsnavn } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingVisningsnavn.js';
 import { useKodeverkContext } from '@k9-sak-web/gui/kodeverk/index.js';
-import { finnKodeverkTypeForBehandlingType } from '@k9-sak-web/gui/utils/behandlingUtils.js';
+import { finnKodeverkTypeForBehandlingType, getBehandlingNavn } from '@k9-sak-web/gui/utils/behandlingUtils.js';
 import { formaterVisningsnavn } from '@k9-sak-web/gui/utils/formaterVisningsnavn.js';
 import { type KodeverkNavnFraKodeType, KodeverkType } from '@k9-sak-web/lib/kodeverk/types.js';
 import { ChevronLeftIcon } from '@navikt/aksel-icons';
@@ -26,22 +25,6 @@ import {
   filterPerioderForKontrollAvInntekt,
   sortBehandlinger,
 } from './behandlingVelgerUtils';
-
-const getBehandlingNavn = (behandlingType: string, kodeverkNavnFraKode: KodeverkNavnFraKodeType) => {
-  switch (behandlingType) {
-    case BehandlingDtoType.FØRSTEGANGSSØKNAD:
-    case k9KlageBehandlingType.KLAGE:
-    case k9KlageBehandlingType.TILBAKEKREVING:
-    case k9KlageBehandlingType.REVURDERING_TILBAKEKREVING:
-      return kodeverkNavnFraKode(
-        behandlingType,
-        KodeverkType.BEHANDLING_TYPE,
-        finnKodeverkTypeForBehandlingType(behandlingType),
-      );
-    default:
-      return 'Viderebehandling';
-  }
-};
 
 /**
  * Henter søknadsperioder for valgt behandling.
