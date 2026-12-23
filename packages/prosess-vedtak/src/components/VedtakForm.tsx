@@ -542,6 +542,7 @@ export const VedtakForm: React.FC<Props> = ({
                       simuleringResultat={simuleringResultat}
                       vilkar={vilkar}
                       kodeverkNavnFraKode={kodeverkNavnFraKode}
+                      behandlingType={behandlingType}
                     />
                   )}
                 </>
