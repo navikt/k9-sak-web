@@ -86,9 +86,6 @@ const BehandlingFrisinnIndex = ({
 
   const { legacyErrorNotifier } = useGlobalUnhandledErrors();
 
-  const { startRequest: nyBehandlendeEnhet } = restApiFrisinnHooks.useRestApiRunner(
-    FrisinnBehandlingApiKeys.BEHANDLING_NY_BEHANDLENDE_ENHET,
-  );
   const { startRequest: settBehandlingPaVent } = restApiFrisinnHooks.useRestApiRunner(
     FrisinnBehandlingApiKeys.BEHANDLING_ON_HOLD,
   );
@@ -102,7 +99,6 @@ const BehandlingFrisinnIndex = ({
 
   useEffect(() => {
     behandlingEventHandler.setHandler({
-      endreBehandlendeEnhet: params => nyBehandlendeEnhet(params).then(() => hentBehandling({ behandlingId }, true)),
       settBehandlingPaVent: params => settBehandlingPaVent(params).then(() => hentBehandling({ behandlingId }, true)),
       taBehandlingAvVent: params =>
         taBehandlingAvVent(params).then(behandlingResTaAvVent => setBehandling(behandlingResTaAvVent)),

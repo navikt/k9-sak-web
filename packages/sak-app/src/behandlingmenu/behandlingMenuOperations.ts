@@ -9,8 +9,6 @@ export const setBehandlingOnHold = (params: any) => behandlingEventHandler.settB
 
 export const resumeBehandling = (params: any) => behandlingEventHandler.taBehandlingAvVent(params);
 
-export const nyBehandlendeEnhet = (params: any) => behandlingEventHandler.endreBehandlendeEnhet(params);
-
 export const oppfriskBehandling = () => behandlingEventHandler.oppfriskBehandling();
 
 export const opprettVerge =

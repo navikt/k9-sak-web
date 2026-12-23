@@ -97,9 +97,6 @@ const BehandlingKlageUngdomsytelseIndex = ({
 
   const { legacyErrorNotifier } = useGlobalUnhandledErrors();
 
-  const { startRequest: nyBehandlendeEnhet } = restApiKlageHooks.useRestApiRunner(
-    KlageBehandlingApiKeys.BEHANDLING_NY_BEHANDLENDE_ENHET,
-  );
   const { startRequest: settBehandlingPaVent } = restApiKlageHooks.useRestApiRunner(
     KlageBehandlingApiKeys.BEHANDLING_ON_HOLD,
   );
@@ -113,7 +110,6 @@ const BehandlingKlageUngdomsytelseIndex = ({
 
   useEffect(() => {
     behandlingEventHandler.setHandler({
-      endreBehandlendeEnhet: params => nyBehandlendeEnhet(params).then(() => hentBehandling({ behandlingId }, true)),
       settBehandlingPaVent: params => settBehandlingPaVent(params).then(() => hentBehandling({ behandlingId }, true)),
       taBehandlingAvVent: params =>
         taBehandlingAvVent(params).then(behandlingResTaAvVent => setBehandling(behandlingResTaAvVent)),

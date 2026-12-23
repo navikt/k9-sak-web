@@ -184,7 +184,6 @@ describe('<FagsakProfileIndex>', () => {
     requestApi.mock(UngSakApiKeys.KODEVERK_TILBAKE, {});
     requestApi.mock(UngSakApiKeys.KODEVERK_KLAGE, {});
     requestApi.mock(UngSakApiKeys.KONTROLLRESULTAT, {});
-    requestApi.mock(UngSakApiKeys.BEHANDLENDE_ENHETER, {});
     requestApi.mock(UngSakApiKeys.INIT_FETCH_TILBAKE, {});
     requestApi.mock(UngSakApiKeys.SAK_BRUKER, {});
     requestApi.mock(UngSakApiKeys.LOS_HENTE_MERKNAD, {});
@@ -224,7 +223,6 @@ describe('<FagsakProfileIndex>', () => {
     requestApi.mock(UngSakApiKeys.KODEVERK_TILBAKE, {});
     requestApi.mock(UngSakApiKeys.KODEVERK_KLAGE, {});
     requestApi.mock(UngSakApiKeys.KONTROLLRESULTAT, {});
-    requestApi.mock(UngSakApiKeys.BEHANDLENDE_ENHETER, {});
     requestApi.mock(UngSakApiKeys.INIT_FETCH_TILBAKE, {});
     requestApi.mock(UngSakApiKeys.SAK_BRUKER, {});
     requestApi.mock(UngSakApiKeys.LOS_HENTE_MERKNAD, {});

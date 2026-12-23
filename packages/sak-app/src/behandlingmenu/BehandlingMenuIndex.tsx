@@ -5,7 +5,6 @@ import KlagePart from '@k9-sak-web/behandling-klage/src/types/klagePartTsType';
 import FeatureTogglesContext from '@k9-sak-web/gui/featuretoggles/FeatureTogglesContext.js';
 import MenyData from '@k9-sak-web/gui/sak/meny/MenyData.js';
 import { MenySakIndex as MenySakIndexV2 } from '@k9-sak-web/gui/sak/meny/MenySakIndex.js';
-import MenyEndreBehandlendeEnhetIndexV2 from '@k9-sak-web/gui/sak/meny/endre-enhet/MenyEndreBehandlendeEnhetIndex.js';
 import MenyHenleggIndexV2 from '@k9-sak-web/gui/sak/meny/henlegg-behandling/MenyHenleggIndex.js';
 import MenyMarkerBehandlingV2 from '@k9-sak-web/gui/sak/meny/marker-behandling/MenyMarkerBehandling.js';
 import MenyNyBehandlingIndexV2 from '@k9-sak-web/gui/sak/meny/ny-behandling/MenyNyBehandlingIndex.js';
@@ -15,6 +14,16 @@ import MenyTaAvVentIndexV2 from '@k9-sak-web/gui/sak/meny/ta-av-vent/MenyTaAvVen
 import MenyVergeIndexV2 from '@k9-sak-web/gui/sak/meny/verge/MenyVergeIndex.js';
 import { erK9SakBehandlingType, erKlage, erTilbakekreving } from '@k9-sak-web/gui/utils/behandlingUtils.js';
 import { goToLos } from '@k9-sak-web/lib/paths/paths.js';
+import {
+  ArrowForwardIcon,
+  CircleSlashIcon,
+  HourglassIcon,
+  PersonMinusIcon,
+  PersonPlusIcon,
+  PlayIcon,
+  PlusIcon,
+  TagIcon,
+} from '@navikt/aksel-icons';
 import {
   ArbeidsgiverOpplysningerPerId,
   BehandlingAppKontekst,
@@ -38,7 +47,6 @@ import BehandlingMenuVeiledervisning from './BehandlingMenuVeiledervisning';
 import MenyKodeverk from './MenyKodeverk';
 import {
   fjernVerge,
-  nyBehandlendeEnhet,
   oppfriskBehandling,
   opprettVerge,
   resumeBehandling,
@@ -72,11 +80,6 @@ const getUuidForSisteLukkedeForsteEllerRevurd = (behandlinger: BehandlingAppKont
 
 const EMPTY_ARRAY = [];
 
-export type BehandlendeEnheter = {
-  enhetId: string;
-  enhetNavn: string;
-}[];
-
 interface OwnProps {
   fagsak: Fagsak;
   alleBehandlinger: BehandlingAppKontekst[];
@@ -85,7 +88,6 @@ interface OwnProps {
   behandlingRettigheter: BehandlingRettigheter;
   sakRettigheter: SakRettigheter;
   oppfriskBehandlinger: () => void;
-  behandlendeEnheter: BehandlendeEnheter;
   personopplysninger?: Personopplysninger;
   arbeidsgiverOpplysningerPerId?: ArbeidsgiverOpplysningerPerId;
 }
@@ -98,7 +100,6 @@ export const BehandlingMenuIndex = ({
   sakRettigheter,
   behandlingRettigheter,
   oppfriskBehandlinger,
-  behandlendeEnheter,
   personopplysninger,
   arbeidsgiverOpplysningerPerId,
 }: OwnProps) => {
@@ -232,16 +233,19 @@ export const BehandlingMenuIndex = ({
   return (
     <MenySakIndexV2
       data={[
-        new MenyData(behandlingRettigheter?.behandlingKanGjenopptas, 'Fortsett behandlingen').medModal(lukkModal => (
-          <MenyTaAvVentIndexV2
-            behandlingId={behandlingId}
-            behandlingVersjon={behandlingVersjon}
-            taBehandlingAvVent={resumeBehandling}
-            lukkModal={lukkModal}
-          />
-        )),
-        new MenyData(behandlingRettigheter?.behandlingKanSettesPaVent, 'Sett behandlingen på vent').medModal(
-          lukkModal => (
+        new MenyData(behandlingRettigheter?.behandlingKanGjenopptas, 'Fortsett')
+          .medIkon(<PlayIcon />)
+          .medModal(lukkModal => (
+            <MenyTaAvVentIndexV2
+              behandlingId={behandlingId}
+              behandlingVersjon={behandlingVersjon}
+              taBehandlingAvVent={resumeBehandling}
+              lukkModal={lukkModal}
+            />
+          )),
+        new MenyData(behandlingRettigheter?.behandlingKanSettesPaVent, 'Sett på vent')
+          .medIkon(<HourglassIcon />)
+          .medModal(lukkModal => (
             <MenySettPaVentIndexV2
               behandlingId={behandlingId}
               behandlingVersjon={behandlingVersjon}
@@ -250,26 +254,30 @@ export const BehandlingMenuIndex = ({
               erTilbakekreving={erTilbakekreving(behandlingTypeKode)}
               navigerEtterSattPåVent={goToLos}
             />
-          ),
-        ),
-        new MenyData(erK9SakBehandling, 'Marker behandling').medModal(lukkModal => (
-          <MenyMarkerBehandlingV2 behandlingUuid={behandling?.uuid ?? ''} lukkModal={lukkModal} />
-        )),
+          )),
+        new MenyData(erK9SakBehandling, 'Marker')
+          .medIkon(<TagIcon />)
+          .medModal(lukkModal => (
+            <MenyMarkerBehandlingV2 behandlingUuid={behandling?.uuid ?? ''} lukkModal={lukkModal} />
+          )),
         new MenyData(
           featureToggles.UTSETTELSE_AV_SOKNADER && behandlingRettigheter?.behandlingKanEndreUtsettelseAvSoknader,
-          'Utsettelse av søknader',
-        ).medModal(lukkModal =>
-          behandling ? (
-            <MenyStoppUtsettelseIndex
-              behandlingUuid={behandling.uuid}
-              behandlingVersjon={behandlingVersjon ?? behandling.versjon}
-              lukkModal={lukkModal}
-              onLagret={() => void oppfriskBehandling()}
-            />
-          ) : null,
-        ),
-        new MenyData(behandlingRettigheter?.behandlingKanHenlegges, 'Henlegg behandlingen og avslutt').medModal(
-          lukkModal => (
+          'Utsett søknader',
+        )
+          .medIkon(<ArrowForwardIcon />)
+          .medModal(lukkModal =>
+            behandling ? (
+              <MenyStoppUtsettelseIndex
+                behandlingUuid={behandling.uuid}
+                behandlingVersjon={behandlingVersjon ?? behandling.versjon}
+                lukkModal={lukkModal}
+                onLagret={() => void oppfriskBehandling()}
+              />
+            ) : null,
+          ),
+        new MenyData(behandlingRettigheter?.behandlingKanHenlegges, 'Henlegg')
+          .medIkon(<CircleSlashIcon />)
+          .medModal(lukkModal => (
             <MenyHenleggIndexV2
               behandlingId={behandlingId}
               behandlingVersjon={behandlingVersjon}
@@ -286,69 +294,62 @@ export const BehandlingMenuIndex = ({
               arbeidsgiverOpplysningerPerId={arbeidsgiverOpplysningerPerId}
               hentMottakere={hentMottakere}
             />
-          ),
-        ),
-        new MenyData(behandlingRettigheter?.behandlingKanBytteEnhet, 'Endre behandlende enhet').medModal(lukkModal => (
-          <MenyEndreBehandlendeEnhetIndexV2
-            behandlingId={behandlingId}
-            behandlingVersjon={behandlingVersjon}
-            behandlendeEnhetId={behandling?.behandlendeEnhetId}
-            behandlendeEnhetNavn={behandling?.behandlendeEnhetNavn}
-            nyBehandlendeEnhet={nyBehandlendeEnhet}
-            behandlendeEnheter={behandlendeEnheter}
-            lukkModal={lukkModal}
-          />
-        )),
-        new MenyData(!sakRettigheter.sakSkalTilInfotrygd, 'Opprett ny behandling').medModal(lukkModal => (
-          <MenyNyBehandlingIndexV2
-            saksnummer={fagsak.saksnummer}
-            behandlingId={behandlingId}
-            behandlingUuid={behandling?.uuid}
-            behandlingVersjon={behandlingVersjon}
-            behandlingType={behandling?.type.kode}
-            uuidForSistLukkede={uuidForSistLukkede}
-            behandlingOppretting={sakRettigheter.behandlingTypeKanOpprettes.map(b => ({
-              behandlingType: b.behandlingType.kode,
-              kanOppretteBehandling: b.kanOppretteBehandling,
-            }))}
-            delvisRevurderingsårsaker={sakRettigheter.delvisRevurderingsårsaker?.map(d => ({
-              årsak: d.årsak.kode,
-              vilkårType: d.vilkårType?.kode,
-              periodeType: d.periodeType,
-              valgbarePerioder: d.valgbarePerioder,
-            }))}
-            kanTilbakekrevingOpprettes={{
-              kanBehandlingOpprettes,
-              kanRevurderingOpprettes,
-            }}
-            erTilbakekrevingAktivert={erTilbakekrevingAktivert}
-            behandlingstyper={menyKodeverk.getKodeverkForBehandlingstyper(
-              BEHANDLINGSTYPER_SOM_SKAL_KUNNE_OPPRETTES,
-              kodeverkTyper.BEHANDLING_TYPE,
-            )}
-            tilbakekrevingRevurderingArsaker={menyKodeverk.getKodeverkForBehandlingstype(
-              BehandlingType.TILBAKEKREVING_REVURDERING,
-              kodeverkTyper.BEHANDLING_AARSAK,
-            )}
-            revurderingArsaker={menyKodeverk.getKodeverkForBehandlingstype(
-              BehandlingType.REVURDERING,
-              kodeverkTyper.BEHANDLING_AARSAK,
-            )}
-            ytelseType={fagsak.sakstype}
-            lagNyBehandling={lagNyBehandling}
-            sjekkOmTilbakekrevingKanOpprettes={sjekkTilbakeKanOpprettes}
-            sjekkOmTilbakekrevingRevurderingKanOpprettes={sjekkTilbakeRevurdKanOpprettes}
-            lukkModal={lukkModal}
-            aktorId={fagsakPerson.aktørId}
-            gjeldendeVedtakBehandlendeEnhetId={alleBehandlinger.find(b => b.gjeldendeVedtak)?.behandlendeEnhetId}
-          />
-        )),
+          )),
+        new MenyData(!sakRettigheter.sakSkalTilInfotrygd, 'Opprett ny behandling')
+          .visUnderSkillelinje()
+          .medIkon(<PlusIcon />)
+          .medModal(lukkModal => (
+            <MenyNyBehandlingIndexV2
+              saksnummer={fagsak.saksnummer}
+              behandlingId={behandlingId}
+              behandlingUuid={behandling?.uuid}
+              behandlingVersjon={behandlingVersjon}
+              behandlingType={behandling?.type.kode}
+              uuidForSistLukkede={uuidForSistLukkede}
+              behandlingOppretting={sakRettigheter.behandlingTypeKanOpprettes.map(b => ({
+                behandlingType: b.behandlingType.kode,
+                kanOppretteBehandling: b.kanOppretteBehandling,
+              }))}
+              delvisRevurderingsårsaker={sakRettigheter.delvisRevurderingsårsaker?.map(d => ({
+                årsak: d.årsak.kode,
+                vilkårType: d.vilkårType?.kode,
+                periodeType: d.periodeType,
+                valgbarePerioder: d.valgbarePerioder,
+              }))}
+              kanTilbakekrevingOpprettes={{
+                kanBehandlingOpprettes,
+                kanRevurderingOpprettes,
+              }}
+              erTilbakekrevingAktivert={erTilbakekrevingAktivert}
+              behandlingstyper={menyKodeverk.getKodeverkForBehandlingstyper(
+                BEHANDLINGSTYPER_SOM_SKAL_KUNNE_OPPRETTES,
+                kodeverkTyper.BEHANDLING_TYPE,
+              )}
+              tilbakekrevingRevurderingArsaker={menyKodeverk.getKodeverkForBehandlingstype(
+                BehandlingType.TILBAKEKREVING_REVURDERING,
+                kodeverkTyper.BEHANDLING_AARSAK,
+              )}
+              revurderingArsaker={menyKodeverk.getKodeverkForBehandlingstype(
+                BehandlingType.REVURDERING,
+                kodeverkTyper.BEHANDLING_AARSAK,
+              )}
+              ytelseType={fagsak.sakstype}
+              lagNyBehandling={lagNyBehandling}
+              sjekkOmTilbakekrevingKanOpprettes={sjekkTilbakeKanOpprettes}
+              sjekkOmTilbakekrevingRevurderingKanOpprettes={sjekkTilbakeRevurdKanOpprettes}
+              lukkModal={lukkModal}
+              aktorId={fagsakPerson.aktørId}
+              gjeldendeVedtakBehandlendeEnhetId={alleBehandlinger.find(b => b.gjeldendeVedtak)?.behandlendeEnhetId}
+            />
+          )),
         new MenyData(
           !erPaVent && (!!opprettVergeFn || !!fjernVergeFn),
           opprettVergeFn ? 'Opprett verge/fullmektig' : 'Fjern verge/fullmektig',
-        ).medModal(lukkModal => (
-          <MenyVergeIndexV2 fjernVerge={fjernVergeFn} opprettVerge={opprettVergeFn} lukkModal={lukkModal} />
-        )),
+        )
+          .medIkon(opprettVergeFn ? <PersonPlusIcon /> : <PersonMinusIcon />)
+          .medModal(lukkModal => (
+            <MenyVergeIndexV2 fjernVerge={fjernVergeFn} opprettVerge={opprettVergeFn} lukkModal={lukkModal} />
+          )),
       ]}
     />
   );

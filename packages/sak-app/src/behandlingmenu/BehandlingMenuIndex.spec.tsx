@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
@@ -75,7 +75,6 @@ const renderMeny = (behandlinger: typeof alleBehandlinger) => {
   requestApi.mock(K9sakApiKeys.INIT_FETCH_TILBAKE, {});
   requestApi.mock(K9sakApiKeys.INIT_FETCH_KLAGE, {});
   requestApi.mock(K9sakApiKeys.NAV_ANSATT, navAnsatt);
-  requestApi.mock(K9sakApiKeys.BEHANDLENDE_ENHETER, []);
 
   requestApi.mock(K9sakApiKeys.SAK_BRUKER, []);
   requestApi.mock(K9sakApiKeys.KODEVERK, {});
@@ -94,7 +93,6 @@ const renderMeny = (behandlinger: typeof alleBehandlinger) => {
     behandlingFraBeslutter: false,
     behandlingKanSendeMelding: true,
     behandlingTilGodkjenning: false,
-    behandlingKanBytteEnhet: true,
     behandlingKanHenlegges: true,
     behandlingKanGjenopptas: false,
     behandlingKanOpnesForEndringer: true,
@@ -112,12 +110,6 @@ const renderMeny = (behandlinger: typeof alleBehandlinger) => {
         oppfriskBehandlinger={vi.fn()}
         behandlingRettigheter={behandlingRettigheter}
         sakRettigheter={sakRettigheter}
-        behandlendeEnheter={[
-          {
-            enhetId: 'TEST',
-            enhetNavn: 'TEST',
-          },
-        ]}
       />
     </MemoryRouter>,
   );
@@ -134,11 +126,9 @@ describe('BehandlingMenuIndex', () => {
     const knapp = await screen.findByRole('button', { name: 'Behandlingsmeny' });
     expect(await knapp).not.toBeNull();
 
-    expect(screen.queryByText('Fortsett behandlingen')).toBeNull();
-    expect(screen.queryByText('Sett behandlingen på vent')).not.toBeInTheDocument();
-    expect(screen.queryByText('Henlegg behandlingen og avslutt')).not.toBeInTheDocument();
-    expect(screen.queryByText('Endre behandlende enhet')).not.toBeInTheDocument();
-    // expect(screen.queryByText('Marker behandling')).not.toBeVisible();
+    expect(screen.queryByText('Fortsett')).toBeNull();
+    expect(screen.queryByText('Sett på vent')).not.toBeInTheDocument();
+    expect(screen.queryByText('Henlegg')).not.toBeInTheDocument();
     expect(screen.queryByText('Opprett ny behandling')).not.toBeInTheDocument();
     expect(screen.queryByText('Opprett verge/fullmektig')).not.toBeInTheDocument();
 
@@ -149,14 +139,14 @@ describe('BehandlingMenuIndex', () => {
       await userEvent.click(knapp);
     });
 
-    expect(screen.queryByText('Fortsett behandlingen')).toBeNull();
-    expect(screen.getByRole('menuitem', { name: 'Sett behandlingen på vent' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Henlegg behandlingen og avslutt' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Endre behandlende enhet' })).toBeInTheDocument();
-    // expect(screen.queryByRole('button', { name: 'Marker behandling' })).toBeVisible();
+    const behandlingsvalg = within(screen.getByRole('group', { name: 'Valg for behandling' }));
+    expect(screen.queryByText('Fortsett')).toBeNull();
+    expect(behandlingsvalg.getByRole('menuitem', { name: 'Sett på vent' })).toBeInTheDocument();
+    expect(behandlingsvalg.getByRole('menuitem', { name: 'Henlegg' })).toBeInTheDocument();
+    expect(behandlingsvalg.getByRole('menuitem', { name: 'Opprett verge/fullmektig' })).toBeInTheDocument();
+    expect(behandlingsvalg.getByRole('menuitem', { name: 'Marker' })).toBeInTheDocument();
+    expect(behandlingsvalg.queryByRole('menuitem', { name: 'Opprett ny behandling' })).not.toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Opprett ny behandling' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Opprett verge/fullmektig' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Marker behandling' })).toBeInTheDocument();
   });
 
   it('skal ikke vise marker behandling for tilbakekrevingsbehandling', async () => {
@@ -166,7 +156,7 @@ describe('BehandlingMenuIndex', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Behandlingsmeny' }));
 
-    expect(screen.getByRole('menuitem', { name: 'Sett behandlingen på vent' })).toBeInTheDocument();
-    expect(screen.queryByRole('menuitem', { name: 'Marker behandling' })).not.toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Sett på vent' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Marker' })).not.toBeInTheDocument();
   });
 });

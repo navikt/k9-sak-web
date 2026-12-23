@@ -9,7 +9,16 @@ interface OwnProps {
 
 export const MenySakIndex = ({ data }: OwnProps) => {
   const filtrertData = data.filter(d => d.erSynlig);
-  const [valgtModal, setValgtModal] = useState(-1);
+  const [valgtModal, setValgtModal] = useState<string | undefined>(undefined);
+
+  const behandlingsvalg = filtrertData.filter(d => !d.skalVisesUnderSkillelinje);
+  const valgUnderSkillelinje = filtrertData.filter(d => d.skalVisesUnderSkillelinje);
+
+  const renderItem = (d: MenyData) => (
+    <ActionMenu.Item key={d.tekst} icon={d.ikon} onSelect={() => setValgtModal(d.tekst)}>
+      {d.tekst}
+    </ActionMenu.Item>
+  );
 
   return (
     <>
@@ -26,19 +35,14 @@ export const MenySakIndex = ({ data }: OwnProps) => {
           </Button>
         </ActionMenu.Trigger>
         <ActionMenu.Content>
-          {filtrertData.map((d, index) => (
-            <ActionMenu.Item
-              key={d.tekst}
-              onSelect={() => {
-                setValgtModal(index);
-              }}
-            >
-              {d.tekst}
-            </ActionMenu.Item>
-          ))}
+          {behandlingsvalg.length > 0 && (
+            <ActionMenu.Group label="Valg for behandling">{behandlingsvalg.map(renderItem)}</ActionMenu.Group>
+          )}
+          {behandlingsvalg.length > 0 && valgUnderSkillelinje.length > 0 && <ActionMenu.Divider />}
+          {valgUnderSkillelinje.map(renderItem)}
         </ActionMenu.Content>
       </ActionMenu>
-      {valgtModal !== -1 && filtrertData[valgtModal]?.modal(() => setValgtModal(-1))}
+      {filtrertData.find(d => d.tekst === valgtModal)?.modal(() => setValgtModal(undefined))}
     </>
   );
 };

@@ -5,5 +5,3 @@ export const shelveBehandling = (params: any) => behandlingEventHandler.henleggB
 export const setBehandlingOnHold = (params: any) => behandlingEventHandler.settBehandlingPaVent(params);
 
 export const resumeBehandling = (params: any) => behandlingEventHandler.taBehandlingAvVent(params);
-
-export const nyBehandlendeEnhet = (params: any) => behandlingEventHandler.endreBehandlendeEnhet(params);

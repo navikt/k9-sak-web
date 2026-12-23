@@ -7,7 +7,6 @@ export enum KlageBehandlingApiKeys {
   BEHANDLING_KLAGE = 'BEHANDLING_KLAGE',
   AKSJONSPUNKTER = 'AKSJONSPUNKTER',
   KLAGE_VURDERING = 'KLAGE_VURDERING',
-  BEHANDLING_NY_BEHANDLENDE_ENHET = 'BEHANDLING_NY_BEHANDLENDE_ENHET',
   HENLEGG_BEHANDLING = 'HENLEGG_BEHANDLING',
   RESUME_BEHANDLING = 'RESUME_BEHANDLING',
   BEHANDLING_ON_HOLD = 'BEHANDLING_ON_HOLD',
@@ -31,7 +30,6 @@ const endpoints = new RestApiConfigBuilder()
   .withRel('valgt-part', KlageBehandlingApiKeys.VALGT_PART_MED_KLAGERETT)
 
   // operasjoner
-  .withPost('/ung/sak/api/behandlinger/bytt-enhet', KlageBehandlingApiKeys.BEHANDLING_NY_BEHANDLENDE_ENHET)
   .withPost('/ung/sak/api/behandlinger/henlegg', KlageBehandlingApiKeys.HENLEGG_BEHANDLING)
   .withAsyncPost('/ung/sak/api/behandlinger/gjenoppta', KlageBehandlingApiKeys.RESUME_BEHANDLING)
   .withPost('/ung/sak/api/behandlinger/sett-pa-vent', KlageBehandlingApiKeys.BEHANDLING_ON_HOLD)

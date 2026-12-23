@@ -32,7 +32,6 @@ export enum PleiepengerBehandlingApiKeys {
   UTTAKSRESULTAT_PERIODER = 'UTTAKSRESULTAT_PERIODER',
   UTTAK_STONADSKONTOER = 'UTTAK_STONADSKONTOER',
   UTTAK_KONTROLLER_FAKTA_PERIODER = 'UTTAK_KONTROLLER_FAKTA_PERIODER',
-  BEHANDLING_NY_BEHANDLENDE_ENHET = 'BEHANDLING_NY_BEHANDLENDE_ENHET',
   HENLEGG_BEHANDLING = 'HENLEGG_BEHANDLING',
   RESUME_BEHANDLING = 'RESUME_BEHANDLING',
   BEHANDLING_ON_HOLD = 'BEHANDLING_ON_HOLD',
@@ -107,7 +106,6 @@ const endpoints = new RestApiConfigBuilder()
     '/k9/sak/api/behandling/uttak/stonadskontoerGittUttaksperioder',
     PleiepengerBehandlingApiKeys.STONADSKONTOER_GITT_UTTAKSPERIODER,
   )
-  .withPost('/k9/sak/api/behandlinger/bytt-enhet', PleiepengerBehandlingApiKeys.BEHANDLING_NY_BEHANDLENDE_ENHET)
   .withPost('/k9/sak/api/behandlinger/henlegg', PleiepengerBehandlingApiKeys.HENLEGG_BEHANDLING)
   .withAsyncPost('/k9/sak/api/behandlinger/gjenoppta', PleiepengerBehandlingApiKeys.RESUME_BEHANDLING)
   .withPost('/k9/sak/api/behandlinger/sett-pa-vent', PleiepengerBehandlingApiKeys.BEHANDLING_ON_HOLD)
