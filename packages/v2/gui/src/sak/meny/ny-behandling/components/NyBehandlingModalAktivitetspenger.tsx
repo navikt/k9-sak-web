@@ -8,7 +8,7 @@ import { RhfForm, RhfSelect } from '@navikt/ft-form-hooks';
 import { required } from '@navikt/ft-form-validators';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { getBehandlingTyper, getEnabledBehandlingstyper, type BehandlingOppretting } from './NyBehandlingModal';
+import { type BehandlingOppretting, getBehandlingTyper, getEnabledBehandlingstyper } from './NyBehandlingModal';
 
 export type FormValues = {
   behandlingType: string;
@@ -53,6 +53,7 @@ const createOptions = (bt: KodeverkObject, enabledBehandlingstyper: KodeverkObje
 
 const årsakEtiketter = new Map<BehandlingÅrsakType, string>([
   [BehandlingÅrsakType.ENDRET_BOSTED, '§ 2 - Ikke lenger bosatt i Trondheim kommune'],
+  [BehandlingÅrsakType.ENDRET_FORUTGÅENDE_MEDLEMSKAP, '§ 3 - Ikke lenger oppfylt krav til forutgående medlemskap'],
   [BehandlingÅrsakType.ENDRET_LIVSOPPHOLDSYTELSE, '§ 4 - Mottar andre livsoppholdytelser'],
   [BehandlingÅrsakType.ENDRET_BISTANDSBEHOV, '§ 6 - Ikke lenger behov for bistand'],
   [BehandlingÅrsakType.ENDRET_AKTIVITET, '§ 8 - Ikke i aktivitet'],
