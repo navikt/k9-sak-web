@@ -6,7 +6,6 @@ import type { BekreftetAksjonspunktDto } from '@k9-sak-web/backend/ungsak/kontra
 import type { BehandlingDto } from '@k9-sak-web/backend/ungsak/kontrakt/behandling/BehandlingDto.js';
 import { $BekreftErMedlemVurderingDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/medlemskap/BekreftErMedlemVurderingSchema.js';
 import { MedlemskapAvslagsÅrsakType } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/medlemskap/MedlemskapAvslagsÅrsakType.js';
-import type { MedlemskapPeriodeInfoDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/medlemskap/MedlemskapPeriodeInfoDto.js';
 import { Lovreferanse } from '@k9-sak-web/gui/shared/lovreferanse/Lovreferanse.js';
 import { formatDate } from '@k9-sak-web/gui/utils/formatters.js';
 import { CogIcon, PersonPencilFillIcon } from '@navikt/aksel-icons';
@@ -24,6 +23,7 @@ import type { VilkårSplittPanelPeriod } from '../../shared/vilkårSplittPanel/V
 import { getPeriodStatus, sortPeriods, VilkårSplittPanel } from '../../shared/vilkårSplittPanel/VilkårSplittPanel.js';
 import { erVurderingReadOnly } from '../aktivitetspenger-felles/utils/utils.js';
 import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/AktivitetspengerApi';
+import type { MedlemskapPeriodeInfoDto } from '@k9-sak-web/backend/ungsak/kontrakt/vilkår/medlemskap/MedlemskapPeriodeInfoDto.js';
 
 const begrunnelseMaxLength = $BekreftErMedlemVurderingDto.properties.begrunnelse.maxLength;
 const fritekstVurderingBrevMaxLength = $BekreftErMedlemVurderingDto.properties.fritekstVurderingBrev.maxLength;
@@ -31,7 +31,7 @@ const fritekstVurderingBrevMaxLength = $BekreftErMedlemVurderingDto.properties.f
 interface Props {
   api: AktivitetspengerApi;
   onAksjonspunktBekreftet: () => void;
-  aksjonspunkt: Pick<AksjonspunktDto, 'definisjon' | 'status' | 'ansvarligSaksbehandler'> | undefined;
+  aksjonspunkt: Pick<AksjonspunktDto, 'definisjon' | 'status'> | undefined;
   behandling: BehandlingDto;
   readOnly: boolean;
   perioder: MedlemskapPeriodeInfoDto[];
@@ -222,11 +222,14 @@ export const ForutgåendeMedlemskap = ({
           if (!valgtPeriodeInfo.erManueltVurdert) {
             return { Icon: CogIcon, tekst: 'Automatisk vurdert' };
           }
-          const ident = valgtPeriodeInfo.vurderesIBehandlingen ? aksjonspunkt?.ansvarligSaksbehandler : undefined;
+          const ident = valgtPeriodeInfo.vurdertAv;
           const navn = ident && (saksbehandlernavn[ident] || ident);
+          const tidspunkt = valgtPeriodeInfo.vurdertTidspunkt
+            ? `, ${formatDate(valgtPeriodeInfo.vurdertTidspunkt)}`
+            : '';
           return {
             Icon: PersonPencilFillIcon,
-            tekst: navn ? `Vurdert av ${navn}` : 'Manuelt vurdert',
+            tekst: navn ? `Vurdert av ${navn}${tidspunkt}` : 'Manuelt vurdert',
           };
         })();
 
