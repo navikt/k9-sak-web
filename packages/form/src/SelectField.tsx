@@ -47,6 +47,7 @@ const SelectField = ({
   placeholder = ' ',
   ...otherProps
 }: SelectFieldProps) => (
+  // @ts-expect-error Migrert frå ts-ignore, uvisst kvifor denne trengs
   <Field
     name={name}
     validate={validate}
@@ -57,7 +58,6 @@ const SelectField = ({
     hideValueOnDisable={hideValueOnDisable}
     {...otherProps}
     readOnly={readOnly}
-    // @ts-expect-error Migrert frå ts-ignore, uvisst kvifor denne trengs
     readOnlyHideEmpty
     placeholder={placeholder}
   />

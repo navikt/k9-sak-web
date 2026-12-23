@@ -86,6 +86,7 @@
     "@types/object-hash": "3.0.6",
     "@types/react": "19.3.0",
     "@types/redux-form": "8.3.11",
+    "@typescript/native": "npm:typescript@7.1.2",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/browser": "5.1.2",
     "@vitest/browser-playwright": "5.1.2",
@@ -114,7 +115,7 @@
     "stylelint-config-standard": "41.1.0",
     "stylelint-order": "8.1.3",
     "tailwindcss": "4.3.5",
-    "typescript": "6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "8.74.0",
     "vite": "8.4.1",
     "vite-css-modules": "1.16.1",
@@ -130,5 +131,5 @@
   "msw": {
     "workerDirectory": "public"
   },
-  "packageManager": "yarn@4.14.1"
+  "packageManager": "yarn@4.19.0"
 }

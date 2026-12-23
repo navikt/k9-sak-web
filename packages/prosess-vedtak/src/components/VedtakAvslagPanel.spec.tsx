@@ -1,3 +1,4 @@
+import behandlingType from '@fpsak-frontend/kodeverk/src/behandlingType';
 import { renderWithIntl } from '@fpsak-frontend/utils-test/test-utils';
 import { VilkårType } from '@k9-sak-web/backend/k9sak/kodeverk/behandling/VilkårType.js';
 import { fagsakYtelsesType } from '@k9-sak-web/backend/k9sak/kodeverk/FagsakYtelsesType.js';
@@ -43,6 +44,7 @@ describe('<VedtakAvslagPanel>', () => {
         simuleringResultat={{}}
         kodeverkNavnFraKode={vi.fn()}
         tilbakekrevingvalg={{ erTilbakekrevingVilkårOppfylt: false }}
+        behandlingType={behandlingType.FORSTEGANGSSOKNAD}
       />,
       { messages },
     );
@@ -61,6 +63,7 @@ describe('<VedtakAvslagPanel>', () => {
         simuleringResultat={{}}
         kodeverkNavnFraKode={vi.fn()}
         tilbakekrevingvalg={{ erTilbakekrevingVilkårOppfylt: false }}
+        behandlingType={behandlingType.FORSTEGANGSSOKNAD}
       />,
       { messages },
     );
@@ -79,6 +82,7 @@ describe('<VedtakAvslagPanel>', () => {
         simuleringResultat={{}}
         kodeverkNavnFraKode={vi.fn()}
         tilbakekrevingvalg={{ erTilbakekrevingVilkårOppfylt: false }}
+        behandlingType={behandlingType.FORSTEGANGSSOKNAD}
       />,
       { messages },
     );
@@ -97,6 +101,7 @@ describe('<VedtakAvslagPanel>', () => {
         simuleringResultat={{}}
         kodeverkNavnFraKode={vi.fn()}
         tilbakekrevingvalg={{ erTilbakekrevingVilkårOppfylt: false }}
+        behandlingType={behandlingType.FORSTEGANGSSOKNAD}
       />,
       { messages },
     );

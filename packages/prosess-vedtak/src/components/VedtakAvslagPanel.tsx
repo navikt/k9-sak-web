@@ -20,6 +20,7 @@ interface VedtakAvslagPanelProps {
   simuleringResultat: VedtakSimuleringResultat | null;
   kodeverkNavnFraKode: KodeverkNavnFraKodeType;
   tilbakekrevingvalg: TilbakekrevingValgDto;
+  behandlingType: string | undefined;
 }
 
 export const VedtakAvslagPanel = ({
