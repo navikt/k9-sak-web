@@ -118,7 +118,9 @@ export const BehandlingMenuIndex = ({
   const { startRequest: sjekkTilbakeRevurdKanOpprettes, data: kanRevurderingOpprettes = false } =
     restApiHooks.useRestApiRunner<boolean>(UngSakApiKeys.KAN_TILBAKEKREVING_REVURDERING_OPPRETTES);
 
-  const navAnsatt = useNavAnsattForYtelse(fagsak.sakstype);
+  const navAnsatt = useNavAnsattForYtelse(fagsak.sakstype, {
+    erTilbakekreving: erTilbakekrevingType(behandling?.type),
+  });
 
   const erTilbakekrevingAktivert = useGetEnabledApplikasjonContext().includes(ApplicationContextPath.TILBAKE);
 

@@ -13,6 +13,7 @@ import { isAktivitetspenger } from '@k9-sak-web/gui/utils/urlUtils.js';
 import { konverterKodeverkTilKode } from '@k9-sak-web/lib/kodeverk/konverterKodeverkTilKode.js';
 import { isRequestNotDone } from '@k9-sak-web/rest-api-hooks/src/RestApiState';
 import BehandlingRettigheter from '@k9-sak-web/sak-app/src/behandling/behandlingRettigheterTsType';
+import { erTilbakekrevingType } from '@fpsak-frontend/kodeverk/src/behandlingType';
 import FagsakGrid from '@k9-sak-web/sak-app/src/fagsak/components/FagsakGrid';
 import {
   ArbeidsgiverOpplysningerWrapper,
@@ -166,7 +167,9 @@ const FagsakIndex = () => {
 
   const featureToggles = useContext(FeatureTogglesContext);
 
-  const navAnsatt = useNavAnsattForYtelse(fagsak?.sakstype ?? '-');
+  const navAnsatt = useNavAnsattForYtelse(fagsak?.sakstype ?? '-', {
+    erTilbakekreving: erTilbakekrevingType(behandling?.type),
+  });
 
   if (!fagsak) {
     if (isRequestNotDone(fagsakState)) {

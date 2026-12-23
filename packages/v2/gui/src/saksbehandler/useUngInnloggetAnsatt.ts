@@ -31,6 +31,7 @@ export const innloggetAnsattUngV2QueryOptions = {
 
 export function useNavAnsattForYtelse(
   fagsakYtelsesType: FagsakYtelseTypeK9sak | FagsakYtelsesTypeUngType,
+  { erTilbakekreving }: { erTilbakekreving: boolean },
 ): UngNavAnsattTilgang {
   const { data } = useSuspenseQuery(innloggetAnsattUngV2QueryOptions);
   const erAktivitetspenger = fagsakYtelsesType === FagsakYtelsesTypeUng.AKTIVITETSPENGER;
@@ -50,8 +51,11 @@ export function useNavAnsattForYtelse(
     kanOverstyre: erAktivitetspenger
       ? ((avpDel1?.kanOverstyre || avpDel2?.kanOverstyre) ?? false)
       : (ungTilgang?.kanOverstyre ?? false),
+    // Tilbakekreving for aktivitetspenger skal kun saksbehandles av del 2.
     kanSaksbehandle: erAktivitetspenger
-      ? ((avpDel1?.kanSaksbehandle || avpDel2?.kanSaksbehandle) ?? false)
+      ? erTilbakekreving
+        ? (avpDel2?.kanSaksbehandle ?? false)
+        : ((avpDel1?.kanSaksbehandle || avpDel2?.kanSaksbehandle) ?? false)
       : (ungTilgang?.kanSaksbehandle ?? false),
     kanVeilede: erAktivitetspenger ? !!data.kanVeiledeAktivitetspenger : !!data.kanVeiledeUngdomsprogramytelse,
     skalViseDetaljerteFeilmeldinger: data.skalViseDetaljerteFeilmeldinger,
