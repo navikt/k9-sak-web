@@ -29,6 +29,7 @@ import { aksjonspunktErÅpent, erVurderingReadOnly } from '../aktivitetspenger-f
 import type { AktivitetspengerApi } from '../aktivitetspenger-prosess/AktivitetspengerApi.js';
 import { vilkårsavklaringVurderingerQueryOptions } from '../aktivitetspenger-prosess/aktivitetspengerQueryOptions.js';
 import { OpphørUttalelse } from './formfields/OpphørUttalelse.js';
+import { finnOpphørsårsak } from './opphørsårsaker.js';
 import { SendTilBeslutter } from './SendTilBeslutter.js';
 
 const fritekstVurderingBrevMaxLength =
@@ -267,6 +268,10 @@ export const OpphørVilkårsvurdering = ({
       ? `${tekster.automatiskVurdering.oppfylt}.`
       : `${tekster.automatiskVurdering.ikkeOppfylt} fra og med ${formatDate(valgtVilkårsperiode.periode.fom)}.`
     : undefined;
+  const opphørsårsak =
+    valgtVilkårsperiode?.utfall === Utfall.IKKE_OPPFYLT && valgtAvklaring?.avklaringtype === Avklaringtype.OPPHØR
+      ? finnOpphørsårsak(valgtAvklaring.ikkeOppfyltÅrsak)
+      : undefined;
 
   return (
     <VStack gap="space-20">
@@ -336,7 +341,15 @@ export const OpphørVilkårsvurdering = ({
               {isFormLocked && (erAutomatiskVurdert || !valgtVurdering) ? (
                 harVurdertUtfall ? (
                   erAutomatiskVurdert ? (
-                    <VStack gap="space-24">
+                    <VStack gap="space-24" padding="space-8">
+                      {opphørsårsak && (
+                        <VStack gap="space-8">
+                          <Label size="small" as="p">
+                            Opphørsårsak
+                          </Label>
+                          <BodyShort size="small">{opphørsårsak}</BodyShort>
+                        </VStack>
+                      )}
                       <VStack gap="space-8">
                         <Label size="small" as="p">
                           {tekster.spørsmål}

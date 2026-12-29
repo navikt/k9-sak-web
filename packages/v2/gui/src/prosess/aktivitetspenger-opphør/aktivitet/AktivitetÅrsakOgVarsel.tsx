@@ -27,27 +27,13 @@ import { OpphørKilde } from '../formfields/OpphørKilde.js';
 import { getOpphørPeriods } from '../formfields/OpphørPerioder.js';
 import { OpphørVarsel } from '../formfields/OpphørVarsel.js';
 import type { OpphørVarselPeriodForm } from '../formfields/OpphørVarselFormData.js';
+import { aktivitetOpphørsårsaker } from '../opphørsårsaker.js';
 import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
 const kildeOptions = [
   { value: AktivitetsavklaringKildeType.BRUKER, label: 'Bruker selv' },
   { value: AktivitetsavklaringKildeType.ANNET, label: 'Andre' },
 ] satisfies { value: AktivitetsavklaringKildeType; label: string }[];
-
-const aktivitetOpphørsårsaker = [
-  {
-    value: AktivitetsvilkåretIkkeOppfyltÅrsak.FRAVÆR_FRA_PLANLAGT_AKTIVITET,
-    label: 'Fravær fra planlagt aktivitet',
-  },
-  {
-    value: AktivitetsvilkåretIkkeOppfyltÅrsak.AVSTÅR_FRA_TILBUD_OM_ARBEID_UTEN_RIMELIG_GRUNN,
-    label: 'Avstår fra tilbud om arbeid uten rimelig grunn',
-  },
-  {
-    value: AktivitetsvilkåretIkkeOppfyltÅrsak.ANNET,
-    label: 'Annen årsak',
-  },
-] satisfies { value: AktivitetsvilkåretIkkeOppfyltÅrsak; label: string }[];
 
 interface AktivitetPeriodForm extends OpphørVarselPeriodForm {
   avslagFom: string;
