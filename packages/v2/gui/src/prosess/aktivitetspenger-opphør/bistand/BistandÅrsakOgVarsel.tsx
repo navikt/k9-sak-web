@@ -27,27 +27,13 @@ import { OpphørKilde } from '../formfields/OpphørKilde.js';
 import { getOpphørPeriods, IKKE_SATT_PERIODE_ID } from '../formfields/OpphørPerioder.js';
 import { OpphørVarsel } from '../formfields/OpphørVarsel.js';
 import type { OpphørVarselPeriodForm } from '../formfields/OpphørVarselFormData.js';
+import { bistandOpphørsårsaker } from '../opphørsårsaker.js';
 import type { OpphørÅrsakOgVarselProps } from '../types.js';
 
 const kildeLabels: Record<BistandsavklaringKildeType, string> = {
   [BistandsavklaringKildeType.BRUKER]: 'Bruker selv',
   [BistandsavklaringKildeType.ANNET]: 'Andre',
 };
-
-const bistandOpphørsårsaker = [
-  {
-    value: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_ARBEID,
-    label: 'Har kommet i jobb, og har ikke lenger behov for bistand',
-  },
-  {
-    value: BistandsvilkårIkkeOppfyltÅrsak.KOMMET_I_UTDANNING,
-    label: 'Har startet i utdanning, og har ikke lenger behov for bistand',
-  },
-  {
-    value: BistandsvilkårIkkeOppfyltÅrsak.ANNET,
-    label: 'Annen årsak',
-  },
-] satisfies { value: BistandsvilkårIkkeOppfyltÅrsak; label: string }[];
 
 interface BistandPeriodForm extends OpphørVarselPeriodForm {
   avslagFom: string;

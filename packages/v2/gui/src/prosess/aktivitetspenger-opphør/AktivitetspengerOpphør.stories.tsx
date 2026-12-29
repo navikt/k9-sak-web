@@ -382,6 +382,7 @@ export const AutomatiskVurderteBistandsperioder: Story = {
         canvas.getByText(/Skal ytelsen opphøres fordi bruker ikke lenger har behov for bistand/),
       ).toBeInTheDocument();
       await expect(canvas.getByText('Nei', { exact: true })).toBeInTheDocument();
+      await expect(canvas.queryByText('Opphørsårsak')).not.toBeInTheDocument();
       await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
       await expect(canvas.queryByText('Perioden er ikke vurdert.')).not.toBeInTheDocument();
       await expect(canvas.getByText('Bruker har behov for bistand.', { exact: true })).toBeInTheDocument();
@@ -430,6 +431,8 @@ export const AutomatiskIkkeOppfyltAktivPeriode: Story = {
     await userEvent.click(canvas.getByRole('row', { name: /29\.01\.2027/ }));
     await expect(canvas.getByText('Automatisk vurdert')).toBeInTheDocument();
     await expect(canvas.getByText('Ja, fra og med 29.01.2027')).toBeInTheDocument();
+    await expect(canvas.getByText('Opphørsårsak')).toBeInTheDocument();
+    await expect(canvas.getByText('Har kommet i jobb, og har ikke lenger behov for bistand')).toBeInTheDocument();
     await expect(
       canvas.getByText('Bruker har ikke lenger behov for bistand fra og med 29.01.2027.'),
     ).toBeInTheDocument();
@@ -476,6 +479,7 @@ export const AutomatiskVurdertBosted: Story = {
     await expect(
       canvas.getByText('Bruker er ikke lenger bosatt i Trondheim kommune fra og med 30.03.2027.'),
     ).toBeInTheDocument();
+    await expect(canvas.queryByText('Opphørsårsak')).not.toBeInTheDocument();
     await expect(
       canvas.queryByRole('button', { name: /Rediger vurdering|Bekreft og fortsett|Send til beslutter/ }),
     ).not.toBeInTheDocument();
